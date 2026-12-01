@@ -141,6 +141,110 @@ test("the handle moves its own bar, with the help icon from the Media seam", fun
   assertEqual(bar.handle.__parent, bar)
 end)
 
+-- ── where the handle sits ────────────────────────────────────────────────────────────────────
+
+-- Every SetPoint `frame` takes while `body` runs, as { p, rel, relP, x, y }.
+local function pointsOf(frame, body)
+  local got = {}
+  local previous = rawget(frame, "SetPoint")
+  rawset(frame, "SetPoint", function(_, p, rel, relP, x, y)
+    got[#got + 1] = { p = p, rel = rel, relP = relP, x = x, y = y }
+  end)
+  local ok, err = pcall(body)
+  rawset(frame, "SetPoint", previous)
+  if not ok then error(err) end
+  return got
+end
+
+-- Run `body` with `bar` at `top`/`bottom` on the kit's 1920x1080 screen, its handle shown.
+local function onScreen(bar, top, bottom, body)
+  local scr = dofile("tests/_kit/mock_screen.lua")(T.mocks, { width = 1920, height = 1080 })
+  local was = bar.handle:IsShown()
+  bar.handle:Show()
+  local saved = { rawget(bar, "GetTop"), rawget(bar, "GetBottom"), rawget(bar, "GetEffectiveScale") }
+  rawset(bar, "GetTop", function() return top end)
+  rawset(bar, "GetBottom", function() return bottom end)
+  rawset(bar, "GetEffectiveScale", function() return 1 end)
+  local ok, err = pcall(body)
+  rawset(bar, "GetTop", saved[1]); rawset(bar, "GetBottom", saved[2]); rawset(bar, "GetEffectiveScale", saved[3])
+  bar.handle:SetShown(was)
+  bar.handle:Place()
+  scr.restore()
+  if not ok then error(err) end
+end
+
+-- red under: a strip anchored by the host (no place spec), a spec that grows (a bar does not), or
+-- one with onDrop or snap (savePosition is the one save, and snap would be a new feature).
+test("every handle hands its placement to the widget's place spec, measured on its bar (PS-AT)", function()
+  local spec, bar = specFor("player")
+  assertTrue(type(spec.place) == "table", "a place spec")
+  assertEqual(spec.place.extent, bar, "measured on the bar itself")
+  assertNil(spec.place.grow, "no growth: the side is the top")
+  assertNil(spec.place.side)
+  assertNil(spec.place.onDrop, "savePosition stays the one save")
+  assertNil(spec.place.snap, "no snap")
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertEqual(type(NS.bars[unit].handle.Place), "function", unit .. ": the library's Place")
+    assertEqual(NS.bars[unit].handle:Extent(), NS.bars[unit], unit .. ": its extent is its own bar")
+  end
+end)
+
+-- RE-PINNED by PS-AT: the same anchor (BOTTOM to the bar's TOP at DRAG_HANDLE.GAP), now the place
+-- spec's on handle:Place(), where this file set it once at build.
+test("the handle sits centered on its bar's top edge, the widget's gap clear", function()
+  -- red under: a strip anchored anywhere but BOTTOM to the bar's TOP at DRAG_HANDLE.GAP.
+  local bar = NS.bars.target
+  local got
+  onScreen(bar, 520, 500, function()
+    got = pointsOf(bar.handle, function() bar.handle:Place() end)
+  end)
+  local last = got[#got]
+  assertTrue(last ~= nil, "the handle was anchored")
+  assertEqual(last.p, "BOTTOM"); assertEqual(last.relP, "TOP")
+  assertEqual(last.rel, bar, "anchored to its own bar")
+  assertEqual(last.x, 0)
+  assertEqual(last.y, Widgets.DRAG_HANDLE.GAP)
+end)
+
+-- red under: a host anchor (which never flips), i.e. no place spec.
+test("a bar at the screen's top takes its handle under it, flipped", function()
+  local bar = NS.bars.player
+  local got, flipped, side
+  onScreen(bar, 1078, 1058, function()
+    got = pointsOf(bar.handle, function() bar.handle:Place() end)
+    flipped, side = bar.handle:IsFlipped(), bar.handle:Side()
+  end)
+  local last = got[#got]
+  assertEqual(last.p, "TOP"); assertEqual(last.relP, "BOTTOM")
+  assertEqual(last.y, -Widgets.DRAG_HANDLE.GAP)
+  assertTrue(flipped, "IsFlipped answers true")
+  assertEqual(side, "BOTTOM")
+end)
+
+-- The default stack (modules/Display.lua's HANDLE_ROOM) assumes the strip sits on top. On a
+-- 1080-high screen the top default bar (focus) sits two steps above the center, nowhere near the
+-- top, so no default bar's handle flips and the room it keeps is still the room the strip takes.
+-- red under: a HANDLE_ROOM short of the strip, or a default stack high enough to flip.
+test("the default stack keeps every unflipped handle clear of the bar above it", function()
+  local h = NS.Units.Get("player", "barHeight")
+  local D = Widgets.DRAG_HANDLE
+  local prevTop
+  for _, unit in ipairs(NS.Units.LIST) do
+    local _, _, _, y = NS.DefaultPosition(unit)
+    local bottom = 540 + y - h / 2
+    local flipped
+    onScreen(NS.bars[unit], bottom + h, bottom, function()
+      NS.bars[unit].handle:Place()
+      flipped = NS.bars[unit].handle:IsFlipped()
+    end)
+    assertFalse(flipped, unit .. ": a default bar's handle stays on top")
+    if prevTop then
+      assertTrue(prevTop + D.GAP + D.HEIGHT <= bottom, unit .. ": the strip below stays clear of this bar")
+    end
+    prevTop = bottom + h
+  end
+end)
+
 -- ── shown exactly while unlocked ─────────────────────────────────────────────────────────────
 
 test("unlocking shows every bar's handle; locking hides it", function()
@@ -154,6 +258,17 @@ test("unlocking shows every bar's handle; locking hides it", function()
   NS.ForEachUnit(NS.UpdateBarAppearance)
 end)
 
+-- RE-PINNED by PS-AT: the width is the place spec's, measured on the bar FRAME (the extent), where
+-- it was this addon's ApplyWidth(barWidth) off the setting. The kit's frames answer GetWidth 0
+-- until armed, so each case arms the bar at the width the client would give it after SetSize.
+local function withBarWidth(bar, w, body)
+  local was = { bar.__geomW, bar.__geomH, bar.__geomLive }
+  bar:__setGeom(w, 20)
+  local ok, err = pcall(body)
+  bar.__geomW, bar.__geomH, bar.__geomLive = was[1], was[2], was[3]
+  if not ok then error(err) end
+end
+
 test("an unlocked handle is exactly as wide as its bar", function()
   -- Unmirrored for the case, so the width read is the focus bar's own and not the player's.
   local c = NS.db.profile.units.focus
@@ -161,7 +276,9 @@ test("an unlocked handle is exactly as wide as its bar", function()
   c.barWidth, c.mirror = 240, false
   local widths
   withLocked(false, function()
-    widths = record(NS.bars.focus.handle, "SetWidth", function() NS.UpdateBarAppearance("focus") end)
+    withBarWidth(NS.bars.focus, 240, function()
+      widths = record(NS.bars.focus.handle, "SetWidth", function() NS.UpdateBarAppearance("focus") end)
+    end)
   end)
   c.barWidth, c.mirror = saved, savedMirror
   NS.UpdateBarAppearance("focus")
@@ -175,7 +292,9 @@ test("a handle over a narrow bar takes its own natural width instead", function(
   c.barWidth = 10
   local widths
   withLocked(false, function()
-    widths = record(NS.bars.player.handle, "SetWidth", function() NS.UpdateBarAppearance("player") end)
+    withBarWidth(NS.bars.player, 10, function()
+      widths = record(NS.bars.player.handle, "SetWidth", function() NS.UpdateBarAppearance("player") end)
+    end)
   end)
   c.barWidth = saved
   NS.UpdateBarAppearance("player")

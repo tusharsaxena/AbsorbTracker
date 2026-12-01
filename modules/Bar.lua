@@ -40,8 +40,9 @@ local function savePosition(bar)
     else
         NS.Units.SetPosition(bar.unit, { point = point, relPoint = relPoint, x = x, y = y })
     end
-    -- A drop is a move, which fires no script: the sim strip decides its side again (AD-88-AT).
-    NS.PlaceSimStrip(bar)
+    -- A drop is a move, which fires no script, and with no place.onDrop the library does not
+    -- re-place after a drop either: the handle and its sim strip decide their side again (PS-AT).
+    NS.PlaceBarHandle(bar)
     -- The Appearance page's Position sliders read this position (ATF-03): an open page follows.
     if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
 end
@@ -68,10 +69,15 @@ end
 --- stack and look alike, so the strip is what tells the user which one they are about to drag,
 --- and it gives them a grab point that is not the bar's own fill.
 ---
---- EVERYTHING ABOUT WHAT IT SAYS AND WHERE IT SITS IS OURS; the chrome, the label layout, the drag
---- scripts, the tooltips' drawing and the width arithmetic are the widget's. Anchored here, once:
---- BOTTOM to the bar's TOP at the widget's own published gap. Born hidden with no width;
---- NS.UpdateBarAppearance (modules/Display.lua) sizes it and shows it while the bars are unlocked.
+--- WHAT IT SAYS IS OURS; the chrome, the label layout, the drag scripts, the tooltips' drawing, the
+--- width arithmetic AND THE PLACEMENT are the widget's. The place spec (PS-AT, LibKa0s#120,
+--- WidgetsDragHandle minor 18) hands it `place = { extent = bar }`: centered on the bar's top edge at
+--- the widget's own gap, as wide as the bar (or its own natural width over a narrower one), and
+--- flipped under the bar, with its docked sim strip, while the stack would leave the top of the
+--- screen. No `grow` (a bar does not grow, so the side is the top), and no `onDrop` or `snap`:
+--- savePosition, below, stays the one save. The library places it on its show and hide and on the
+--- bar's size change; every move the host makes calls NS.PlaceBarHandle. Born hidden;
+--- NS.UpdateBarAppearance (modules/Display.lua) shows it while the bars are unlocked.
 ---
 --- A BUILD WITHOUT THE WIDGET DRAWS NO STRIP, and that is the documented degradation rather than
 --- an oversight (LibKa0s Widgets docs, "Degraded"): a hand-built fallback here would be the second
@@ -180,10 +186,9 @@ local function buildHandle(bar, unit, globalName)
         -- The move affordance must stay visible when the bar is faded to 0% (Bar opacity times
         -- Master alpha): an invisible strip that still takes the click is anti-pattern #101.
         ignoreParentAlpha = true,
+        -- The placement and the width (PS-AT): the library's, measured on the bar itself.
+        place = { extent = bar },
     })
-    if handle then
-        handle:SetPoint("BOTTOM", bar, "TOP", 0, Widgets.DRAG_HANDLE.GAP)
-    end
     return handle
 end
 
@@ -193,15 +198,16 @@ end
 --
 -- Each bar is a HUD display the player positions on its own, so each carries its own cyan strip
 -- while `/at sim` paints its made-up shield (WowAddonStandards preview-mode, *Where the strip sits*:
--- on a HUD display's top edge, outside it). LibKa0s-Widgets-1.0's TestStrip with `dock = "hud"`
--- (Widgets minor 27) places it, never this file: on the bar's top edge spanning its width, stacked
--- beyond the drag handle while an unlocked bar shows one (`clear`), and flipped under the bar while
--- the top would leave the screen. The library turns its mouse off and lifts it into the bar's chrome
--- band (bar level + 5), so it never takes a click and never covers the handle, which stays.
+-- on a HUD display's edge, outside it). LibKa0s-Widgets-1.0's TestStrip docked `dock = "anchor"` on
+-- the bar's drag handle (Widgets minor 31, PS-AT, LibKa0s#120) places it, never this file: stacked
+-- beyond the handle on the handle's side, as wide as the handle, in the handle's slot while a locked
+-- bar hides it, and flipped under the bar WITH the handle while the stack would leave the top of the
+-- screen. The library lifts it into the bar's chrome band (bar level + 5); while the handle shows it
+-- takes the mouse, and its right-click is the handle's (this bar's settings, onSettings above).
 --
 -- The host's whole share: build it hidden here, show and hide it with the session (NS.ShowSimStrips,
--- from modules/Sim.lua's prepare and stop) and call strip:Place() after it moves a bar
--- (NS.PlaceSimStrip), because a move fires no script. The step panel stays on screen as well. This
+-- from modules/Sim.lua's prepare and stop) and place the handle again after it moves a bar
+-- (NS.PlaceBarHandle), because a move fires no script. The step panel stays on screen as well. This
 -- addon has no test mode (the unlocked view is its preview), so there is no amber strip; the bars
 -- carry no header, so there is no mode word to drop. Nil on a build without the Widgets major.
 local function buildSimStrip(bar)
@@ -211,9 +217,8 @@ local function buildSimStrip(bar)
         icon   = NS.Icon and NS.Icon("info") or nil,
         kind   = "sim",
         owner  = addonName,
-        dock   = "hud",
-        target = bar,
-        clear  = bar.handle,
+        dock   = "anchor",
+        handle = bar.handle,
     })
 end
 
@@ -225,16 +230,22 @@ function NS.ShowSimStrips(on)
         local strip = bar and bar.simStrip
         if strip then
             strip:SetShown(on == true)
-            if on then strip:Place() end
+            -- Through the handle, which fits its width too: a locked bar's handle may never have
+            -- been fitted, and the strip takes the handle's width.
+            if on then NS.PlaceBarHandle(bar) end
         end
     end
 end
 
---- After the host moves `bar`: place its strip again while it shows (a hidden one places itself on
---- its next show).
-function NS.PlaceSimStrip(bar)
-    local strip = bar and bar.simStrip
-    if strip and strip:IsShown() and strip.Place then strip:Place() end
+--- After the host moves `bar` (a drop, a restored position, an appearance pass): place its drag
+--- handle and docked sim strip again, while either shows (a hidden handle places itself on its next
+--- show, and a hidden strip on its own). Without `place.onDrop` the library re-places only on the
+--- handle's show and hide and the bar's size change, and a move fires no script (PS-AT).
+function NS.PlaceBarHandle(bar)
+    local handle = bar and bar.handle
+    if not (handle and handle.Place) then return end
+    local strip = bar.simStrip
+    if handle:IsShown() or (strip and strip:IsShown()) then handle:Place() end
 end
 
 --- A frame level read as a plain number. The bars are our own plain frames and a real client
