@@ -1,0 +1,1 @@
+RV124-AT review: PASS. libs/LibKa0s + tests/_kit byte-identical to v1.124.0 archive (only declared-icon prune + 362 undeclared voice-pack files absent); provenance v1.124.0, icons line intact; test_toc_paths declared; blockers minimal (run.lua + 5 IconChooser parity ignores); eol i/lf w/crlf; luacheck 0/0 in 92 files; tests 1143/0/1 skip (1144) retail and forever.
