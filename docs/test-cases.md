@@ -452,7 +452,7 @@ Total.
 - every handle hands its placement to the widget's place spec, measured on its bar (PS-AT)
 - the handle sits centered on its bar's top edge, the widget's gap clear
 - a bar at the screen's top takes its handle under it, flipped
-- the default stack keeps every unflipped handle clear of the bar above it
+- the default stack keeps every unflipped handle and its shown sim strip clear of the bar above
 - unlocking shows every bar's handle; locking hides it
 - an unlocked handle is exactly as wide as its bar
 - a handle over a narrow bar takes its own natural width instead

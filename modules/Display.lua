@@ -29,6 +29,14 @@ local STACK_GAP = 8
 local DRAG = NS.Widgets.DRAG_HANDLE
 local HANDLE_ROOM = DRAG.HEIGHT + DRAG.GAP
 
+-- The room the cyan sim strip takes beyond the handle (modules/Bar.lua buildSimStrip, docked
+-- `dock = "anchor"`): the library stacks it one GAP past the handle and lifts it into the bar's
+-- chrome band, where it takes the mouse while the handle shows. Unlocked during `/at sim`, a stack
+-- that kept only HANDLE_ROOM left the player bar's strip over the target bar's bottom 12 px, taking
+-- its drags and its right-click (the PS-AT review). TEST_STRIP.HEIGHT is the library's published
+-- figure; the stub publishes it as 0 with HEIGHT and GAP, so a build with no widget keeps no room.
+local SIM_STRIP_ROOM = NS.Widgets.TEST_STRIP.HEIGHT + DRAG.GAP
+
 --- The value text's face, size, flags and shadow, through the library's one call (S.HudFont, Skin
 --- doc): a 12.0.7 client draws only a font object's shadow, so it gives the string one of its own.
 --- The stored row and its companion go in as they are; the library applies S.HudShadow's answers.
@@ -155,15 +163,16 @@ function NS.ForEachUnit(fn)
 end
 
 --- Where a bar sits before the user has ever dragged it. Player is dead center; target and focus
---- stack upward from it, one player-bar-height plus the drag handle's room plus a gap apart, so a
---- newly-enabled bar lands somewhere visible and non-overlapping instead of on top of the player's
---- -- and, unlocked, clear of the strip over the bar below it.
+--- stack upward from it, one player-bar-height plus the drag handle's room plus the sim strip's
+--- room plus a gap apart, so a newly-enabled bar lands somewhere visible and non-overlapping
+--- instead of on top of the player's -- and, unlocked, clear of the strips over the bar below it,
+--- the sim strip included.
 function NS.DefaultPosition(unit)
     local index = 0
     for i, u in ipairs(NS.Units.LIST) do
         if u == unit then index = i - 1 break end
     end
-    local step = NS.Units.Get("player", "barHeight") + HANDLE_ROOM + STACK_GAP
+    local step = NS.Units.Get("player", "barHeight") + HANDLE_ROOM + SIM_STRIP_ROOM + STACK_GAP
     return "CENTER", "CENTER", 0, index * step
 end
 

@@ -985,12 +985,16 @@ test("target and focus default stacked above the player bar", function()
   local _, _, _, ty = NS.DefaultPosition("target")
   local _, _, _, fy = NS.DefaultPosition("focus")
   NS.db.profile.units.player.barHeight = savedH
-  -- 20 of bar, 20 of drag-handle room (the widget's HEIGHT 18 + GAP 2) and the 8px gap: the
-  -- player bar's strip must clear the target bar, not sit over its bottom edge.
-  local D = T.mocks.LibStub("LibKa0s-Widgets-1.0", true).DRAG_HANDLE
+  -- 20 of bar, 20 of drag-handle room (the widget's HEIGHT 18 + GAP 2), 20 of sim-strip room (the
+  -- TestStrip's HEIGHT 18 + GAP 2, docked beyond the handle) and the 8px gap: the player bar's
+  -- strips must clear the target bar, not sit over its bottom edge. RE-PINNED by the PS-AT review
+  -- (48/96 kept no room for the docked sim strip, which then took the target bar's clicks).
+  local W = T.mocks.LibStub("LibKa0s-Widgets-1.0", true)
+  local D = W.DRAG_HANDLE
   assertEqual(D.HEIGHT + D.GAP, 20, "the widget's published strip room this case was written against")
-  assertEqual(ty, 48, "one bar height + the handle's room + an 8px gap")
-  assertEqual(fy, 96, "two of each")
+  assertEqual(W.TEST_STRIP.HEIGHT + D.GAP, 20, "the sim strip's published room this case was written against")
+  assertEqual(ty, 68, "one bar height + the handle's room + the sim strip's room + an 8px gap")
+  assertEqual(fy, 136, "two of each")
 end)
 
 test("ForEachUnit walks all three units in order", function()

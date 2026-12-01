@@ -221,27 +221,41 @@ test("a bar at the screen's top takes its handle under it, flipped", function()
   assertEqual(side, "BOTTOM")
 end)
 
--- The default stack (modules/Display.lua's HANDLE_ROOM) assumes the strip sits on top. On a
--- 1080-high screen the top default bar (focus) sits two steps above the center, nowhere near the
--- top, so no default bar's handle flips and the room it keeps is still the room the strip takes.
--- red under: a HANDLE_ROOM short of the strip, or a default stack high enough to flip.
-test("the default stack keeps every unflipped handle clear of the bar above it", function()
+-- The default stack (modules/Display.lua's HANDLE_ROOM and SIM_STRIP_ROOM) assumes the strips sit on
+-- top. On a 1080-high screen the top default bar (focus) sits two steps above the center, nowhere
+-- near the top, so no default bar's handle flips and the room it keeps is still the room the strips
+-- take. RE-PINNED by the PS-AT review: unlocked during `/at sim` the cyan strip docks beyond the
+-- handle and takes the mouse there (Widgets placeOneStrip), so the stack must clear the handle AND
+-- the shown sim strip, at the offset the library itself lays the strip at. A stack that kept only
+-- HANDLE_ROOM left the player bar's strip over the target bar's bottom 12 px.
+-- red under: a HANDLE_ROOM or SIM_STRIP_ROOM short of the strips, or a default stack high enough to flip.
+test("the default stack keeps every unflipped handle and its shown sim strip clear of the bar above", function()
   local h = NS.Units.Get("player", "barHeight")
-  local D = Widgets.DRAG_HANDLE
-  local prevTop
+  local SH = Widgets.TEST_STRIP.HEIGHT
+  local prevReach
   for _, unit in ipairs(NS.Units.LIST) do
+    local bar = NS.bars[unit]
     local _, _, _, y = NS.DefaultPosition(unit)
     local bottom = 540 + y - h / 2
-    local flipped
-    onScreen(NS.bars[unit], bottom + h, bottom, function()
-      NS.bars[unit].handle:Place()
-      flipped = NS.bars[unit].handle:IsFlipped()
+    local flipped, stripFlipped, got
+    local stripWas = bar.simStrip:IsShown()
+    bar.simStrip:Show()
+    local ok, err = pcall(onScreen, bar, bottom + h, bottom, function()
+      got = pointsOf(bar.simStrip, function() bar.handle:Place() end)
+      flipped, stripFlipped = bar.handle:IsFlipped(), bar.simStrip:IsFlipped()
     end)
+    bar.simStrip:SetShown(stripWas)
+    bar.handle:Place()
+    if not ok then error(err) end
     assertFalse(flipped, unit .. ": a default bar's handle stays on top")
-    if prevTop then
-      assertTrue(prevTop + D.GAP + D.HEIGHT <= bottom, unit .. ": the strip below stays clear of this bar")
+    assertFalse(stripFlipped, unit .. ": and so does its sim strip")
+    local last = got[#got]
+    assertEqual(last.p, "BOTTOM", unit .. ": the strip sits above its bar")
+    if prevReach then
+      assertTrue(prevReach <= bottom, unit .. ": the handle and sim strip below stay clear of this bar ("
+        .. prevReach .. " > " .. bottom .. ")")
     end
-    prevTop = bottom + h
+    prevReach = bottom + h + last.y + SH
   end
 end)
 

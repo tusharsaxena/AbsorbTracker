@@ -22,3 +22,18 @@ No interview and no GitHub issue in this run: the owner ruled upfront (Ka0sAddon
 ## Declined
 
 None for this addon. `plan-data/declined.tsv` carries no AbsorbTracker row, and discovery named no other candidate (02_CANDIDATES.md, *Checked, no candidate*).
+
+## Review addendum (PS-AT review, 2026-12-01)
+
+The row above, *Check the default stacking constants*, was only half right, and is kept as written. The independent
+review of PS-AT found that the check counted the handle and not the sim strip docked beyond it. Unlocked during
+`/at sim`, the anchor-docked strip sits one `GAP` past the handle and takes the mouse there (Widgets `placeOneStrip`),
+so on the old step (bar 20 + `HANDLE_ROOM` 20 + 8 = 48) the player bar's cyan strip ran from 32 to 50 px above the
+player bar's top, over the target bar's bottom 12 px, taking its drags and its right-click. *Fixed in `PS-AT: Address
+review findings`:* `modules/Display.lua` adds `SIM_STRIP_ROOM = TEST_STRIP.HEIGHT + DRAG_HANDLE.GAP` (20 px, read off
+the library's published figures, 0 through the `core/WidgetsSetup.lua` stub) to the default step, which becomes 68.
+A profile that keeps the stacked default sees Target at y 68 and Focus at y 136 (were 48 and 96); a saved position
+does not move. The case is now *the default stack keeps every unflipped handle and its shown sim strip clear of the
+bar above*, which measures the strip at the offset the library lays it at; `test_display`, `test_layoutguard` and
+`test_surface_parity` (the stub's new `TEST_STRIP` member) are re-pinned with it, and SIM-7 gains a Reset position
+clause that checks the clearance in the client.
