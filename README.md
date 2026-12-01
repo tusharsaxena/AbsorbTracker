@@ -60,8 +60,8 @@ five seconds (add a second number for anywhere from half a second to a minute).
 
 To watch a whole fight instead, type `/at sim`. A step window opens beside the bar. Pick a scenario
 (a full fight, one shield draining, or a bigger shield landing and breaking) and start it, and the
-bars play a made-up shield going up and down, each with a cyan **SIM** strip along its top edge
-(under the bar instead when it sits at the very top of the screen). Click a step to jump to it. `/at sim stop`, or Stop
+bars play a made-up shield going up and down, each with a cyan **SIM** strip just above its top edge
+(above the handle strip while the bars are unlocked, and under the bar instead when it sits at the very top of the screen). Click a step to jump to it. `/at sim stop`, or Stop
 in the window, gives the bars back to your real shields, and nothing is saved. The **Sim mode** box
 next to **Lock frame** on General → Master controls does the same thing as the command. It stays
 ticked while the step window is open or a sim is running, and unticking it stops the sim and closes

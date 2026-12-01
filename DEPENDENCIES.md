@@ -154,7 +154,7 @@ compensate.
 
 ### git — required by the test suite, not just by you
 
-Four gates read the tracked file set through `git`, and each one **fails**, rather than skips,
+Five gates read the tracked file set through `git`, and each one **fails**, rather than skips,
 when it cannot run it:
 
 ```
@@ -162,6 +162,7 @@ tests/test_lintconfig.lua       trackedLua     io.popen("git ls-files -z '*.lua'
 tests/_kit/test_eol.lua         trackedAttrs   io.popen('git ls-files -z | git check-attr text eol --stdin -z 2>/dev/null')
 tests/_kit/test_layout_cap.lua  trackedFiles   io.popen("git ls-files -z")
 tests/_kit/test_prose.lua       trackedPaths   io.popen("git ls-files -z")
+tests/_kit/toc_paths.lua        collect        io.popen("git -C '<root>' ls-files -z 2>/dev/null")
 ```
 
 So `lua tests/run.lua` is not green outside a git checkout, or on a machine without `git`.
@@ -193,8 +194,9 @@ they report a **skip carrying its reason** — deliberately, and named in the ru
 vendor-sync case, *the automated-test runner is recorded executable (100755)* (kit revision 16),
 reads this repo's own git index and needs no sibling, so it runs either way. An
 earlier copy returned early instead, which registered as PASS for a comparison that never ran.
-Where the folder *is* present, a missing tag, a missing file, an extra file or any content difference
-**fails**.
+Since kit revision 67 a sibling that is present but cannot resolve the tag the provenance line names
+skips the same way, carrying its reason. Where the tag resolves, a missing file, an extra file or any
+content difference **fails**.
 
 So this is not required to get a green suite, and it **is** required to get the answer those two
 cases exist to give. Clone it beside this repo if you are touching `libs/` or re-vendoring:

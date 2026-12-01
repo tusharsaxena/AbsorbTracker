@@ -405,12 +405,12 @@ shared-frame problem above, the addon ships its own harnesses:
 
 The instrumentation harness was the first thing to leave this addon for a shared library; it is now
 one of five. `LibKa0s` is a Ka0s-owned library, vendored into `libs/LibKa0s/` the same way Ace3 is —
-copied in, not depended on at runtime. The payload now ships **twenty-one majors**, across the files
+copied in, not depended on at runtime. The payload now ships **twenty-nine majors**, across the files
 load-ordered by `libs/LibKa0s/LibKa0s.xml`; the five that take a descriptor are carried by
-`Core.lua` (+ `CorePixel.lua`), `DebugLog.lua`, `Slash.lua`, `Options.lua` (+ nineteen attach files, `OptionsRegistry.lua`
-through `OptionsMedia.lua`) and `Perf.lua` (+ `PerfSampler.lua`, `PerfCommands.lua` and `PerfPanel.lua`); `Lifecycle.lua`
+`Core.lua` (+ `CorePixel.lua`), `DebugLog.lua`, `Slash.lua`, `Options.lua` (+ twenty-three attach files, `OptionsRegistry.lua`
+through `OptionsIconChooser.lua`) and `Perf.lua` (+ `PerfSampler.lua`, `PerfCommands.lua` and `PerfPanel.lua`); `Lifecycle.lua`
 and `Launcher.lua` take a descriptor too, and arrived after the five extractions this section is named for.
-`LibKa0s-Core-1.0` is the root; every other major declares a `NEEDS_CORE` guard and, if Core is absent or too old, `return`
+`LibKa0s-Core-1.0` is the root; every other major but `Tooltip` and `TooltipBlock` (which read Core only at call time) declares a `NEEDS_CORE` guard and, if Core is absent or too old, `return`
 before `LibStub:NewLibrary` — the major is simply never registered, which is what the addon's setup
 files detect.
 
