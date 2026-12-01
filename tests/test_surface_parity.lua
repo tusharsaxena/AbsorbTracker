@@ -136,6 +136,13 @@ test("parity: the Options stub carries every helper the degraded build can reach
     --   grep -rn Drawer core modules settings   returns nothing --
     -- and the degraded build never reaches it.
     "Drawer",
+    -- New at LibKa0s v1.123.0 (libs/LibKa0s/OptionsIconChooser.lua, minor 1; Options minor 39 attaches
+    -- it to every instance at lib:New): the icon chooser row and its shared browser lease, exempt
+    -- under the same rule. This addon has no icon setting --
+    --   grep -rn IconChooser core modules settings   returns nothing --
+    -- and the degraded build never reaches a panel to draw one in.
+    "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+    "IconChooserIsStoodDown",
     -- New at LibKa0s v1.24.0 (OptionsWidgets 13 / OptionsCompose 1), and exempt under the rule the
     -- RefreshPanel entry above states. The five COMPOSERS this addon does call are in the stub,
     -- hollow, because they must be for the page files to finish loading; these are the members it
