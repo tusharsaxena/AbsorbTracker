@@ -154,7 +154,7 @@ compensate.
 
 ### git — required by the test suite, not just by you
 
-Five gates read the tracked file set through `git`, and each one **fails**, rather than skips,
+Eight gates read the tracked file set through `git`, and each one **fails**, rather than skips,
 when it cannot run it:
 
 ```
@@ -163,6 +163,9 @@ tests/_kit/test_eol.lua         trackedAttrs   io.popen('git ls-files -z | git c
 tests/_kit/test_layout_cap.lua  trackedFiles   io.popen("git ls-files -z")
 tests/_kit/test_prose.lua       trackedPaths   io.popen("git ls-files -z")
 tests/_kit/toc_paths.lua        collect        io.popen("git -C '<root>' ls-files -z 2>/dev/null")
+tests/_kit/glyphs.lua           tracked        io.popen("git ls-files -z -- '*.lua' 2>/dev/null")
+tests/_kit/client_globals.lua   collect        io.popen("git -C '<root>' ls-files '*.lua' '*.toc' 2>/dev/null")
+tests/_kit/skin_values.lua      collect        io.popen("git -C '<root>' ls-files <patterns> 2>/dev/null")
 ```
 
 So `lua tests/run.lua` is not green outside a git checkout, or on a machine without `git`.
