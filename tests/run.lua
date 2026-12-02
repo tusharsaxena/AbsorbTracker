@@ -382,5 +382,8 @@ Kit.run{
     { name = "test_skin_values", dir = "tests/_kit/" },
     { name = "test_skin_switch", dir = "tests/_kit/" },
     { name = "test_client_globals", dir = "tests/_kit/" },
+    -- toc-file-§5 (kit revision 68): every core\, modules\ or settings\ path a root TOC comment
+    -- names resolves to a tracked file. Kit 68's inventory fails until this suite is declared.
+    { name = "test_toc_paths", dir = "tests/_kit/" },
   },
 }

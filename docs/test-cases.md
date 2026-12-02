@@ -440,7 +440,7 @@ Total.
 - target and focus default stacked above the player bar
 - ForEachUnit walks all three units in order
 
-### test_draghandle.lua (50)
+### test_draghandle.lua (54)
 
 - every bar body is registered for a left-button drag
 - dropping a bar body saves the position to that bar's own unit
@@ -449,6 +449,10 @@ Total.
 - every bar owns a drag handle: a named Button parented to the bar
 - the handle is labeled with its own unit's name
 - the handle moves its own bar, with the help icon from the Media seam
+- every handle hands its placement to the widget's place spec, measured on its bar (PS-AT)
+- the handle sits centered on its bar's top edge, the widget's gap clear
+- a bar at the screen's top takes its handle under it, flipped
+- the default stack keeps every unflipped handle and its shown sim strip clear of the bar above
 - unlocking shows every bar's handle; locking hides it
 - an unlocked handle is exactly as wide as its bar
 - a handle over a narrow bar takes its own natural width instead
@@ -892,14 +896,17 @@ Total.
 - sim box: a sim started or stopped elsewhere refreshes the open page
 - sim box: Reset all settings stops a running sim and never starts one
 
-### test_sim_strip.lua (7)
+### test_sim_strip.lua (10)
 
 - sim strip: every bar carries its own cyan strip, docked by the library, born hidden
-- sim strip: it sits on the bar's top edge, outside it, spanning its width
+- sim strip: docked on its own bar's drag handle (dock = "anchor", PS-AT)
+- sim strip: on a locked bar it takes the hidden handle's slot on the top edge
 - sim strip: while the drag handle shows, the strip stacks beyond it
-- sim strip: near the screen's top it flips under the bar
+- sim strip: it is as wide as its handle
+- sim strip: near the screen's top it flips under the bar with its handle
+- sim strip: a right-click on it opens this bar's settings while the handle shows, none locked
 - sim strip: a sim shows it on every bar and every stop hides it
-- sim strip: moving a bar places its strip again
+- sim strip: moving a bar places its handle and strip again
 - sim strip: a build with no LibKa0s draws no strip and the sim still answers
 
 ### test_sim_start_panel.lua (7)
@@ -1339,6 +1346,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -1360,7 +1372,7 @@ Total.
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
 | test_display.lua | 61 |
-| test_draghandle.lua | 50 |
+| test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
 | test_helpers.lua | 40 |
 | test_panelpages.lua | 27 |
@@ -1376,7 +1388,7 @@ Total.
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
 | test_sim.lua | 26 |
-| test_sim_strip.lua | 7 |
+| test_sim_strip.lua | 10 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 3 |
 | test_widgets.lua | 46 |
@@ -1406,5 +1418,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 18 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1141** |
+| **Total** | **1150** |

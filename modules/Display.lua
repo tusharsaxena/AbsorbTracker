@@ -23,9 +23,19 @@ local STACK_GAP = 8
 -- copied here. The default stack leaves it clear, or the player bar's strip would sit over the
 -- bottom of the target bar -- and take its drags -- on the first unlock of a fresh profile. Zero on
 -- a build with no widget: the core/WidgetsSetup.lua stub publishes HEIGHT and GAP as 0, because it
--- draws no strip and so needs no room.
+-- draws no strip and so needs no room. The place spec (PS-AT) keeps the strip on top and flips it
+-- under its bar only while the stack would leave the top of the screen; the default stack sits
+-- about the screen's center, so no default bar flips and this room is still what keeps them apart.
 local DRAG = NS.Widgets.DRAG_HANDLE
 local HANDLE_ROOM = DRAG.HEIGHT + DRAG.GAP
+
+-- The room the cyan sim strip takes beyond the handle (modules/Bar.lua buildSimStrip, docked
+-- `dock = "anchor"`): the library stacks it one GAP past the handle and lifts it into the bar's
+-- chrome band, where it takes the mouse while the handle shows. Unlocked during `/at sim`, a stack
+-- that kept only HANDLE_ROOM left the player bar's strip over the target bar's bottom 12 px, taking
+-- its drags and its right-click (the PS-AT review). TEST_STRIP.HEIGHT is the library's published
+-- figure; the stub publishes it as 0 with HEIGHT and GAP, so a build with no widget keeps no room.
+local SIM_STRIP_ROOM = NS.Widgets.TEST_STRIP.HEIGHT + DRAG.GAP
 
 --- The value text's face, size, flags and shadow, through the library's one call (S.HudFont, Skin
 --- doc): a 12.0.7 client draws only a font object's shadow, so it gives the string one of its own.
@@ -153,15 +163,16 @@ function NS.ForEachUnit(fn)
 end
 
 --- Where a bar sits before the user has ever dragged it. Player is dead center; target and focus
---- stack upward from it, one player-bar-height plus the drag handle's room plus a gap apart, so a
---- newly-enabled bar lands somewhere visible and non-overlapping instead of on top of the player's
---- -- and, unlocked, clear of the strip over the bar below it.
+--- stack upward from it, one player-bar-height plus the drag handle's room plus the sim strip's
+--- room plus a gap apart, so a newly-enabled bar lands somewhere visible and non-overlapping
+--- instead of on top of the player's -- and, unlocked, clear of the strips over the bar below it,
+--- the sim strip included.
 function NS.DefaultPosition(unit)
     local index = 0
     for i, u in ipairs(NS.Units.LIST) do
         if u == unit then index = i - 1 break end
     end
-    local step = NS.Units.Get("player", "barHeight") + HANDLE_ROOM + STACK_GAP
+    local step = NS.Units.Get("player", "barHeight") + HANDLE_ROOM + SIM_STRIP_ROOM + STACK_GAP
     return "CENTER", "CENTER", 0, index * step
 end
 
@@ -181,8 +192,9 @@ function NS.RestoreBarPosition(unit)
         local point, relPoint, x, y = NS.DefaultPosition(unit)
         bar:SetPoint(point, UIParent, relPoint, x, y)
     end
-    -- A move fires no script: the sim strip decides its side again (modules/Bar.lua, AD-88-AT).
-    NS.PlaceSimStrip(bar)
+    -- A move fires no script: the handle and its sim strip decide their side again (modules/Bar.lua,
+    -- PS-AT). A profile change and a position reset come through here (the POSITION bus).
+    NS.PlaceBarHandle(bar)
 end
 
 -- Apply appearance: size, texture, colors, border/background, font, lock, visibility.
@@ -255,9 +267,6 @@ function NS.UpdateBarAppearance(unit)
     -- Re-assert every child's level over the bar's current one: the bar is toplevel, so a click
     -- raises it and moves its level (frame-layering-§3, re-assert what moves).
     NS.ApplyBarLayers(bar)
-    -- The scale and the size move the bar's edges on screen, so the sim strip, while it shows,
-    -- decides its side again and takes the bar's new level (modules/Bar.lua, AD-88-AT).
-    NS.PlaceSimStrip(bar)
 
     -- `locked` is global: all three bars lock together.
     local locked = NS.GetSetting("locked")
@@ -268,19 +277,13 @@ function NS.UpdateBarAppearance(unit)
     -- a grab point while they can be dragged, so a locked (i.e. finished) layout shows nothing.
     -- Parented to the bar, so it is only ever on screen while the bar is. Nil on a build without
     -- LibKa0s-Widgets-1.0 (modules/Bar.lua), and then there is simply no strip.
-    --
-    -- Sized HERE, not by the widget, on every pass: the bar's width is a setting. Floored at the
-    -- bar's width, so over a bar at least as wide as its label the strip is exactly as wide as the
-    -- bar it moves; only a bar narrower than the strip's own label and help mark gets a wider one.
     local handle = bar.handle
-    if handle then
-        if locked then
-            handle:Hide()
-        else
-            handle:ApplyWidth(NS.Units.Get(unit, "barWidth"))
-            handle:Show()
-        end
-    end
+    if handle then handle:SetShown(not locked) end
+    -- Placed and sized by the widget's place spec (PS-AT, LibKa0s#120), measured on the bar: as wide
+    -- as the bar, or its own natural width over a narrower one. Placed again on every pass, after
+    -- the show or hide, because the scale and the size move the bar's edges on screen and the stack
+    -- (handle, sim strip) decides its side and takes the bar's new level again (modules/Bar.lua).
+    NS.PlaceBarHandle(bar)
 
     -- Unlocked means "being positioned", and out of combat the bar the user is trying to grab is
     -- usually empty — a transparent strip with no text. Paint the placeholder fill so there is

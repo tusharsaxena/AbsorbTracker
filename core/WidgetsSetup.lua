@@ -23,6 +23,8 @@ local _, NS = ...
 --     one in the default stack) with no nil-guard at the consumer. The live table's other members
 --     (RESERVE, HELP_HIT, CLOSE_GAP) are read only off a strip that exists, which the stub never
 --     builds, so it does not carry them.
+--   * TEST_STRIP — a table whose HEIGHT is 0, for the same reason: modules/Display.lua adds it into
+--     SIM_STRIP_ROOM (the docked sim strip's room in the default stack), so the stub keeps none.
 
 local lib = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -40,4 +42,6 @@ NS.Widgets = {
     -- it: no menu on a build with no LibKa0s.
     ContextMenu = function() return nil end,
     DRAG_HANDLE = { HEIGHT = 0, GAP = 0 },
+    -- modules/Display.lua adds HEIGHT into SIM_STRIP_ROOM: no sim strip, no room kept for one.
+    TEST_STRIP  = { HEIGHT = 0 },
 }

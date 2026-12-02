@@ -136,6 +136,13 @@ test("parity: the Options stub carries every helper the degraded build can reach
     --   grep -rn Drawer core modules settings   returns nothing --
     -- and the degraded build never reaches it.
     "Drawer",
+    -- New at LibKa0s v1.123.0 (libs/LibKa0s/OptionsIconChooser.lua, minor 1; Options minor 39 attaches
+    -- it to every instance at lib:New): the icon chooser row and its shared browser lease, exempt
+    -- under the same rule. This addon has no icon setting --
+    --   grep -rn IconChooser core modules settings   returns nothing --
+    -- and the degraded build never reaches a panel to draw one in.
+    "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+    "IconChooserIsStoodDown",
     -- New at LibKa0s v1.24.0 (OptionsWidgets 13 / OptionsCompose 1), and exempt under the rule the
     -- RefreshPanel entry above states. The five COMPOSERS this addon does call are in the stub,
     -- hollow, because they must be for the page files to finish loading; these are the members it
@@ -298,13 +305,13 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- members of it, so an ignore set covering the rest would be most of the major. core/WidgetsSetup.lua
   -- publishes the live major as NS.Widgets, or a stub carrying exactly what the host reaches:
   --   grep -rohE '\bWidgets[.:][A-Za-z_]+' core modules settings | sort -u
-  -- answers DragHandle, DRAG_HANDLE and TestStrip (modules/Bar.lua draws the strip with the first
-  -- and anchors it at DRAG_HANDLE.GAP; modules/Display.lua sizes the default stack from
-  -- DRAG_HANDLE.HEIGHT and GAP; modules/Bar.lua builds each bar's docked sim strip with TestStrip,
-  -- AD-88-AT). The derivation below re-runs that grep over the TOC's own file list with comments
+  -- answers DragHandle, DRAG_HANDLE, TEST_STRIP and TestStrip (modules/Bar.lua draws the strip with
+  -- the first and anchors it at DRAG_HANDLE.GAP; modules/Display.lua sizes the default stack from
+  -- DRAG_HANDLE.HEIGHT and GAP and TEST_STRIP.HEIGHT, the PS-AT review; modules/Bar.lua builds each
+  -- bar's docked sim strip with TestStrip, AD-88-AT). The derivation below re-runs that grep over the TOC's own file list with comments
   -- stripped, so a member the host starts reaching joins this case or turns it red.
-  -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE.
-  local reached = { "DragHandle", "DRAG_HANDLE", "TestStrip" }
+  -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE or TEST_STRIP.
+  local reached = { "DragHandle", "DRAG_HANDLE", "TEST_STRIP", "TestStrip" }
   local Loader = dofile("tests/_kit/loader.lua")
   local seen, derived = {}, {}
   for _, path in ipairs(Loader.tocFiles("AbsorbTracker.toc")) do
@@ -316,8 +323,8 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
     end
   end
   table.sort(derived)
-  assertTrue(table.concat(derived, ",") == "DRAG_HANDLE,DragHandle,TestStrip",
-    "the host reaches exactly DragHandle, DRAG_HANDLE and TestStrip of the Widgets major, derived: "
+  assertTrue(table.concat(derived, ",") == "DRAG_HANDLE,DragHandle,TEST_STRIP,TestStrip",
+    "the host reaches exactly DragHandle, DRAG_HANDLE, TEST_STRIP and TestStrip of the Widgets major, derived: "
     .. table.concat(derived, ","))
 
   local live = T.mocks.LibStub("LibKa0s-Widgets-1.0", true)
@@ -341,6 +348,12 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
       if not (W and type(W.DRAG_HANDLE) == "table" and type(W.DRAG_HANDLE[field]) == "number") then
         problems[#problems + 1] = ("DRAG_HANDLE.%s is not a number %s"):format(field, arm)
       end
+    end
+  end
+  -- TEST_STRIP.HEIGHT, on both arms: Display adds it at file load too (SIM_STRIP_ROOM).
+  for arm, W in pairs({ live = NS.Widgets, degraded = NS2.Widgets }) do
+    if not (W and type(W.TEST_STRIP) == "table" and type(W.TEST_STRIP.HEIGHT) == "number") then
+      problems[#problems + 1] = ("TEST_STRIP.HEIGHT is not a number %s"):format(arm)
     end
   end
   assertTrue(#problems == 0, "LibKa0s-Widgets-1.0: the stub diverges from what the addon reaches in "
