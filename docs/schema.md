@@ -395,6 +395,28 @@ way. The v3 lift (`NS.MigrateProfileToV3`, `core/Database.lua`) moves a pre-v3 f
 deliberately does not copy it. A drop and a reset each log one bracketed `[Set]` line
 (debug-logging-§10); the anchor's in-place set is not traced.
 
+### `db.global.skinNotice`
+
+Named non-setting state in architecture-§5's sense: a record of what the account has already been
+shown, which no control chooses and no setting row addresses. It is a number, the
+`lib.SKIN_NOTICE_VERSION` this addon last recorded for LibKa0s-Options' one-time skin notice
+(OptionsSkinPicker minor 9, SG-L3), stored account-wide so a profile switch never shows the notice
+twice. It has no default: absent until the first record. Its **one owner is `core/SkinSetup.lua`**,
+whose file-local `noticeStore` hands the library a `get` and a `set` over `db.global`. The one writer
+is `noticeStore.set`, called only from inside the library's `O.SkinNotice`, which this file reaches
+through `NS.MaybeShowSkinNotice` (itself reached from `NS.MaybeShowSkinPicker` at `OnEnable` and after
+a profile switch, copy or reset, `core/AbsorbTracker.lua`). Two acts write it:
+
+- **Live.** The first login on a raised `SKIN_NOTICE_VERSION` in which this addon is the first to ask
+  claims the notice, records the version and shows the picker; when another addon claimed it first
+  this session, this one records the version and shows nothing.
+- **Stood down.** A disabled addon (`NS.IsStoodDown`) calls `O.SkinNotice` record-only: it records the
+  version when the notice is already seen or claimed, and otherwise writes nothing and shows nothing.
+
+In combat nothing is recorded; one tracked bus target asks again on `PLAYER_REGEN_ENABLED`. No reset
+clears it: Reset All Settings is a profile reset and `db.global` is outside the profile, and nothing
+in this addon calls `db:ResetDB()`. It is not traced.
+
 ### `AbsorbTrackerPerfDB`
 
 Named non-setting state in architecture-§5's sense: recorded data written by a vendored
@@ -430,13 +452,13 @@ Defaults live in `defaults/Profile.lua`'s `NS.defaults.profile`. The six globals
 
 | Page | Tab | Rows |
 |------|-----|------|
-| General | Master controls | 7 |
-| General | Behavior | 4 (1 drawn) |
+| General | Master controls | 8 |
+| General | Behavior | 5 (2 drawn) |
 | General | Skin (group `Appearance`) | 9 (all `skipRender`: the library's tab draws them) |
-| Appearance | Bar | 18 (Size 2, Fill 6, Background 4, Border 6) |
+| Appearance | Bar | 20 (Size 2, Position 2, Fill 6, Background 4, Border 6) |
 | Appearance | Text | 9 |
 
-Appearance counts are **per unit** (the page renders one unit at a time behind the banner); General's are unfiltered, because that page renders with `ctx.unit` nil, so its Behavior count includes all three `skipRender` enable rows beside the one throttle row it draws. The Master controls tab's two **reset buttons** are not rows and are not counted — they are the tab's closing button pair. `mirror` is in neither column either: it carries `skipRender`, so `H.RenderTabbedSchema`'s `untabbedSkipRender` (OptionsTabs minor 8) keeps its all-`skipRender` Link group off the strip and the page's chrome block draws it. `tests/test_schema.lua` asserts this table.
+Appearance counts are **per unit** (the page renders one unit at a time behind the banner); General's are unfiltered, because that page renders with `ctx.unit` nil, so its Behavior count includes all three `skipRender` enable rows beside the two rows it draws, the throttle and the step delay. The Master controls tab's two **reset buttons** are not rows and are not counted — they are the tab's closing button pair. `mirror` is in neither column either: it carries `skipRender`, so `H.RenderTabbedSchema`'s `untabbedSkipRender` (OptionsTabs minor 8) keeps its all-`skipRender` Link group off the strip and the page's chrome block draws it. `tests/test_schema.lua` asserts this table.
 
 ### General page (flat globals + the per-unit enable toggles)
 
@@ -446,7 +468,7 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 | `visibility` | string | `"always"` | `always` / `inCombat` / `outOfCombat` / `never` | **New, and it replaced a boolean.** When the addon's display is shown at all. `showOnlyInCombat` could only ever answer two of the four, so the row's stored *type* changed — carried across by `core/Database.lua`'s **v5** step (`true` → `"inCombat"`, `false` → `"always"`, on every profile in the store). `onChange` publishes `NS.MSG.VISIBILITY` (and `REPAINT` when the change makes a bar visible). Label "General visibility". **Master controls** tab, order 10. |
 | `scale` | number | `1.0` | 0.5 – 2 (step 0.05) | **New.** Addon-wide scale, applied as `bar:SetScale` in `NS.UpdateBarAppearance` — in the appearance pass rather than once at `CreateBar`, because it is a setting and a restyle has to re-apply it. Label "Master scale". **Master controls** tab, order 20. |
 | `alpha` | number | `1.0` | 0 – 1 (step 0.05) | **New.** Addon-wide opacity. **Not** the per-unit `barAlpha`: this one dims all three bars, and `NS.GetBarAlpha` **multiplies** the two so all three paint sites take the product. Label "Master opacity" (compose minor 9; the stored leaf stays `alpha`). **Master controls** tab, order 30. |
-| `locked` | bool | `false` | — | **The addon's one preview switch** (options-ui-§15, which exempts an addon whose unlocked view already is its preview from a Test mode row). If true, no bar is movable, the per-bar unit labels are hidden, and the bars show live data under the ordinary `visibility` / `UnitExists` rungs. If false, every bar is movable, every enabled bar paints the placeholder fill, live repaints stand down, and **rungs 3 and 4 of `NS.ShouldShowBar` are skipped**, so a target or focus bar shows with nothing targeted and under any `visibility` — the capability the removed Test mode row used to carry. `/at lock` / `/at unlock` flip this, entering combat forces it true (`OnEnterCombat`), and unlocking is refused in combat. Governs every unit. Label "Lock frame"; tooltip the composer's `lockIsPreview` sentence plus `notes.locked` ("Unlocking is refused in combat, and entering combat locks the bars again."). **Master controls** tab, order 40. |
+| `locked` | bool | `false` | — | **The addon's one preview switch** (options-ui-§15, which exempts an addon whose unlocked view already is its preview from a Test mode row). If true, no bar is movable, the per-bar unit labels are hidden, and the bars show live data under the ordinary `visibility` / `UnitExists` rungs. If false, every bar is movable, every enabled bar paints the placeholder fill, live repaints stand down, and **rungs 3 and 4 of `NS.ShouldShowBar` are skipped**, so a target or focus bar shows with nothing targeted and under any `visibility` — the capability the removed Test mode row used to carry. `/at lock` / `/at unlock` flip this, entering combat forces it true (`OnEnterCombat`), and unlocking is refused in combat. Governs every unit. Label "Lock frame"; tooltip the composer's `lockIsPreview` sentence plus `notes.locked` ("Unlocking is refused in combat, and entering combat locks the bars again."). **Master controls** tab, order 40. **One write bypasses `NS.SetByPath`**: when a profile switch lands while the skin picker's preview holds the bars unlocked, `previewFor`'s `move` in `core/SkinSetup.lua` puts back the lock of the profile the picker opened on by writing `db.sv.profiles[<home>].locked` raw, because the seam addresses only the active profile; ratified as the `architecture-§5` row in [ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations). |
 | `state.debugConsole` | bool | *(none)* | — | **New as a row**, and `sessionOnly` — the value is the console *window's* visibility, answered by `NS.DebugLog:ConsoleCheckbox()` as the row's own `get` / `set` (stamped by `settings/General.lua`), never by `db.profile`. It was a bespoke `SessionCheckbox` injected via `pairWith`; being a row is what lets `/at get state.debugConsole` and `/at set state.debugConsole true` reach it. Carries no `default`: there is nothing for a reset to restore a window's visibility *to*. Label "Debug console". **Master controls** tab, order 50. |
 | `state.sim` | bool | `false` | — | **New (R6-SIM, `OptionsCompose` minor 19)**, and `sessionOnly`: the Sim mode box, whether the step window is shown or the simulation runs (R7-SIM). The composer's row, fed `isSimMode = NS.IsSimMode` / `toggleSim = NS.ToggleSimMode`, the launcher descriptor's own pair; its `get` is `NS.IsSimMode()`, and its `set(v)` calls `NS.ToggleSimMode()` only when `v` differs: from off the bare `/at sim` (the window opens idle, so the box stays ticked), from on a stop of a running sim and the window closed. Nothing is stored. Its `default` is false, so Reset all settings stops a running sim and never starts one. `onChange` a declared no-op. Label "Sim mode", beside Lock frame (no Test mode row). **Master controls** tab. |
 | `units.<unit>.enabled` | bool | `true` (player) / `false` (target, focus) | — | Track and display absorbs for that unit — *which bars exist*, as distinct from the addon-wide `enabled` above it. One row per `NS.Units.LIST` entry, labeled "Enable this unit" (options-ui-§21), with a tooltip written per unit (the player's says "yourself"; target and focus add that the unit must exist), orders 10 / 20 / 30, in the **Behavior** group with `skipRender` and no `subgroup`: `settings/UnitPanel.lua` draws the picked unit's in the Appearance band, writing through `NS.SetByPath`. The **only** unit-scoped rows on this page: `alwaysPerUnit = true`, so they stay honored — and free of the `/at get` "(mirrored)" note — even while that unit mirrors the player. Target and focus additionally need `UnitExists` before the bar appears. |
@@ -459,7 +481,7 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 | `skin.outline` | string | `"hud"` | `all` / `hud` / `off` (`NS.SKIN_OUTLINE_OPTIONS`, the library's `OUTLINE_MODES` order) | The Font outline (LibKa0s v1.82.0, Skin minor 9, ruling D-06): the skin outlines all of this addon's text, its HUD text only, or none; every Font flags row left on **From skin** resolves through it, and Ignore fonts wins. The default moved from `"all"` with LibKa0s v1.83.0 (the library's `OUTLINE_DEFAULT`, ruling D-10), with no migration: a stored choice stays. The Skin tab calls `Skin:SetOutline` first and hands the mode to `NS.WriteSkinChoice` as `media.outline`; `onChange` `NS.ApplySkinOutline(v)`, so `/at set skin.outline off` applies live. Applied at load and on every profile event with the pair, the Scope and the overrides. **Skin** tab, `skipRender`, order 65. |
 | `skin.fullSkinReset` | bool | `false` | — | This profile has been through the v8 step onto the skin (`NS.ResetProfileToSkin`). Set by the step; drawn by nothing, left out of a reset's row count, and `resetExempt`, so a General Defaults press cannot run the step again over companions the player turned off. |
 | `skin.pickerSeen` | bool | `false` | — | The first-run skin picker was closed on this profile. Set once by the picker's `onClose`, through `NS.SetByPath`; drawn by nothing; a reset puts it back to false, so a new or reset profile sees the picker again (the owner's O3). Its `onChange` is a declared no-op. **Skin** tab, `skipRender`, order 70. |
-| `throttleWindow` | number | `0.1` | 0.05 – 1 s (step 0.05) | Fastest any bar repaints during a burst of changes, via `NS.RequestRepaint`'s trailing-edge one-shot AceTimer. Label "Update throttle (seconds)". Display hint `"%.2f sec"`. **Behavior** tab, no subgroup, order 40 — the one row that tab draws: XC-23 sends an addon-wide performance knob to a General tab named Behavior, and the one-line tab is the owner's accepted call (item 020, ABS-L-new1; see [ARCHITECTURE.md](./ARCHITECTURE.md) → Documented deviations). |
+| `throttleWindow` | number | `0.1` | 0.05 – 1 s (step 0.05) | Fastest any bar repaints during a burst of changes, via `NS.RequestRepaint`'s trailing-edge one-shot AceTimer. Label "Update throttle (seconds)". Display hint `"%.2f sec"`. **Behavior** tab, no subgroup, order 40 — the first of the two rows that tab draws (the second is `sim.stepDelay`, under its Simulator heading): XC-23 sends an addon-wide performance knob to a General tab named Behavior (item 020, ABS-L-new1). |
 | `sim.stepDelay` | number | `1` | 0.5 - 10 s (step 0.5) | The seconds `/at sim` waits between two steps while the stepper plays; read at each step (`SimHost.DelayAfter`), so a change lands on the next, and the scripted wait of a step is only the fallback. Label "Simulation step delay (seconds)". **Behavior** tab, *Simulator* subgroup, order 50 (SG-AT-1). |
 
 ### Appearance page (per-unit, path = `units.<unit>.<key>`)

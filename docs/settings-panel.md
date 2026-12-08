@@ -69,7 +69,7 @@ At page granularity, before the detail below:
 
 | Page | Tabs | Covers |
 |------|------|--------|
-| General | **Master controls**, **Behavior**, **Skin** | *Master controls*: turn the whole addon off, choose when it shows at all (always / only in combat / only out of combat / never), scale and fade every bar together, lock them (the lock is also the preview switch — unlocked shows placeholders on every enabled bar), show the debug console, show or hide the minimap button, and the two reset buttons. *Behavior*: the repaint throttle — how fast the bars may redraw during a burst of changes. *Skin*: the skin this addon wears (a Ka0s skin or EllesmereUI's), its font and texture overrides, the Scope (keep the settings pages and the fonts as they are) and the copy to every Ka0s addon. The page's **Defaults** also resets which bars are shown (the per-unit enables, drawn on Appearance but stamped here). |
+| General | **Master controls**, **Behavior**, **Skin** | *Master controls*: turn the whole addon off, choose when it shows at all (always / only in combat / only out of combat / never), scale and fade every bar together, lock them (the lock is also the preview switch — unlocked shows placeholders on every enabled bar), start the made-up absorb fight from the **Sim mode** box beside the lock (the same act as `/at sim`), show the debug console, show or hide the minimap button, and the two reset buttons. *Behavior*: the repaint throttle — how fast the bars may redraw during a burst of changes — and, under a **Simulator** heading, the simulation step delay, how long `/at sim` waits between steps. *Skin*: the skin this addon wears (a Ka0s skin or EllesmereUI's), its font and texture overrides, the Scope (keep the settings pages and the fonts as they are) and the copy to every Ka0s addon. The page's **Defaults** also resets which bars are shown (the per-unit enables, drawn on Appearance but stamped here). |
 | Appearance | **Bar**, **Text** | A **Unit** picker at the top of the page chooses which bar you are styling — Player, Target or Focus — with that bar's **Enable this unit** box beside it, and every tab below applies to that one. *Bar*: five subsections — *Size* (width and height), *Position* (X and Y offset from the bar's anchor and **Reset position**, ATF-03; a drag moves the sliders and a slider moves the bar), *Fill* (texture, opacity, color, *Use the skin's texture*), *Background* (texture and color behind the fill), *Border* (style, thickness, color, *Use the skin's border*). *Text*: font, size, color, flags and shadow for the absorb amount, and *Use the skin's font*. Each *Use the skin's ...* box is on by default and grays the pickers it governs, which then show the skin's choice. |
 | Profiles | — | Save different setups and switch between them. |
 
@@ -217,7 +217,9 @@ Master controls  [Enable Absorb Tracker]  [General visibility]
                  [Lock frame]             [Sim mode]            <- no Test mode: Sim pairs with the lock
                  [Debug console]          [Minimap button]
                  [Reset position]         [Reset all settings]  <- afterGroup, the composer's tail
-Behavior         [Update throttle (seconds)]
+Behavior         [Update throttle (seconds)]                   <- no heading over it
+                 Simulator
+                 [Simulation step delay (seconds)]
                  (+ the three per-unit enables, skipRender: drawn in the Appearance band)
 Skin             the library's tab (O.AppearanceTab), drawing the nine skin.* rows itself
 ```
@@ -259,7 +261,8 @@ nothing plays until a scenario is started there, and the box reads ticked while 
 or a sim runs (`NS.IsSimOn`, R7-SIM). Unticking it is `/at sim stop` and also closes the window. A start the library refuses (in
 combat) leaves it unticked. Reset all settings writes its default, false, so it stops a running sim
 and never starts one. `modules/Sim.lua` calls `NS.Helpers.RefreshScalars()` from the session's
-listener and from the step window's `OnShow` / `OnHide` hooks, so a sim started or stopped by any
+listener and from the descriptor's `panel.onShown`, which the library calls on every change of the
+step window's shown flag (Sim minor 7, ABT-13), so a sim started or stopped by any
 route (the verb, the launcher, the step window, or one that ends itself) and the window closed by its
 close button or Escape show on an open page at once. The row's `onChange` is a declared no-op: the
 session paints the bars itself, and the schema's `announce` would otherwise restyle all three.
@@ -334,15 +337,16 @@ conflating an addon-wide row with a per-instance one. `NS.GetBarAlpha` multiplie
 any of them knowing there are two numbers. The three per-unit `enabled` toggles are the same shape of
 distinction against the addon-wide `Enable` row: those are *which bars exist*.
 
-**Behavior holds one slider, by the owner's ruling** (item 020, ABS-L-new1, XC-22/XC-23). The tab
-was *Bars*: the three enables under *Tracked units* and the throttle under *Updates*. With the
-enables drawn in the Appearance band, the throttle is left, and XC-23 sends an addon-wide performance
-knob to a General tab named **Behavior** — the name MultiMeters and QuickComms ship — rather than into
-Master controls' `extra` slot. options-ui-§13's two-line rule is a SHOULD and the one-line tab is
-accepted for that parity; [ARCHITECTURE.md](./ARCHITECTURE.md) → *Documented deviations* carries the
-row. With one drawn row there is no kind to separate, so there is no subsection heading, and the
-skipRender enables carry no `subgroup` either, because the flow engine opens a heading for a
-skipRender row's subgroup and would draw an empty one.
+**Behavior draws two sliders** (item 020, ABS-L-new1, XC-22/XC-23; SG-AT-1). The tab was *Bars*:
+the three enables under *Tracked units* and the throttle under *Updates*. With the enables drawn in
+the Appearance band, the throttle is left, and XC-23 sends an addon-wide performance knob to a
+General tab named **Behavior** — the name MultiMeters and QuickComms ship — rather than into Master
+controls' `extra` slot. The simulator's **Simulation step delay (seconds)** (`sim.stepDelay`) is the
+tab's second drawn row, under its own **Simulator** heading; the throttle above it carries no
+heading (XC-22), and the skipRender enables carry no `subgroup` either, because the flow engine
+opens a heading for a skipRender row's subgroup and would draw an empty one. The one-line tab was a
+ratified options-ui-§13 deviation until the second row arrived; the row is retired in
+[recorded-decisions.md](./recorded-decisions.md).
 
 **The pairing is a pure product of row order**, since `RenderRows` fills left-then-right in the order `SchemaForPage` returns. Re-numbering any one `order` re-columns the whole tab; `tests/test_widgets.lua` asserts the pairs by label, `tests/test_schema.lua` asserts each tab's full path sequence, and its page → tab → row-count partition case asserts the counts, so a stray renumber or a row drifting into the wrong tab fails the suite rather than the eye.
 

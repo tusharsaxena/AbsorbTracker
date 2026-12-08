@@ -341,7 +341,7 @@ end
 -- on whatever was already visible, which left the player unable to place a target bar with no
 -- target — the gap test mode existed to fill. One switch now does both halves.
 --
--- STEP 0 IS WHAT `Perf.suspended` AND THE ADDON-WIDE `enabled` RUNG USED TO BE, and asking the
+-- STEP 0 IS WHAT THE OLD PERF SUSPENDED FLAG AND THE ADDON-WIDE `enabled` RUNG USED TO BE, and asking the
 -- latch rather than the setting is what keeps this from being a draw gate. Reading the stored
 -- `enabled` here was the shape slash-commands-§7 is named for: a boolean one rung of a show ladder
 -- consults, with every registration still live behind it. Both reasons are now holds on ONE latch
@@ -475,8 +475,12 @@ function NS.UpdateAbsorbBar(unit, parentBucket)
 
     local t0 = Perf.on and debugprofilestop()
 
-    local totalAbsorb = UnitGetTotalAbsorbs(unit) or 0
-    local maxHealth = UnitHealthMax(unit) or 1
+    -- Both reads are secret in combat, and a truth test on one (`x or 0`) is contested
+    -- (client-quirks-§2, §6): compare with nil until it is probed.
+    local totalAbsorb = UnitGetTotalAbsorbs(unit)
+    if totalAbsorb == nil then totalAbsorb = 0 end
+    local maxHealth = UnitHealthMax(unit)
+    if maxHealth == nil then maxHealth = 1 end
 
     bar:SetAlpha(NS.GetBarAlpha(unit))
     bar.statusBar:SetMinMaxValues(0, maxHealth)

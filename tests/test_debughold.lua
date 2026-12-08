@@ -254,8 +254,10 @@ end)
 -- hold on the stand-down latch and leaves the stored `enabled` alone, so the disabled gate above
 -- never sees it. The hold has to ask the latch too, or it paints a bar the capture has hidden and
 -- arms an expiry that republishes REPAINT onto a stood-down bus.
--- red under: runHold gating on `NS.GetSetting("enabled") == false` alone, with no NS.IsStoodDown()
--- rung -- it prints "Holding 50K on the bars for 5 s" and NS.HoldPreview arms its one-shot.
+-- red under: runHold gating on `NS.GetSetting("enabled") == false` alone, with no perf-hold rung
+-- -- it prints "Holding 50K on the bars for 5 s" and NS.HoldPreview arms its one-shot -- or a
+-- refusal re-spelled at the call site instead of the collection's perf line (slash-commands-§7,
+-- "Which refusal, by hold"; ABT-5), which names no command.
 test("/at debug hold refuses while stood down for a perf capture, arms no timer", function()
   NS.db.profile.units.player.enabled = true
   local savedHold = NS.testHoldUntil
@@ -274,8 +276,8 @@ test("/at debug hold refuses while stood down for a perf capture, arms no timer"
   if not ok then error(err) end
 
   assertEqual(#out, 1, "one refusal line: " .. joined(out))
-  assertTrue(contains(out, "perf capture"), joined(out))
-  assertTrue(contains(out, "/at perf finish"), "it names the way out: " .. joined(out))
+  assertTrue(contains(out, "Not available during a performance capture."), joined(out))
+  assertFalse(contains(out, "/at "), "the perf line names no command: " .. joined(out))
   assertFalse(contains(out, "Holding"), joined(out))
   assertEqual(after, before, "no expiry timer armed onto a stood-down bus")
   assertEqual(NS.testHoldUntil, savedHold, "no hold window either")

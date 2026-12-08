@@ -6,7 +6,7 @@ row and key/value formatters, the `/at list` builder and the type-aware value pa
 the table it builds has to see every page's handlers — supplies the descriptor, owns the
 `NS.COMMANDS` table, and implements the verbs that are genuinely this addon's.
 
-This page exists because the verb set is no longer flat. Twenty-one verbs is over
+This page exists because the verb set is no longer flat. Twenty-one verbs (as of 2026-12-08) is over
 `documentation-§3`'s eight, and five of them take a sub-verb or a token: `profile` dispatches through
 a table of its own, `perf` hands its remainder to the perf library, `sim` hands its remainder to the
 sim library, `toggle` parses one word, and `debug` parses one word and, under `hold`, a value and a
@@ -50,12 +50,13 @@ is one row, wherever it reads sensibly.
 one tagged line naming `/at enable`, and nothing else. This addon takes it.
 
 **It is no longer implemented here.** `LibKa0s-Slash-1.0` grew the gate at minor 12, restored the
-v2.57.0 surface at minor 13 and answers every reserved verb exactly at minor 14 (LibKa0s v1.42.0), so `settings/Slash.lua` passes three descriptor fields and the dispatcher
+v2.57.0 surface at minor 13 and answers every reserved verb exactly at minor 14 (LibKa0s v1.42.0), and grew the perf-hold refusal at minor 24 (LibKa0s v1.129.0), so `settings/Slash.lua` passes four descriptor fields and the dispatcher
 does the rest:
 
 | Field | What it is |
 |---|---|
 | `isEnabled` | `NS.GetSetting("enabled") ~= false`, asked at **dispatch** time and never cached, so the command straight after an `/at enable` works. It reads the STORE, not the stand-down latch — a read of the perf hold would refuse a player's feature verb mid-capture over an addon they never disabled. |
+| `isPerfHeld` | `NS.lifecycle:IsHeld(NS.HOLD_PERF)`, asked per dispatch (ABT-6). While the perf hold alone is taken, a verb outside `liveVerbs` prints the library's `PERF_HELD_LINE`, `Not available during a performance capture.`, and reaches no handler; with both holds taken the disabled line wins (slash-commands-§7, *Which refusal, by hold*). This is the perf half `isEnabled` deliberately does not read. |
 | `brandName` | `NS.Constants.BRAND`, the plain-text `Ka0s Absorb Tracker`, and the **same string** the LDB object carries as `label`. |
 | `liveVerbs` | Built **from** `SlashLib.LIVE_VERBS` plus this addon's own two, rather than re-typed. |
 
@@ -99,11 +100,12 @@ hides the thing the addon exists to do, which is `§2`'s own definition of a fea
 
 One sub-verb carries a gate of its own. `debug` is live, so the library never refuses
 `/at debug hold`, but the hold paints fake values on the bars, and that is a feature. `runHold`
-checks the stored `enabled` itself and prints the same line (`Sl:DisabledLine()`) without painting.
-It then asks the stand-down latch (`NS.IsStoodDown()`), because a perf capture's suspend
-(`/at perf measure b`) stands the addon down without touching `enabled`; stood down, it prints
-`Bars are suspended for a perf capture; run /at perf finish (or /at perf measure a) first` and
-returns before parsing, painting or arming the expiry timer.
+asks `NS.RefusalLine()` (`core/Lifecycle.lua`), which picks the line by which hold is taken
+(slash-commands-§7, "Which refusal, by hold"): the same line as the gate (`Sl:DisabledLine()`) while
+the `disabled` hold is taken, and the collection's `Not available during a performance capture.`
+while only the `perf` hold is, which a perf capture's suspend (`/at perf measure b`) takes without
+touching `enabled`. Either way it returns before parsing, painting or arming the expiry timer. The
+sim's start refusal (`modules/Sim.lua`) routes a hold or a running capture through the same helper.
 `on`, `off`, `diagnostics`, `events` and a bare `/at debug` still answer with the addon off.
 
 Three inputs are worth their own sentence, because they are where minor 12 and minors 13–14 differ and
@@ -177,7 +179,7 @@ word that is not a sub-verb is not lowercased at all: the whole remainder goes t
 | `/at diagnostics`, `/at debug diagnostics` | `runDiagnostics` | The diagnostics report (debug-logging-§14): `NS.DebugLog:RunDiagnostics()` turns session logging on first when it is off (`NS.DebugLog:SetEnabled(true)`, as `/at debug on` would; a `/reload` turns it off again), appends the report to the console after whatever trace is there, and shows the console. The console's orange **Diagnostics** title-bar link is a third way to run the same call. The sections are `modules/Diagnostics.lua`'s; the markers, header, cap and chat line are the library's. The only two slash forms: `/at debug diag`, `/at diag` and any other short name are not aliases (`debug diag` toggles the window like any unknown word; `diag` is an unknown command). |
 | `/at debug events` | `runDebug` → `printRejectedEvents` | Every event name the client refused this session (`NS.State.rejectedEvents`, events-frames-taint-§1), comma-joined, or `Rejected events: none`. |
 | `/at debug hold <value> [secs]` | `runDebug` → `runHold` | The one-shot value hold: `<value>` painted on every visible bar and held by `NS.HoldPreview` for the seconds given, 0.5 to 60 with a default of 5. It announces `Holding <value> on the bars for <secs> s`, with the seconds as typed (`2.5`, not `2`). A missing or non-numeric value, or seconds outside the range, prints `Usage: /at debug hold <value> [secs] — secs from 0.5 to 60, default 5` and holds nothing. It refuses while every bar is disabled, and while the addon is disabled (the gate note above). It used to be the top-level `test` verb. This addon's unlocked view is its preview, and options-ui-§15 and preview-mode say an addon in that shape ships no `test` verb, so `/at unlock` and `/at lock` are the switch and the hold moved under `debug`. |
-| `/at sim [sub]` | `runSim` → `NS.Sim:RunVerb` (library) | The made-up absorb fight (SG-AT-1), hosted by `modules/Sim.lua` on `LibKa0s-Sim-1.0`. The grammar is the library's: bare prints the status and usage and opens the *Absorb Tracker - Simulation* step window, `start [fight\|drain\|refresh]` starts a scenario, `run` / `step` / `pause` / `resume` / `restart` / `stop` drive a running one, and `status` and `panel` answer while idle. Each step paints its shield through `NS.PaintHold` under a session-long `NS.HoldPreview`, and nothing is stored. Not a live verb, so it is refused while the addon is disabled; the library refuses a start in combat, and `modules/Sim.lua`'s refusal adds a running perf capture and every bar being off. The Master controls **Sim mode** box and the launcher's **Sim mode** entry run the same act (`NS.ToggleSimMode`, `core/LauncherSetup.lua`). |
+| `/at sim [sub]` | `runSim` → `NS.Sim:RunVerb` (library) | The made-up absorb fight (SG-AT-1), hosted by `modules/Sim.lua` on `LibKa0s-Sim-1.0`. The grammar is the library's: bare prints the status and usage and opens the *Absorb Tracker - Simulation* step window, `start [fight\|drain\|refresh]` starts a scenario, `run` / `step` / `pause` / `resume` / `restart` / `stop` drive a running one, and `status` and `panel` answer while idle. Each step paints its shield through `NS.PaintHold` under a session-long `NS.HoldPreview`, and nothing is stored. Not a live verb, so it is refused while the addon is disabled; `modules/Sim.lua`'s refusal carries every start rule, since the library adds no world rule: a hold or a running perf capture (through `NS.RefusalLine`), then combat, an instance and a group (preview-mode, ABT-2), then every bar being off. The Master controls **Sim mode** box and the launcher's **Sim mode** entry run the same act (`NS.ToggleSimMode`, `core/LauncherSetup.lua`). |
 | `/at perf [sub]` | `runPerf` → `NS.Perf.OnCommand` | The guided perf run. Sub-verbs are the library's; see [performance.md](./performance.md). |
 | `/at update` | `runUpdate` | Publish `MSG.REPAINT`. |
 | `/at version` | inline | `v<version>` from `NS.Version()`. |

@@ -41,7 +41,11 @@ carry testing-§12's falsification comment naming the mutation that reddens each
 mutations have been run: dropping `StandDown`'s unregister loop reddens 3, 4, 6 and 10; removing the
 launcher's disabled gate reddens 8; restoring the old draw-gate `enabled` onChange reddens 3, 4, 6
 and 10. Step 5 stays green under all of them, which is precisely why step 5 alone is not a
-conformance test.
+conformance test. Step 6 also reaches every baseline event's handler unconditionally (a 0 would make
+the silence the harness's) and fires the one-way listeners while down: an OnLooksChanged listener
+that painted the bars directly reddens it. Step 7 takes the perf hold alone and pins the collection's
+`Not available during a performance capture.`; step 8 asserts the menu grays Sim mode as well as
+Locked (ABT-5, ABT-7).
 
 ### What the lint gate is a statement about (lint)
 

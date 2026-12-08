@@ -542,11 +542,11 @@ test("perf: the schema with LibKa0s absent is the full one minus the composed ro
 end)
 
 -- The show ladder asks the stand-down latch (NS.IsStoodDown, modules/Display.lua rung 0), not the
--- Perf stub's `suspended` field, so the assertion reads the latch. The stub keeps `suspended = false`
--- for the LibKa0s Perf host contract (tests/test_surface_parity.lua), but reading that literal back
--- could never fail for a ladder reason.
+-- Perf stub, so the assertion reads the latch. The stub carries no `suspended` field (ABT-18: no
+-- host code reads it, tests/test_surface_parity.lua), and reading a literal back could never fail
+-- for a ladder reason.
 -- red under: a degraded NS.IsStoodDown that answers true (a latch stub left holding), which hides
--- every bar while the old read of the stub's `suspended` literal stayed green.
+-- every bar while a read of a stub literal would have stayed green.
 test("perf: the addon loads with LibKa0s absent", function()
   local NS2 = loadDegraded()
   assertEqual(NS2.Perf.on, false, "the bracket gate is off and stays off")

@@ -80,11 +80,16 @@ function Host.DelayAfter(step)
     return step and step.wait or Host.DEFAULT_WAIT
 end
 
---- Why a simulation may not start now, or nil. Runs inside the seam's Live.
+--- Why a simulation may not start now, or nil. Runs inside the seam's Live. A hold or a running
+--- perf capture answers the collection's line for it, through NS.RefusalLine (slash-commands-§7).
+--- Then the world rules preview-mode MUSTs and the library leaves to the host: combat, an instance,
+--- a group, each one plain line, read at call time (ABT-2).
 function Host.Refusal()
-    if NS.Perf and NS.Perf.on then
-        return "A performance capture is running: finish it first (/at perf finish)."
-    end
+    local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
+    if held then return held end
+    if UnitAffectingCombat("player") then return "A simulation cannot start in combat." end
+    if IsInInstance() then return "A simulation cannot start in an instance." end
+    if IsInGroup() then return "A simulation cannot start in a group." end
     for _, unit in ipairs(NS.Units.LIST) do
         if NS.Units.IsEnabled(unit) then return nil end
     end
@@ -137,26 +142,12 @@ function NS.ToggleSim()
     NS.Sim:HidePanel()
 end
 
--- The step window's frame, which the library names `<addon>SimPanel` and builds on its first show.
-Host.PANEL_NAME = addonName .. "SimPanel"
-
 --- Refresh an open settings page, so the Sim mode box re-reads. Looked up at call time:
 --- settings/OptionsSetup.lua publishes NS.Helpers after this file loads, and its library-less stub
 --- has no RefreshScalars.
 function Host.RefreshPage()
     local H = NS.Helpers
     if H and H.RefreshScalars then H.RefreshScalars() end
-end
-
---- Hook the step window's OnShow and OnHide once it exists (R7-SIM): its close button and Escape hide
---- the frame directly, and the session's listener does not fire for a window alone.
-function Host.HookPanel()
-    if Host.panelHooked then return end
-    local frame = _G[Host.PANEL_NAME]
-    if type(frame) ~= "table" or type(frame.HookScript) ~= "function" then return end
-    Host.panelHooked = true
-    frame:HookScript("OnShow", Host.RefreshPage)
-    frame:HookScript("OnHide", Host.RefreshPage)
 end
 
 local Lib = LibStub and LibStub("LibKa0s-Sim-1.0", true)
@@ -182,23 +173,16 @@ if Lib then
         panel = {
             title = function() return "Absorb Tracker - SIM" end,
             anchorTo = function() return Host.PanelAnchor() end,
+            -- Every change of the step window's own shown flag (R7-SIM): ShowPanel from any route,
+            -- HidePanel, and the close mark and Escape, which hide the frame directly. The session's
+            -- listener below does not fire for a window alone, so this is what re-reads the Sim
+            -- mode box (LibKa0s-Sim-1.0 minor 7, ABT-13; Sim 6 refuses the field at New).
+            onShown = function() Host.RefreshPage() end,
         },
     })
     -- The Master controls Sim mode box (R6-SIM) re-reads on RefreshScalars, so every start, step and
     -- stop, from any route, refreshes an open page.
     NS.Sim:AddListener(function() Host.RefreshPage() end)
-    -- Every show of the step window (bare /at sim, /at sim panel, every start, the box, the
-    -- launcher) goes through this member, so the first one hooks the frame it builds (R7-SIM). The
-    -- frame's OnShow fired before the hook existed, so that first show refreshes the page itself.
-    local showPanel = NS.Sim.ShowPanel
-    NS.Sim.ShowPanel = function(...)
-        local shown = showPanel(...)
-        if not Host.panelHooked then
-            Host.HookPanel()
-            Host.RefreshPage()
-        end
-        return shown
-    end
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
         NS.ShowSimStrips(false)
@@ -212,7 +196,6 @@ else
     NS.Sim = {
         IsActive = function() return false end,
         Stop = function() return false end,
-        ShowPanel = function() return false end,
         HidePanel = function() end,
         IsPanelShown = function() return false end,
         RunVerb = function() NS.Print(line); return false, "absent" end,

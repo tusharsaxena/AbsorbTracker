@@ -95,3 +95,7 @@ L["Choose a skin: open the skin picker"] =
 -- The library-absent line: `%s` is the full verb, e.g. `/at list` (settings/Slash.lua's stub).
 L["%s is unavailable: the LibKa0s library did not load."] =
     "%s is unavailable: the LibKa0s library did not load."
+
+-- The collection's perf-hold refusal (slash-commands-§7, "Which refusal, by hold"), verbatim:
+-- NS.RefusalLine (core/Lifecycle.lua) prints it for `/at debug hold` and the sim's start.
+L["Not available during a performance capture."] = "Not available during a performance capture."

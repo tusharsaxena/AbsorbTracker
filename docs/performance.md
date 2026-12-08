@@ -75,6 +75,7 @@ CPU never does. Exit code is non-zero on an assertion failure.
 | `repaintPass` | What does the **shipped** coalesced pass cost — `modules/Timer.lua`'s `doRepaint`, reached through the test seam `NS.Timer.__doRepaint`? |
 | `appearancePass` | What does a full restyle cost (`SetBackdrop` ×4, the LSM fetches, and the border, overlay and drag-strip re-level per bar)? |
 | `settingsRead` | Does the `Units.Get` hot read path allocate? |
+| `bgClassSwap` | Does the class-color background allocate on a target swap? The dimmed color is memoized per class (ABT-19); held under 16 bytes per swap, and it measured 0.6 on 2026-12-08 (224.0 before the memo). |
 | `probeOverheadOff` / `On` | Is the instrumentation itself free when capture is off? Both arms run the shipped `doRepaint`, so the outer `repaintPass` bracket and every `paintBar` bracket are on the measured path. |
 
 `paintBars` and `repaintPass` both assert 12 API calls per pass (4 per bar × 3 bars). As of
@@ -86,11 +87,14 @@ test closure, not the bars. The dormant arm is held under `PROBE_OFF_BYTES_CEILI
 measurement plus 24 bytes of headroom, less than the 64 bytes one empty table costs).
 `tests/perf.lua` records how that ceiling was derived.
 
-`appearancePass` asserts 81 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (442: the
-418.0 measurement plus 24). It read 2552.1 bytes from `59147e7` until 2026-10-31, and that was the
+`appearancePass` asserts 87 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (442: the
+418.0 measurement it was derived from, plus 24). The count was 81 until its 2026-11-01 re-derivation
+(FS-AT-FIX): `S.BarGloss` and `S.HudFont` each ask their target's `GetObjectType` first, 2 calls × 3
+bars. The byte ceiling did not move; on 2026-12-08 the pass measured 424.4 bytes on the Retail kit
+profile and 425.5 on Forever, under it on both. It read 2552.1 bytes from `59147e7` until 2026-10-31, and that was the
 runner, not the addon. The frame-layering commit added `bar.border`, `bar.overlay` and the strip's
 `ApplyLevel`, the counting layer did not wrap them, and the mock answers an undefined method with a
-fresh closure on each lookup. Now that they are wrapped, 288 of the 418 bytes are the library's
+fresh closure on each lookup. Once they were wrapped, 288 of the then 418 bytes were the library's
 `ApplyLevel`, one small table per bar on a settings path.
 
 ### Reading the output

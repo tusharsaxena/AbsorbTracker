@@ -288,6 +288,26 @@ assert_(settingsRead.bytesPerIter < 16,
   ("settingsRead allocates %.1f bytes/read; the hot read path must not allocate")
     :format(settingsRead.bytesPerIter))
 
+-- 5b. The class-color background on a target swap (ABT-19). addon:OnUnitSwap repaints the swapped
+--     bar's colors on every PLAYER_TARGET_CHANGED, and with useClassColorBg on the background asks
+--     core/Data.lua's dimmed palette for the new unit's class. That answer is a per-class constant,
+--     so a swap must not allocate a fresh color table for it. Each iteration swaps the target's
+--     class (WARRIOR / MAGE) so a per-unit memo could not pass by accident. The ceiling is the
+--     settingsRead one: a hot read must not allocate, and one {r,g,b} table costs more than 16.
+local savedBgToggle = NS.db.profile.units.target.useClassColorBg
+local savedTargetClass = mocks.__classByUnit.target
+NS.db.profile.units.target.useClassColorBg = true
+local SWAP_CLASSES = { "WARRIOR", "MAGE" }
+local bgClassSwap = measure("bgClassSwap", BURST, function(i)
+  mocks.__classByUnit.target = SWAP_CLASSES[i % 2 + 1]
+  NS.GetBgColor("target")
+end)
+NS.db.profile.units.target.useClassColorBg = savedBgToggle
+mocks.__classByUnit.target = savedTargetClass
+assert_(bgClassSwap.bytesPerIter < 16,
+  ("bgClassSwap allocates %.1f bytes/swap; the class-color background must not build a table per swap")
+    :format(bgClassSwap.bytesPerIter))
+
 -- 6. Probe overhead. The instrumentation must be free when capture is off, or the measurement tool
 --    is itself the regression. This compares the same pass with the brackets dormant vs. armed --
 --    and the pass is the SHIPPED one (NS.Timer.__doRepaint), so both the outer repaintPass bracket

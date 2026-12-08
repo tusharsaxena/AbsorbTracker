@@ -229,6 +229,86 @@ test("disabled 6: firing every baseline event writes nothing, says nothing, show
   assertEqual(#R_on, #regSet(), "and the set comes back")
 end)
 
+--- Every non-message baseline registration, as { target, event } pairs, so a stood-down case can
+--- still reach each handler after the registrations are gone.
+local function baselineHandlers()
+  local out = {}
+  for _, r in ipairs(M.__registrations()) do
+    if r.kind ~= "message" then out[#out + 1] = { target = r.target, event = r.event } end
+  end
+  table.sort(out, function(a, b) return a.event < b.event end)
+  return out
+end
+
+test("disabled 6: every baseline event's handler is still reachable, so the silence is earned", function()
+  -- The falsification half of step 6 for EVERY baseline event, not the one case above: each
+  -- handler the client can no longer reach is reached here unconditionally, at least once. A 0 would
+  -- mean the harness had nothing to fire at, which would make step 6's silence the harness's.
+  -- red under: a handler the kit cannot reach once unregistered (fireUnconditional answering 0).
+  bringUp()
+  local handlers = baselineHandlers()
+  assertTrue(#handlers >= 5, "the baseline carries the lifecycle and per-unit events")
+  disable()
+  local savedLocked = NS.GetSetting("locked")
+  local missed = {}
+  for _, h in ipairs(handlers) do
+    if M.__fireUnconditional(h.target, h.event, "player") < 1 then missed[#missed + 1] = h.event end
+  end
+  enable()
+  NS.SetByPath("locked", savedLocked)
+  NS.CancelPendingRepaint()
+  for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+  assertEqual(#missed, 0, "handlers the harness could not reach: " .. table.concat(missed, ", "))
+end)
+
+test("disabled 6: a skin switch and the sim window's OnShow while down write, say and show nothing", function()
+  -- The one-way listeners: OnLooksChanged (core/SkinSetup.lua) republishes APPEARANCE, and the sim
+  -- step window's OnShow / OnHide hooks (modules/Sim.lua) refresh an open page. While down, the bus
+  -- reaches nobody, so a skin switch runs no appearance pass; the APPEARANCE is replayed by the
+  -- stand-up instead. red under: an OnLooksChanged listener that paints the bars directly, or a
+  -- StandUp that no longer publishes APPEARANCE.
+  local Skin = M.LibStub("LibKa0s-Skin-1.0")
+  local source, skin = Skin:GetChoice("AbsorbTracker")
+  bringUp()
+  -- The step window, shown once while up so the library builds it and modules/Sim.lua hooks it,
+  -- then hidden: the mock's Show and Hide fire no scripts, so OnShow is fired by hand below.
+  NS.Sim.ShowPanel()
+  local panel
+  for _, f in ipairs(M.__shownFrames()) do
+    if f.__name == "AbsorbTrackerSimPanel" then panel = f end
+  end
+  NS.Sim.HidePanel()
+  assertTrue(panel ~= nil, "precondition: the sim step window was built")
+  disable()
+  M.__resetSvWrites()
+  M.__resetPrinted()
+  local realAppearance, passes = NS.UpdateBarAppearance, 0
+  NS.UpdateBarAppearance = function(...) passes = passes + 1; return realAppearance(...) end
+  local realRefresh, refreshed = NS.Helpers.RefreshScalars, 0
+  NS.Helpers.RefreshScalars = function(...) refreshed = refreshed + 1; return realRefresh(...) end
+  local ok, err = pcall(function()
+    Skin:SetChoice("AbsorbTracker", "ka0s", skin == "azeroth" and "ka0s" or "azeroth")
+    -- The window's own show (no ShowPanel, which refuses while down): the library's shown edge
+    -- reaches the host's onShown, which refreshes the page and nothing else.
+    panel:Show()
+    panel:__fire("OnShow")
+    assertTrue(refreshed >= 1, "the sim window's OnShow hook was reached")
+    panel:Hide()
+    panel:__fire("OnHide")
+    assertEqual(passes, 0, "a skin switch ran an appearance pass while down")
+    assertEqual(#M.__svWrites(), 0, "SavedVariables writes while down: "
+      .. (M.__svWrites()[1] and M.__svWrites()[1].path or ""))
+    assertEqual(#M.__printed(), 0, "lines printed: " .. joined(M.__printed()))
+    assertEqual(#shownBars(), 0, "a frame was shown: " .. joined(shownBars()))
+    enable()
+    assertTrue(passes >= 1, "the stand-up replays APPEARANCE")
+  end)
+  NS.UpdateBarAppearance, NS.Helpers.RefreshScalars = realAppearance, realRefresh
+  Skin:SetChoice("AbsorbTracker", source, skin)
+  enable()
+  if not ok then error(err, 0) end
+end)
+
 -- ── 7. the slash surface — UNCHANGED, and that is the ruling ───────────────────────────────────
 
 test("disabled 7: every reserved verb answers, and only a feature verb refuses", function()
@@ -327,6 +407,77 @@ test("disabled 7: `debug` stays live, and its `hold` sub-verb refuses on its own
   enable()
 end)
 
+test("disabled 7: under the perf hold alone `debug hold` answers the collection's perf line", function()
+  -- slash-commands-§7, "Which refusal, by hold": the disabled line only while the `disabled` hold is
+  -- taken; the perf hold alone answers exactly one line, this text, through the addon's printer.
+  -- red under: a perf refusal re-spelled at the call site (the old "Bars are suspended ..." line),
+  -- or the disabled line printed under the perf hold (ABT-5).
+  bringUp()
+  NS.Perf.Suspend()
+  local ok, err = pcall(function()
+    assertTrue(NS.lifecycle:IsHeld("perf"), "precondition: the perf hold is taken")
+    assertFalse(NS.lifecycle:IsHeld(NS.HOLD_DISABLED), "precondition: the disabled hold is not")
+    M.__resetPrinted()
+    NS.Slash:OnSlash("debug hold 1000")
+    local out = M.__printed()
+    assertEqual(#out, 1, "exactly one line: " .. joined(out))
+    assertTrue(out[1]:find("Not available during a performance capture.", 1, true) ~= nil, out[1])
+    assertFalse(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "not the disabled line: " .. out[1])
+    -- Both holds: the disabled line wins.
+    disable()
+    M.__resetPrinted()
+    NS.Slash:OnSlash("debug hold 1000")
+    out = M.__printed()
+    assertEqual(#out, 1, "one line under both holds: " .. joined(out))
+    assertTrue(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "the disabled line wins: " .. out[1])
+  end)
+  enable()
+  NS.Perf.Resume()
+  NS.CancelPendingRepaint()
+  for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+  if not ok then error(err, 0) end
+end)
+
+test("disabled 7: under the perf hold alone a feature verb answers the perf line and writes nothing", function()
+  -- slash-commands-§7, "Which refusal, by hold", for the dispatcher's own gate (ABT-6). The
+  -- descriptor's isPerfHeld (Slash minor 24) refuses every verb outside liveVerbs with the
+  -- library's PERF_HELD_LINE while the perf hold alone is taken; the disabled line still wins under
+  -- both holds. red under: a descriptor without isPerfHeld, where `/at lock` ran and wrote.
+  bringUp()
+  NS.SetByPath("locked", false)
+  NS.Perf.Suspend()
+  local ok, err = pcall(function()
+    assertTrue(NS.lifecycle:IsHeld("perf"), "precondition: the perf hold is taken")
+    assertFalse(NS.lifecycle:IsHeld(NS.HOLD_DISABLED), "precondition: the disabled hold is not")
+    M.__resetSvWrites()
+    M.__resetPrinted()
+    NS.Slash:OnSlash("lock")
+    local out = M.__printed()
+    assertEqual(#out, 1, "`/at lock` refuses on ONE line under the perf hold: " .. joined(out))
+    -- The addon's printer puts its [AT] tag in front; the body is the library's constant.
+    local body = out[1]:gsub("^|c%x%x%x%x%x%x%x%x%[AT%]|r ", "")
+    T.assertLibraryConstant(body, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    assertFalse(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "not the disabled line: " .. out[1])
+    local writes = M.__svWrites()
+    assertEqual(#writes, 0, "a refused verb wrote SavedVariables"
+      .. (writes[1] and (" (" .. writes[1].path .. ")") or ""))
+    assertFalse(NS.GetSetting("locked"), "and the bars are still unlocked")
+    -- Both holds: the disabled line wins.
+    disable()
+    M.__resetPrinted()
+    NS.Slash:OnSlash("lock")
+    out = M.__printed()
+    assertEqual(#out, 1, "one line under both holds: " .. joined(out))
+    assertTrue(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "the disabled line wins: " .. out[1])
+  end)
+  enable()
+  NS.Perf.Resume()
+  NS.CancelPendingRepaint()
+  for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+  NS.SetByPath("locked", true)
+  if not ok then error(err, 0) end
+end)
+
 test("disabled 7: both diagnostics forms reach RunDiagnostics, each once, with no refusal", function()
   -- debug-logging-§14 and AUD-01 step 3: the report is live while disabled in BOTH forms. The walk
   -- above sends `diagnostics` bare; `debug diagnostics` is a sub-word of a live verb, so this step
@@ -409,6 +560,10 @@ test("disabled 8: the left click opens the panel; the menu grays Locked and stil
     object.OnClick(object, "RightButton")
     local menu = assert(Menu.last, "the right click opened no menu")
     assertFalse(menu:Find("Locked").enabled, "Locked is grayed while disabled")
+    -- red under: a launcher descriptor whose Sim mode entry the library does not gate (ABT-7).
+    local sim = menu:Find("Sim mode")
+    assertTrue(sim ~= nil, "the menu carries the Sim mode entry")
+    assertFalse(sim.enabled, "Sim mode is grayed while disabled")
     menu:Click("Locked")
     assertEqual(#M.__svWrites(), 0, "a grayed Locked wrote SavedVariables")
     assertTrue(NS.GetSetting("locked"), "the lock did not move")

@@ -21,15 +21,18 @@ local H = NS.Helpers
 --                      [Debug console]          [Minimap button]          pairs with the lock
 --                      [Reset position]         [Reset all settings]   <- button pair, afterGroup
 --     Behavior         [Update throttle (seconds)]
+--                      -- Simulator --
+--                      [Simulation step delay (seconds)]
 --
--- BEHAVIOR HOLDS ONE SLIDER, AND THAT IS THE OWNER'S CALL (item 020, ABS-L-new1, XC-22/XC-23).
--- The tab used to be "Bars": the three per-unit enables under a "Tracked units" heading and the
--- throttle under "Updates". The enables now draw in the Appearance band beside the Unit picker
--- (ABS-L01), where the bar they switch on is styled, which leaves the throttle. XC-23 sends an
--- addon-wide performance knob to a General tab named Behavior -- the name MultiMeters and QuickComms
--- ship -- rather than into Master controls' `extra` slot, and the one-line tab is accepted for that
--- parity (options-ui-§13's two-line rule is a SHOULD; docs/ARCHITECTURE.md records it). With one
--- drawn row there is no kind to separate, so no subsection heading (XC-22).
+-- BEHAVIOR DRAWS TWO SLIDERS (item 020, ABS-L-new1, XC-22/XC-23; SG-AT-1). The tab used to be
+-- "Bars": the three per-unit enables under a "Tracked units" heading and the throttle under
+-- "Updates". The enables now draw in the Appearance band beside the Unit picker (ABS-L01), where
+-- the bar they switch on is styled, which leaves the throttle. XC-23 sends an addon-wide
+-- performance knob to a General tab named Behavior -- the name MultiMeters and QuickComms ship --
+-- rather than into Master controls' `extra` slot. The throttle carries no heading (XC-22); the
+-- simulator's step delay, the tab's second drawn row, sits under its own Simulator heading. The
+-- one-line tab was a ratified options-ui-§13 deviation until that second row arrived; the row is
+-- retired in docs/recorded-decisions.md (ABT-8).
 --
 -- THE ENABLES STAY STAMPED HERE. They are skipRender rows in the Behavior group with `page =
 -- "general"`, so General's Defaults still resets which bars are shown and `/at list` still prints
@@ -342,8 +345,8 @@ end
 
 NS.RegisterSchemaRows({
     {
-        -- The one row the Behavior tab draws. See the note at the head of this file for why the
-        -- tab holds it alone.
+        -- The first of the two rows the Behavior tab draws, with no heading over it. See the
+        -- note at the head of this file.
         --
         -- `solo` went with the bespoke debug-console checkbox it existed for: this row HOSTED that
         -- checkbox through the `pairWith` seam, which needs its host to be alone on its line.

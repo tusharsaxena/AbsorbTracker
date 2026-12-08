@@ -35,78 +35,15 @@ name (the first vararg) to a vendored library bind it as `addonName`; every othe
 ## Module Map
 
 Load order is dependency order (see `AbsorbTracker.toc`): Libraries → Locales → Core → Defaults →
-Modules → Settings.
-
-Six of the rows below are *setup* files rather than implementation: `core/CoreSetup.lua`,
-`core/DebugLogSetup.lua`, `core/Lifecycle.lua`, `core/PerfSetup.lua`, `core/LauncherSetup.lua` and
-`settings/OptionsSetup.lua` each hand a **descriptor** to one of the seven descriptor-taking LibKa0s
-majors — `LibKa0s-Core-1.0`, `-DebugLog-1.0`, `-Lifecycle-1.0`, `-Perf-1.0`, `-Launcher-1.0`,
-`-Options-1.0`, `-Slash-1.0` — and publish what comes back under the `NS.*` name the addon already
-used, plus a degradation stub for when the library is absent. `settings/Slash.lua` does the same thing
-for `-Slash-1.0` without a separate setup file. `core/MediaSetup.lua` and `core/EnvSetup.lua` are the
-eighth and ninth seams, and the two odd ones: `LibKa0s-Media-1.0` and `LibKa0s-Env-1.0` take no
-descriptor, only this addon's FOLDER name — a texture path is absolute from `Interface\AddOns\` and a
-TOC manifest is keyed by folder, and a vendored copy cannot know which folder it was copied into.
-`core/SkinSetup.lua` is the tenth: `LibKa0s-Skin-1.0` takes an **owner** registration (the folder
-name, a label and this addon's read and write seams) rather than a descriptor, and hands back the
-owner's facade, `NS.Skin` (see [Skins](#skins)).
-**Fourteen majors bound by name** of the twenty-nine `libs/LibKa0s/` vendors (the files `libs/LibKa0s/LibKa0s.xml` lists); Compat,
-Pool, Item, Glow, Toast, Charts, IconBrowser, Tooltip, Role, Callout, WaypointArrow, ForeverDB, Verdict, Feed and TooltipBlock are registered and unread. `LibKa0s-Sim-1.0` is bound by `modules/Sim.lua`
-(`NS.Sim`, the `/at sim` session). `LibKa0s-Widgets-1.0` has its own seam,
-`core/WidgetsSetup.lua`, which resolves the major once and publishes `NS.Widgets`: the live major, or a
-stub carrying the members the addon reaches (`DragHandle` answering nil, so no strip is
-drawn, `TestStrip` answering nil, so no sim strip is drawn, `DRAG_HANDLE` with `HEIGHT` and `GAP`
-of 0 and `TEST_STRIP` with `HEIGHT` 0, so the default stack keeps no strip room), plus `ContextMenu`
-answering nil, which nothing here calls but every stub owes.
-`modules/Bar.lua` reads it to build each bar's unlocked drag handle and `modules/Display.lua` reads its
-`DRAG_HANDLE` and `TEST_STRIP` sizes for the default stack; DebugLog also reaches the major for its Copy window. See [Five extracted libraries, one descriptor
-each](./performance.md#five-extracted-libraries-one-descriptor-each).
-
-There is no `:NewModule()` hierarchy. Modules are plain files hanging functions on `NS`, and a
-caller reaches a function defined in a later-loaded file through `NS.X` directly — looked up at call
-time, guarded with `if NS.X then … end` where the load-order coupling is soft. Cross-module
-*notifications* do not use that route at all; they run over the bus (see [Message Bus](#message-bus)).
-
-| File | Responsibility |
-|------|----------------|
-| `core/EnvSetup.lua` | The `LibKa0s-Env-1.0` seam: `NS.Meta(field)` / `NS.Version()` over the vendored library, told this addon's own folder name. It replaced the whole of `core/Compat.lua`, whose one export was the same TOC-metadata reader nine addons had each written for themselves. |
-| `core/MediaSetup.lua` | The `LibKa0s-Media-1.0` seam: `NS.Icon` / `NS.MediaFont` over the vendored payload, and the one `Media.RegisterLSM` call. Loads before `Constants.lua`, which reads it. |
-| `core/Constants.lua` | `NS.Constants`: fallback texture/border/font paths, `FONT_MONO` / `FONT_MONO_NAME` (debug console, resolved from the Media seam), `LOGO_PATH` (the About page's 300×300 logo) and `LOGO_ICON_PATH` (the 128×128 icon the TOC's `## IconTexture`, the minimap button and a broker display all read — a different file, layout-§4), plus `MINIMAP_PATH`, the one stored path that lives in the global store, and `LAYERS`, the one frame-layering table (see [Frame layering](#frame-layering)). |
-| `core/Namespace.lua` | `NS.name` / `NS.version` / `NS.PREFIX` (cyan `[AT]`) and the hot-path `floor`/`max` caches. |
-| `core/State.lua` | `NS.State` — session-only runtime state (the debug flag and `rejectedEvents`, the event names the client refused this session; never persisted). |
-| `core/Bus.lua` | The closed cross-module message bus, and the `LibKa0s-Bus-1.0` seam: `NS.bus` (shared publish target, host code), `NS.busRecord` (the library's stand-down record), `NS.NewBusTarget()` (one tracked target per receiver), `NS.BusStandDown()` / `NS.BusStandUp()` (the latch's two calls), and the `NS.MSG` catalog (`REPAINT`/`APPEARANCE`/`VISIBILITY`/`POSITION`/`UNITS`), declared through `Bus.Catalog`. With the library absent, the untracked-target stub. |
-| `core/CoreSetup.lua` | Wires the addon into `LibKa0s-Core-1.0` — the guard, the stringifier and the printer are vendored library code, not addon code. Publishes `NS.Print` (prefixed chat, built via `lib:New{...}` with the `[AT]` prefix passed as a function), `NS.Util.print` (the same function object), `NS.Format` (the printer's format seam: a format string and its parts, so a chat line hands its values to the printer rather than joining them first), `NS.IsConcatSafe`, `NS.SafeToString`, `NS.ResolveColor` and the pcalled event registration helper `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` / `NS.SafeRegisterEvents`, with working fallbacks when the library is absent. The secret-safe debug sink is `NS.Debug` (published by `core/DebugLogSetup.lua`); every debug arg routes through `NS.SafeToString`. |
-| `core/SkinSetup.lua` | The `LibKa0s-Skin-1.0` seam (skinning-§1): registers the owner `"AbsorbTracker"` at file load with its read and write seams (`NS.SkinChoice`, `NS.WriteSkinChoice`, both through the settings seam) and publishes `NS.Skin`, the owner's facade, plus `NS.SkinOverride`, `NS.ApplySkinChoice` / `NS.ApplySkinIgnore` / `NS.ApplySkinOverride`, the AceGUI paint helpers `NS.SkinPaintAce` / `NS.SkinPaintAceTree`, the first-run picker (`NS.MaybeShowSkinPicker` / `NS.HideSkinPicker` / `NS.SkinPickerSpec`) and the two Skin rows' values (`NS.SKIN_SOURCE_OPTIONS`, `NS.SKIN_OPTIONS`). Registers the one `OnLooksChanged` listener, which republishes `APPEARANCE` so the bars repaint on a switch. Load-bearing: after `core/CoreSetup.lua`, above every module (the drag strips are built with this owner at file load) and every page. Degrades to a facade whose every primitive is a no-op and every token nil. See [Skins](#skins). |
-| `core/PerfSetup.lua` | Wires the addon into `LibKa0s-Perf-1.0` (issue #17) — the probe itself is a vendored library, not addon code. Builds `NS.Perf` via `lib:New{...}`: the addon's name/version/SavedVariables global, the bucket declarations (order + nesting), and the stand-down latch (`lifecycle = NS.lifecycle`) — it carries no `suspend`/`resume` pair; the addon goes inert without a `/reload` through `NS.StandDown` / `NS.StandUp` in `core/Lifecycle.lua`. The TOC order is `core/CoreSetup.lua` → `core/Lifecycle.lua` → `core/PerfSetup.lua`: it loads after `core/Lifecycle.lua`, whose latch the descriptor carries, and before any module takes `local Perf = NS.Perf` as an upvalue. See [Performance & Profiler Attribution](#performance--profiler-attribution) below. |
-| `core/Data.lua` | The settings read seam (`GetSetting`: the `LibKa0s-Schema-1.0` runtime's read with the shipped defaults behind it, dotted-path aware, so `units.target.barWidth` and flat `locked` both work; every write is `NS.SetByPath`), the minimap row's own inverted `get`/`set` (`NS.MinimapShown` / `NS.SetMinimapShown`), LSM fetchers with fallbacks (each takes a `unit`, resolved through `NS.Units.Get`, and through the skin's token while that unit's *Use the skin's ...* companion is on: `NS.MediaKey`, `NS.GetBorderSize`; see [Skins](#skins)), and the class-color-aware color resolvers (each takes a `unit`; the class color is that unit's own, per options-ui-§17, and the background keeps its own darkened per-class palette — the one surface §17 exempts from the shared `NS.ResolveColor`). |
-| `core/Database.lua` | `NS:InitDB` (AceDB + profile callbacks) and `NS:RunMigrations` (schema-version seam). |
-| `core/Units.lua` | `NS.Units` — unit identity (`LIST`/`LABEL`), mirror resolution (`IsMirrored`/`SourceUnit`/`Get`), per-unit position read/write, and `CopyFromPlayer`. The only file that reads `db.profile.units` for appearance. |
-| `core/LauncherSetup.lua` | The `LibKa0s-Launcher-1.0` seam — see [Launcher](#launcher) below. Builds the one LDB object at file load and publishes `NS.Launcher`; `Register()` waits for `OnInitialize`, because the table it hands LibDBIcon is `db.global.minimap` and there is none until `NS:InitDB` has run. Degrades to a stub answering the same five members off the store, so the Master-controls checkbox is still honest with the library absent. |
-| `core/WidgetsSetup.lua` | The `LibKa0s-Widgets-1.0` seam: resolves the major once and publishes `NS.Widgets`, which `modules/Bar.lua` and `modules/Display.lua` capture at load (a load-bearing TOC line, before the modules). Degrades to a stub carrying only what the addon reaches: `DragHandle` answering nil (no strip), `TestStrip` answering nil (no sim strip), `DRAG_HANDLE = { HEIGHT = 0, GAP = 0 }` and `TEST_STRIP = { HEIGHT = 0 }` (no strip room), and `ContextMenu` answering nil (owed by every stub). |
-| `core/DebugLogSetup.lua` | Wires the addon into `LibKa0s-DebugLog-1.0` — the on-screen console (`debug-logging`) is a vendored library, not addon code. Builds `NS.DebugLog` via `lib:New{...}` and binds `NS.Debug` bare off it. What this file supplies: the frame-name prefix, the title, the monospace font, the `/at` slash name, the call-time `print`/`safeToString` hooks, the `onVisibilityChanged` panel refresh, the diagnostics report's `brandName` and call-time `diagnostics` sections hook (debug-logging-§14), the `[Init]` session summary, the locale-routed chat lines (`DIAG_WRITTEN`, and `REPORT_WRITTEN`, the one pointer `D:Report` prints, debug-logging-§15), and — the part that must not move — `isEnabled`/`setEnabled` over `NS.State.debug`, so the logging flag stays this addon's single truth. Degrades to a stub that still flips the flag when the library is absent, whose `RunDiagnostics` prints the library-absent line and writes nothing, and whose `Report` streams a report to chat with no pointer. **Reports** (debug-logging-§15, LibKa0s#79): `/at profile list` is this addon's one report verb and writes through `NS.DebugLog:Report`, ungated, revealing the console, with one chat pointer; `/at list`, bare `/at profile`, `/at debug events` (one line) and every acknowledgment or refusal stay in chat, and the perf reports are LibKa0s-Perf's own (see [debug.md](./debug.md#reports)). The library's surface is unchanged: `FormatPlain`/`FormatColored`, `SetEnabled`, `Show`/`Hide`/`Toggle`/`IsShown`, the `debug-logging-§11` always-shown scrollbar (`UpdateScrollBar`) + bottom line counter (`UpdateStatus`, `lib.MAX_BUFFER = 3000`), `ConsoleCheckbox()` — the General page's checkbox spec that shows/hides the window (not the logging flag) — and the harness-facing `CopyText`/`FindLine`/`BufferSize`/`LastLine` plus the raw `buffer` array. The copy window itself is no longer DebugLog's own: as of minor 12 it is `LibKa0s-Widgets-1.0`'s `CopyWindow`, which the module hard-floors on (`NEEDS_WIDGETS = 7`) — the one place this addon reaches an eighth major, and it reaches it indirectly. |
-| `core/AbsorbTracker.lua` | AceAddon promotion; `OnInitialize` (InitDB, the profile's skin through `NS.ApplySkinChoice`, slash register, launcher register — in that order, because the launcher needs the DB), `OnEnable` (the login sequence, ending with the first-run skin picker), event handlers, `OnProfileChanged` (which also re-applies the new profile's skin). |
-| `defaults/Profile.lua` | Six flat globals (`enabled`/`visibility`/`scale`/`alpha`/`locked`/`throttleWindow` — the first four are options-ui-§15's Master controls set; there is no `hidden` master toggle) + `NS.defaults.profile.units.{player,target,focus}` (each unit's own appearance table, built by a factory so no table is shared across units; the three *Use the skin's ...* companions among its keys, default on) + `NS.defaults.profile.skin` (the skin this profile wears, eight keys; see [Skins](#skins)) + `NS.defaults.global.schemaVersion = 0` (savedvariables-§1: the pre-migration floor, never the current version. The runner's target is `NS.SCHEMA_VERSION` = **7**, derived in `core/Database.lua` from the ladder's last step — v2 retired `updateInterval`, v3 introduced `profile.units`, v4 dropped the dead `hidden` toggle, v5 mapped `showOnlyInCombat` onto `visibility`, v6 put every bar's media back on the skin, v7 moved a stored `OUTLINE` flag to From skin. A default equal to the current version would be stripped by AceDB's `removeDefaults` at every logout and backfilled onto a legacy account that stored no stamp, making both read as already migrated); `NS.flatDefaults` alias, `NS.unitDefaults` (= `defaults.profile.units.player`, the canonical per-row default source for `settings/Appearance.lua`). |
-| `locales/enUS.lua` | `NS.L` metatable-fallback locale (English source keys). English-only (the `localization-§1` row in [Documented deviations](#documented-deviations)); the only strings routed through it are the drag handle's, the library-absent line, the diagnostics report's two, the report pointer (`REPORT_WRITTEN`) and the `profile` row's help text. |
-| `modules/Bar.lua` | `NS.CreateBar(unit, globalName)` builds one bar frame; `NS.bars` (keyed `player`/`target`/`focus`, frames `AbsorbTrackerFrame`/`AbsorbTrackerTargetFrame`/`AbsorbTrackerFocusFrame`) at file load; there are no player aliases, every caller indexes `NS.bars[unit]`. Each bar owns its own `backdropInfo` (background) and `borderInfo` (edge, drawn by `bar.border`, a frame above the fill) tables (border size differs per unit; `SetBackdrop` keys off table identity), `bar.overlay` (the mouse-off frame hosting the value text) and `bar.handle`, the unlocked **drag handle**: `LibKa0s-Widgets-1.0`'s `DragHandle` (a dark strip with a gold 1px edge, the unit's name centered in gold, three marks at its right end, left to right a `?` help mark, a settings mark and an X close mark in the corner, the order, spacing and header tints WidgetsDragHandle minor 15 owns), named `<frame>Handle`, placed by the widget's place spec (`place = { extent = bar }`, PS-AT, LibKa0s#120): `BOTTOM` to the bar's `TOP` at the widget's `DRAG_HANDLE.GAP`, as wide as the bar, flipped under it while the stack would leave the top of the screen; no `onDrop` or `snap`, so `savePosition` stays the one save. The addon supplies only its strings (routed through `NS.L`), its skin `owner` (the folder name: the strip's colors above are Ka0s Default's, and every other skin paints its own), the `help`, `close` and `settings` icons from `NS.Icon`, `canDrag` (asks the lock), `onClose` (the X turns off that one bar: `units.<unit>.enabled = false` through `NS.SetByPath`, every bar including the player's, then one chat line naming the way back), `onSettings` with its own `settingsTooltip` (AF-STRIP-AT, WidgetsDragHandle minor 15, where the settings mark is standard: the gear opens this bar's own settings, `NS.OpenUnitSettings(unit)` in `settings/Appearance.lua`, which opens the Appearance page through `NS.OpenOptionsPanel("appearance")` and, unless the open was refused in combat, moves its Unit picker to this bar's unit; it writes no setting. AD-86-AT's `settings = true` sent it to the landing page) and `onDragStop`, which saves through the same local `savePosition` the bar body's own `OnDragStop` uses, and no `tooltipPlace` hook (AD-92-AT, LibKa0s#92): the strip's, the `?`'s, the X's and the gear's tooltips are the widget's to place, attached centered above the strip through `LibKa0s-Tooltip-1.0`'s `PlaceAttached` (the strip is the bar's title bar, a chrome element), below it only without room above, never the cursor; see *Tooltip placement*, below. The bar body stays draggable. AbsorbTracker owns no titled window of its own, so `W.HeaderButtons` (LibKa0s#86) has no caller here; the library's windows it opens (the debug console, its Copy window, the perf and sim panels) build their own marks. With the widget absent `bar.handle` is nil and no strip is drawn — the library's documented degradation. Each bar also carries `bar.simStrip` (AD-88-AT), the simulation's cyan `TestStrip` (`kind = "sim"`, the localized *SIM: a simulated shield, not live data.* and the `info` mark), docked by the library with `dock = "anchor"` on the bar's drag handle (PS-AT, Widgets minor 31): stacked beyond the handle on its side, as wide as it, in the handle's slot while a locked bar hides it, and flipped under the bar with the handle while the stack would leave the top of the screen; it sits in the bar's chrome band and takes the mouse only while the handle shows, its right-click the handle's (this bar's settings). Born hidden; `NS.ShowSimStrips(on)` shows or hides every bar's strip (from `modules/Sim.lua`'s prepare and stop), and `NS.PlaceBarHandle(bar)` places the handle and its strip again (`handle:Place()`, while either shows) after the host moves a bar (a drop, `RestoreBarPosition`, an appearance pass), because a move fires no script and, with no `place.onDrop`, the library does not re-place after a drop. Nil without the widget. |
-| `modules/Display.lua` | Every function takes a `unit` (defaulting to `"player"`): `RestoreBarPosition`, `UpdateBarAppearance`, `ShouldShowBar`/`ApplyVisibility` (the four-step visibility ladder), `UpdateAbsorbBar` (the paint path). `RestoreBarPosition` and `UpdateBarAppearance` re-place the drag handle and its sim strip (`NS.PlaceBarHandle`). `UpdateBarAppearance` shows each bar's drag handle while unlocked and hides it while locked; the place spec sizes it (as wide as the bar, or its own natural width over a narrower bar). `NS.ForEachUnit(fn)` and `NS.DefaultPosition(unit)` (stacks target/focus above the player bar, one bar height plus the handle's `HEIGHT + GAP` plus the docked sim strip's `TEST_STRIP.HEIGHT + GAP` plus 8px apart, so neither an unlocked strip nor the sim strip docked beyond it ever sits over the bar above it) also live here. Subscribes to `APPEARANCE`/`VISIBILITY`/`POSITION` on its own `NS.Display.__ev` bus target, fanning each handler out over `NS.ForEachUnit` so the bus messages stay payload-free. |
-| `modules/Timer.lua` | Coalescing repaint scheduler (`NS.RequestRepaint`) — a trailing-edge one-shot AceTimer throttle. |
-| `modules/Sim.lua` | The absorb fight simulator (SG-AT-1) on `LibKa0s-Sim-1.0`: `NS.Sim` (the session and its step window, or an inert stub with the library absent), the three scenarios (`fight`, `drain`, `refresh`), each step painted through `NS.PaintHold` under a session-long `NS.HoldPreview` with every bar's cyan sim strip shown (`NS.ShowSimStrips`, AD-88-AT) until the stop, and `NS.SimStop` / `NS.IsSimRunning` / `NS.ToggleSim`. Nothing is stored; a stop hands the bars back to live data. |
-| `modules/Diagnostics.lua` | The diagnostics report's sections (debug-logging-§14, DX-AT), `NS.Diagnostics.Sections()`. Read-only; the markers, header, cap and chat line are `LibKa0s-DebugLog-1.0`'s helper. `/at diagnostics` and `/at debug diagnostics` run it. |
-| `settings/Schema.lua` | The schema registry + read/write seam (`SetByPath`), value formatting, and `ValidateSchema`. `NS.FormatSchemaValue` is a thin delegate to `LibKa0s-Slash-1.0`'s `lib.FormatValue`, so the `/at get` echo and the `[Set]` debug line cannot disagree about how a color or an empty string reads; the type-aware parser is the library's `lib.ParseValue` (`NS.ParseSchemaValue` and the private `parseBool`/`parseNumber`/`parseString`/`parseColor` helpers are gone). Rows carry `unit`, `alwaysPerUnit`, and `skipRender` fields; `SchemaForPage(page, unit)` filters to one unit's rows (or all, when `unit` is omitted); `ResolvePath`/`SetPath` walk dotted paths (`units.<unit>.<key>`) so flat globals and per-unit keys share one seam. |
-| `settings/Slash.lua` | AceConsole registration, the ordered `NS.COMMANDS` verb table (21 verbs as measured on 2026-11-06), and the host verbs that reach into this addon's own state (`enable`/`disable`/`lock`/`unlock`/`toggle`/`update`/`profile`/`debug`/`diagnostics`/`sim`/`perf`/`resetall`/`resetposition`, with the value hold under `debug hold`) plus the mirror note. The dispatcher itself, the help renderer, the row and key/value formatters, the value renderer, the `/at list` builder and the type-aware value parser are `LibKa0s-Slash-1.0` (vendored, `libs/LibKa0s/Slash.lua`); this file builds the CLI with `SlashLib:New{...}` and passes `NS.COMMANDS` in. Degrades to a stub that keeps the host verbs working — and names the missing library on each schema verb — when the library is absent. |
-| `settings/OptionsSetup.lua` | Wires the addon into `LibKa0s-Options-1.0` — the canvas shell, the schema-row → AceGUI translation, the schema composers, the two-column flow engine and the always-visible scrollbar patch are vendored library code (`libs/LibKa0s/{Options,OptionsWidgets,OptionsCompose,OptionsScroll}.lua`), not addon code. It replaces four files that used to be this addon's own toolkit (`Panel.lua`, `Helpers.lua`, `ScrollPatch.lua`, `Widgets.lua`). Holds the brand string as a **file-scope local** (`PARENT_TITLE = NS.Constants.BRAND`, the one brand constant, never a second literal), handed to the library as `descriptor.parentTitle` rather than published on the namespace — the two files that used to read it off `NS` are inside the library now. Then assigns `NS.Helpers = lib:New(descriptor)` — the library instance **itself**, not a decorated copy, so every existing `NS.Helpers.*` call site keeps working — plus thin `NS.RegisterOptionsPage` / `NS.CreateOptionsPanel` / `NS.OpenOptionsPanel` / `NS.RefreshOptionsPanel`. What this file supplies is the part that is ours: `get`/`set` (through `NS.GetSetting`/`NS.SetByPath`, so a panel change takes exactly the path `/at set` takes), `applyDefault`, `allRows`, `rowsForPage`, `skipRestoreAll` (excludes the Profiles page — its rows are AceDBOptions-supplied and resetting them is data loss — and every profile-backed row), `resetProfile` (→ `db:ResetProfile()`, because Reset All Settings **is** a profile reset per options-ui-§12), `scheduleTimer`, `getLSM`, `validate`, `onAceGUI`, `buildMain`, `colorDecode`/`colorEncode`, `print` and `debug`, and `addonName`, the folder name from the first vararg, which the library's IdList help-mark art is built from (LibKa0s#42; latent here, no id list). Its stub is **load-completing, not member-answering** — the one setup file that breaks the addon's honest-line-per-member pattern, because `settings/Appearance.lua` calls `NS.Helpers.LSMValues` inside schema-row literals at *file load* and a nil there would abort the file, taking most of `NS.Schema` with it. Its five composers are hollow (each answers `{}`, options-ui-§1); the composed `enabled` and `locked` paths reach the store through `settings/Schema.lua`'s `writeThrough` list. |
-| `settings/UnitPanel.lua` | The two pieces of the old toolkit that did not generalize. **Decorates** `NS.Helpers` — which *is* the library instance — rather than sitting beside it, so page files call `H.RenderUnitPanel` and `H.RenderSchema` interchangeably. `Helpers.RenderUnitPanel(ctx, pageKey)` draws the page's ONE **chrome block** (`PageHeader`, in the chrome band: the Unit picker — the panel's one and only — with the picked unit's "Enable this unit" box beside it, a `units.<unit>.enabled` row stamped to General and written through `NS.SetByPath` (item 020); plus, for target and focus, the "Link to Player" checkbox and the "Copy from Player" button; one row of four quarter cells for every unit, the player's last two empty, so the band height never depends on the unit, ABS-L11) and then the **tab strip** (one tab per `group`, drawn for every unit including a mirrored one, whose rows are replaced by a one-line hint), as a full rebuild via the library's `ClearScroll` + `RenderTabbedSchema` with OptionsTabs minor 8's `untabbedSkipRender`, `disabledReplaces` and `rerender` (LibKa0s v1.66.0, issue #32). The two link controls govern every tab, so options-ui-§14 puts them in the band above the strip and not in the scroll below it, and a page draws at most one block — so the picker goes inside `PageHeader`'s frame and `PageBanner` is never called. `PageHeader` pcalls the builder, so a raise inside the block costs the block rather than the strip and the rows under it; the block's AceGUI widgets are recorded on `ctx.__chromeWidgets` and released back to the pool after the following render. There is a re-entrancy guard and a two-tier refresher: always re-sync the link and enable boxes in place, re-render only when mirror state actually changed (an unconditional re-render would `ClearScroll` the very widget whose `OnValueChanged` is still on the stack). `Helpers.ResetAllPositions()` is the single reset-position implementation, shared by `/at resetposition` and the General page's Reset Position button (Reset All Settings is a profile reset now, and the saved positions come back with the profile, so it is no longer on that path). Loads after `settings/OptionsSetup.lua` (it takes `local Helpers = NS.Helpers` at load). |
-| `settings/About.lua` | The parent page (logo + Notes + slash-command list), declared as a spec and drawn by the library's `BuildLandingPage`. |
-| `settings/{General,Appearance,Profiles}.lua` | The three sub-pages; each registers schema rows + a deferred page builder — except Profiles, which registers no rows and renders AceDBOptions directly. Appearance generates its rows once per unit in `NS.Units.LIST` (path prefixed `units.<unit>.`, tagged `unit = unit`) and defers its page render to `Helpers.RenderUnitPanel` instead of `Helpers.RenderTabbedSchema` — the two reach the same `NS.Helpers` table from opposite sides, one addon code (`settings/UnitPanel.lua`), the other library code (`libs/LibKa0s/OptionsWidgets.lua`); General has no Unit picker, but does carry the three `units.<unit>.enabled` toggles — the one place a per-unit path is edited outside that picker. Both pages draw their groups as a **tab strip** (options-ui-§13), so a `group` is a tab and no section headings are drawn. General's strip ends with the library's **Skin** tab (`H.AppearanceTab`, keyed `Appearance`), which draws the eight `skin.*` rows as its own controls. |
-
-### Per-client features
-
-The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
-**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
-binding or event registration carries a `clients` declaration, and the addon never asks which client it
-is on. Nothing it reads is client-specific: `UnitGetTotalAbsorbs` and `UnitHealthMax` exist on both, and
-it ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6), and
-the kit's missing-globals suite checks the tracked source against both clients' API sets.
+Modules → Settings. `core/` holds the bootstrap, the data and settings seams and the setup files that
+bind LibKa0s majors (each publishing an `NS.*` name, live or as a degradation stub); `defaults/` the
+AceDB defaults; `locales/` the `NS.L` seam; `modules/` the bar runtime, the simulator and the
+diagnostics sections; `settings/` the schema, the `/at` CLI and the panel pages. There is no
+`:NewModule()` hierarchy: modules are plain files hanging functions on `NS`, and cross-module
+notifications run over the bus (see [Message Bus](#message-bus)). Every feature serves both Retail and
+WoW Forever. The per-file responsibilities, the setup seams and the majors they bind, each module's
+public API, the load-order rules and the clients-§4 per-client features are in
+[module-map.md](./module-map.md).
 
 ## Invariants
 
@@ -125,8 +62,8 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
   only metadata accessors; never call `C_AddOns.GetAddOnMetadata` inline. The seam's own fallback,
   for an install with no LibKa0s, is `C_AddOns` then nil; the pre-11.0 bare-global rung was deleted
   as dead code (compat: no client the TOC admits provides it), so no file spells it.
-- **Every LibKa0s seam publishes the same `NS` names whether the library loaded or not.** The ten
-  seams listed under [Module Map](#module-map) each answer with the library's instance or with a
+- **Every LibKa0s seam publishes the same `NS` names whether the library loaded or not.** The
+  seams listed under [module-map.md → Setup seams and bound majors](./module-map.md#setup-seams-and-bound-majors) each answer with the library's instance or with a
   degradation stub under one name, and the rest of the addon codes against that symmetry rather than
   checking for the library. `settings/OptionsSetup.lua`'s stub is the one deliberate exception to
   the honest-line-per-member pattern — it is **load-completing, not member-answering**, and
@@ -197,7 +134,7 @@ and the AceDB callbacks: [message-bus.md](./message-bus.md).
 Registered via AceConsole in `settings/Slash.lua`: `/at` and the alias `/absorbtracker` both dispatch
 to `Sl:OnSlash`, which hands the line straight to `LibKa0s-Slash-1.0`. The library lowercases only
 the verb — preserving case in the remainder, so schema paths and profile names survive — and looks it
-up in the ordered `NS.COMMANDS` table this addon passed in. Twenty-one verbs (the reserved `skin`, the
+up in the ordered `NS.COMMANDS` table this addon passed in. Twenty-one verbs as of 2026-12-08 (counted in `settings/Slash.lua`'s `NS.COMMANDS`; the reserved `skin`, the
 skin picker on demand, among them since LibKa0s v1.82.0, and `sim`, the made-up absorb fight), of which `profile`
 and `debug` carry sub-verb tables of their own (`PROFILE_VERBS`, `DEBUG_VERBS`), `perf` and `sim`
 hand their remainder to their library, and `toggle` parses a token. `/at profile <name>` switches to an existing profile through the
@@ -219,7 +156,9 @@ in [lifecycle.md](./lifecycle.md).
 **A disabled addon refuses a FEATURE verb, on one tagged line naming `/at enable`** (slash-commands-§2,
 a SHOULD this addon takes). The gate is `LibKa0s-Slash-1.0`'s. Live are the standard's thirteen plus
 `resetposition` and `profile`; `skin`, `lock`, `unlock`, `toggle`, `sim`, `update` and `debug hold` refuse. The live
-set is argued verb by verb in [slash-dispatch.md](./slash-dispatch.md).
+set is argued verb by verb in [slash-dispatch.md](./slash-dispatch.md). Under the perf hold alone the same verbs refuse
+with the collection's perf line instead, through the descriptor's `isPerfHeld` (Slash minor 24); the disabled line wins
+when both holds are taken.
 
 **There is no `test` verb.** The unlocked view is the preview (options-ui-§15): `/at unlock` and
 `/at lock` are the switch, and the one-shot value hold is `/at debug hold <value> [secs]`. `/at sim`
@@ -378,135 +317,15 @@ The addon adds no lines to a tooltip Blizzard anchors (no `TooltipDataProcessor`
 
 ## Skins
 
-Absorb Tracker wears a skin from `LibKa0s-Skin-1.0` (skinning-§1, chosen per profile under §2; the rollout is Ka0sAddonsCommonTasks
-`docs/2026-10-29-SKINNING_ROLLOUT/`, after LootHistory's lead). It draws no window of its own, so the
-skin reaches the HUD bars, their drag strips and the library's own surfaces.
-
-- **The seam.** `core/SkinSetup.lua` registers the owner `"AbsorbTracker"` (the folder name) at file
-  load with its read and write seams, `NS.SkinChoice` and `NS.WriteSkinChoice`, both through the
-  settings seam (`NS.GetSetting`, `NS.SetByPath`), and publishes `NS.Skin`, the owner's facade. The
-  choice is the profile's `skin` block: `source` and `skin`, the Scope's `ignorePanel` (on for a new
-  profile, so the settings pages keep the client's look) and `ignoreFonts`, the Font and texture
-  overrides `font` and `texture` (an LSM key each, `""` for the skin's own), the Font `outline`
-  (`all`, `hud`, `off`) and `pickerSeen`. All eight are skip-render rows on General, drawn by the library's **Skin** tab (key `Appearance`), the
-  strip's last tab (skinning-§3; [schema.md](schema.md), [settings-panel.md](settings-panel.md)).
-- **Repaint flow.** `NS.ApplySkinChoice` runs right after `NS:InitDB` and on every profile switch,
-  copy and reset (`adoptProfile`, `core/AbsorbTracker.lua`), applying the stored pair with the stored
-  exceptions and overrides; each Skin row's `onChange` applies only its own half, so a tab pick is one
-  effective change. `Skin:SetChoice` repaints every frame recorded for this owner and then fires
-  `OnLooksChanged`, whose one listener republishes `APPEARANCE`: the bars are not recorded frames, so
-  they repaint through the appearance pass every other restyle takes.
-- **The HUD bars** (skinning-§6). Only texture, border and font follow the skin. Each unit carries
-  three *Use the skin's ...* companions, the composers' `fromSkin` rows, default on (rollout X3):
-  `barTextureFromSkin` governs the fill and the background texture (`bar.texture`; the skin has no
-  background-texture token), `borderFromSkin` the border style and its thickness (`bar.borderStyle`,
-  `bar.borderSize`, so a skin's thin edge is never drawn at the stored 12 px) and `fontFromSkin` the
-  face only (`hud.font`). While a companion is on, the picker it governs is disabled and shows the
-  skin's value; the stored pick is kept for when the player turns it off. The border is the
-  exception (LibKa0s v1.85.0): a skin's `None` is no border of its own, so the stored style and
-  thickness draw under it and the rows stay live, and a real style in a skin wins. `border` ships
-  `None` for that reason, and a following bar with no edge reads the skin's size, not the stored 12. `NS.MediaKey`
-  (`core/Data.lua`) resolves through `NS.Skin.Resolve`, which honors the Skin tab's Font and texture
-  overrides, and never through `S.BarTexture`, which would replay the skin's texture over an unticked
-  pick at the next switch. It runs in the appearance pass only, never on the absorb hot path. Since
-  FS-AT-FLIP (LibKa0s v1.85.0, the owner's ruling of 2026-11-01, which reverses rollout X4 and D7)
-  the fill, background, border and text colors and the Font shadow follow the skin too, each by a
-  companion of its own (`barColorFromSkin`, `bgColorFromSkin`, `borderColorFromSkin`,
-  `fontColorFromSkin`, `fontShadowFromSkin`), default on. The three owner tokens `at.barFill`,
-  `at.barBg` and `at.barBorder` (`core/SkinSetup.lua`) keep this addon's pixels under Ka0s Default
-  and follow `bar.fill`, `bar.bg` and `bar.border` elsewhere; the text reads `hud.text`
-  (`S.HudTextColor`) and the shadow `S.HudShadow`. A class color comes first and has no companion.
-  Since FB-AT-01 (LibKa0s v1.112.0, Core minor 20, options-ui-§17 v2.119.0) the order is the
-  library's `FollowColor`: a class color that **resolves**, else the skin's color while the companion
-  is on, else the swatch, so a target or focus bar whose class does not resolve (no unit, an NPC)
-  follows the skin rather than the swatch. While the bars are unlocked or the sim is on, an absent
-  target or focus resolves the player's class (the preview stand-in), and a target or focus swap
-  repaints that bar's four colors (`NS.ApplyBarColors`, `modules/Display.lua`).
-  The stored swatch waits for the companion to go off and is what a degraded facade draws. Since
-  LibKa0s v1.82.0 the size and the flags meet the skin too: while
-  `fontFromSkin` is on, the value text draws `S.HudFontSize(stored)` (`NS.GetFontSize`, ruling
-  D-09), the stored size scaled by the skin's HUD size so the number is as wide in every skin (the
-  stored value is never rewritten); and the Font flags default to **From skin** (`"@skin"`, D-07),
-  drawn through `S.FontFlags` (`NS.GetFontFlags`), so the Skin tab's **Font outline**
-  (`skin.outline`: All text, HUD text only, Off) decides the outline while a picked flag wins. **Ignore fonts** wins for the face: while it is on,
-  `NS.MediaKey` answers the stored `font`, over the skin's `hud.font` and a font override, as the
-  drag-strip label keeps its face. The library enforces it (LibKa0s v1.81.0, Skin minor 8): while
-  the owner ignores fonts, `Resolve` answers the stored value for `hud.font` and `Token` answers
-  nil, so `NS.MediaKey` keeps no check of its own, and it reports the face as the skin's only while
-  the companion is on **and** the skin answers the token (the `skin=` column of `/at diagnostics`).
-  `S.HudFont` draws the face, size, flags and shadow on one font object per string
-  (`modules/Display.lua`), because a 12.0.7 client draws only a font object's shadow. The stored
-  *Font shadow* row draws black at 1, -1.
-- **Gloss** (cause A3). `S.BarGloss` draws a white shine over the fill's top half
-  (`modules/Display.lua`), while the skin sets `bar.gloss` and the bar follows the skin's texture. Glass
-  is the one shipped skin that does; Ka0s Default draws none.
-- **The v8 step** (`NS.ResetProfileToSkin`, `core/Database.lua`). Existing profiles follow the skin,
-  once per profile through `Skin.FollowOnce`, recorded in `skin.fullSkinReset`, from the ladder,
-  every init and every profile event. It sets the eight companions and writes `"@skin"` to `fontFlags`; every stored color and
-  pick is kept, and a companion turned off afterwards stays off. It never names a class toggle, a
-  size or a `skin.ignore*` key.
-- **The one-time reset** (the owner's O2). Schema v6 (`core/Database.lua`) sets every stored companion
-  back on, once, on every stored profile, through `Skin.ResetToSkin`; the picks and the colors are
-  kept, and a companion the player unticks afterwards stays off. On a real upgrade the visible
-  reset comes from the defaults (rollout X3: the companions are new in this release and default
-  on, so no pre-v6 profile stores one); v6 is the explicit, idempotent record of O2, a no-op unless
-  a companion is stored. Under Ka0s Default that is a visible
-  change on the bars (rollout X5): the Ka0s Default bar texture, no border (the skin's `None` style)
-  and the skin's HUD face (Oxanium SemiBold through v1.81.0, Prototype since LibKa0s v1.82.0), in
-  place of Blizzard Raid Bar, Blizzard Tooltip at 12 px and Friz Quadrata.
-- **The drag strips** are built with `owner = addonName` (WidgetsDragHandle minor 6): their fill,
-  edge, label and marks are the skin's and repaint on a switch. Since LibKa0s v1.81.0
-  (WidgetsDragHandle minor 7) the label is drawn in the skin's body face (Prototype under Ka0s
-  Default, where the template drew Friz Quadrata; *Ignore fonts* gives it the template back), and
-  the tooltips' title, body and footer take the skin's `gtip.title` / `gtip.value` / `gtip.footer`
-  (Ka0s Default's are the old literals). They sit on the HUD, a window, so they pass no `panel`
-  flag and *Ignore settings panel* leaves them skinned (Ka0sAddonsCommonTasks D-01).
-- **The library's surfaces.** The settings pages, the debug console and its copy window, and the perf
-  panel are painted by the library for this owner, the settings pages only while **Ignore settings
-  panel** is off; the windows wear the skin whatever that switch says. Since LibKa0s v1.81.0 every
-  string the console and the perf panel draw (the console's title-bar labels and Diagnostics link,
-  the panel's step and command columns) is in the skin's face and obeys **Ignore fonts**, and their
-  resize grips take the skin's `icon.grip` (the client's art under Ka0s Default and WoW Default). The Appearance chrome block's four AceGUI widgets go through `NS.SkinPaintAce` after
-  each `Create`, and the Profiles page's AceConfigDialog tree through `NS.SkinPaintAceTree` after each
-  `Open`.
-- **The first-run skin picker** (the owner's O3). `NS.MaybeShowSkinPicker` shows the library's picker
-  (`O.SkinPicker`, OptionsSkinPicker 1) at the end of `OnEnable` and after every profile event while
-  the profile's `skin.pickerSeen` is false and the addon stands up; in combat it waits for
-  `PLAYER_REGEN_ENABLED`. `/at skin` (`NS.RunSkinVerb`, `O.SkinVerb`) shows the same picker on
-  demand, whatever `pickerSeen` says. Since LibKa0s v1.83.0 it draws the Skin tab's rows under the
-  skin list: Font and Texture (media pickers with a reset icon), Font outline and the Scope. A
-  change only previews; **Apply** and the gear save it through
-  `NS.WriteSkinChoice`, the gear opening General on its Skin tab, and the close control and Escape
-  put the stored skin back. Every close the player makes sets `pickerSeen`. **The eye is unlock
-  mode** (R6-PV, LibKa0s OptionsSkinPicker minor 11's `spec.preview`, `mode = "unlock"`): this addon
-  has no window or test mode, so its surface is the unlocked bars and "hidden" means locked. A fresh
-  show on locked bars unlocks them, the eye locks and unlocks them (lit while unlocked), and every
-  close the player makes (Apply, Apply to all, the gear, the close control, Escape) puts back the
-  lock it opened on. Each enter and exit is the `/at unlock` / `/at lock` row's own handler, the call
-  the launcher's Lock entry makes, so the Lock frame checkbox, the launcher and the echo stay in
-  step and the `locked` row still refuses an unlock in combat. Unlock is a stored setting: a /reload
-  while the picker is up leaves the bars unlocked until `/at lock`. `NS.HideSkinPicker` (the
-  stand-down, and first on every profile event) takes it down without marking it seen and moves no
-  lock, except that a profile switch puts the lock back on the profile the picker opened on (raw,
-  in `db.sv.profiles`, since that profile is no longer active).
-- **EllesmereUI** (skinning-§5). The provider is the library's (`SkinEUI.lua`), and the TOC lists EllesmereUI under
-  `## OptionalDeps`. With source `eui` and its gate holding, EllesmereUI's facade answers the tokens,
-  the HUD's included; otherwise the addon wears its Ka0s skin and the Skin tab names the failing
-  condition. Ka0s to EllesmereUI applies live; EllesmereUI back to Ka0s asks for a reload.
-- **Not skinned** (skinning-§7): the Blizzard Settings window around the pages, the Reset-all
-  `StaticPopup`, `GameTooltip`'s frame (the strip's tooltip lines are the widget's), the LibDBIcon
-  minimap button and its tooltip, `ColorPickerFrame`, the About page logo,
-  the class colors (game meaning) and the chat output (the cyan `[AT]` tag and the gold and gray
-  lines slash-commands mandates).
-- **Degraded.** Without the library `NS.Skin` answers every primitive as a no-op and every token as
-  nil, so every media value resolves to the stored pick, the look this addon drew before skins;
-  `tests/test_surface_parity.lua` holds the stub to the live facade. `tests/test_skinsetup.lua`,
-  `test_skin_hud.lua`, `test_skin_flip.lua`, `test_skin_picker.lua` and `test_skin_tools.lua` pin the rest.
+Absorb Tracker wears a skin from `LibKa0s-Skin-1.0` (skinning-§1), chosen per profile on General →
+**Skin**; `core/SkinSetup.lua` is the seam, and only the HUD bars' texture, border and font follow it.
+The seam, the repaint flow, the companions, the picker and what is not skinned are in
+[skins.md](./skins.md).
 
 ## Known Limitations
 
 - **Retail and WoW Forever** (Interface 120105, 16001), one codebase and no client branching: every
-  feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
+  feature serves both clients ([module-map.md → Per-client features](./module-map.md#per-client-features)). No Classic flavor.
 - **English only** — a ratified decision, not an unfinished job. The `NS.L` seam is exported and
   routes only the drag handle's strings; the row, and why it is compliant, is `localization-§1` in
   [Documented deviations](#documented-deviations) below, its single home.
@@ -526,8 +345,10 @@ skin reaches the HUD bars, their drag strips and the library's own surfaces.
 - **A Master scale change may move a dragged bar** (unverified in a client). Saved positions are
   stored in the bar's own scaled space (`modules/Bar.lua`'s `savePosition`) and reapplied unchanged
   (`modules/Display.lua`'s `NS.RestoreBarPosition`), while the bar takes `SetScale` from Master scale,
-  so the distance from the anchor scales with it. Pending smoke check BAR-18 (review S-05); a fix is
-  designed only if it confirms.
+  so the distance from the anchor scales with it. Owed: smoke check BAR-18 (review S-05, ABT-17), which
+  records `moved` or `stayed` for each Master scale change. Its 2026-10-10 owner mark read `pass`,
+  which answers neither, so the check is open again. `stayed` deletes this limitation; `moved` opens
+  the fix (store positions unscaled, or compensate in `NS.RestoreBarPosition`).
 
 ## Documentation map
 
@@ -566,6 +387,9 @@ Older bundles and plans under `docs/` that still name the file are frozen histor
 | `compat-layer.md` | Not applicable | Not applicable — this addon calls no deprecated or version-variant client API outside LibKa0s's majors (compat, v2.65.0 applicability condition); the TOC metadata read is LibKa0s-Env-1.0's, reached through `core/EnvSetup.lua`, whose library-absent fallback is `C_AddOns` then nil |
 | `debug.md` | Present | The diagnostics report is a debug surface of the addon’s own (documentation-§3, v2.68.0): its sections, caps and what it never reads, plus the `debug events` and `debug hold` words, the report verbs that write to the console with one chat pointer (debug-logging-§15) and the trace tags |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
+| `known-limitations.md` | Not applicable | `## Known Limitations` stays under the hub's ~60-line spill rule (26 lines as measured on 2026-12-08), so it keeps its home in this file |
+| `taint.md` | Not applicable | `## Taint Notes` stays under the hub's ~60-line spill rule (20 lines as measured on 2026-12-08), so it keeps its home in this file |
+| `forever-probes.md` | Not applicable | No Forever port carries an unanswered probe (as measured on 2026-12-08): [forever-quirks.md](./forever-quirks.md)'s own Forever section reads "None yet" |
 
 ### Verification and record
 
@@ -584,7 +408,8 @@ Older bundles and plans under `docs/` that still name the file are frozen histor
 |---|---|
 | `lifecycle.md` | The disabled state: the lifecycle latch, its two holds, what stands down and what survives |
 | `launcher.md` | The minimap button and broker row: the one object, the two buttons, the options menu and its disabled state, the status tooltip, the visibility row, the icon |
-| `recorded-decisions.md` | Retired register rows, and recorded choices that are not deviations |
+| `recorded-decisions.md` | Retired register rows, recorded choices that are not deviations, and the LibKa0s adoption record |
+| `skins.md` | The skin this addon wears: the seam, the repaint flow, the HUD bars' companions, the first-run picker and notice, what is not skinned, and the degraded facade |
 
 ## Documented deviations
 
@@ -596,15 +421,17 @@ accepted rather than re-filing it.
 
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
-| `events-frames-taint-§8` (SHOULD half) | 17 chat lines in `settings/Slash.lua` pre-format their arguments (`settings/Schema.lua`, the row's other file, has none left; re-measured 2026-09-29 with the grep `docs/audits/2026-09-23/03_EVIDENCE.md` records under `AT-78`, after `SP-AT-02` moved the profile switch's two lines into LibKa0s-Slash) — `print(("%s bar %s"):format(...))`, `print("Deleted profile '" .. name .. "'")` — instead of handing the parts to the shared printer as `print("fmt", a, b)` | **Re-graded, not deferred.** §8's pre-formatting MUST is now **scoped** to call sites whose arguments can reach a value read from one of the named combat-protected APIs (`UnitGetTotalAbsorbs`, `UnitHealth`/`UnitHealthMax`, threat, aura amounts); outside that trigger set it is a **SHOULD NOT**, because the risk is drift, not secrets. Every one of the 17 sites formats only values this addon owns — a version string, a unit label, a profile name, a user-typed hold value, a schema path — so none is in the trigger set and none can be handed a secret. The two sites that DO read `UnitGetTotalAbsorbs` (`core/AbsorbTracker.lua`, `traceAbsorb` and `addon:OnLeaveCombat`) already pass their arguments to the sink unformatted and guard with `NS.IsConcatSafe`; the seam's own guarantee (library stringifier, `table.concat`-based probe) is untouched and unconditional. Filed as `AT-35` in `docs/audits/2026-08-05/` against the pre-scoping text | 2026-08-05 | Any of these lines gaining an argument that is, or derives from, a return value of one of §8's named APIs — that site converts as a MUST — or §8's trigger set growing to cover one of them |
+| `architecture-§5` (one setting write outside the seam) | The skin picker's preview (`previewFor`'s `move` in `core/SkinSetup.lua`) restores the stored `locked` row with a raw table write, `db.sv.profiles[<home>].locked = lock`, when the picker closes after a profile switch: the restore belongs to the profile the picker opened on, which is no longer the active one. Every other `locked` write, the same preview's included while its profile stays active, goes through `NS.SetByPath` (by way of the `/at lock` and `/at unlock` handlers) | `NS.SetByPath` is `LibKa0s-Schema-1.0`'s `S.Set`, and its root is this addon's `resolveRoot`, which answers the **active** profile (or the global store). The seam's `instanceId` routing could be taught a profile name, but the write would still run the row's reaction and announce: `NS.MasterReactions.locked` reads the active profile's lock, clears the live preview hold and repaints the bars on screen, which belong to the new profile, its in-combat unlock refusal would re-lock the active profile, and the `[Set]` line names no profile. A restore into an inactive profile has to move its stored value and nothing else, which no seam call can do. `tests/test_skin_picker_preview.lua` (*a profile switch puts back the lock of the profile the picker opened on*) pins that the old profile is restored and the active one untouched. Audit `AT-96` in `docs/audits/2026-12-08/` (ABT-11) | 2026-12-08 | LibKa0s-Schema-1.0 gaining a write that addresses a named non-current profile without running the active profile's reactions; the restore then moves onto it |
+| `events-frames-taint-§8` (SHOULD half) | 16 chat lines in `settings/Slash.lua` pre-format their arguments (`settings/Schema.lua`, the row's other file, has none left; re-measured 2026-12-08, ABT-15, with the grep `docs/audits/2026-09-23/03_EVIDENCE.md` records under `AT-78`, after `SP-AT-02` moved the profile switch's two lines into LibKa0s-Slash) — `print(("%s bar %s"):format(...))`, `print("Deleted profile '" .. name .. "'")` — instead of handing the parts to the shared printer as `print("fmt", a, b)` | **Re-graded, not deferred.** §8's pre-formatting MUST is now **scoped** to call sites whose arguments can reach a value read from one of the named combat-protected APIs (`UnitGetTotalAbsorbs`, `UnitHealth`/`UnitHealthMax`, threat, aura amounts); outside that trigger set it is a **SHOULD NOT**, because the risk is drift, not secrets. Every one of the 16 sites formats only values this addon owns — a version string, a unit label, a profile name, a user-typed hold value, a schema path — so none is in the trigger set and none can be handed a secret. The two sites that DO read `UnitGetTotalAbsorbs` (`core/AbsorbTracker.lua`, `traceAbsorb` and `addon:OnLeaveCombat`) already pass their arguments to the sink unformatted and guard with `NS.IsConcatSafe`; the seam's own guarantee (library stringifier, `table.concat`-based probe) is untouched and unconditional. Filed as `AT-35` in `docs/audits/2026-08-05/` against the pre-scoping text | 2026-08-05 | Any of these lines gaining an argument that is, or derives from, a return value of one of §8's named APIs — that site converts as a MUST — or §8's trigger set growing to cover one of them |
 | `localization-§1` | This addon ships **English only**: the `NS.L` seam is exported and `locales/enUS.lua` ships, but user-facing strings are hardcoded English rather than routed through `NS.L`, except these, which are routed and whose keys are the only ones `enUS.lua` lists: the unlocked drag handle's (`modules/Bar.lua`: the three unit labels, its four tooltips' strings and its close mark's chat line); the library-absent line (`L["%s is unavailable: the LibKa0s library did not load."]`, keyed by its English text per localization-§2, printed by `settings/Slash.lua`'s library-absent stub for each schema verb, slash-commands-§1, and by `core/DebugLogSetup.lua`'s stub for `/at diagnostics`); the diagnostics report's two (debug-logging-§14: the `diagnostics` row's help text in `settings/Slash.lua`'s `COMMANDS`, and the report's one chat line, which `core/DebugLogSetup.lua` hands LibKa0s-DebugLog as its `DIAG_WRITTEN` string); the report pointer every other report prints (debug-logging-§15, `L["%s: %d lines written to the debug console. Use Copy to share it."]`, handed over as `REPORT_WRITTEN` and printed by `/at profile list`); and the `profile` row's help text (`settings/Slash.lua`'s `COMMANDS`, `L["List profiles, or switch to one: profile <name>"]`, the collection's one description for the verb, LibKa0s-Slash minor 17). The disabled-verb refusal that used to be routed left the addon at LibKa0s v1.42.0, because `slash-commands-§7` makes that line the collection's wording rather than the addon's and `lib.L` does not reach it, and its key went with it — `enUS.lua` carries no key nothing reads, which `localization-§3` requires rather than merely permits | A deliberate decision, not a backlog item. `localization-§3` names this one of the routing SHOULD's **two terminal compliant states** — English-only, recorded — so this row IS the compliant end state and an audit records it as accepted rather than re-filing the SHOULD. Both localization MUSTs are met unconditionally: the seam is exported and `enUS.lua` ships, carrying no dead keys. Filed as `AT-30` in `docs/audits/2026-08-05/`; deferred twice before as [PLAN-02](https://github.com/tusharsaxena/AbsorbTracker/issues/24), closed here | 2026-08-05 | The first non-English locale file added to `locales/` |
-| `options-ui-§13` (SHOULD: a tab holds at least two lines) | General's **Behavior** tab draws one line, **Update throttle (seconds)**; it also carries the three per-unit `enabled` rows, which are `skipRender` and drawn in the Appearance band | The owner's item 020 ruling (Ka0sAddonsCommonTasks `docs/2026-10-24-KEYBINDS_LAYOUT_STRATA/`, ABS-L-new1, cross-addon XC-22/XC-23): an addon-wide performance knob goes on a General tab named Behavior, the name MultiMeters and QuickComms ship, never into Master controls' `extra` slot, and the one-line tab is accepted for that parity. `tests/test_schema.lua`'s two-visible-control case names the tab in `EXEMPT` with this reason | 2026-10-24 | A second Behavior row arriving (the exemption then falls away), or the standard naming a home for performance knobs other than a General tab named Behavior |
 
 The four rows retired on 2026-08-05 and the `savedvariables-§1` per-profile-stamp row retired on
-2026-10-07, each when the standard changed under it, and four choices recorded
+2026-10-07, each when the standard changed under it, the `options-ui-§13` one-line Behavior tab row
+retired on 2026-12-08 when its own trigger fired, and four choices recorded
 because an audit would otherwise surface them cold (the `Helpers.__lastUnitCtx` test seam, the fixed
 debug font and logo, no host window, the bootstrap spelling) are in
-[recorded-decisions.md](./recorded-decisions.md). None of them is a deviation.
+[recorded-decisions.md](./recorded-decisions.md), with the LibKa0s adoption record (Widgets adopted,
+issue #26 stale). None of them is a deviation.
 
 ### Files over the 1500-line cap
 

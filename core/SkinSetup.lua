@@ -201,6 +201,8 @@ end
 --   built on, and while another one is active its preview reads and writes that profile's own
 --   stored `locked`, raw: the restore puts back the lock of the profile the picker opened on and
 --   never moves the new profile's.
+--   The raw write is the one setting write outside NS.SetByPath, ratified as the architecture-§5
+--   row in docs/ARCHITECTURE.md's Documented deviations: the seam addresses the active profile only.
 -- - The STAND-DOWN (`/at disable`, a perf capture) and a profile RESET or COPY move no lock: the
 --   bars are gone, a perf capture writes nothing to SavedVariables (test_disabled, disabled 10),
 --   and a reset or copy replaced what the picker moved with what the player asked for. The lock is
@@ -289,8 +291,13 @@ function NS.SkinPickerSpec()
     }
 end
 
+local noticeTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a notice waits on combat
+
+--- Drop both held combat waits: the picker's start and the notice's ask. NS.HideSkinPicker reaches
+--- it, and StandDown reaches that, so a stand-down leaves neither armed (slash-commands-§7).
 local function dropPickerDeferral()
     if pickerTarget then pickerTarget:UnregisterAllEvents(); pickerTarget = nil end
+    if noticeTarget then noticeTarget:UnregisterAllEvents(); noticeTarget = nil end
 end
 
 local function inCombat()
@@ -304,8 +311,14 @@ local function pickerDue()
     return NS.GetSetting(PICKER_PATH) == false
 end
 
-function NS.HideSkinPicker()
-    dropPickerDeferral()
+--- Take the picker down. `keepNotice`: leave a notice waiting on combat armed (the first-run
+--- start's not-due branch, which says nothing about the notice); every other caller drops both.
+local function hidePicker(keepNotice)
+    if keepNotice then
+        if pickerTarget then pickerTarget:UnregisterAllEvents(); pickerTarget = nil end
+    else
+        dropPickerDeferral()
+    end
     local O = options()
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
@@ -314,13 +327,15 @@ function NS.HideSkinPicker()
     if not ok then error(err, 0) end
 end
 
+function NS.HideSkinPicker() hidePicker(false) end
+
 --- Show the picker when this profile has not seen it: answers the library's frame, or nil,
 --- "queued" while another Ka0s addon's picker is up (it shows when that one closes), or nil.
 function NS.MaybeShowSkinPicker()
     local O = options()
     if not (O and type(O.SkinPicker) == "function") then return nil end
     if not pickerDue() then
-        NS.HideSkinPicker()
+        hidePicker(true)
         return nil
     end
     if inCombat() then
@@ -340,9 +355,8 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed; it asks again on PLAYER_REGEN_ENABLED,
+-- through one tracked bus target (noticeTarget) that a stand-down drops, the picker's own shape.
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -364,12 +378,16 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    if why == "combat" and not noticeTarget and NS.NewBusTarget then
+        local target = NS.NewBusTarget()
+        noticeTarget = target
+        NS.SafeRegisterEvent(target, "PLAYER_REGEN_ENABLED", function()
+            -- A dropped target (a stand-down, a hide) is no longer the one waiting: it does nothing.
+            if noticeTarget ~= target then return end
+            target:UnregisterAllEvents()
+            noticeTarget = nil
             NS.MaybeShowSkinNotice()
-        end)
+        end, NS.State and NS.State.rejectedEvents)
     end
     return frame, why
 end
@@ -430,6 +448,8 @@ if not Skin then
     -- one is the host's own, the look this addon drew before skins.
     S.Token = function() return nil end
     S.Color = function() return nil end
+    -- Skin minor 19 (LibKa0s v1.129.0): a token the skin leaves alone escapes to the text alone.
+    S.Escape = function(_, text) return tostring(text) end
     S.Resolve = function(_, value)
         if value == S.FROM_SKIN then return nil end
         return value

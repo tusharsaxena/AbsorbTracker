@@ -17,13 +17,12 @@ local lib = LibStub and LibStub("LibKa0s-Perf-1.0", true)
 if not lib then
     -- A missing vendored lib must degrade, not error at load: the addon's own function is unaffected
     -- by the absence of a diagnostics harness. The stub therefore has to cover EVERY member the
-    -- addon calls, not just the bracket idiom (`on`/`Note`) and the show-decision ladder
-    -- (`suspended`) — `/at perf` is registered unconditionally, so OnCommand has to answer too, and
-    -- an honest "it is not installed" beats a Lua error in exactly the install this branch exists
-    -- for.
+    -- addon calls, not just the bracket idiom (`on`/`Note`) — `/at perf` is registered
+    -- unconditionally, so OnCommand has to answer too, and an honest "it is not installed" beats a
+    -- Lua error in exactly the install this branch exists for. The show ladder asks the stand-down
+    -- latch (NS.IsStoodDown), never this table, so the stub carries no suspended flag (ABT-18).
     NS.Perf = {
         on        = false,
-        suspended = false,
         Note      = function() end,
         OnCommand = function()
             return { NS.LIBKA0S_MISSING .. ", so performance measurement is unavailable." }

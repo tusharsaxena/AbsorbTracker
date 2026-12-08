@@ -164,6 +164,10 @@ test("parity: the Options stub carries every helper the degraded build can reach
     --     stub's composers are hollow (options-ui-§1, anti-pattern #73), so no degraded
     --     row is filed under that group for the literal to name either.
     "MASTER_GROUP",
+    -- New at LibKa0s v1.129.0 (OptionsSkinPickerQueue minor 2): the skin notice's cancelable
+    -- combat retry. Exempt under the RefreshPanel rule while
+    --   grep -rn SkinNoticeArm core modules settings   returns nothing.
+    "SkinNoticeArm",
     -- NOT on this list: the six members new at LibKa0s v1.35.0 (Options 18.16.5.3) -- ChoiceGrid,
     -- IdInput, IdList, ResolveId, UnnamedCandidates and ID_NAME_HINT. This addon has no caller for
     -- any of them, so the RefreshPanel rule above would exempt them, but the owner asked for them
@@ -194,6 +198,9 @@ test("parity: the Slash stub carries every dispatcher member the addon calls", f
     -- header, its coloring or its list builder — LootHistory calls HelpHeader and its stub carries
     -- one; this addon does not, and a stub member with no caller is a copy waiting to go stale.
     "HelpHeader", "HelpRows", "BuildListLines", "CliVersion", "Text",
+    -- New at Slash minor 24 (LibKa0s v1.129.0): the perf-hold line for a host's own call site. The
+    -- dispatcher prints it itself under the descriptor's isPerfHeld, so the addon has no caller.
+    "PerfHeldLine",
   })
 end)
 
@@ -253,16 +260,17 @@ end)
 test("parity: the Perf stub carries every Perf member the addon reaches", function()
   -- NOT the whole-surface form, deliberately. The live half is the LibKa0s-Perf-1.0 instance
   -- core/PerfSetup.lua builds, which publishes far more than the host ever touches (the report,
-  -- the panel, the dump, the bucket internals); its four-member stub is honest about carrying only
+  -- the panel, the dump, the bucket internals); its three-member stub is honest about carrying only
   -- what the addon calls. An ignore set covering the rest would be most of the instance, and would
   -- need an edit on every re-vendor that grew it. So the case asserts the member set the host
   -- REACHES, derived from the source rather than typed from memory:
   --   grep -rohE '\bPerf[.:][A-Za-z_]+' core modules settings | sort -u
-  -- which answers on, suspended, Note and OnCommand (and `Perf.lua`, a file name in a comment).
+  -- which answers on, Note and OnCommand (and `Perf.lua`, a file name in a comment). The show
+  -- ladder asks the stand-down latch, not the Perf instance, so `suspended` is not reached (ABT-18).
   -- Each must be present on BOTH arms, and a function degraded wherever it is a function live —
   -- the kit's two rules, applied to the reached subset. The live arm is the instance NS.Perf; the
   -- degraded arm is the stub a real partial load builds (tests/degraded_env.lua).
-  local reached = { "on", "suspended", "Note", "OnCommand" }
+  local reached = { "on", "Note", "OnCommand" }
   local NS2 = loadDegraded()
   assertTrue(type(NS.Perf) == "table", "core/PerfSetup.lua publishes the live instance as NS.Perf")
   assertTrue(type(NS2.Perf) == "table", "and publishes its degradation stub under the same name")
@@ -299,6 +307,50 @@ end)
 
 -- ── Widgets ────────────────────────────────────────────────────────────────────────────────────
 
+--- Every member the host reaches of `major` (a name like "Widgets"), derived: the TOC's own files
+--- with comments stripped, scanned for `<major>.<k>` and `<major>:<k>`. Sorted.
+local function reachedMembers(major)
+  local Loader = dofile("tests/_kit/loader.lua")
+  local seen, derived = {}, {}
+  local pattern = "%f[%w_]" .. major .. "[.:]([%a_][%w_]*)"
+  for _, path in ipairs(Loader.tocFiles("AbsorbTracker.toc")) do
+    local f = assert(io.open(path, "r"))
+    local src = f:read("*a"):gsub("%-%-[^\n]*", "")
+    f:close()
+    for k in src:gmatch(pattern) do
+      if not seen[k] then seen[k] = true; derived[#derived + 1] = k end
+    end
+  end
+  table.sort(derived)
+  return derived
+end
+
+--- Append to `problems` each of `members` missing on the live arm, missing on the degraded arm, or
+--- of a different type on the two.
+local function checkArmsCarry(problems, live, degraded, members)
+  for _, k in ipairs(members) do
+    local lv, dv = live[k], degraded[k]
+    if lv == nil then problems[#problems + 1] = k .. " is missing live" end
+    if dv == nil then
+      problems[#problems + 1] = ("%s is missing degraded (live: %s)"):format(k, type(lv))
+    elseif type(lv) ~= type(dv) then
+      problems[#problems + 1] = ("%s is a %s live but %s degraded"):format(k, type(lv), type(dv))
+    end
+  end
+end
+
+--- Append to `problems` each `<name>.<field>` that is not a number on an arm of `arms`.
+local function checkNumberFields(problems, arms, name, fields)
+  for _, field in ipairs(fields) do
+    for arm, W in pairs(arms) do
+      local t = W and W[name]
+      if not (type(t) == "table" and type(t[field]) == "number") then
+        problems[#problems + 1] = ("%s.%s is not a number %s"):format(name, field, arm)
+      end
+    end
+  end
+end
+
 test("parity: the Widgets stub carries every Widgets member the addon reaches", function()
   -- The Perf case's shape, for the Perf case's reason: LibKa0s-Widgets-1.0 publishes a whole
   -- widget kit (Reorder, the panel helpers, the strip's own internals) and the host reaches two
@@ -308,21 +360,11 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- answers DragHandle, DRAG_HANDLE, TEST_STRIP and TestStrip (modules/Bar.lua draws the strip with
   -- the first and anchors it at DRAG_HANDLE.GAP; modules/Display.lua sizes the default stack from
   -- DRAG_HANDLE.HEIGHT and GAP and TEST_STRIP.HEIGHT, the PS-AT review; modules/Bar.lua builds each
-  -- bar's docked sim strip with TestStrip, AD-88-AT). The derivation below re-runs that grep over the TOC's own file list with comments
+  -- bar's docked sim strip with TestStrip, AD-88-AT). reachedMembers re-runs that grep over the TOC's own file list with comments
   -- stripped, so a member the host starts reaching joins this case or turns it red.
   -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE or TEST_STRIP.
   local reached = { "DragHandle", "DRAG_HANDLE", "TEST_STRIP", "TestStrip" }
-  local Loader = dofile("tests/_kit/loader.lua")
-  local seen, derived = {}, {}
-  for _, path in ipairs(Loader.tocFiles("AbsorbTracker.toc")) do
-    local f = assert(io.open(path, "r"))
-    local src = f:read("*a"):gsub("%-%-[^\n]*", "")
-    f:close()
-    for k in src:gmatch("%f[%w_]Widgets[.:]([%a_][%w_]*)") do
-      if not seen[k] then seen[k] = true; derived[#derived + 1] = k end
-    end
-  end
-  table.sort(derived)
+  local derived = reachedMembers("Widgets")
   assertTrue(table.concat(derived, ",") == "DRAG_HANDLE,DragHandle,TEST_STRIP,TestStrip",
     "the host reaches exactly DragHandle, DRAG_HANDLE, TEST_STRIP and TestStrip of the Widgets major, derived: "
     .. table.concat(derived, ","))
@@ -333,30 +375,54 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
     "core/WidgetsSetup.lua publishes the live major itself as NS.Widgets")
   assertTrue(type(NS2.Widgets) == "table", "and publishes its degradation stub under the same name")
   local problems = {}
+  checkArmsCarry(problems, NS.Widgets, NS2.Widgets, reached)
+  local arms = { live = NS.Widgets, degraded = NS2.Widgets }
+  -- DRAG_HANDLE's two read fields, on both arms: Display adds them at file load.
+  checkNumberFields(problems, arms, "DRAG_HANDLE", { "HEIGHT", "GAP" })
+  -- TEST_STRIP.HEIGHT, on both arms: Display adds it at file load too (SIM_STRIP_ROOM).
+  checkNumberFields(problems, arms, "TEST_STRIP", { "HEIGHT" })
+  assertTrue(#problems == 0, "LibKa0s-Widgets-1.0: the stub diverges from what the addon reaches in "
+    .. #problems .. " place(s) — " .. table.concat(problems, "; "))
+end)
+
+-- ── Sim ──────────────────────────────────────────────────────────────────────────────────────
+
+test("parity: the Sim stub carries every Sim member the addon reaches", function()
+  -- The Perf and Widgets cases' shape (ABT-14): modules/Sim.lua publishes the live
+  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert five-member stub, and
+  -- the session publishes far more than the host touches. The reached set is derived:
+  --   grep -rhoE 'NS\.Sim[:.][A-Za-z_]+' core modules settings | sort -u
+  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop and RunVerb. ShowPanel left the
+  -- set (and the stub) with ABT-13: the host no longer wraps it, the library's onShown tells it.
+  -- AddListener and OnStop are excluded: both are called only inside modules/Sim.lua's live branch,
+  -- after Lib:New, so the degraded build never reaches them. Stop is added: NS.SimStop reaches it
+  -- through the local alias `sim = NS.Sim`, which the grep cannot see. reachedMembers re-runs the
+  -- grep over the TOC's own files with comments stripped, so a member the host starts reaching
+  -- turns this red until it is listed here (and carried by the stub, or excluded with a reason).
+  -- red under: a stub member removed (IsPanelShown, say), or NS.Sim unpublished on either arm.
+  local LIVE_ONLY = { AddListener = true, OnStop = true }
+  local derived = reachedMembers("NS%.Sim")
+  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb",
+    "the host reaches exactly these members of NS.Sim, derived: " .. table.concat(derived, ","))
+  local reached = { "Stop" }
+  for _, k in ipairs(derived) do
+    if not LIVE_ONLY[k] then reached[#reached + 1] = k end
+  end
+
+  local NS2 = loadDegraded()
+  assertTrue(type(NS.Sim) == "table", "modules/Sim.lua publishes the live session as NS.Sim")
+  assertTrue(type(NS2.Sim) == "table", "and publishes its inert stub under the same name")
+  local problems = {}
   for _, k in ipairs(reached) do
-    local lv, dv = NS.Widgets[k], NS2.Widgets[k]
+    local lv, dv = NS.Sim[k], NS2.Sim[k]
     if lv == nil then problems[#problems + 1] = k .. " is missing live" end
     if dv == nil then
       problems[#problems + 1] = ("%s is missing degraded (live: %s)"):format(k, type(lv))
-    elseif type(lv) ~= type(dv) then
-      problems[#problems + 1] = ("%s is a %s live but %s degraded"):format(k, type(lv), type(dv))
+    elseif type(lv) == "function" and type(dv) ~= "function" then
+      problems[#problems + 1] = ("%s is a function live but %s degraded"):format(k, type(dv))
     end
   end
-  -- DRAG_HANDLE's two read fields, on both arms: Display adds them at file load.
-  for _, field in ipairs({ "HEIGHT", "GAP" }) do
-    for arm, W in pairs({ live = NS.Widgets, degraded = NS2.Widgets }) do
-      if not (W and type(W.DRAG_HANDLE) == "table" and type(W.DRAG_HANDLE[field]) == "number") then
-        problems[#problems + 1] = ("DRAG_HANDLE.%s is not a number %s"):format(field, arm)
-      end
-    end
-  end
-  -- TEST_STRIP.HEIGHT, on both arms: Display adds it at file load too (SIM_STRIP_ROOM).
-  for arm, W in pairs({ live = NS.Widgets, degraded = NS2.Widgets }) do
-    if not (W and type(W.TEST_STRIP) == "table" and type(W.TEST_STRIP.HEIGHT) == "number") then
-      problems[#problems + 1] = ("TEST_STRIP.HEIGHT is not a number %s"):format(arm)
-    end
-  end
-  assertTrue(#problems == 0, "LibKa0s-Widgets-1.0: the stub diverges from what the addon reaches in "
+  assertTrue(#problems == 0, "LibKa0s-Sim-1.0: the stub diverges from what the addon reaches in "
     .. #problems .. " place(s) — " .. table.concat(problems, "; "))
 end)
 

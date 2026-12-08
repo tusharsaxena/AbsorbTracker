@@ -41,6 +41,13 @@ through `adoptProfile`, which re-reads the store because a profile switch can fl
 nothing else being touched. The latch's `Set` re-evaluates on its own, and when that stands the addon
 up, `adoptProfile` leaves the bar passes to `StandUp` rather than publishing them a second time.
 
+**Which refusal, by hold.** A feature that refuses itself while the addon is down asks
+`NS.RefusalLine(capture)`, never a bare `NS.IsStoodDown()` (slash-commands-§7): it answers the
+collection's disabled line while the `disabled` hold is taken (that line wins when both are), the
+collection's `Not available during a performance capture.` (an enUS key, verbatim) while only the
+`perf` hold is taken or `capture` says a perf capture is running, else nil. `/at debug hold` and the
+sim's start refusal route through it, so neither call site spells a line of its own (ABT-5).
+
 **The edge is the library's line in the log.** The descriptor passes the gated sink as `debug`
 (`LibKa0s-Lifecycle-1.0` minor 3), so each stand-down and stand-up is one `[Lifecycle]` line written
 before the callback runs, naming the hold that moved and the resulting set
@@ -71,7 +78,9 @@ one was written.
 - **The first-run skin picker.** `NS.HideSkinPicker` takes a shown picker down (its pending preview
   put back to the stored skin), takes a queued one out of the library's queue and drops a held
   combat start, all without marking it seen, so it comes back on the next login the addon stands up
-  for (`core/SkinSetup.lua`).
+  for (`core/SkinSetup.lua`). It also drops the one-time skin notice's combat wait, a tracked
+  `PLAYER_REGEN_ENABLED` bus target rather than a timer, so a notice refused for combat can neither
+  show nor write `db.global.skinNotice` while the addon is off (ABT-1).
 - **The bars, at the source.** `StandDown` publishes `VISIBILITY` *before* it takes the bus down, and
   `NS.ShouldShowBar`'s rung 0 asks `NS.IsStoodDown()` — the latch, never the stored `enabled` — so it
   already answers no, so nothing — a combat transition, a target swap, a settings

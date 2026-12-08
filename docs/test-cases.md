@@ -74,7 +74,7 @@ Total.
 - the Master controls tab is the canonical set, in order, and leads the General page
 - there is no Test mode row beside Lock frame
 - Reset all settings returns the lock to its shipped default
-- the Behavior tab draws the throttle alone, the enables riding along undrawn
+- the Behavior tab draws the throttle and the step delay, the enables riding along undrawn
 - item 020: the Appearance and Master controls words
 - the mirror row exists for target and focus but not the player
 - the mirror row is kept out of the auto-rendered body
@@ -95,7 +95,7 @@ Total.
 
 - layout guard: every stored path keeps its type, page, default and range
 
-### test_database.lua (39)
+### test_database.lua (40)
 
 - RunMigrations migrates a fresh DB to the current version (7)
 - a freshly-materialized global runs the ladder, because its default is pre-ladder
@@ -106,6 +106,7 @@ Total.
 - NS.SCHEMA_VERSION is the highest ladder step's `to`
 - v2 clears updateInterval from every stored profile, not only the active one
 - a step that raises leaves the stamp unmoved and says so once in chat
+- a malformed profile in the pre-ladder sweep stops the upgrade with one line, stamp unmoved
 - RunMigrations backfills throttleWindow from flatDefaults
 - RunMigrations backfills a missing scalar per-unit key from the defaults
 - RunMigrations deep-copies per-unit table defaults (no shared reference to defaults)
@@ -376,7 +377,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (61)
+### test_display.lua (63)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -439,6 +440,8 @@ Total.
 - the player bar defaults to dead center
 - target and focus default stacked above the player bar
 - ForEachUnit walks all three units in order
+- the absorb and max-health reads compare with nil, never truth-test
+- a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched
 
 ### test_draghandle.lua (54)
 
@@ -761,7 +764,7 @@ Total.
 - a refused `update` publishes nothing on the bus
 - /at profile <name> switches while the addon is disabled
 
-### test_slashprofile.lua (39)
+### test_slashprofile.lua (40)
 
 - /at profile with no subcommand lists the profiles, then prints the sub-help
 - /at profile current names the active profile
@@ -790,6 +793,7 @@ Total.
 - /at profile reset logs one [Set] line from the reset handler, counting the rows it changed
 - /at resetall logs one line in total, the same reset handler's
 - /at profile new logs the switch line, then a (0 rows) reset line
+- /at profile new adopts the new profile once, on the reset, not on the switch as well
 - a profile copy logs one [Set] line naming both profiles
 - /at profile copy reaches the copy handler, one line
 - a profile switch keeps its [Profile] line and logs no [Set] line
@@ -867,7 +871,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (26)
+### test_sim.lua (32)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -884,6 +888,10 @@ Total.
 - sim: a debug hold mid-sim replaces the sim
 - sim: stop with the bars unlocked gives them their placeholder back
 - sim: a disabled addon refuses and holds nothing
+- sim: a running perf capture refuses on the collection's perf line
+- sim: a start in combat is refused
+- sim: a start in an instance is refused
+- sim: a start in a group is refused
 - sim: the launcher's mode row follows the session
 - sim box: Master controls draws a session-only Sim mode row beside Lock frame
 - sim box: the box and the launcher take the one NS pair
@@ -892,6 +900,8 @@ Total.
 - sim box: a sim running with its window hidden reads ticked
 - sim box: the untick with the window open and idle closes it
 - sim box: the step window's show and hide refresh the open page
+- sim box: the instance's ShowPanel is the library's own member
+- sim box: every ShowPanel and HidePanel refreshes the page exactly once
 - sim box: the row's write publishes no appearance pass
 - sim box: a sim started or stopped elsewhere refreshes the open page
 - sim box: Reset all settings stops a running sim and never starts one
@@ -1125,6 +1135,13 @@ Total.
 - no window this addon opens draws a line under its title (R4-SEP)
 - the perf panel is painted for this owner
 
+### test_skin_notice.lua (4)
+
+- Skin notice: refused for combat, it waits on one PLAYER_REGEN_ENABLED target and arms no timer
+- Skin notice: a stand-down in combat drops the waiting target, and its handler writes nothing
+- Skin notice: a profile that has seen the picker still keeps the notice's combat wait
+- Skin notice: out of combat it is claimed once
+
 ### test_glyphs.lua (1)
 
 - glyphs: display strings use only characters every shipped skin face draws
@@ -1167,7 +1184,7 @@ Total.
 - vendored Slash resolves a fallback-only override to its own strings
 - vendored Perf resolves a fallback-only override to its own strings
 
-### test_surface_parity.lua (13)
+### test_surface_parity.lua (14)
 
 - parity: the Core stub publishes everything core/CoreSetup.lua publishes live
 - parity: the DebugLog stub carries the whole live surface
@@ -1180,6 +1197,7 @@ Total.
 - parity: the Perf stub carries every Perf member the addon reaches
 - parity: the Lifecycle stub carries the whole live surface
 - parity: the Widgets stub carries every Widgets member the addon reaches
+- parity: the Sim stub carries every Sim member the addon reaches
 - parity: the degraded Skin facade answers every name the live facade carries
 - parity: the Skin seam publishes the same NS members on both paths
 
@@ -1205,16 +1223,20 @@ Total.
 - events: /at debug events lists the rejected names, and 'none' once they are gone
 - events: OnEnable while in combat on an unlocked profile re-locks
 
-### test_disabled.lua (19)
+### test_disabled.lua (23)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 3: writing the enable path leaves NOTHING registered
 - disabled 4: no timer, ticker or OnUpdate is left armed
 - disabled 5: every frame that was on screen is hidden, and stays hidden
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
+- disabled 6: every baseline event's handler is still reachable, so the silence is earned
+- disabled 6: a skin switch and the sim window's OnShow while down write, say and show nothing
 - disabled 7: every reserved verb answers, and only a feature verb refuses
 - disabled 7: a refused feature verb reaches no write seam
 - disabled 7: `debug` stays live, and its `hold` sub-verb refuses on its own gate
+- disabled 7: under the perf hold alone `debug hold` answers the collection's perf line
+- disabled 7: under the perf hold alone a feature verb answers the perf line and writes nothing
 - disabled 7: both diagnostics forms reach RunDiagnostics, each once, with no refusal
 - disabled 8: the left click opens the panel; the menu grays Locked and still re-enables
 - disabled 9: re-enabling restores the registration set, from the settings as they are NOW
@@ -1358,7 +1380,7 @@ Total.
 | test_loadorder.lua | 15 |
 | test_schema.lua | 62 |
 | test_layoutguard.lua | 1 |
-| test_database.lua | 39 |
+| test_database.lua | 40 |
 | test_profiledefaults.lua | 9 |
 | test_units.lua | 17 |
 | test_envsetup.lua | 7 |
@@ -1371,7 +1393,7 @@ Total.
 | test_visibility.lua | 26 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 61 |
+| test_display.lua | 63 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
 | test_helpers.lua | 40 |
@@ -1384,10 +1406,10 @@ Total.
 | test_optionssetup.lua | 22 |
 | test_slashcmds.lua | 57 |
 | test_slashgate.lua | 10 |
-| test_slashprofile.lua | 39 |
+| test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 26 |
+| test_sim.lua | 32 |
 | test_sim_strip.lua | 10 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 3 |
@@ -1400,15 +1422,16 @@ Total.
 | test_skin_picker.lua | 19 |
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
+| test_skin_notice.lua | 4 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 6 |
 | test_prose.lua | 15 |
 | test_ltrap.lua | 8 |
-| test_surface_parity.lua | 13 |
+| test_surface_parity.lua | 14 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
-| test_disabled.lua | 19 |
+| test_disabled.lua | 23 |
 | test_diagnostics.lua | 13 |
 | test_debugcoverage.lua | 23 |
 | test_diagnostics_contract.lua | 8 |
@@ -1420,4 +1443,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1150** |
+| **Total** | **1169** |

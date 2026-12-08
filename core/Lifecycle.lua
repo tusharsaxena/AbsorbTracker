@@ -220,6 +220,22 @@ end
 -- The degraded arm above answers to the same spelling, which is why the fallback is the literal the
 -- library exports rather than one this file invented.
 NS.HOLD_DISABLED = lib and lib.HOLD_DISABLED or "disabled"
+NS.HOLD_PERF     = lib and lib.HOLD_PERF or "perf"
+
+--- The one refusal a feature prints when it may not run, chosen by WHICH hold is taken and never by
+--- a bare stood-down check (slash-commands-§7, "Which refusal, by hold"): the collection's disabled
+--- line while the `disabled` hold is taken (it wins when both are), else the collection's perf line
+--- while the `perf` hold is taken or `capture` says a perf capture is running, else nil. The second
+--- answer names the guard, for the caller's debug line. Read at call time: NS.Slash and NS.L load
+--- around this file. `/at debug hold` (settings/Slash.lua) and the sim's start (modules/Sim.lua)
+--- route through it, so neither re-spells a line.
+function NS.RefusalLine(capture)
+    if NS.lifecycle:IsHeld(NS.HOLD_DISABLED) then return NS.Slash:DisabledLine(), "addon disabled" end
+    if NS.lifecycle:IsHeld(NS.HOLD_PERF) or capture then
+        return NS.L["Not available during a performance capture."], "perf capture"
+    end
+    return nil
+end
 
 --- Is the addon stood down right now, for any reason? The one question the show ladder
 --- (modules/Display.lua rung 0) and the repaint scheduler (modules/Timer.lua) ask. Never a boolean

@@ -325,21 +325,17 @@ end
 
 function runHold(rest)
     -- `debug` is a live verb (slash-commands-§2), so the library's gate never sees this one. A hold
-    -- paints the bars, which is a feature, so it refuses on the collection's one line itself.
-    -- Each refusal names its guard in the log as well as in chat (debug-logging-§8).
-    if NS.GetSetting("enabled") == false then
-        NS.Debug("Cmd", "debug hold refused: addon disabled")
-        return print(Sl:DisabledLine())
-    end
-    -- The stored `enabled` is not the only way down. A perf capture's suspend (`/at perf measure b`)
-    -- takes the `perf` hold on the stand-down latch and leaves the setting alone, so the line above
-    -- never sees it. Asked of the latch (core/Lifecycle.lua), before anything is parsed or painted:
-    -- a hold here would paint a bar the capture hid and arm an expiry that republishes REPAINT onto
-    -- a stood-down bus.
-    if NS.IsStoodDown() then
-        NS.Debug("Cmd", "debug hold refused: stood down")
-        return print("Bars are suspended for a perf capture; run /at perf finish "
-            .. "(or /at perf measure a) first")
+    -- paints the bars, which is a feature, so it refuses itself, on the line NS.RefusalLine picks
+    -- by WHICH hold is taken (core/Lifecycle.lua): the collection's disabled line under `disabled`,
+    -- its perf line under a capture's suspend (`/at perf measure b`), which takes the `perf` hold
+    -- and leaves the stored `enabled` alone. Asked before anything is parsed or painted: a hold here
+    -- would paint a bar the capture hid and arm an expiry that republishes REPAINT onto a
+    -- stood-down bus. Each refusal names its guard in the log as well as in chat
+    -- (debug-logging-§8).
+    local refusal, guard = NS.RefusalLine()
+    if refusal then
+        NS.Debug("Cmd", "debug hold refused: %s", guard)
+        return print(refusal)
     end
 
     local n, secs = parseHold(rest)
@@ -585,13 +581,14 @@ local PROFILE_VERBS = {
     -- because that would wipe it on one typed command. SetProfile first, THEN ResetProfile, so the
     -- reset lands on the new profile, not the one being left behind. The reset is counted
     -- (NS.ResetProfileCounted), so OnProfileReset's line reads `(0 rows)` for the fresh profile
-    -- (debug-logging-§10).
+    -- (debug-logging-§10). The reset's handler adopts the new profile, so the switch's adoption is
+    -- deferred to it (NS.WithAdoptionDeferred, core/AbsorbTracker.lua): one adoption per command.
     new = needsName("new", function(db, name)
         if profileExists(db, name) then
             return print("Profile '" .. name .. "' already exists \226\128\148 /at profile use "
                 .. name .. " switches to it, /at profile reset resets it")
         end
-        db:SetProfile(name)
+        NS.WithAdoptionDeferred(function() db:SetProfile(name) end)
         NS.ResetProfileCounted(db)
         print("Created and switched to new profile '" .. name .. "'")
     end),
@@ -768,6 +765,12 @@ cli = SlashLib:New({
     -- (slash-commands-§2), and a read of the perf hold here would refuse a player's feature verb
     -- mid-capture with a line telling them to enable an addon they never disabled.
     isEnabled = function() return NS.GetSetting("enabled") ~= false end,
+
+    -- The perf hold's own gate (Slash minor 24, LibKa0s v1.129.0; ABT-6). While the perf hold alone
+    -- is taken, a verb outside liveVerbs prints the library's PERF_HELD_LINE and reaches no handler;
+    -- with both holds taken the disabled line above wins (slash-commands-§7, "Which refusal, by
+    -- hold"). Asked per dispatch, like isEnabled. A Slash older than 24 ignores the field.
+    isPerfHeld = function() return NS.lifecycle:IsHeld(NS.HOLD_PERF) end,
 
     -- The plain-text brand name the refusal line is about, and the SAME string the LDB object
     -- carries as `label` (core/Constants.lua). launcher-§1 forbids escape sequences in that field,

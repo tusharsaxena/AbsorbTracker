@@ -1,0 +1,13 @@
+# 05 Summary
+
+- Tag moved v1.124.1 -> v1.129.0, base taken from the CLAUDE.md provenance line. Kit revision 68 -> 72. 40 payload files move a minor and six are new (3c); none is removed, there is no skew and no `NEEDS_*` floor rises.
+- Arrived for free (class A): the library's 8 px gap under the Skin tab's skin note (smoke SKIN-49), the secret-safe width readers, and the cheaper kit `M.__fire`. Sim and SimPanel moved, so the release's preview re-look applies: SIM-5 and SIM-7 re-run.
+- Copy: `diff -r --strip-trailing-cr` and the byte diff of the v1.129.0 extract against both payloads were empty before the prune. The prune (`tools/prune-icons.lua` at the tag) kept the 13 declared icons (16 files) and removed 5826 icon files (213 Open Iconic, 1433 Phosphor, 4180 Game-icons) and the 362 voice-pack files (no sounds line); the shipped set is the same as at v1.124.1, so nothing in `libs/` was deleted by the commit. Nothing was deleted by hand.
+- Span bundle: none (3h listing empty). Base correction: none.
+- Contract blockers: none. Re-pins in the copy commit (`17aafdb`): the degraded Skin facade answers `S.Escape` (the two-table parity case allows no gap), and the Options and Slash parity cases list `SkinNoticeArm` and `PerfHeldLine` as live members this addon has no caller for. No suite pinned a moved minor, a version key or the kit revision, and none hand-types the library's file list.
+- LibKa0s icons: line kept as written (13 names). Provenance split: none. README credits: unchanged (Open Iconic and Phosphor still ship). Dead stub mirrors: none.
+- Adopted: ABT-6, Slash `isPerfHeld` (`6ff3a94`); ABT-13, Sim `panel.onShown` (`ee6c74c`). Docs follow-up: `73bf9f9` (module-map kit counts).
+- Declined (14, in the run's DECLINES register, no GitHub issue): `O.SkinNoticeArm` (ABT-1's regen-event wait already does it without a poll), `Core.PixelStop` / Footer `pixelStopAt`, `place.width`, `gapBelow` / `gapAbove`, function tooltips, `CreateMediaPicker`, Sim `panel.close = false`, DebugLog `unchangedSuffix`, `Skin.Escape`, kit `__hooks` / `__fireHooks`, kit `flushNotes`, Export-1.0, Recipes-1.0, IconBrowser-1.0. The #127 `gapBelow` mandate does not apply here (issue-LK-127.md:241, clean).
+- Skipped or unreached: none.
+- Gates: after the copy, `ka0s-bounded luacheck .` 0 / 0 in 93 files and `ka0s-bounded lua tests/run.lua` 1166 passed, 0 failed, 1 skipped (1167), the same under `KA0S_KIT_CLIENT=forever`. After ABT-6, 1167 / 0 / 1 (1168) both profiles. After ABT-13, 1169 / 0 / 1 (1170) both profiles, luacheck 0 / 0. The 1500-line cap holds (the kit's layout-cap case).
+- Smoke owed (owner): SKIN-49, SIM-5, SIM-7 (re-vendor); DIAG-56 (ABT-6); SIM-2, SIM-3 (ABT-13).

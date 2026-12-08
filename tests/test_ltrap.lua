@@ -42,7 +42,7 @@ local test, assertEqual, assertTrue, assertFalse, assertNil =
   T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 -- The five seams, in TOC load order. Kept as a literal list rather than a glob so a new seam has
--- to be added deliberately — see docs/ARCHITECTURE.md, "Module Map".
+-- to be added deliberately — see docs/module-map.md, "Setup seams and bound majors".
 local SEAMS = {
   "core/CoreSetup.lua",
   "core/DebugLogSetup.lua",
