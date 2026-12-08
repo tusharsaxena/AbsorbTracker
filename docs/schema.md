@@ -395,6 +395,28 @@ way. The v3 lift (`NS.MigrateProfileToV3`, `core/Database.lua`) moves a pre-v3 f
 deliberately does not copy it. A drop and a reset each log one bracketed `[Set]` line
 (debug-logging-§10); the anchor's in-place set is not traced.
 
+### `db.global.skinNotice`
+
+Named non-setting state in architecture-§5's sense: a record of what the account has already been
+shown, which no control chooses and no setting row addresses. It is a number, the
+`lib.SKIN_NOTICE_VERSION` this addon last recorded for LibKa0s-Options' one-time skin notice
+(OptionsSkinPicker minor 9, SG-L3), stored account-wide so a profile switch never shows the notice
+twice. It has no default: absent until the first record. Its **one owner is `core/SkinSetup.lua`**,
+whose file-local `noticeStore` hands the library a `get` and a `set` over `db.global`. The one writer
+is `noticeStore.set`, called only from inside the library's `O.SkinNotice`, which this file reaches
+through `NS.MaybeShowSkinNotice` (itself reached from `NS.MaybeShowSkinPicker` at `OnEnable` and after
+a profile switch, copy or reset, `core/AbsorbTracker.lua`). Two acts write it:
+
+- **Live.** The first login on a raised `SKIN_NOTICE_VERSION` in which this addon is the first to ask
+  claims the notice, records the version and shows the picker; when another addon claimed it first
+  this session, this one records the version and shows nothing.
+- **Stood down.** A disabled addon (`NS.IsStoodDown`) calls `O.SkinNotice` record-only: it records the
+  version when the notice is already seen or claimed, and otherwise writes nothing and shows nothing.
+
+In combat nothing is recorded; one tracked bus target asks again on `PLAYER_REGEN_ENABLED`. No reset
+clears it: Reset All Settings is a profile reset and `db.global` is outside the profile, and nothing
+in this addon calls `db:ResetDB()`. It is not traced.
+
 ### `AbsorbTrackerPerfDB`
 
 Named non-setting state in architecture-§5's sense: recorded data written by a vendored
