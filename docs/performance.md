@@ -75,6 +75,7 @@ CPU never does. Exit code is non-zero on an assertion failure.
 | `repaintPass` | What does the **shipped** coalesced pass cost — `modules/Timer.lua`'s `doRepaint`, reached through the test seam `NS.Timer.__doRepaint`? |
 | `appearancePass` | What does a full restyle cost (`SetBackdrop` ×4, the LSM fetches, and the border, overlay and drag-strip re-level per bar)? |
 | `settingsRead` | Does the `Units.Get` hot read path allocate? |
+| `bgClassSwap` | Does the class-color background allocate on a target swap? The dimmed color is memoized per class (ABT-19); held under 16 bytes per swap, and it measured 0.6 on 2026-12-08 (224.0 before the memo). |
 | `probeOverheadOff` / `On` | Is the instrumentation itself free when capture is off? Both arms run the shipped `doRepaint`, so the outer `repaintPass` bracket and every `paintBar` bracket are on the measured path. |
 
 `paintBars` and `repaintPass` both assert 12 API calls per pass (4 per bar × 3 bars). As of

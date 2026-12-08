@@ -281,30 +281,34 @@ local bgClassColors = {
 -- What it does share is the scope: the palette is read for the RENDERING unit, so a target bar's
 -- backdrop takes the target's class. Same nil-on-unknown contract as the shared resolver's.
 --
--- Only the PLAYER's answer is memoized, and only on success -- the library's own rule, and for its
--- reason: a target changes class every time the player retargets, so a per-unit cache would need
--- invalidating on two events to save one table index.
-local playerBgClassColor
+-- The answer is memoized PER CLASS, not per unit (ABT-19): the dimmed color is a constant of the
+-- class token, so a target swap -- PLAYER_TARGET_CHANGED repaints the swapped bar's colors through
+-- addon:OnUnitSwap -- reads a table built once rather than building one per swap. A per-unit cache
+-- would need invalidating on two events; a per-class one never goes stale, because the palette and
+-- backgroundMultiplier are file constants. The tables are shared: callers read r, g and b and never
+-- write them. tests/perf.lua's bgClassSwap scenario holds a swap at no allocation.
+local dimmedBgClassColors = {}
 local function GetBgClassColor(unit)
     unit = unit or "player"
-    if unit == "player" and playerBgClassColor then return playerBgClassColor end
     -- pcall'd like the library's: the token is the caller's, and one the client rejects raises.
     local ok, _, classFilename = pcall(UnitClass, unit)
-    local base = ok and type(classFilename) == "string" and bgClassColors[classFilename] or nil
+    if not (ok and type(classFilename) == "string") then return nil end
+    local c = dimmedBgClassColors[classFilename]
+    if c then return c end
+    local base = bgClassColors[classFilename]
     if not base then return nil end
-    local c = {
+    c = {
         r = base.r * backgroundMultiplier,
         g = base.g * backgroundMultiplier,
         b = base.b * backgroundMultiplier,
     }
-    if unit == "player" then playerBgClassColor = c end
+    dimmedBgClassColors[classFilename] = c
     return c
 end
 
---- Forget the memoized player background color. Suite seam only, and the twin of the library's
---- own `__ResetClassColor` -- a live session cannot need either, because the player's class does
---- not change inside one.
-function NS.__ResetBgClassColor() playerBgClassColor = nil end
+--- Forget the per-class dimmed colors. Suite seam only, and the twin of the library's own
+--- `__ResetClassColor` -- a live session never needs it, because the palette is constant.
+function NS.__ResetBgClassColor() dimmedBgClassColors = {} end
 
 --- The background's stored swatch, the ladder's last rung (NS.GetBgColor below).
 local function storedBgColor(c)
