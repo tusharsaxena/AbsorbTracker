@@ -1,8 +1,8 @@
 # Recorded decisions
 
-Two sets of entries that sit next to the deviation register without being deviations: the rows the
-register retired when the standard changed under them or their own trigger fired, and four choices that cite no rule or meet
-the one they cite. Both are here because an audit or a media sweep would otherwise surface them
+Three sets of entries that sit next to the deviation register without being deviations: the rows the
+register retired when the standard changed under them or their own trigger fired, four choices that cite no rule or meet
+the one they cite, and the LibKa0s adoption record where the issue store and the code disagree. Both are here because an audit or a media sweep would otherwise surface them
 cold. Ratified deviations themselves live only in
 [ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations); this page was
 that section's tail until the hub was brought back under documentation-§3's spill rule.
@@ -149,3 +149,16 @@ they exist is not obvious from the code.
   section grandfathers the seven that predate it, so they stay where they are; `core/WidgetsSetup.lua`
   was authored after it and already follows its placement rule (the header sits immediately after the
   bootstrap), as any file authored from here must.
+
+## LibKa0s adoption record
+
+By the owner's standing instruction, a LibKa0s major this addon declines is collated in the
+documentation for later review, not filed as an issue. This section records the one place the older
+issue store contradicts the code, so an audit reads the code's answer first.
+
+- **`LibKa0s-Widgets-1.0` is adopted, not declined.** `core/WidgetsSetup.lua` binds it
+  (`LibStub("LibKa0s-Widgets-1.0", true)`) and is the seam every widget in the addon goes through.
+  Issue #26 still reads "LibKa0s-Widgets-1.0: declined — no control in this addon wants it" under
+  `state:will-not-do`; that record predates the adoption and is stale (audit 2026-12-08 AT-Info-2,
+  carried since 2026-10-07 AT-Info-3). The issue is owed a relabel to `state:done` pointing at
+  `core/WidgetsSetup.lua`; no new issue is filed.

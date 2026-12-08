@@ -406,7 +406,7 @@ Older bundles and plans under `docs/` that still name the file are frozen histor
 |---|---|
 | `lifecycle.md` | The disabled state: the lifecycle latch, its two holds, what stands down and what survives |
 | `launcher.md` | The minimap button and broker row: the one object, the two buttons, the options menu and its disabled state, the status tooltip, the visibility row, the icon |
-| `recorded-decisions.md` | Retired register rows, and recorded choices that are not deviations |
+| `recorded-decisions.md` | Retired register rows, recorded choices that are not deviations, and the LibKa0s adoption record |
 | `skins.md` | The skin this addon wears: the seam, the repaint flow, the HUD bars' companions, the first-run picker and notice, what is not skinned, and the degraded facade |
 
 ## Documented deviations
@@ -428,7 +428,8 @@ The four rows retired on 2026-08-05 and the `savedvariables-§1` per-profile-sta
 retired on 2026-12-08 when its own trigger fired, and four choices recorded
 because an audit would otherwise surface them cold (the `Helpers.__lastUnitCtx` test seam, the fixed
 debug font and logo, no host window, the bootstrap spelling) are in
-[recorded-decisions.md](./recorded-decisions.md). None of them is a deviation.
+[recorded-decisions.md](./recorded-decisions.md), with the LibKa0s adoption record (Widgets adopted,
+issue #26 stale). None of them is a deviation.
 
 ### Files over the 1500-line cap
 
