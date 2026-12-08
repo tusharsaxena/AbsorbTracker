@@ -164,6 +164,10 @@ test("parity: the Options stub carries every helper the degraded build can reach
     --     stub's composers are hollow (options-ui-§1, anti-pattern #73), so no degraded
     --     row is filed under that group for the literal to name either.
     "MASTER_GROUP",
+    -- New at LibKa0s v1.129.0 (OptionsSkinPickerQueue minor 2): the skin notice's cancelable
+    -- combat retry. Exempt under the RefreshPanel rule while
+    --   grep -rn SkinNoticeArm core modules settings   returns nothing.
+    "SkinNoticeArm",
     -- NOT on this list: the six members new at LibKa0s v1.35.0 (Options 18.16.5.3) -- ChoiceGrid,
     -- IdInput, IdList, ResolveId, UnnamedCandidates and ID_NAME_HINT. This addon has no caller for
     -- any of them, so the RefreshPanel rule above would exempt them, but the owner asked for them
@@ -194,6 +198,9 @@ test("parity: the Slash stub carries every dispatcher member the addon calls", f
     -- header, its coloring or its list builder — LootHistory calls HelpHeader and its stub carries
     -- one; this addon does not, and a stub member with no caller is a copy waiting to go stale.
     "HelpHeader", "HelpRows", "BuildListLines", "CliVersion", "Text",
+    -- New at Slash minor 24 (LibKa0s v1.129.0): the perf-hold line for a host's own call site. The
+    -- dispatcher prints it itself under the descriptor's isPerfHeld, so the addon has no caller.
+    "PerfHeldLine",
   })
 end)
 

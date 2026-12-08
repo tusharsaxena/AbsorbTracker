@@ -448,6 +448,8 @@ if not Skin then
     -- one is the host's own, the look this addon drew before skins.
     S.Token = function() return nil end
     S.Color = function() return nil end
+    -- Skin minor 19 (LibKa0s v1.129.0): a token the skin leaves alone escapes to the text alone.
+    S.Escape = function(_, text) return tostring(text) end
     S.Resolve = function(_, value)
         if value == S.FROM_SKIN then return nil end
         return value
