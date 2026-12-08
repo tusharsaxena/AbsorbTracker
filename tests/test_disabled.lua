@@ -229,6 +229,81 @@ test("disabled 6: firing every baseline event writes nothing, says nothing, show
   assertEqual(#R_on, #regSet(), "and the set comes back")
 end)
 
+--- Every non-message baseline registration, as { target, event } pairs, so a stood-down case can
+--- still reach each handler after the registrations are gone.
+local function baselineHandlers()
+  local out = {}
+  for _, r in ipairs(M.__registrations()) do
+    if r.kind ~= "message" then out[#out + 1] = { target = r.target, event = r.event } end
+  end
+  table.sort(out, function(a, b) return a.event < b.event end)
+  return out
+end
+
+test("disabled 6: every baseline event's handler is still reachable, so the silence is earned", function()
+  -- The falsification half of step 6 for EVERY baseline event, not the one case above: each
+  -- handler the client can no longer reach is reached here unconditionally, at least once. A 0 would
+  -- mean the harness had nothing to fire at, which would make step 6's silence the harness's.
+  -- red under: a handler the kit cannot reach once unregistered (fireUnconditional answering 0).
+  bringUp()
+  local handlers = baselineHandlers()
+  assertTrue(#handlers >= 5, "the baseline carries the lifecycle and per-unit events")
+  disable()
+  local savedLocked = NS.GetSetting("locked")
+  local missed = {}
+  for _, h in ipairs(handlers) do
+    if M.__fireUnconditional(h.target, h.event, "player") < 1 then missed[#missed + 1] = h.event end
+  end
+  enable()
+  NS.SetByPath("locked", savedLocked)
+  NS.CancelPendingRepaint()
+  for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+  assertEqual(#missed, 0, "handlers the harness could not reach: " .. table.concat(missed, ", "))
+end)
+
+test("disabled 6: a skin switch and the sim window's OnShow while down write, say and show nothing", function()
+  -- The one-way listeners: OnLooksChanged (core/SkinSetup.lua) republishes APPEARANCE, and the sim
+  -- step window's OnShow / OnHide hooks (modules/Sim.lua) refresh an open page. While down, the bus
+  -- reaches nobody, so a skin switch runs no appearance pass; the APPEARANCE is replayed by the
+  -- stand-up instead. red under: an OnLooksChanged listener that paints the bars directly, or a
+  -- StandUp that no longer publishes APPEARANCE.
+  local Skin = M.LibStub("LibKa0s-Skin-1.0")
+  local source, skin = Skin:GetChoice("AbsorbTracker")
+  bringUp()
+  -- The step window, shown once while up so the library builds it and modules/Sim.lua hooks it,
+  -- then hidden: the mock's Show and Hide fire no scripts, so OnShow is fired by hand below.
+  NS.Sim.ShowPanel()
+  local panel
+  for _, f in ipairs(M.__shownFrames()) do
+    if f.__name == NS.SimHost.PANEL_NAME then panel = f end
+  end
+  NS.Sim.HidePanel()
+  assertTrue(panel ~= nil, "precondition: the sim step window was built")
+  disable()
+  M.__resetSvWrites()
+  M.__resetPrinted()
+  local realAppearance, passes = NS.UpdateBarAppearance, 0
+  NS.UpdateBarAppearance = function(...) passes = passes + 1; return realAppearance(...) end
+  local realRefresh, refreshed = NS.Helpers.RefreshScalars, 0
+  NS.Helpers.RefreshScalars = function(...) refreshed = refreshed + 1; return realRefresh(...) end
+  local ok, err = pcall(function()
+    Skin:SetChoice("AbsorbTracker", "ka0s", skin == "azeroth" and "ka0s" or "azeroth")
+    panel:__fire("OnShow")
+    assertTrue(refreshed >= 1, "the sim window's OnShow hook was reached")
+    assertEqual(passes, 0, "a skin switch ran an appearance pass while down")
+    assertEqual(#M.__svWrites(), 0, "SavedVariables writes while down: "
+      .. (M.__svWrites()[1] and M.__svWrites()[1].path or ""))
+    assertEqual(#M.__printed(), 0, "lines printed: " .. joined(M.__printed()))
+    assertEqual(#shownBars(), 0, "a frame was shown: " .. joined(shownBars()))
+    enable()
+    assertTrue(passes >= 1, "the stand-up replays APPEARANCE")
+  end)
+  NS.UpdateBarAppearance, NS.Helpers.RefreshScalars = realAppearance, realRefresh
+  Skin:SetChoice("AbsorbTracker", source, skin)
+  enable()
+  if not ok then error(err, 0) end
+end)
+
 -- ── 7. the slash surface — UNCHANGED, and that is the ruling ───────────────────────────────────
 
 test("disabled 7: every reserved verb answers, and only a feature verb refuses", function()
@@ -440,6 +515,10 @@ test("disabled 8: the left click opens the panel; the menu grays Locked and stil
     object.OnClick(object, "RightButton")
     local menu = assert(Menu.last, "the right click opened no menu")
     assertFalse(menu:Find("Locked").enabled, "Locked is grayed while disabled")
+    -- red under: a launcher descriptor whose Sim mode entry the library does not gate (ABT-7).
+    local sim = menu:Find("Sim mode")
+    assertTrue(sim ~= nil, "the menu carries the Sim mode entry")
+    assertFalse(sim.enabled, "Sim mode is grayed while disabled")
     menu:Click("Locked")
     assertEqual(#M.__svWrites(), 0, "a grayed Locked wrote SavedVariables")
     assertTrue(NS.GetSetting("locked"), "the lock did not move")

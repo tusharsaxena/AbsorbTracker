@@ -1218,13 +1218,15 @@ Total.
 - events: /at debug events lists the rejected names, and 'none' once they are gone
 - events: OnEnable while in combat on an unlocked profile re-locks
 
-### test_disabled.lua (20)
+### test_disabled.lua (22)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 3: writing the enable path leaves NOTHING registered
 - disabled 4: no timer, ticker or OnUpdate is left armed
 - disabled 5: every frame that was on screen is hidden, and stays hidden
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
+- disabled 6: every baseline event's handler is still reachable, so the silence is earned
+- disabled 6: a skin switch and the sim window's OnShow while down write, say and show nothing
 - disabled 7: every reserved verb answers, and only a feature verb refuses
 - disabled 7: a refused feature verb reaches no write seam
 - disabled 7: `debug` stays live, and its `hold` sub-verb refuses on its own gate
@@ -1423,7 +1425,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
-| test_disabled.lua | 20 |
+| test_disabled.lua | 22 |
 | test_diagnostics.lua | 13 |
 | test_debugcoverage.lua | 23 |
 | test_diagnostics_contract.lua | 8 |
@@ -1435,4 +1437,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1161** |
+| **Total** | **1163** |
