@@ -764,7 +764,7 @@ Total.
 - a refused `update` publishes nothing on the bus
 - /at profile <name> switches while the addon is disabled
 
-### test_slashprofile.lua (39)
+### test_slashprofile.lua (40)
 
 - /at profile with no subcommand lists the profiles, then prints the sub-help
 - /at profile current names the active profile
@@ -793,6 +793,7 @@ Total.
 - /at profile reset logs one [Set] line from the reset handler, counting the rows it changed
 - /at resetall logs one line in total, the same reset handler's
 - /at profile new logs the switch line, then a (0 rows) reset line
+- /at profile new adopts the new profile once, on the reset, not on the switch as well
 - a profile copy logs one [Set] line naming both profiles
 - /at profile copy reaches the copy handler, one line
 - a profile switch keeps its [Profile] line and logs no [Set] line
@@ -1402,7 +1403,7 @@ Total.
 | test_optionssetup.lua | 22 |
 | test_slashcmds.lua | 57 |
 | test_slashgate.lua | 10 |
-| test_slashprofile.lua | 39 |
+| test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
 | test_sim.lua | 30 |
@@ -1439,4 +1440,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1165** |
+| **Total** | **1166** |

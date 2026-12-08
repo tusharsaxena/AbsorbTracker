@@ -213,6 +213,8 @@ When AceDB fires one of its profile callbacks, the active `db.profile` flips. Th
 OnProfileChanged → NS.OnProfileChanged   [Profile] changed → <name>
 OnProfileCopied  → NS.OnProfileCopied    [Set] copied profile '<source>' → '<name>'
 OnProfileReset   → NS.OnProfileReset     [Set] reset profile '<name>' to defaults (N rows)
+    │   (a switch inside NS.WithAdoptionDeferred -- `/at profile new` -- logs its line and stops
+    │    there: the counted reset straight after adopts the profile, once)
     │
     ▼
 adoptProfile()   -- the shared body

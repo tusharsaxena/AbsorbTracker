@@ -581,13 +581,14 @@ local PROFILE_VERBS = {
     -- because that would wipe it on one typed command. SetProfile first, THEN ResetProfile, so the
     -- reset lands on the new profile, not the one being left behind. The reset is counted
     -- (NS.ResetProfileCounted), so OnProfileReset's line reads `(0 rows)` for the fresh profile
-    -- (debug-logging-§10).
+    -- (debug-logging-§10). The reset's handler adopts the new profile, so the switch's adoption is
+    -- deferred to it (NS.WithAdoptionDeferred, core/AbsorbTracker.lua): one adoption per command.
     new = needsName("new", function(db, name)
         if profileExists(db, name) then
             return print("Profile '" .. name .. "' already exists \226\128\148 /at profile use "
                 .. name .. " switches to it, /at profile reset resets it")
         end
-        db:SetProfile(name)
+        NS.WithAdoptionDeferred(function() db:SetProfile(name) end)
         NS.ResetProfileCounted(db)
         print("Created and switched to new profile '" .. name .. "'")
     end),

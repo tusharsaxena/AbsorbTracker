@@ -405,6 +405,26 @@ test("/at profile new logs the switch line, then a (0 rows) reset line", functio
   assertTrue(lines[2]:find(want, 1, true) ~= nil, "want '" .. want .. "', got " .. lines[2])
 end)
 
+test("/at profile new adopts the new profile once, on the reset, not on the switch as well", function()
+  -- red under: SetProfile's OnProfileChanged running the whole adoption (skin, latch, bar passes)
+  -- and the counted reset straight after running it again over the same fresh profile.
+  local realApply = NS.ApplySkinChoice
+  local applies = 0
+  NS.ApplySkinChoice = function(...) applies = applies + 1; return realApply(...) end
+  local ok, err = pcall(function()
+    local lines = debugLines(function() slash("profile new AdoptOnce") end)
+    T.mocks.__fireTimers()
+    local want = "[Set] reset profile 'AdoptOnce' to defaults (0 rows)"
+    assertTrue(lines[#lines] ~= nil and lines[#lines]:find(want, 1, true) ~= nil,
+      "want '" .. want .. "', got " .. table.concat(lines, " | "))
+  end)
+  NS.ApplySkinChoice = realApply
+  backToDefault()
+  NS.db:DeleteProfile("AdoptOnce", true)
+  if not ok then error(err, 0) end
+  assertEqual(applies, 1, "one adoption per /at profile new")
+end)
+
 test("a profile copy logs one [Set] line naming both profiles", function()
   -- AceDB hands OnProfileCopied the SOURCE profile's name as its third argument, and so has the
   -- kit's mock since revision 18. The wording is still pinned by calling the handler as AceDB does,

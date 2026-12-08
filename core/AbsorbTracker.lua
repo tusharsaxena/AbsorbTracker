@@ -444,8 +444,26 @@ local function adoptProfile(tag, fmt, ...)
     if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
 end
 
+-- Set while a caller that adopts the profile itself straight afterwards switches to it: `/at
+-- profile new` (settings/Slash.lua) switches, then runs a counted reset whose OnProfileReset adopts
+-- the same fresh profile, so the switch's adoption would be the whole pass run twice. The switch
+-- still logs its `[Profile]` line; only the adoption waits for the reset.
+local adoptionDeferred = false
+
+--- Run `fn` (a profile switch) with the switch's adoption deferred to a reset the caller runs next.
+--- The flag is cleared whether `fn` returns or raises.
+function NS.WithAdoptionDeferred(fn)
+    adoptionDeferred = true
+    local ok, err = pcall(fn)
+    adoptionDeferred = false
+    if not ok then error(err, 0) end
+end
+
 -- A switch rewrites no rows, so it keeps this addon's `[Profile]` trace.
 function NS.OnProfileChanged()
+    if adoptionDeferred then
+        return NS.Debug("Profile", "changed \226\134\146 %s", currentProfile()) -- glyph: mono (a debug-console line)
+    end
     adoptProfile("Profile", "changed \226\134\146 %s", currentProfile()) -- glyph: mono (a debug-console line: adoptProfile hands fmt to NS.Debug only)
 end
 
