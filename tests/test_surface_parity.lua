@@ -377,6 +377,46 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
     .. #problems .. " place(s) — " .. table.concat(problems, "; "))
 end)
 
+-- ── Sim ──────────────────────────────────────────────────────────────────────────────────────
+
+test("parity: the Sim stub carries every Sim member the addon reaches", function()
+  -- The Perf and Widgets cases' shape (ABT-14): modules/Sim.lua publishes the live
+  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert six-member stub, and
+  -- the session publishes far more than the host touches. The reached set is derived:
+  --   grep -rhoE 'NS\.Sim[:.][A-Za-z_]+' core modules settings | sort -u
+  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop, RunVerb and ShowPanel.
+  -- AddListener and OnStop are excluded: both are called only inside modules/Sim.lua's live branch,
+  -- after Lib:New, so the degraded build never reaches them. Stop is added: NS.SimStop reaches it
+  -- through the local alias `sim = NS.Sim`, which the grep cannot see. reachedMembers re-runs the
+  -- grep over the TOC's own files with comments stripped, so a member the host starts reaching
+  -- turns this red until it is listed here (and carried by the stub, or excluded with a reason).
+  -- red under: a stub member removed (IsPanelShown, say), or NS.Sim unpublished on either arm.
+  local LIVE_ONLY = { AddListener = true, OnStop = true }
+  local derived = reachedMembers("NS%.Sim")
+  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb,ShowPanel",
+    "the host reaches exactly these members of NS.Sim, derived: " .. table.concat(derived, ","))
+  local reached = { "Stop" }
+  for _, k in ipairs(derived) do
+    if not LIVE_ONLY[k] then reached[#reached + 1] = k end
+  end
+
+  local NS2 = loadDegraded()
+  assertTrue(type(NS.Sim) == "table", "modules/Sim.lua publishes the live session as NS.Sim")
+  assertTrue(type(NS2.Sim) == "table", "and publishes its inert stub under the same name")
+  local problems = {}
+  for _, k in ipairs(reached) do
+    local lv, dv = NS.Sim[k], NS2.Sim[k]
+    if lv == nil then problems[#problems + 1] = k .. " is missing live" end
+    if dv == nil then
+      problems[#problems + 1] = ("%s is missing degraded (live: %s)"):format(k, type(lv))
+    elseif type(lv) == "function" and type(dv) ~= "function" then
+      problems[#problems + 1] = ("%s is a function live but %s degraded"):format(k, type(dv))
+    end
+  end
+  assertTrue(#problems == 0, "LibKa0s-Sim-1.0: the stub diverges from what the addon reaches in "
+    .. #problems .. " place(s) — " .. table.concat(problems, "; "))
+end)
+
 -- ── Skin (the owner's facade, and the seam's NS members) ─────────────────────────────────────────
 
 test("parity: the degraded Skin facade answers every name the live facade carries", function()

@@ -1180,7 +1180,7 @@ Total.
 - vendored Slash resolves a fallback-only override to its own strings
 - vendored Perf resolves a fallback-only override to its own strings
 
-### test_surface_parity.lua (13)
+### test_surface_parity.lua (14)
 
 - parity: the Core stub publishes everything core/CoreSetup.lua publishes live
 - parity: the DebugLog stub carries the whole live surface
@@ -1193,6 +1193,7 @@ Total.
 - parity: the Perf stub carries every Perf member the addon reaches
 - parity: the Lifecycle stub carries the whole live surface
 - parity: the Widgets stub carries every Widgets member the addon reaches
+- parity: the Sim stub carries every Sim member the addon reaches
 - parity: the degraded Skin facade answers every name the live facade carries
 - parity: the Skin seam publishes the same NS members on both paths
 
@@ -1421,7 +1422,7 @@ Total.
 | test_docs.lua | 6 |
 | test_prose.lua | 15 |
 | test_ltrap.lua | 8 |
-| test_surface_parity.lua | 13 |
+| test_surface_parity.lua | 14 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
@@ -1437,4 +1438,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1163** |
+| **Total** | **1164** |
