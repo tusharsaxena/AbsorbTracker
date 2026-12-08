@@ -6,7 +6,7 @@ row and key/value formatters, the `/at list` builder and the type-aware value pa
 the table it builds has to see every page's handlers — supplies the descriptor, owns the
 `NS.COMMANDS` table, and implements the verbs that are genuinely this addon's.
 
-This page exists because the verb set is no longer flat. Twenty-one verbs is over
+This page exists because the verb set is no longer flat. Twenty-one verbs (as of 2026-12-08) is over
 `documentation-§3`'s eight, and five of them take a sub-verb or a token: `profile` dispatches through
 a table of its own, `perf` hands its remainder to the perf library, `sim` hands its remainder to the
 sim library, `toggle` parses one word, and `debug` parses one word and, under `hold`, a value and a

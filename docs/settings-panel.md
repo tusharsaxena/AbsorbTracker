@@ -69,7 +69,7 @@ At page granularity, before the detail below:
 
 | Page | Tabs | Covers |
 |------|------|--------|
-| General | **Master controls**, **Behavior**, **Skin** | *Master controls*: turn the whole addon off, choose when it shows at all (always / only in combat / only out of combat / never), scale and fade every bar together, lock them (the lock is also the preview switch — unlocked shows placeholders on every enabled bar), show the debug console, show or hide the minimap button, and the two reset buttons. *Behavior*: the repaint throttle — how fast the bars may redraw during a burst of changes. *Skin*: the skin this addon wears (a Ka0s skin or EllesmereUI's), its font and texture overrides, the Scope (keep the settings pages and the fonts as they are) and the copy to every Ka0s addon. The page's **Defaults** also resets which bars are shown (the per-unit enables, drawn on Appearance but stamped here). |
+| General | **Master controls**, **Behavior**, **Skin** | *Master controls*: turn the whole addon off, choose when it shows at all (always / only in combat / only out of combat / never), scale and fade every bar together, lock them (the lock is also the preview switch — unlocked shows placeholders on every enabled bar), start the made-up absorb fight from the **Sim mode** box beside the lock (the same act as `/at sim`), show the debug console, show or hide the minimap button, and the two reset buttons. *Behavior*: the repaint throttle — how fast the bars may redraw during a burst of changes — and, under a **Simulator** heading, the simulation step delay, how long `/at sim` waits between steps. *Skin*: the skin this addon wears (a Ka0s skin or EllesmereUI's), its font and texture overrides, the Scope (keep the settings pages and the fonts as they are) and the copy to every Ka0s addon. The page's **Defaults** also resets which bars are shown (the per-unit enables, drawn on Appearance but stamped here). |
 | Appearance | **Bar**, **Text** | A **Unit** picker at the top of the page chooses which bar you are styling — Player, Target or Focus — with that bar's **Enable this unit** box beside it, and every tab below applies to that one. *Bar*: five subsections — *Size* (width and height), *Position* (X and Y offset from the bar's anchor and **Reset position**, ATF-03; a drag moves the sliders and a slider moves the bar), *Fill* (texture, opacity, color, *Use the skin's texture*), *Background* (texture and color behind the fill), *Border* (style, thickness, color, *Use the skin's border*). *Text*: font, size, color, flags and shadow for the absorb amount, and *Use the skin's font*. Each *Use the skin's ...* box is on by default and grays the pickers it governs, which then show the skin's choice. |
 | Profiles | — | Save different setups and switch between them. |
 
@@ -217,7 +217,9 @@ Master controls  [Enable Absorb Tracker]  [General visibility]
                  [Lock frame]             [Sim mode]            <- no Test mode: Sim pairs with the lock
                  [Debug console]          [Minimap button]
                  [Reset position]         [Reset all settings]  <- afterGroup, the composer's tail
-Behavior         [Update throttle (seconds)]
+Behavior         [Update throttle (seconds)]                   <- no heading over it
+                 Simulator
+                 [Simulation step delay (seconds)]
                  (+ the three per-unit enables, skipRender: drawn in the Appearance band)
 Skin             the library's tab (O.AppearanceTab), drawing the nine skin.* rows itself
 ```
