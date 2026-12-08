@@ -343,8 +343,10 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 - **A Master scale change may move a dragged bar** (unverified in a client). Saved positions are
   stored in the bar's own scaled space (`modules/Bar.lua`'s `savePosition`) and reapplied unchanged
   (`modules/Display.lua`'s `NS.RestoreBarPosition`), while the bar takes `SetScale` from Master scale,
-  so the distance from the anchor scales with it. Pending smoke check BAR-18 (review S-05); a fix is
-  designed only if it confirms.
+  so the distance from the anchor scales with it. Owed: smoke check BAR-18 (review S-05, ABT-17), which
+  records `moved` or `stayed` for each Master scale change. Its 2026-10-10 owner mark read `pass`,
+  which answers neither, so the check is open again. `stayed` deletes this limitation; `moved` opens
+  the fix (store positions unscaled, or compensate in `NS.RestoreBarPosition`).
 
 ## Documentation map
 
