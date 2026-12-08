@@ -364,35 +364,69 @@ end)
 
 -- The step window's own show and hide refresh an open page (its close button and Escape hide the frame
 -- directly, never through HidePanel, and the session's listener does not fire for a window alone).
--- The mock's Show and Hide fire no scripts, so the case fires them as the client would.
+-- Since ABT-13 the library tells the host (LibKa0s-Sim-1.0 minor 7, `d.panel.onShown`), so the host
+-- neither wraps the instance's ShowPanel nor finds the frame by its global name. The mock's Show and
+-- Hide fire no scripts, so the case fires them as the client would.
 -- red under: no OnShow / OnHide hook on the step window.
 test("sim box: the step window's show and hide refresh the open page", function()
   reset()
   NS.Sim:HidePanel()
-  local name = NS.SimHost.PANEL_NAME
-  assertEqual(name, "AbsorbTrackerSimPanel", "the frame the library names")
   local calls = 0
   local real = NS.Helpers.RefreshScalars
   NS.Helpers.RefreshScalars = function(...) calls = calls + 1 return real(...) end
   slash("sim")
   local frame
-  for _, f in ipairs(T.mocks.__shownFrames()) do if f.__name == name then frame = f end end
+  for _, f in ipairs(T.mocks.__shownFrames()) do if f.__name == "AbsorbTrackerSimPanel" then frame = f end end
   assertTrue(frame ~= nil, "the step window is a shown frame")
-  local hadGlobal = rawget(_G, name)
-  rawset(_G, name, frame)
-  slash("sim panel")
-  slash("sim panel")
+  -- The close mark or Escape: the frame hides itself, never through HidePanel.
   local before = calls
-  frame:__fire("OnShow")
-  assertTrue(calls > before, "the window's OnShow refreshed the page")
-  before = calls
   frame:Hide()
   frame:__fire("OnHide")
-  assertTrue(calls > before, "the window's OnHide refreshed the page")
+  assertEqual(calls - before, 1, "the window's own hide refreshed the page once")
   assertEqual(NS.GetSetting("state.sim"), false, "and the box reads unticked")
+  before = calls
+  frame:Show()
+  frame:__fire("OnShow")
+  assertEqual(calls - before, 1, "the window's own show refreshed the page once")
   NS.Helpers.RefreshScalars = real
-  rawset(_G, name, hadGlobal)
   reset()
+end)
+
+-- ABT-13 (preview-mode: no host member written onto the library instance). The show notification is
+-- the library's, so the instance's ShowPanel is the library's own function.
+-- red under: modules/Sim.lua assigning a wrapper onto NS.Sim.ShowPanel.
+test("sim box: the instance's ShowPanel is the library's own member", function()
+  local info = debug.getinfo(NS.Sim.ShowPanel, "S")
+  assertTrue(info.source:find("SimPanel.lua", 1, true) ~= nil,
+    "NS.Sim.ShowPanel is defined in " .. tostring(info.source))
+  assertEqual(NS.SimHost.PANEL_NAME, nil, "no host copy of the library's frame name")
+  assertEqual(NS.SimHost.HookPanel, nil, "no host hook on the library's frame")
+end)
+
+-- ABT-13: one page refresh per show and per hide, through ShowPanel and HidePanel, every time.
+-- red under: the old wrapper, which refreshed on the first show only.
+test("sim box: every ShowPanel and HidePanel refreshes the page exactly once", function()
+  reset()
+  NS.Sim:HidePanel()
+  local calls = 0
+  local real = NS.Helpers.RefreshScalars
+  NS.Helpers.RefreshScalars = function(...) calls = calls + 1 return real(...) end
+  local ok, err = pcall(function()
+    for round = 1, 2 do
+      local before = calls
+      NS.Sim:ShowPanel()
+      assertEqual(calls - before, 1, "show " .. round .. " refreshed the page once")
+      before = calls
+      NS.Sim:ShowPanel()
+      assertEqual(calls - before, 0, "a show of a shown window is no refresh")
+      before = calls
+      NS.Sim:HidePanel()
+      assertEqual(calls - before, 1, "hide " .. round .. " refreshed the page once")
+    end
+  end)
+  NS.Helpers.RefreshScalars = real
+  reset()
+  if not ok then error(err, 0) end
 end)
 
 -- red under: the row's write falling through to the schema's announce (a three-bar restyle).

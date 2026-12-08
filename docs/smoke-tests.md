@@ -470,6 +470,8 @@ RV-AbsorbTracker of the same sweep re-vendors LibKa0s v1.129.0 (`docs/revendor/2
 
 ABT-6 of the same sweep passes the descriptor's `isPerfHeld` (Slash minor 24): under the perf hold alone a feature verb answers the collection's perf line and writes nothing. It adds DIAG-56. Owed: DIAG-56.
 
+ABT-13 of the same sweep moves the Sim mode box's window refresh onto the library's `panel.onShown` (Sim minor 7): the step window's own close button and Escape, and every show from any route, re-read the box, with no hook of the addon's on the frame. Nothing should look different. Owed: a re-run of SIM-2 and SIM-3.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.

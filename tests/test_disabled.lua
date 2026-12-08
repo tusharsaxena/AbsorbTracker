@@ -275,7 +275,7 @@ test("disabled 6: a skin switch and the sim window's OnShow while down write, sa
   NS.Sim.ShowPanel()
   local panel
   for _, f in ipairs(M.__shownFrames()) do
-    if f.__name == NS.SimHost.PANEL_NAME then panel = f end
+    if f.__name == "AbsorbTrackerSimPanel" then panel = f end
   end
   NS.Sim.HidePanel()
   assertTrue(panel ~= nil, "precondition: the sim step window was built")
@@ -288,8 +288,13 @@ test("disabled 6: a skin switch and the sim window's OnShow while down write, sa
   NS.Helpers.RefreshScalars = function(...) refreshed = refreshed + 1; return realRefresh(...) end
   local ok, err = pcall(function()
     Skin:SetChoice("AbsorbTracker", "ka0s", skin == "azeroth" and "ka0s" or "azeroth")
+    -- The window's own show (no ShowPanel, which refuses while down): the library's shown edge
+    -- reaches the host's onShown, which refreshes the page and nothing else.
+    panel:Show()
     panel:__fire("OnShow")
     assertTrue(refreshed >= 1, "the sim window's OnShow hook was reached")
+    panel:Hide()
+    panel:__fire("OnHide")
     assertEqual(passes, 0, "a skin switch ran an appearance pass while down")
     assertEqual(#M.__svWrites(), 0, "SavedVariables writes while down: "
       .. (M.__svWrites()[1] and M.__svWrites()[1].path or ""))

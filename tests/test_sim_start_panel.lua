@@ -32,7 +32,7 @@ end
 --- The step window's frame, once a show has built it.
 local function panelFrame()
   for _, f in ipairs(M.__shownFrames()) do
-    if f.__name == NS.SimHost.PANEL_NAME then return f end
+    if f.__name == "AbsorbTrackerSimPanel" then return f end
   end
   return nil
 end

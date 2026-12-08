@@ -240,7 +240,7 @@ Kit.skinSwitch = {
     { name = "the sim step panel", build = function()
       NS.Sim.ShowPanel()
       for _, f in ipairs(mocks.__shownFrames()) do
-        if f.__name == NS.SimHost.PANEL_NAME then return f end
+        if f.__name == "AbsorbTrackerSimPanel" then return f end
       end
     end, reset = function() NS.Sim.HidePanel() end },
     -- The first-run skin picker (core/SkinSetup.lua), the library's window for this owner; the

@@ -261,7 +261,8 @@ nothing plays until a scenario is started there, and the box reads ticked while 
 or a sim runs (`NS.IsSimOn`, R7-SIM). Unticking it is `/at sim stop` and also closes the window. A start the library refuses (in
 combat) leaves it unticked. Reset all settings writes its default, false, so it stops a running sim
 and never starts one. `modules/Sim.lua` calls `NS.Helpers.RefreshScalars()` from the session's
-listener and from the step window's `OnShow` / `OnHide` hooks, so a sim started or stopped by any
+listener and from the descriptor's `panel.onShown`, which the library calls on every change of the
+step window's shown flag (Sim minor 7, ABT-13), so a sim started or stopped by any
 route (the verb, the launcher, the step window, or one that ends itself) and the window closed by its
 close button or Escape show on an open page at once. The row's `onChange` is a declared no-op: the
 session paints the bars itself, and the schema's `announce` would otherwise restyle all three.
