@@ -156,7 +156,9 @@ in [lifecycle.md](./lifecycle.md).
 **A disabled addon refuses a FEATURE verb, on one tagged line naming `/at enable`** (slash-commands-§2,
 a SHOULD this addon takes). The gate is `LibKa0s-Slash-1.0`'s. Live are the standard's thirteen plus
 `resetposition` and `profile`; `skin`, `lock`, `unlock`, `toggle`, `sim`, `update` and `debug hold` refuse. The live
-set is argued verb by verb in [slash-dispatch.md](./slash-dispatch.md).
+set is argued verb by verb in [slash-dispatch.md](./slash-dispatch.md). Under the perf hold alone the same verbs refuse
+with the collection's perf line instead, through the descriptor's `isPerfHeld` (Slash minor 24); the disabled line wins
+when both holds are taken.
 
 **There is no `test` verb.** The unlocked view is the preview (options-ui-§15): `/at unlock` and
 `/at lock` are the switch, and the one-shot value hold is `/at debug hold <value> [secs]`. `/at sim`

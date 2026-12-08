@@ -766,6 +766,12 @@ cli = SlashLib:New({
     -- mid-capture with a line telling them to enable an addon they never disabled.
     isEnabled = function() return NS.GetSetting("enabled") ~= false end,
 
+    -- The perf hold's own gate (Slash minor 24, LibKa0s v1.129.0; ABT-6). While the perf hold alone
+    -- is taken, a verb outside liveVerbs prints the library's PERF_HELD_LINE and reaches no handler;
+    -- with both holds taken the disabled line above wins (slash-commands-§7, "Which refusal, by
+    -- hold"). Asked per dispatch, like isEnabled. A Slash older than 24 ignores the field.
+    isPerfHeld = function() return NS.lifecycle:IsHeld(NS.HOLD_PERF) end,
+
     -- The plain-text brand name the refusal line is about, and the SAME string the LDB object
     -- carries as `label` (core/Constants.lua). launcher-§1 forbids escape sequences in that field,
     -- which is exactly what makes it safe to drop into a colored line.

@@ -50,12 +50,13 @@ is one row, wherever it reads sensibly.
 one tagged line naming `/at enable`, and nothing else. This addon takes it.
 
 **It is no longer implemented here.** `LibKa0s-Slash-1.0` grew the gate at minor 12, restored the
-v2.57.0 surface at minor 13 and answers every reserved verb exactly at minor 14 (LibKa0s v1.42.0), so `settings/Slash.lua` passes three descriptor fields and the dispatcher
+v2.57.0 surface at minor 13 and answers every reserved verb exactly at minor 14 (LibKa0s v1.42.0), and grew the perf-hold refusal at minor 24 (LibKa0s v1.129.0), so `settings/Slash.lua` passes four descriptor fields and the dispatcher
 does the rest:
 
 | Field | What it is |
 |---|---|
 | `isEnabled` | `NS.GetSetting("enabled") ~= false`, asked at **dispatch** time and never cached, so the command straight after an `/at enable` works. It reads the STORE, not the stand-down latch — a read of the perf hold would refuse a player's feature verb mid-capture over an addon they never disabled. |
+| `isPerfHeld` | `NS.lifecycle:IsHeld(NS.HOLD_PERF)`, asked per dispatch (ABT-6). While the perf hold alone is taken, a verb outside `liveVerbs` prints the library's `PERF_HELD_LINE`, `Not available during a performance capture.`, and reaches no handler; with both holds taken the disabled line wins (slash-commands-§7, *Which refusal, by hold*). This is the perf half `isEnabled` deliberately does not read. |
 | `brandName` | `NS.Constants.BRAND`, the plain-text `Ka0s Absorb Tracker`, and the **same string** the LDB object carries as `label`. |
 | `liveVerbs` | Built **from** `SlashLib.LIVE_VERBS` plus this addon's own two, rather than re-typed. |
 

@@ -433,6 +433,46 @@ test("disabled 7: under the perf hold alone `debug hold` answers the collection'
   if not ok then error(err, 0) end
 end)
 
+test("disabled 7: under the perf hold alone a feature verb answers the perf line and writes nothing", function()
+  -- slash-commands-§7, "Which refusal, by hold", for the dispatcher's own gate (ABT-6). The
+  -- descriptor's isPerfHeld (Slash minor 24) refuses every verb outside liveVerbs with the
+  -- library's PERF_HELD_LINE while the perf hold alone is taken; the disabled line still wins under
+  -- both holds. red under: a descriptor without isPerfHeld, where `/at lock` ran and wrote.
+  bringUp()
+  NS.SetByPath("locked", false)
+  NS.Perf.Suspend()
+  local ok, err = pcall(function()
+    assertTrue(NS.lifecycle:IsHeld("perf"), "precondition: the perf hold is taken")
+    assertFalse(NS.lifecycle:IsHeld(NS.HOLD_DISABLED), "precondition: the disabled hold is not")
+    M.__resetSvWrites()
+    M.__resetPrinted()
+    NS.Slash:OnSlash("lock")
+    local out = M.__printed()
+    assertEqual(#out, 1, "`/at lock` refuses on ONE line under the perf hold: " .. joined(out))
+    -- The addon's printer puts its [AT] tag in front; the body is the library's constant.
+    local body = out[1]:gsub("^|c%x%x%x%x%x%x%x%x%[AT%]|r ", "")
+    T.assertLibraryConstant(body, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    assertFalse(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "not the disabled line: " .. out[1])
+    local writes = M.__svWrites()
+    assertEqual(#writes, 0, "a refused verb wrote SavedVariables"
+      .. (writes[1] and (" (" .. writes[1].path .. ")") or ""))
+    assertFalse(NS.GetSetting("locked"), "and the bars are still unlocked")
+    -- Both holds: the disabled line wins.
+    disable()
+    M.__resetPrinted()
+    NS.Slash:OnSlash("lock")
+    out = M.__printed()
+    assertEqual(#out, 1, "one line under both holds: " .. joined(out))
+    assertTrue(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "the disabled line wins: " .. out[1])
+  end)
+  enable()
+  NS.Perf.Resume()
+  NS.CancelPendingRepaint()
+  for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+  NS.SetByPath("locked", true)
+  if not ok then error(err, 0) end
+end)
+
 test("disabled 7: both diagnostics forms reach RunDiagnostics, each once, with no refusal", function()
   -- debug-logging-§14 and AUD-01 step 3: the report is live while disabled in BOTH forms. The walk
   -- above sends `diagnostics` bare; `debug diagnostics` is a sub-word of a live verb, so this step
