@@ -176,7 +176,7 @@ end)
 test("loadorder: the loaded library registered — NS.Perf is the lib, not the degradation stub", function()
   -- The consequence a short list has, and the reason it goes unnoticed: a missing Perf.lua raises
   -- nothing at all. LibStub never sees the major, core/PerfSetup.lua takes its `if not lib` arm,
-  -- NS.Perf becomes the four-member stub (on/suspended/Note/OnCommand), and tests/perf.lua goes on
+  -- NS.Perf becomes the three-member stub (on/Note/OnCommand), and tests/perf.lua goes on
   -- reporting a probeOverhead figure measured on a stub with no probe in it. So assert the majors
   -- the XML declares are registered, and that NS.Perf carries members only the real instance has.
   local perf = mocks.LibStub("LibKa0s-Perf-1.0", true)

@@ -253,16 +253,17 @@ end)
 test("parity: the Perf stub carries every Perf member the addon reaches", function()
   -- NOT the whole-surface form, deliberately. The live half is the LibKa0s-Perf-1.0 instance
   -- core/PerfSetup.lua builds, which publishes far more than the host ever touches (the report,
-  -- the panel, the dump, the bucket internals); its four-member stub is honest about carrying only
+  -- the panel, the dump, the bucket internals); its three-member stub is honest about carrying only
   -- what the addon calls. An ignore set covering the rest would be most of the instance, and would
   -- need an edit on every re-vendor that grew it. So the case asserts the member set the host
   -- REACHES, derived from the source rather than typed from memory:
   --   grep -rohE '\bPerf[.:][A-Za-z_]+' core modules settings | sort -u
-  -- which answers on, suspended, Note and OnCommand (and `Perf.lua`, a file name in a comment).
+  -- which answers on, Note and OnCommand (and `Perf.lua`, a file name in a comment). The show
+  -- ladder asks the stand-down latch, not the Perf instance, so `suspended` is not reached (ABT-18).
   -- Each must be present on BOTH arms, and a function degraded wherever it is a function live —
   -- the kit's two rules, applied to the reached subset. The live arm is the instance NS.Perf; the
   -- degraded arm is the stub a real partial load builds (tests/degraded_env.lua).
-  local reached = { "on", "suspended", "Note", "OnCommand" }
+  local reached = { "on", "Note", "OnCommand" }
   local NS2 = loadDegraded()
   assertTrue(type(NS.Perf) == "table", "core/PerfSetup.lua publishes the live instance as NS.Perf")
   assertTrue(type(NS2.Perf) == "table", "and publishes its degradation stub under the same name")
