@@ -383,6 +383,9 @@ Older bundles and plans under `docs/` that still name the file are frozen histor
 | `compat-layer.md` | Not applicable | Not applicable — this addon calls no deprecated or version-variant client API outside LibKa0s's majors (compat, v2.65.0 applicability condition); the TOC metadata read is LibKa0s-Env-1.0's, reached through `core/EnvSetup.lua`, whose library-absent fallback is `C_AddOns` then nil |
 | `debug.md` | Present | The diagnostics report is a debug surface of the addon’s own (documentation-§3, v2.68.0): its sections, caps and what it never reads, plus the `debug events` and `debug hold` words, the report verbs that write to the console with one chat pointer (debug-logging-§15) and the trace tags |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
+| `known-limitations.md` | Not applicable | `## Known Limitations` stays under the hub's ~60-line spill rule (26 lines as measured on 2026-12-08), so it keeps its home in this file |
+| `taint.md` | Not applicable | `## Taint Notes` stays under the hub's ~60-line spill rule (20 lines as measured on 2026-12-08), so it keeps its home in this file |
+| `forever-probes.md` | Not applicable | No Forever port carries an unanswered probe (as measured on 2026-12-08): [forever-quirks.md](./forever-quirks.md)'s own Forever section reads "None yet" |
 
 ### Verification and record
 
