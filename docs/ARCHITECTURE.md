@@ -501,7 +501,8 @@ skin reaches the HUD bars, their drag strips and the library's own surfaces.
 - **Degraded.** Without the library `NS.Skin` answers every primitive as a no-op and every token as
   nil, so every media value resolves to the stored pick, the look this addon drew before skins;
   `tests/test_surface_parity.lua` holds the stub to the live facade. `tests/test_skinsetup.lua`,
-  `test_skin_hud.lua`, `test_skin_flip.lua`, `test_skin_picker.lua` and `test_skin_tools.lua` pin the rest.
+  `test_skin_hud.lua`, `test_skin_flip.lua`, `test_skin_picker.lua`, `test_skin_notice.lua` and
+  `test_skin_tools.lua` pin the rest.
 
 ## Known Limitations
 

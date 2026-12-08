@@ -1125,6 +1125,13 @@ Total.
 - no window this addon opens draws a line under its title (R4-SEP)
 - the perf panel is painted for this owner
 
+### test_skin_notice.lua (4)
+
+- Skin notice: refused for combat, it waits on one PLAYER_REGEN_ENABLED target and arms no timer
+- Skin notice: a stand-down in combat drops the waiting target, and its handler writes nothing
+- Skin notice: a profile that has seen the picker still keeps the notice's combat wait
+- Skin notice: out of combat it is claimed once
+
 ### test_glyphs.lua (1)
 
 - glyphs: display strings use only characters every shipped skin face draws
@@ -1400,6 +1407,7 @@ Total.
 | test_skin_picker.lua | 19 |
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
+| test_skin_notice.lua | 4 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 6 |
 | test_prose.lua | 15 |
@@ -1420,4 +1428,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1150** |
+| **Total** | **1154** |

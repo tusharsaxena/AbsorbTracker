@@ -344,6 +344,9 @@ Kit.run{
     -- The AceGUI rows this addon acquires and the tool surfaces on the skin (AT-04). After
     -- test_skin_picker; it leaves the Scope on its defaults.
     "test_skin_tools",
+    -- The one-time skin notice (ABT-1): its combat wait is a tracked bus target a stand-down drops.
+    -- After test_skin_tools; it puts the claim and db.global.skinNotice back.
+    "test_skin_notice",
     -- The display-glyph guard (AT-02, kit revision 45): reads source only, so it can sit anywhere.
     "test_glyphs",
     "test_docs",
