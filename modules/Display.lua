@@ -475,8 +475,12 @@ function NS.UpdateAbsorbBar(unit, parentBucket)
 
     local t0 = Perf.on and debugprofilestop()
 
-    local totalAbsorb = UnitGetTotalAbsorbs(unit) or 0
-    local maxHealth = UnitHealthMax(unit) or 1
+    -- Both reads are secret in combat, and a truth test on one (`x or 0`) is contested
+    -- (client-quirks-§2, §6): compare with nil until it is probed.
+    local totalAbsorb = UnitGetTotalAbsorbs(unit)
+    if totalAbsorb == nil then totalAbsorb = 0 end
+    local maxHealth = UnitHealthMax(unit)
+    if maxHealth == nil then maxHealth = 1 end
 
     bar:SetAlpha(NS.GetBarAlpha(unit))
     bar.statusBar:SetMinMaxValues(0, maxHealth)

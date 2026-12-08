@@ -334,6 +334,7 @@ Catalog of WoW Midnight (Interface 12.x) behaviors and Blizzard-API conventions 
 
 - **Use `AbbreviateNumbers()` for display.** It accepts secret values directly and returns a formatted string (`"123K"`, `"1.2M"`). Never run the result of `UnitGetTotalAbsorbs` through `tonumber` before display — you'll lose the value.
 - **Pass the raw value into `statusBar:SetValue` and `statusBar:SetMinMaxValues`.** Engine-side widget APIs accept secret values directly. This is what `NS.UpdateAbsorbBar` (`modules/Display.lua`) does: it reads the absorb amount, formats the text via `AbbreviateNumbers`, and pushes the raw value into the StatusBar without any Lua-side comparison.
+- **Default a missing read with a nil comparison, never `or`.** `x or 0` is a truth test on the value, and a truth test on a secret is contested (client-quirks-§2, §6): `NS.UpdateAbsorbBar` and the two debug-gated player reads in `core/AbsorbTracker.lua` write `local v = UnitGetTotalAbsorbs(unit); if v == nil then v = 0 end` (and the same for `UnitHealthMax`, defaulting to 1). `tests/test_display.lua` pins the source (ABT-3). Whether `or 0` raises in combat is unprobed; review smoke S-01 is the probe.
 
 ### A secret survives `tostring()` **and `..`**, but **explodes in `table.concat`**
 

@@ -257,7 +257,8 @@ end
 -- re-arms it and the state is restated on the next read; the cost is that the first readable
 -- observation of an armed gate writes one "reads readable" line too.
 local function traceAbsorb()
-    local v = UnitGetTotalAbsorbs("player") or 0
+    local v = UnitGetTotalAbsorbs("player")
+    if v == nil then v = 0 end   -- nil, never a truth test: the read is secret in combat
     local secret = not NS.IsConcatSafe(v)
     NS.DebugLog.DebugChanged("absorb:secret", "Absorb", secret
         and "reads secret: shield transitions not traced until readable" or "reads readable")
@@ -369,7 +370,8 @@ function addon:OnLeaveCombat()
     NS.bus:SendMessage(NS.MSG.VISIBILITY)
     NS.bus:SendMessage(NS.MSG.REPAINT)
     if NS.State and NS.State.debug then
-        local v = UnitGetTotalAbsorbs("player") or 0
+        local v = UnitGetTotalAbsorbs("player")
+        if v == nil then v = 0 end   -- nil, never a truth test: the read is secret in combat
         if NS.IsConcatSafe(v) then
             NS.Debug("Combat", "left: %s events, %s repaints, final=%s",
                 dbgAbsorbEvents, dbgRepaints, AbbreviateNumbers(v))

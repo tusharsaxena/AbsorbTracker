@@ -1003,3 +1003,58 @@ test("ForEachUnit walks all three units in order", function()
   assertEqual(#seen, 3)
   assertEqual(seen[1], "player"); assertEqual(seen[2], "target"); assertEqual(seen[3], "focus")
 end)
+
+-- ── the absorb and max-health reads (client-quirks-§2, ABT-3) ─────────────────────────────────
+
+-- Both reads are secret in combat, and a truth test on a secret (`s or 0`) is contested
+-- (client-quirks-§6): until it is probed, compare with nil. Lua 5.1 has no metamethod for a boolean
+-- test, so the kit's secrets cannot make `or 0` raise here; the source is pinned instead.
+-- red under: any `UnitGetTotalAbsorbs(...) or` / `UnitHealthMax(...) or` restored.
+test("the absorb and max-health reads compare with nil, never truth-test", function()
+  for _, path in ipairs({ "modules/Display.lua", "core/AbsorbTracker.lua" }) do
+    local f = assert(io.open(path, "r"))
+    local src = f:read("*a")
+    f:close()
+    for _, api in ipairs({ "UnitGetTotalAbsorbs", "UnitHealthMax" }) do
+      assertFalse(src:find(api .. "%b()%s*or%s") ~= nil, path .. ": " .. api .. "(...) or")
+      assertFalse(src:find(api .. "%b()%s*and%s") ~= nil, path .. ": " .. api .. "(...) and")
+    end
+  end
+end)
+
+-- The nil fallbacks still hold, and a secret reaches the widget as handed.
+test("a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched", function()
+  local M = T.mocks
+  local savedHold = NS.testHoldUntil
+  NS.testHoldUntil = nil
+  local realAbs, realMax = M.UnitGetTotalAbsorbs, M.UnitHealthMax
+  local values, ranges
+  local ok, err = pcall(function()
+    M.UnitGetTotalAbsorbs = function() return nil end
+    M.UnitHealthMax = function() return nil end
+    withLocked(function()
+      withUnitSetting("player", "enabled", true, function()
+        ranges = record(NS.bars.player.statusBar, "SetMinMaxValues", function()
+          values = record(NS.bars.player.statusBar, "SetValue", function() NS.UpdateAbsorbBar("player") end)
+        end)
+      end)
+    end)
+    assertEqual(values[#values][1], 0, "a nil absorb paints 0")
+    assertEqual(ranges[#ranges][2], 1, "a nil max health scales to 1")
+    -- A stand-in secret: it raises on arithmetic and comparison, as a combat secret does.
+    local function refuse() error("secret value: arithmetic or comparison", 2) end
+    local secret = setmetatable({}, { __lt = refuse, __le = refuse, __add = refuse, __sub = refuse,
+      __mul = refuse, __div = refuse, __unm = refuse })
+    M.UnitGetTotalAbsorbs = function() return secret end
+    M.UnitHealthMax = function() return 100000 end
+    withLocked(function()
+      withUnitSetting("player", "enabled", true, function()
+        values = record(NS.bars.player.statusBar, "SetValue", function() NS.UpdateAbsorbBar("player") end)
+      end)
+    end)
+    assertTrue(rawequal(values[#values][1], secret), "the secret is handed to the widget as is")
+  end)
+  M.UnitGetTotalAbsorbs, M.UnitHealthMax = realAbs, realMax
+  NS.testHoldUntil = savedHold
+  if not ok then error(err, 0) end
+end)
