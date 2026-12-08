@@ -299,6 +299,50 @@ end)
 
 -- ── Widgets ────────────────────────────────────────────────────────────────────────────────────
 
+--- Every member the host reaches of `major` (a name like "Widgets"), derived: the TOC's own files
+--- with comments stripped, scanned for `<major>.<k>` and `<major>:<k>`. Sorted.
+local function reachedMembers(major)
+  local Loader = dofile("tests/_kit/loader.lua")
+  local seen, derived = {}, {}
+  local pattern = "%f[%w_]" .. major .. "[.:]([%a_][%w_]*)"
+  for _, path in ipairs(Loader.tocFiles("AbsorbTracker.toc")) do
+    local f = assert(io.open(path, "r"))
+    local src = f:read("*a"):gsub("%-%-[^\n]*", "")
+    f:close()
+    for k in src:gmatch(pattern) do
+      if not seen[k] then seen[k] = true; derived[#derived + 1] = k end
+    end
+  end
+  table.sort(derived)
+  return derived
+end
+
+--- Append to `problems` each of `members` missing on the live arm, missing on the degraded arm, or
+--- of a different type on the two.
+local function checkArmsCarry(problems, live, degraded, members)
+  for _, k in ipairs(members) do
+    local lv, dv = live[k], degraded[k]
+    if lv == nil then problems[#problems + 1] = k .. " is missing live" end
+    if dv == nil then
+      problems[#problems + 1] = ("%s is missing degraded (live: %s)"):format(k, type(lv))
+    elseif type(lv) ~= type(dv) then
+      problems[#problems + 1] = ("%s is a %s live but %s degraded"):format(k, type(lv), type(dv))
+    end
+  end
+end
+
+--- Append to `problems` each `<name>.<field>` that is not a number on an arm of `arms`.
+local function checkNumberFields(problems, arms, name, fields)
+  for _, field in ipairs(fields) do
+    for arm, W in pairs(arms) do
+      local t = W and W[name]
+      if not (type(t) == "table" and type(t[field]) == "number") then
+        problems[#problems + 1] = ("%s.%s is not a number %s"):format(name, field, arm)
+      end
+    end
+  end
+end
+
 test("parity: the Widgets stub carries every Widgets member the addon reaches", function()
   -- The Perf case's shape, for the Perf case's reason: LibKa0s-Widgets-1.0 publishes a whole
   -- widget kit (Reorder, the panel helpers, the strip's own internals) and the host reaches two
@@ -308,21 +352,11 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- answers DragHandle, DRAG_HANDLE, TEST_STRIP and TestStrip (modules/Bar.lua draws the strip with
   -- the first and anchors it at DRAG_HANDLE.GAP; modules/Display.lua sizes the default stack from
   -- DRAG_HANDLE.HEIGHT and GAP and TEST_STRIP.HEIGHT, the PS-AT review; modules/Bar.lua builds each
-  -- bar's docked sim strip with TestStrip, AD-88-AT). The derivation below re-runs that grep over the TOC's own file list with comments
+  -- bar's docked sim strip with TestStrip, AD-88-AT). reachedMembers re-runs that grep over the TOC's own file list with comments
   -- stripped, so a member the host starts reaching joins this case or turns it red.
   -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE or TEST_STRIP.
   local reached = { "DragHandle", "DRAG_HANDLE", "TEST_STRIP", "TestStrip" }
-  local Loader = dofile("tests/_kit/loader.lua")
-  local seen, derived = {}, {}
-  for _, path in ipairs(Loader.tocFiles("AbsorbTracker.toc")) do
-    local f = assert(io.open(path, "r"))
-    local src = f:read("*a"):gsub("%-%-[^\n]*", "")
-    f:close()
-    for k in src:gmatch("%f[%w_]Widgets[.:]([%a_][%w_]*)") do
-      if not seen[k] then seen[k] = true; derived[#derived + 1] = k end
-    end
-  end
-  table.sort(derived)
+  local derived = reachedMembers("Widgets")
   assertTrue(table.concat(derived, ",") == "DRAG_HANDLE,DragHandle,TEST_STRIP,TestStrip",
     "the host reaches exactly DragHandle, DRAG_HANDLE, TEST_STRIP and TestStrip of the Widgets major, derived: "
     .. table.concat(derived, ","))
@@ -333,29 +367,12 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
     "core/WidgetsSetup.lua publishes the live major itself as NS.Widgets")
   assertTrue(type(NS2.Widgets) == "table", "and publishes its degradation stub under the same name")
   local problems = {}
-  for _, k in ipairs(reached) do
-    local lv, dv = NS.Widgets[k], NS2.Widgets[k]
-    if lv == nil then problems[#problems + 1] = k .. " is missing live" end
-    if dv == nil then
-      problems[#problems + 1] = ("%s is missing degraded (live: %s)"):format(k, type(lv))
-    elseif type(lv) ~= type(dv) then
-      problems[#problems + 1] = ("%s is a %s live but %s degraded"):format(k, type(lv), type(dv))
-    end
-  end
+  checkArmsCarry(problems, NS.Widgets, NS2.Widgets, reached)
+  local arms = { live = NS.Widgets, degraded = NS2.Widgets }
   -- DRAG_HANDLE's two read fields, on both arms: Display adds them at file load.
-  for _, field in ipairs({ "HEIGHT", "GAP" }) do
-    for arm, W in pairs({ live = NS.Widgets, degraded = NS2.Widgets }) do
-      if not (W and type(W.DRAG_HANDLE) == "table" and type(W.DRAG_HANDLE[field]) == "number") then
-        problems[#problems + 1] = ("DRAG_HANDLE.%s is not a number %s"):format(field, arm)
-      end
-    end
-  end
+  checkNumberFields(problems, arms, "DRAG_HANDLE", { "HEIGHT", "GAP" })
   -- TEST_STRIP.HEIGHT, on both arms: Display adds it at file load too (SIM_STRIP_ROOM).
-  for arm, W in pairs({ live = NS.Widgets, degraded = NS2.Widgets }) do
-    if not (W and type(W.TEST_STRIP) == "table" and type(W.TEST_STRIP.HEIGHT) == "number") then
-      problems[#problems + 1] = ("TEST_STRIP.HEIGHT is not a number %s"):format(arm)
-    end
-  end
+  checkNumberFields(problems, arms, "TEST_STRIP", { "HEIGHT" })
   assertTrue(#problems == 0, "LibKa0s-Widgets-1.0: the stub diverges from what the addon reaches in "
     .. #problems .. " place(s) — " .. table.concat(problems, "; "))
 end)
