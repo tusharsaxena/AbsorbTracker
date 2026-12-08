@@ -95,7 +95,7 @@ Total.
 
 - layout guard: every stored path keeps its type, page, default and range
 
-### test_database.lua (39)
+### test_database.lua (40)
 
 - RunMigrations migrates a fresh DB to the current version (7)
 - a freshly-materialized global runs the ladder, because its default is pre-ladder
@@ -106,6 +106,7 @@ Total.
 - NS.SCHEMA_VERSION is the highest ladder step's `to`
 - v2 clears updateInterval from every stored profile, not only the active one
 - a step that raises leaves the stamp unmoved and says so once in chat
+- a malformed profile in the pre-ladder sweep stops the upgrade with one line, stamp unmoved
 - RunMigrations backfills throttleWindow from flatDefaults
 - RunMigrations backfills a missing scalar per-unit key from the defaults
 - RunMigrations deep-copies per-unit table defaults (no shared reference to defaults)
@@ -1375,7 +1376,7 @@ Total.
 | test_loadorder.lua | 15 |
 | test_schema.lua | 62 |
 | test_layoutguard.lua | 1 |
-| test_database.lua | 39 |
+| test_database.lua | 40 |
 | test_profiledefaults.lua | 9 |
 | test_units.lua | 17 |
 | test_envsetup.lua | 7 |
@@ -1438,4 +1439,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1164** |
+| **Total** | **1165** |

@@ -465,7 +465,9 @@ NS.__migrationSteps = SCHEMA_STEPS
 
 -- Walk the ladder from the stored stamp. Each step runs under pcall; the runner stamps `step.to`
 -- only when the step returned. A step that raises leaves the stamp at the last completed step (so
--- the next load retries it), stops the ladder there, and says so once in chat.
+-- the next load retries it), stops the ladder there, and says so once in chat. The line promises
+-- the retry and nothing more (ABT-20): a step walks every profile, so the profiles before the one
+-- that raised are already changed, and "left as they were" would be untrue.
 local function runLadder(g, profile)
     for _, step in ipairs(SCHEMA_STEPS) do
         if g.schemaVersion < step.to then
@@ -473,7 +475,7 @@ local function runLadder(g, profile)
             local ok, err = pcall(step.apply, profile)
             if not ok then
                 NS.Debug("Migrate", "v%s \226\134\146 v%s failed: %s", from, step.to, tostring(err))
-                NS.Format("Settings upgrade stopped at v%s -> v%s; saved settings were left as they were",
+                NS.Format("Settings upgrade stopped at v%s -> v%s; it will retry on next login",
                     from, step.to)
                 return false
             end
@@ -503,18 +505,30 @@ function NS:RunMigrations()
     local profile = NS.db.profile
     local defaults = NS.defaults.profile
 
-    local lifted = migrateAllProfiles()
-    if lifted > 0 then
-        NS.Debug("Migrate", "lifted %s profile(s) to v3", lifted)
-    end
+    -- The pre-ladder sweep runs under the ladder's own shape (ABT-20): one malformed stored profile
+    -- (a `units` that is not a table, a stamp that is not a number) used to raise straight out of
+    -- OnInitialize. A raise here stops the upgrade before the ladder, so the stamp does not move and
+    -- the next login retries, and says so once in chat.
+    local swept, err = pcall(function()
+        local lifted = migrateAllProfiles()
+        if lifted > 0 then
+            NS.Debug("Migrate", "lifted %s profile(s) to v3", lifted)
+        end
 
-    -- Backfill absorbs the legacy pre-AceDB flat SavedVariables shape and the no-AceDB fallback
-    -- into one versioned, idempotent step. It runs AFTER the v3 lift (or a pre-v3 profile's flat
-    -- appearance keys get shadowed by freshly copied defaults) and BEFORE the ladder (so v2 still
-    -- clears `updateInterval` after any backfill pass).
-    if profile then
-        backfillFlatKeys(profile, defaults)
-        backfillUnitKeys(profile, defaults)
+        -- Backfill absorbs the legacy pre-AceDB flat SavedVariables shape and the no-AceDB fallback
+        -- into one versioned, idempotent step. It runs AFTER the v3 lift (or a pre-v3 profile's
+        -- flat appearance keys get shadowed by freshly copied defaults) and BEFORE the ladder (so v2
+        -- still clears `updateInterval` after any backfill pass).
+        if profile then
+            backfillFlatKeys(profile, defaults)
+            backfillUnitKeys(profile, defaults)
+        end
+    end)
+    if not swept then
+        legacySnapshot = nil
+        NS.Debug("Migrate", "pre-ladder sweep failed: %s", tostring(err))
+        NS.Format("Settings upgrade stopped at v%s; it will retry on next login", g.schemaVersion)
+        return
     end
 
     -- Past the ladder the v8 step's own gate still answers for the active profile, one that arrived

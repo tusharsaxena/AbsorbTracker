@@ -117,7 +117,44 @@ test("a step that raises leaves the stamp unmoved and says so once in chat", fun
   -- The whole line, byte for byte: AT-08 moved it from a hand-joined string to the printer's
   -- format seam, and the player must not see the difference.
   assertEqual(printed[1], NS.PREFIX .. " Settings upgrade stopped at v" .. target .. " -> v"
-    .. (target + 1) .. "; saved settings were left as they were", "the line names the stop")
+    .. (target + 1) .. "; it will retry on next login", "the line names the stop")
+end)
+
+-- The pre-ladder sweep (the v3 lift over every profile, then the two backfills) runs before the
+-- ladder and used to run outside any pcall, so one malformed stored profile raised out of
+-- OnInitialize. It now takes the ladder's shape: the raise is caught, the stamp stays, the ladder
+-- does not run, and one chat line says the upgrade stopped and will retry (ABT-20). The line does
+-- not claim the settings were left alone: profiles earlier in the sweep may already be changed.
+-- red under: no pcall around migrateAllProfiles / the backfills, or a ladder that runs after a
+-- failed sweep and moves the stamp.
+local function runMalformed(bad)
+  local savedDB = NS.db
+  local good = { schemaVersion = 3 }
+  NS.db = {
+    profile = good,
+    global  = { schemaVersion = 2 },
+    sv      = { profiles = { Default = good, Broken = bad } },
+  }
+  T.mocks.__resetPrinted()
+  local ok, err = pcall(NS.RunMigrations, NS)
+  local stamp = NS.db.global.schemaVersion
+  local printed = T.mocks.__printed()
+  NS.db = savedDB
+  return ok, err, stamp, printed
+end
+
+test("a malformed profile in the pre-ladder sweep stops the upgrade with one line, stamp unmoved", function()
+  for label, bad in pairs({
+    ["units as a string"]         = { schemaVersion = 1, units = "broken", barWidth = 200 },
+    ["schemaVersion as a string"] = { schemaVersion = "2" },
+  }) do
+    local ok, err, stamp, printed = runMalformed(bad)
+    assertTrue(ok, label .. ": RunMigrations must not raise: " .. tostring(err))
+    assertEqual(stamp, 2, label .. ": the stamp is not advanced")
+    assertEqual(#printed, 1, label .. ": one chat line: " .. table.concat(printed, " / "))
+    assertEqual(printed[1], NS.PREFIX .. " Settings upgrade stopped at v2; it will retry on next login",
+      label .. ": the line names the stop")
+  end
 end)
 
 test("RunMigrations backfills throttleWindow from flatDefaults", function()
