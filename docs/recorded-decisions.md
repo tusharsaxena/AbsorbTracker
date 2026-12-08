@@ -2,7 +2,7 @@
 
 Three sets of entries that sit next to the deviation register without being deviations: the rows the
 register retired when the standard changed under them or their own trigger fired, four choices that cite no rule or meet
-the one they cite, and the LibKa0s adoption record where the issue store and the code disagree. Both are here because an audit or a media sweep would otherwise surface them
+the one they cite, and the LibKa0s adoption record where the issue store and the code disagree. All three are here because an audit or a media sweep would otherwise surface them
 cold. Ratified deviations themselves live only in
 [ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations); this page was
 that section's tail until the hub was brought back under documentation-§3's spill rule.
