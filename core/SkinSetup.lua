@@ -201,6 +201,8 @@ end
 --   built on, and while another one is active its preview reads and writes that profile's own
 --   stored `locked`, raw: the restore puts back the lock of the profile the picker opened on and
 --   never moves the new profile's.
+--   The raw write is the one setting write outside NS.SetByPath, ratified as the architecture-§5
+--   row in docs/ARCHITECTURE.md's Documented deviations: the seam addresses the active profile only.
 -- - The STAND-DOWN (`/at disable`, a perf capture) and a profile RESET or COPY move no lock: the
 --   bars are gone, a perf capture writes nothing to SavedVariables (test_disabled, disabled 10),
 --   and a reset or copy replaced what the picker moved with what the player asked for. The lock is
