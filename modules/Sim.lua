@@ -80,11 +80,11 @@ function Host.DelayAfter(step)
     return step and step.wait or Host.DEFAULT_WAIT
 end
 
---- Why a simulation may not start now, or nil. Runs inside the seam's Live.
+--- Why a simulation may not start now, or nil. Runs inside the seam's Live. A hold or a running
+--- perf capture answers the collection's line for it, through NS.RefusalLine (slash-commands-§7).
 function Host.Refusal()
-    if NS.Perf and NS.Perf.on then
-        return "A performance capture is running: finish it first (/at perf finish)."
-    end
+    local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
+    if held then return held end
     for _, unit in ipairs(NS.Units.LIST) do
         if NS.Units.IsEnabled(unit) then return nil end
     end

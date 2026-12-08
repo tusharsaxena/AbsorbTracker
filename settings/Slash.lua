@@ -325,21 +325,17 @@ end
 
 function runHold(rest)
     -- `debug` is a live verb (slash-commands-§2), so the library's gate never sees this one. A hold
-    -- paints the bars, which is a feature, so it refuses on the collection's one line itself.
-    -- Each refusal names its guard in the log as well as in chat (debug-logging-§8).
-    if NS.GetSetting("enabled") == false then
-        NS.Debug("Cmd", "debug hold refused: addon disabled")
-        return print(Sl:DisabledLine())
-    end
-    -- The stored `enabled` is not the only way down. A perf capture's suspend (`/at perf measure b`)
-    -- takes the `perf` hold on the stand-down latch and leaves the setting alone, so the line above
-    -- never sees it. Asked of the latch (core/Lifecycle.lua), before anything is parsed or painted:
-    -- a hold here would paint a bar the capture hid and arm an expiry that republishes REPAINT onto
-    -- a stood-down bus.
-    if NS.IsStoodDown() then
-        NS.Debug("Cmd", "debug hold refused: stood down")
-        return print("Bars are suspended for a perf capture; run /at perf finish "
-            .. "(or /at perf measure a) first")
+    -- paints the bars, which is a feature, so it refuses itself, on the line NS.RefusalLine picks
+    -- by WHICH hold is taken (core/Lifecycle.lua): the collection's disabled line under `disabled`,
+    -- its perf line under a capture's suspend (`/at perf measure b`), which takes the `perf` hold
+    -- and leaves the stored `enabled` alone. Asked before anything is parsed or painted: a hold here
+    -- would paint a bar the capture hid and arm an expiry that republishes REPAINT onto a
+    -- stood-down bus. Each refusal names its guard in the log as well as in chat
+    -- (debug-logging-§8).
+    local refusal, guard = NS.RefusalLine()
+    if refusal then
+        NS.Debug("Cmd", "debug hold refused: %s", guard)
+        return print(refusal)
     end
 
     local n, secs = parseHold(rest)

@@ -41,6 +41,13 @@ through `adoptProfile`, which re-reads the store because a profile switch can fl
 nothing else being touched. The latch's `Set` re-evaluates on its own, and when that stands the addon
 up, `adoptProfile` leaves the bar passes to `StandUp` rather than publishing them a second time.
 
+**Which refusal, by hold.** A feature that refuses itself while the addon is down asks
+`NS.RefusalLine(capture)`, never a bare `NS.IsStoodDown()` (slash-commands-§7): it answers the
+collection's disabled line while the `disabled` hold is taken (that line wins when both are), the
+collection's `Not available during a performance capture.` (an enUS key, verbatim) while only the
+`perf` hold is taken or `capture` says a perf capture is running, else nil. `/at debug hold` and the
+sim's start refusal route through it, so neither call site spells a line of its own (ABT-5).
+
 **The edge is the library's line in the log.** The descriptor passes the gated sink as `debug`
 (`LibKa0s-Lifecycle-1.0` minor 3), so each stand-down and stand-up is one `[Lifecycle]` line written
 before the callback runs, naming the hold that moved and the resulting set

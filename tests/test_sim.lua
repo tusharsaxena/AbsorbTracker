@@ -187,6 +187,19 @@ test("sim: a disabled addon refuses and holds nothing", function()
   assertEqual(NS.testHoldUntil, nil, "no hold")
 end)
 
+test("sim: a running perf capture refuses on the collection's perf line", function()
+  -- red under: the capture rung re-spelled in Host.Refusal (slash-commands-§7, ABT-5).
+  reset()
+  local savedOn = NS.Perf.on
+  NS.Perf.on = true
+  local ok, out = pcall(slash, "sim start fight")
+  NS.Perf.on = savedOn
+  drain()
+  assertTrue(ok, tostring(out))
+  assertFalse(NS.Sim:IsActive(), "no session")
+  assertTrue(out:find("Not available during a performance capture.", 1, true) ~= nil, out)
+end)
+
 test("sim: the launcher's mode row follows the session", function()
   reset()
   assertFalse(NS.IsSimRunning())

@@ -327,6 +327,37 @@ test("disabled 7: `debug` stays live, and its `hold` sub-verb refuses on its own
   enable()
 end)
 
+test("disabled 7: under the perf hold alone `debug hold` answers the collection's perf line", function()
+  -- slash-commands-§7, "Which refusal, by hold": the disabled line only while the `disabled` hold is
+  -- taken; the perf hold alone answers exactly one line, this text, through the addon's printer.
+  -- red under: a perf refusal re-spelled at the call site (the old "Bars are suspended ..." line),
+  -- or the disabled line printed under the perf hold (ABT-5).
+  bringUp()
+  NS.Perf.Suspend()
+  local ok, err = pcall(function()
+    assertTrue(NS.lifecycle:IsHeld("perf"), "precondition: the perf hold is taken")
+    assertFalse(NS.lifecycle:IsHeld(NS.HOLD_DISABLED), "precondition: the disabled hold is not")
+    M.__resetPrinted()
+    NS.Slash:OnSlash("debug hold 1000")
+    local out = M.__printed()
+    assertEqual(#out, 1, "exactly one line: " .. joined(out))
+    assertTrue(out[1]:find("Not available during a performance capture.", 1, true) ~= nil, out[1])
+    assertFalse(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "not the disabled line: " .. out[1])
+    -- Both holds: the disabled line wins.
+    disable()
+    M.__resetPrinted()
+    NS.Slash:OnSlash("debug hold 1000")
+    out = M.__printed()
+    assertEqual(#out, 1, "one line under both holds: " .. joined(out))
+    assertTrue(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "the disabled line wins: " .. out[1])
+  end)
+  enable()
+  NS.Perf.Resume()
+  NS.CancelPendingRepaint()
+  for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+  if not ok then error(err, 0) end
+end)
+
 test("disabled 7: both diagnostics forms reach RunDiagnostics, each once, with no refusal", function()
   -- debug-logging-§14 and AUD-01 step 3: the report is live while disabled in BOTH forms. The walk
   -- above sends `diagnostics` bare; `debug diagnostics` is a sub-word of a live verb, so this step

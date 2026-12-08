@@ -99,11 +99,12 @@ hides the thing the addon exists to do, which is `§2`'s own definition of a fea
 
 One sub-verb carries a gate of its own. `debug` is live, so the library never refuses
 `/at debug hold`, but the hold paints fake values on the bars, and that is a feature. `runHold`
-checks the stored `enabled` itself and prints the same line (`Sl:DisabledLine()`) without painting.
-It then asks the stand-down latch (`NS.IsStoodDown()`), because a perf capture's suspend
-(`/at perf measure b`) stands the addon down without touching `enabled`; stood down, it prints
-`Bars are suspended for a perf capture; run /at perf finish (or /at perf measure a) first` and
-returns before parsing, painting or arming the expiry timer.
+asks `NS.RefusalLine()` (`core/Lifecycle.lua`), which picks the line by which hold is taken
+(slash-commands-§7, "Which refusal, by hold"): the same line as the gate (`Sl:DisabledLine()`) while
+the `disabled` hold is taken, and the collection's `Not available during a performance capture.`
+while only the `perf` hold is, which a perf capture's suspend (`/at perf measure b`) takes without
+touching `enabled`. Either way it returns before parsing, painting or arming the expiry timer. The
+sim's start refusal (`modules/Sim.lua`) routes a hold or a running capture through the same helper.
 `on`, `off`, `diagnostics`, `events` and a bare `/at debug` still answer with the addon off.
 
 Three inputs are worth their own sentence, because they are where minor 12 and minors 13–14 differ and

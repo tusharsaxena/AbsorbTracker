@@ -39,10 +39,10 @@ Two consequences follow:
 - `debug` and `diagnostics` are reserved verbs (`slash-commands-§2`), so the report still answers
   while the addon is **disabled**, through both forms. The sections that describe released machinery
   say so (see **Stood down** below). `/at debug hold` is the one `debug` word that refuses while
-  disabled, because it paints the bars ([slash-dispatch.md](slash-dispatch.md)). It also refuses
-  while the addon is stood down for any other reason, which in practice is a perf capture's suspended
-  arm (`/at perf measure b`): `Bars are suspended for a perf capture; run /at perf finish (or /at perf
-  measure a) first`, and no expiry timer is armed.
+  disabled, because it paints the bars ([slash-dispatch.md](slash-dispatch.md)). Under a perf
+  capture's suspended arm alone (`/at perf measure b`, the `perf` hold) it answers the collection's
+  `Not available during a performance capture.` instead, and no expiry timer is armed; the console
+  logs `[Cmd] debug hold refused: perf capture`.
 - Without LibKa0s, `core/DebugLogSetup.lua`'s degraded stub keeps the verbs from raising: `Show`
   prints the one "debug console window is unavailable" line and `Add` is a no-op. `/at diagnostics`
   prints `/at diagnostics is unavailable: the LibKa0s library did not load.`, writes nothing and
