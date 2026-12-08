@@ -207,7 +207,7 @@ exception change repaints the bars through `NS.UpdateBarAppearance`. Without the
 a host table answering every vocabulary name as a no-op and every token as nil (`Resolve` answers
 the stored value), `NS.ApplySkin*` answer false and the two paint helpers paint nothing.
 `tests/test_surface_parity.lua` holds the stub to the live facade key for key. See
-[ARCHITECTURE.md → Skins](./ARCHITECTURE.md#skins).
+[skins.md](./skins.md).
 
 ### PerfSetup (`core/PerfSetup.lua`)
 
@@ -875,6 +875,50 @@ The color-picker drag throttle is library code (`COLOR_THROTTLE = 0.05` in `Opti
 Each runs at file-load time and calls `NS.RegisterOptionsPage(key, name, build)`. General registers `H.MasterControls`'s composed block **first** (so the **Master controls** tab leads the strip, as options-ui-§15 requires), then its per-unit `units.<unit>.enabled` rows, then `throttleWindow`, then the eight `skin.*` rows (group `Appearance`, all `skipRender`), and builds the library's Skin tab once, `H.AppearanceTab({ get = NS.SkinChoice, set = NS.WriteSkinChoice })`. Appearance instead defines `addUnitRows(unit)` and calls it once per `NS.Units.LIST` entry, registering its twenty-two appearance keys three times (path prefixed `units.<unit>.`, tagged `unit = unit`) — nineteen of them composed by `H.BarGroup` / `H.ColorPair` / `H.BorderGroup` / `H.FontGroup`, the three `fromSkin` companions among them, with `keys` and `defaults` keeping every stored path and value exactly where it was — plus a `mirror` row (`skipRender = true`, `group = "Link"`) for target/focus only. Profiles registers no rows; its UI is AceDBOptions-supplied. At enable time, the `build` closure calls `Helpers.RenderTabbedSchema(ctx, pageKey, afterGroup, nil, { tabs = { SKIN_TAB } })` (General — a three-tab strip whose last is the library's Skin tab, no chrome block) or `Helpers.RenderUnitPanel(ctx, pageKey)` (Appearance — one chrome block holding the Unit picker and the two page-wide mirror controls, then the two-tab strip through `RenderTabbedSchema` with OptionsTabs minor 8's `untabbedSkipRender` / `disabledReplaces` / `rerender`, drawn for every unit including a mirrored one), with **no** `rendered` one-shot guard on the latter (`RenderUnitPanel` does a full rebuild every call, by design — unit switches, tab clicks and mirror toggles need it). The LSM-backed rows on Appearance set `dialogControl = "Ka0sMedia_Statusbar" | "Ka0sMedia_Border" | "Ka0sMedia_Font"` and `values = NS.Helpers.LSMValues(mediaType)`. `Profiles.build` returns nil (opting the page out) when AceDBOptions / AceConfigDialog / AceConfig / AceGUI aren't all present.
 
 **Neither page draws section headings any more.** A `group` is a tab, and the strip is the heading — `RenderTabbedSchema` passes `noHeadings` down to `RenderRows`. Tab order is the order each group's FIRST row was registered, so the schema array *is* the strip and a group's rows must stay contiguous.
+
+## Setup seams and bound majors
+
+Spilled from [ARCHITECTURE.md → Module Map](./ARCHITECTURE.md#module-map) with the per-client table
+below; the hub's per-file table folded into the [File index](#file-index), which already covered it.
+
+Six of the files in the [File index](#file-index) are *setup* files rather than implementation: `core/CoreSetup.lua`,
+`core/DebugLogSetup.lua`, `core/Lifecycle.lua`, `core/PerfSetup.lua`, `core/LauncherSetup.lua` and
+`settings/OptionsSetup.lua` each hand a **descriptor** to one of the seven descriptor-taking LibKa0s
+majors — `LibKa0s-Core-1.0`, `-DebugLog-1.0`, `-Lifecycle-1.0`, `-Perf-1.0`, `-Launcher-1.0`,
+`-Options-1.0`, `-Slash-1.0` — and publish what comes back under the `NS.*` name the addon already
+used, plus a degradation stub for when the library is absent. `settings/Slash.lua` does the same thing
+for `-Slash-1.0` without a separate setup file. `core/MediaSetup.lua` and `core/EnvSetup.lua` are the
+eighth and ninth seams, and the two odd ones: `LibKa0s-Media-1.0` and `LibKa0s-Env-1.0` take no
+descriptor, only this addon's FOLDER name — a texture path is absolute from `Interface\AddOns\` and a
+TOC manifest is keyed by folder, and a vendored copy cannot know which folder it was copied into.
+`core/SkinSetup.lua` is the tenth: `LibKa0s-Skin-1.0` takes an **owner** registration (the folder
+name, a label and this addon's read and write seams) rather than a descriptor, and hands back the
+owner's facade, `NS.Skin` (see [skins.md](./skins.md)).
+**Fourteen majors bound by name** of the twenty-nine `libs/LibKa0s/` vendors (the files `libs/LibKa0s/LibKa0s.xml` lists); Compat,
+Pool, Item, Glow, Toast, Charts, IconBrowser, Tooltip, Role, Callout, WaypointArrow, ForeverDB, Verdict, Feed and TooltipBlock are registered and unread. `LibKa0s-Sim-1.0` is bound by `modules/Sim.lua`
+(`NS.Sim`, the `/at sim` session). `LibKa0s-Widgets-1.0` has its own seam,
+`core/WidgetsSetup.lua`, which resolves the major once and publishes `NS.Widgets`: the live major, or a
+stub carrying the members the addon reaches (`DragHandle` answering nil, so no strip is
+drawn, `TestStrip` answering nil, so no sim strip is drawn, `DRAG_HANDLE` with `HEIGHT` and `GAP`
+of 0 and `TEST_STRIP` with `HEIGHT` 0, so the default stack keeps no strip room), plus `ContextMenu`
+answering nil, which nothing here calls but every stub owes.
+`modules/Bar.lua` reads it to build each bar's unlocked drag handle and `modules/Display.lua` reads its
+`DRAG_HANDLE` and `TEST_STRIP` sizes for the default stack; DebugLog also reaches the major for its Copy window. See [Five extracted libraries, one descriptor
+each](./performance.md#five-extracted-libraries-one-descriptor-each).
+
+There is no `:NewModule()` hierarchy. Modules are plain files hanging functions on `NS`, and a
+caller reaches a function defined in a later-loaded file through `NS.X` directly — looked up at call
+time, guarded with `if NS.X then … end` where the load-order coupling is soft. Cross-module
+*notifications* do not use that route at all; they run over the bus (see [ARCHITECTURE.md → Message Bus](./ARCHITECTURE.md#message-bus)).
+
+## Per-client features
+
+The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
+**All features serve both clients.** No module, settings page or tab, slash verb, launcher entry, key
+binding or event registration carries a `clients` declaration, and the addon never asks which client it
+is on. Nothing it reads is client-specific: `UnitGetTotalAbsorbs` and `UnitHealthMax` exist on both, and
+it ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6), and
+the kit's missing-globals suite checks the tracked source against both clients' API sets.
 
 ## Forward references
 
