@@ -334,15 +334,16 @@ conflating an addon-wide row with a per-instance one. `NS.GetBarAlpha` multiplie
 any of them knowing there are two numbers. The three per-unit `enabled` toggles are the same shape of
 distinction against the addon-wide `Enable` row: those are *which bars exist*.
 
-**Behavior holds one slider, by the owner's ruling** (item 020, ABS-L-new1, XC-22/XC-23). The tab
-was *Bars*: the three enables under *Tracked units* and the throttle under *Updates*. With the
-enables drawn in the Appearance band, the throttle is left, and XC-23 sends an addon-wide performance
-knob to a General tab named **Behavior** — the name MultiMeters and QuickComms ship — rather than into
-Master controls' `extra` slot. options-ui-§13's two-line rule is a SHOULD and the one-line tab is
-accepted for that parity; [ARCHITECTURE.md](./ARCHITECTURE.md) → *Documented deviations* carries the
-row. With one drawn row there is no kind to separate, so there is no subsection heading, and the
-skipRender enables carry no `subgroup` either, because the flow engine opens a heading for a
-skipRender row's subgroup and would draw an empty one.
+**Behavior draws two sliders** (item 020, ABS-L-new1, XC-22/XC-23; SG-AT-1). The tab was *Bars*:
+the three enables under *Tracked units* and the throttle under *Updates*. With the enables drawn in
+the Appearance band, the throttle is left, and XC-23 sends an addon-wide performance knob to a
+General tab named **Behavior** — the name MultiMeters and QuickComms ship — rather than into Master
+controls' `extra` slot. The simulator's **Simulation step delay (seconds)** (`sim.stepDelay`) is the
+tab's second drawn row, under its own **Simulator** heading; the throttle above it carries no
+heading (XC-22), and the skipRender enables carry no `subgroup` either, because the flow engine
+opens a heading for a skipRender row's subgroup and would draw an empty one. The one-line tab was a
+ratified options-ui-§13 deviation until the second row arrived; the row is retired in
+[recorded-decisions.md](./recorded-decisions.md).
 
 **The pairing is a pure product of row order**, since `RenderRows` fills left-then-right in the order `SchemaForPage` returns. Re-numbering any one `order` re-columns the whole tab; `tests/test_widgets.lua` asserts the pairs by label, `tests/test_schema.lua` asserts each tab's full path sequence, and its page → tab → row-count partition case asserts the counts, so a stray renumber or a row drifting into the wrong tab fails the suite rather than the eye.
 

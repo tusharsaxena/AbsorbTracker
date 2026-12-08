@@ -430,13 +430,13 @@ Defaults live in `defaults/Profile.lua`'s `NS.defaults.profile`. The six globals
 
 | Page | Tab | Rows |
 |------|-----|------|
-| General | Master controls | 7 |
-| General | Behavior | 4 (1 drawn) |
+| General | Master controls | 8 |
+| General | Behavior | 5 (2 drawn) |
 | General | Skin (group `Appearance`) | 9 (all `skipRender`: the library's tab draws them) |
-| Appearance | Bar | 18 (Size 2, Fill 6, Background 4, Border 6) |
+| Appearance | Bar | 20 (Size 2, Position 2, Fill 6, Background 4, Border 6) |
 | Appearance | Text | 9 |
 
-Appearance counts are **per unit** (the page renders one unit at a time behind the banner); General's are unfiltered, because that page renders with `ctx.unit` nil, so its Behavior count includes all three `skipRender` enable rows beside the one throttle row it draws. The Master controls tab's two **reset buttons** are not rows and are not counted — they are the tab's closing button pair. `mirror` is in neither column either: it carries `skipRender`, so `H.RenderTabbedSchema`'s `untabbedSkipRender` (OptionsTabs minor 8) keeps its all-`skipRender` Link group off the strip and the page's chrome block draws it. `tests/test_schema.lua` asserts this table.
+Appearance counts are **per unit** (the page renders one unit at a time behind the banner); General's are unfiltered, because that page renders with `ctx.unit` nil, so its Behavior count includes all three `skipRender` enable rows beside the two rows it draws, the throttle and the step delay. The Master controls tab's two **reset buttons** are not rows and are not counted — they are the tab's closing button pair. `mirror` is in neither column either: it carries `skipRender`, so `H.RenderTabbedSchema`'s `untabbedSkipRender` (OptionsTabs minor 8) keeps its all-`skipRender` Link group off the strip and the page's chrome block draws it. `tests/test_schema.lua` asserts this table.
 
 ### General page (flat globals + the per-unit enable toggles)
 
@@ -459,7 +459,7 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 | `skin.outline` | string | `"hud"` | `all` / `hud` / `off` (`NS.SKIN_OUTLINE_OPTIONS`, the library's `OUTLINE_MODES` order) | The Font outline (LibKa0s v1.82.0, Skin minor 9, ruling D-06): the skin outlines all of this addon's text, its HUD text only, or none; every Font flags row left on **From skin** resolves through it, and Ignore fonts wins. The default moved from `"all"` with LibKa0s v1.83.0 (the library's `OUTLINE_DEFAULT`, ruling D-10), with no migration: a stored choice stays. The Skin tab calls `Skin:SetOutline` first and hands the mode to `NS.WriteSkinChoice` as `media.outline`; `onChange` `NS.ApplySkinOutline(v)`, so `/at set skin.outline off` applies live. Applied at load and on every profile event with the pair, the Scope and the overrides. **Skin** tab, `skipRender`, order 65. |
 | `skin.fullSkinReset` | bool | `false` | — | This profile has been through the v8 step onto the skin (`NS.ResetProfileToSkin`). Set by the step; drawn by nothing, left out of a reset's row count, and `resetExempt`, so a General Defaults press cannot run the step again over companions the player turned off. |
 | `skin.pickerSeen` | bool | `false` | — | The first-run skin picker was closed on this profile. Set once by the picker's `onClose`, through `NS.SetByPath`; drawn by nothing; a reset puts it back to false, so a new or reset profile sees the picker again (the owner's O3). Its `onChange` is a declared no-op. **Skin** tab, `skipRender`, order 70. |
-| `throttleWindow` | number | `0.1` | 0.05 – 1 s (step 0.05) | Fastest any bar repaints during a burst of changes, via `NS.RequestRepaint`'s trailing-edge one-shot AceTimer. Label "Update throttle (seconds)". Display hint `"%.2f sec"`. **Behavior** tab, no subgroup, order 40 — the one row that tab draws: XC-23 sends an addon-wide performance knob to a General tab named Behavior, and the one-line tab is the owner's accepted call (item 020, ABS-L-new1; see [ARCHITECTURE.md](./ARCHITECTURE.md) → Documented deviations). |
+| `throttleWindow` | number | `0.1` | 0.05 – 1 s (step 0.05) | Fastest any bar repaints during a burst of changes, via `NS.RequestRepaint`'s trailing-edge one-shot AceTimer. Label "Update throttle (seconds)". Display hint `"%.2f sec"`. **Behavior** tab, no subgroup, order 40 — the first of the two rows that tab draws (the second is `sim.stepDelay`, under its Simulator heading): XC-23 sends an addon-wide performance knob to a General tab named Behavior (item 020, ABS-L-new1). |
 | `sim.stepDelay` | number | `1` | 0.5 - 10 s (step 0.5) | The seconds `/at sim` waits between two steps while the stepper plays; read at each step (`SimHost.DelayAfter`), so a change lands on the next, and the scripted wait of a step is only the fallback. Label "Simulation step delay (seconds)". **Behavior** tab, *Simulator* subgroup, order 50 (SG-AT-1). |
 
 ### Appearance page (per-unit, path = `units.<unit>.<key>`)

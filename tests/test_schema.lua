@@ -83,7 +83,7 @@ test("the page -> tab -> row-count partition is the designed one", function()
     -- mode (R6-SIM, OptionsCompose minor 19), a session row beside Lock frame, where Test mode
     -- would have sat.
     -- Behavior counts the three per-unit enables, which stay stamped here (skipRender, drawn in the
-    -- Appearance band, ABS-L01) beside the one throttle row it draws.
+    -- Appearance band, ABS-L01) beside the two rows it draws: the throttle and the step delay.
     -- Appearance is the Skin tab's group (AT-01): seven skip-render rows the library's
     -- O.AppearanceTab draws as its own controls, the host tab keyed by this group's name.
     { page = "general", unit = nil,
@@ -116,24 +116,20 @@ end)
 -- visible controls is not a subject, it is a click that reveals one checkbox. Merge it into the tab
 -- whose subject contains it.
 --
--- ONE TAB IS EXEMPT, by the owner's ruling rather than by a bespoke control: General > Behavior
--- holds the one Update throttle (seconds) slider once the three per-unit enables moved into the
--- Appearance band (item 020, ABS-L01 and ABS-L-new1, XC-22/XC-23). options-ui-§13's two-line rule
--- is a SHOULD, and the one-line Behavior tab is accepted for parity with MultiMeters' and
--- QuickComms' Behavior tab; docs/ARCHITECTURE.md's Documented deviations carries the row. The
--- Appearance page's bespoke chrome -- the Unit banner, the enable box, and the link checkbox and
--- "Copy from Player" button -- sits in the band above the strip, so none of it props up a tab. Any
--- further exemption is named in EXEMPT with its reason -- never by dropping the assertion or
--- lowering the 2.
+-- NO TAB IS EXEMPT. General > Behavior was, by the owner's item 020 ruling, while it drew the one
+-- Update throttle (seconds) slider; the Simulator's step delay (SG-AT-1, dcd01cb) is its second
+-- drawn row, so the exemption fell away with its trigger and docs/recorded-decisions.md retires the
+-- row (ABT-8). The Appearance page's bespoke chrome -- the Unit banner, the enable box, and the link
+-- checkbox and "Copy from Player" button -- sits in the band above the strip, so none of it props up
+-- a tab. Any future exemption is named in EXEMPT with its reason and a Documented deviations row --
+-- never by dropping the assertion or lowering the 2.
 --
 -- Counted the way the strip is DRAWN, one page-and-unit at a time: NS.Schema as a whole would show
 -- every Appearance tab at three times its size (once per unit) and a genuinely one-row tab would
 -- read as three and pass.
 -- red under: a tab losing rows until one is left, or a new one-row group.
 test("no tab holds fewer than two visible controls", function()
-  local EXEMPT = {    -- { ["<tab>"] = "<why>" }
-    ["Behavior"] = "owner ruling, item 020 ABS-L-new1: the addon-wide performance knob's tab",
-  }
+  local EXEMPT = {}   -- { ["<tab>"] = "<why>" }; empty since ABT-8
   local views = { { "general", nil } }
   for _, unit in ipairs(NS.Units.LIST) do
     views[#views + 1] = { "appearance", unit }
@@ -816,13 +812,14 @@ test("Reset all settings returns the lock to its shipped default", function()
   assertTrue(NS.InPreview(), "and unlocked is preview, so the placeholders come back with it")
 end)
 
-test("the Behavior tab draws the throttle alone, the enables riding along undrawn", function()
+test("the Behavior tab draws the throttle and the step delay, the enables riding along undrawn", function()
   -- Item 020 (ABS-L01, ABS-L-new1): the three per-unit enables are drawn in the Appearance band,
   -- one at a time for the picked unit, but stay stamped to this page, so they ride in this group
-  -- as skipRender rows. What the tab DRAWS is the one Update throttle (seconds) slider, the
-  -- addon-wide performance knob XC-23 sends to a General tab named Behavior. No subgroup on any
-  -- of the four: the old one-row "Updates" heading went (XC-22), and a subgroup on a skipRender
-  -- row still opens a heading over nothing.
+  -- as skipRender rows. What the tab DRAWS is the Update throttle (seconds) slider, the
+  -- addon-wide performance knob XC-23 sends to a General tab named Behavior, then the Simulator's
+  -- step delay under its own heading (SG-AT-1). No subgroup on the first four: the old one-row
+  -- "Updates" heading went (XC-22), and a subgroup on a skipRender row still opens a heading over
+  -- nothing.
   -- red under: an enable drawn on General again, a subgroup coming back, or the tab renamed.
   local want = {
     { "units.player.enabled", true },

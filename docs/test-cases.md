@@ -74,7 +74,7 @@ Total.
 - the Master controls tab is the canonical set, in order, and leads the General page
 - there is no Test mode row beside Lock frame
 - Reset all settings returns the lock to its shipped default
-- the Behavior tab draws the throttle alone, the enables riding along undrawn
+- the Behavior tab draws the throttle and the step delay, the enables riding along undrawn
 - item 020: the Appearance and Master controls words
 - the mirror row exists for target and focus but not the player
 - the mirror row is kept out of the auto-rendered body

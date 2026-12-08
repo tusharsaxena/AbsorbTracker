@@ -1,7 +1,7 @@
 # Recorded decisions
 
 Two sets of entries that sit next to the deviation register without being deviations: the rows the
-register retired when the standard changed under them, and four choices that cite no rule or meet
+register retired when the standard changed under them or their own trigger fired, and four choices that cite no rule or meet
 the one they cite. Both are here because an audit or a media sweep would otherwise surface them
 cold. Ratified deviations themselves live only in
 [ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations); this page was
@@ -67,6 +67,19 @@ at `db.profile.schemaVersion`, decided 2026-07-28:
     stamp-only.
   - **Re-check trigger** for both: a savedvariables-§1 ruling on per-profile stamp
     defaults/ownership.
+
+**Retired on 2026-12-08** — the `options-ui-§13` row for General's one-line **Behavior** tab,
+decided 2026-10-24 (ABT-8, audit `AT-93` in `docs/audits/2026-12-08/`):
+
+- **What it recorded.** options-ui-§13 SHOULDs at least two lines per tab. Behavior drew one,
+  **Update throttle (seconds)**, beside the three per-unit `enabled` rows that ride in the group as
+  `skipRender`, and the owner's item 020 ruling (ABS-L-new1, XC-22/XC-23) accepted the one-line tab
+  for parity with MultiMeters' and QuickComms' Behavior tab.
+- **Why it is no longer a deviation.** Its own re-check trigger, *a second Behavior row arriving*,
+  fired at `dcd01cb` (2026-11-02, SG-AT-1): `sim.stepDelay` (**Simulation step delay (seconds)**,
+  under a **Simulator** heading) is Behavior's second drawn row. The tab now meets the rule, so
+  `tests/test_schema.lua`'s two-visible-control case carries no `EXEMPT` entry and holds Behavior to
+  the 2 like every other tab.
 
 ## Recorded, but not deviations
 
