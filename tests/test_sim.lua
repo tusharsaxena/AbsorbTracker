@@ -200,6 +200,44 @@ test("sim: a running perf capture refuses on the collection's perf line", functi
   assertTrue(out:find("Not available during a performance capture.", 1, true) ~= nil, out)
 end)
 
+-- preview-mode: a simulator MUST refuse to start in combat, in an instance, or in a group, on every
+-- surface alike, and the library adds no world rule of its own, so the host's refusal carries them
+-- (ABT-2). Each case sets one condition through the kit's world context.
+local function refusedWhile(what, set, unset, line)
+  reset()
+  NS.Sim:HidePanel()
+  set()
+  local ok, out = pcall(slash, "sim start fight")
+  unset()
+  drain()
+  assertTrue(ok, tostring(out))
+  assertFalse(NS.Sim:IsActive(), what .. ": no session")
+  assertFalse(NS.IsSimMode(), what .. ": the Sim mode box stays unticked")
+  assertTrue(out:find(line, 1, true) ~= nil, what .. ": " .. out)
+end
+
+-- red under: no combat rung in Host.Refusal.
+test("sim: a start in combat is refused", function()
+  local saved = M.__inCombat
+  refusedWhile("combat", function() M.__inCombat = true end, function() M.__inCombat = saved end,
+    "A simulation cannot start in combat.")
+end)
+
+-- red under: no instance rung in Host.Refusal.
+test("sim: a start in an instance is refused", function()
+  local saved, savedType = M.__context.inInstance, M.__context.instanceType
+  refusedWhile("instance", function() M.__context.inInstance, M.__context.instanceType = true, "party" end,
+    function() M.__context.inInstance, M.__context.instanceType = saved, savedType end,
+    "A simulation cannot start in an instance.")
+end)
+
+-- red under: no group rung in Host.Refusal.
+test("sim: a start in a group is refused", function()
+  local saved = M.__context.inGroup
+  refusedWhile("group", function() M.__context.inGroup = true end, function() M.__context.inGroup = saved end,
+    "A simulation cannot start in a group.")
+end)
+
 test("sim: the launcher's mode row follows the session", function()
   reset()
   assertFalse(NS.IsSimRunning())

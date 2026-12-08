@@ -82,9 +82,14 @@ end
 
 --- Why a simulation may not start now, or nil. Runs inside the seam's Live. A hold or a running
 --- perf capture answers the collection's line for it, through NS.RefusalLine (slash-commands-§7).
+--- Then the world rules preview-mode MUSTs and the library leaves to the host: combat, an instance,
+--- a group, each one plain line, read at call time (ABT-2).
 function Host.Refusal()
     local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
     if held then return held end
+    if UnitAffectingCombat("player") then return "A simulation cannot start in combat." end
+    if IsInInstance() then return "A simulation cannot start in an instance." end
+    if IsInGroup() then return "A simulation cannot start in a group." end
     for _, unit in ipairs(NS.Units.LIST) do
         if NS.Units.IsEnabled(unit) then return nil end
     end

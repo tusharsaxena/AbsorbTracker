@@ -867,7 +867,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (27)
+### test_sim.lua (30)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -885,6 +885,9 @@ Total.
 - sim: stop with the bars unlocked gives them their placeholder back
 - sim: a disabled addon refuses and holds nothing
 - sim: a running perf capture refuses on the collection's perf line
+- sim: a start in combat is refused
+- sim: a start in an instance is refused
+- sim: a start in a group is refused
 - sim: the launcher's mode row follows the session
 - sim box: Master controls draws a session-only Sim mode row beside Lock frame
 - sim box: the box and the launcher take the one NS pair
@@ -1396,7 +1399,7 @@ Total.
 | test_slashprofile.lua | 39 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 27 |
+| test_sim.lua | 30 |
 | test_sim_strip.lua | 10 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 3 |
@@ -1430,4 +1433,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1156** |
+| **Total** | **1159** |

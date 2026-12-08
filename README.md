@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1450165)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1156%2F1156_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1159%2F1159_passing-green)
 
 Supports Retail and WoW Forever. Absorb Tracker shows your absorb shields as a movable bar. It adds every shield on the unit
 into one number, so a glance tells you how much damage you can eat before your health starts
@@ -65,7 +65,7 @@ bars play a made-up shield going up and down, each with a cyan **SIM** strip jus
 in the window, gives the bars back to your real shields, and nothing is saved. The **Sim mode** box
 next to **Lock frame** on General → Master controls does the same thing as the command. It stays
 ticked while the step window is open or a sim is running, and unticking it stops the sim and closes
-the window. It won't start in combat.
+the window. It won't start in combat, in a dungeon or raid, or while you're in a group.
 
 The minimap button opens the settings on a left-click. A right-click gives you a small menu: turn
 the addon on or off (the same as `/at enable` and `/at disable`), lock or unlock the bars, start or
