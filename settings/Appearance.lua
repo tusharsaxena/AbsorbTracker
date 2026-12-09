@@ -20,7 +20,7 @@
 --            [Bar width (px)]         [Bar height (px)]
 --            -- Position --
 --            [X offset]               [Y offset]
---            [Reset unit position]
+--            [Reset unit position]     <- H.PositionBlock's resetText
 --     Bar    -- Fill --
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
@@ -227,7 +227,7 @@ local function currentPosition(unit)
     return NS.DefaultPosition(unit)
 end
 
---- The two rows of `unit`'s Position block, and the hook that draws its Reset position button.
+--- The two rows of `unit`'s Position block, and the hook that draws its Reset unit position button.
 local function positionBlock(unit, p)
     local rows, hook = H.PositionBlock({
         prefix   = p,
@@ -242,8 +242,13 @@ local function positionBlock(unit, p)
                 .. "is the screen's center until the bar is dragged. Dragging the bar sets it too.",
         },
         onReset      = function() NS.Helpers.ResetUnitPosition(unit) end,
-        resetTooltip = "Put this bar back in the default stack: the player bar at the screen's "
-            .. "center, target above it, focus above that.",
+        -- The picker's noun with no article (options-ui-§21, Acts on an instance), so it does not
+        -- read the same as Master controls' addon-wide Reset position (settings rework
+        -- 2026-12-09). The tooltip names the stack with the band picker's labels, the casing
+        -- Master controls' resetPositionTooltip uses too (amendment 3).
+        resetText    = "Reset unit position",
+        resetTooltip = "Put this bar back in the default stack: the Player bar at the screen's "
+            .. "center, Target above it, Focus above that.",
     })
     local function stacked(axis)
         local _, _, x, y = NS.DefaultPosition(unit)
@@ -283,7 +288,7 @@ local function positionBlock(unit, p)
     return rows, hook
 end
 
--- Each unit's Reset position hook, keyed by unit: settings/UnitPanel.lua hands the picked unit's
+-- Each unit's Reset unit position hook, keyed by unit: settings/UnitPanel.lua hands the picked unit's
 -- to RenderTabbedSchema's `afterSubgroup`, so the button resets the bar the page is editing.
 NS.PositionResetHooks = {}
 
@@ -512,11 +517,12 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("AbsorbTrackerAppearancePanel", "Appearance", {
         pageKey         = PAGE,
         defaultsButton  = true,
-        -- The second sentence is options-ui-§14's disclosure for the per-unit enables this page's
-        -- band draws but General's Defaults resets (ABS-L14).
+        -- Lists every band control and tab it resets (options-ui-§13): the per-unit enables are
+        -- stamped to this page since the settings rework of 2026-12-09 (D2, options-ui-§14), and
+        -- the link flag is reset too (amendment 2). The positions are cleared by the click below.
         defaultsTooltip = "Restore every Appearance setting on this profile to its addon default, "
-            .. "on every unit, and put every bar back in the default stack. Which bars are shown "
-            .. "is reset by the General page's Defaults.",
+            .. "on every unit: which bars are shown, Link to Player, size and position, bar and "
+            .. "text. Every bar goes back in the default stack.",
     })
     -- Parked, not wired: the Defaults button does not exist yet — it is built
     -- on first OnShow (see Helpers.EnsureDefaultsButton).

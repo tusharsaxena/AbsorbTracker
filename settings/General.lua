@@ -42,7 +42,7 @@ local H = NS.Helpers
 -- declared in this file, but as skipRender rows with `page = "appearance"` and `group = "Unit"`, so
 -- the page that draws them is the page that resets them (options-ui-§14's SHOULD): Appearance's
 -- Defaults brings hidden bars back, General's no longer reaches them, and `/at list` prints them
--- under [appearance]. Until 2026-12-09 they rode in General's Behavior group under the §14 MAY,
+-- under [appearance / <unit>]. Until 2026-12-09 they rode in General's Behavior group under the §14 MAY,
 -- with both Defaults tooltips disclosing the cross-page reach. The Appearance page hands
 -- RenderTabbedSchema `untabbedSkipRender`, so the all-skipRender `Unit` group draws no tab, exactly
 -- as `Link` draws none. They carry no `subgroup`: the flow engine opens a subgroup heading even for
@@ -158,6 +158,12 @@ local masterRows, masterTail = H.MasterControls({
     -- Resolved at CLICK time, not captured: settings/UnitPanel.lua decorates the helper onto the
     -- instance AFTER this file loads, and tests/test_panelpages.lua swaps it out to spy on it.
     onResetPosition  = function() NS.Helpers.ResetAllPositions() end,
+    -- The one canonical text the composer lets a host replace (compose minor 9, options-ui-§15): the
+    -- generic "Move the frame back to where it started." does not say there are three bars or where
+    -- they go. The unit names are the band picker's labels, the same casing as the per-unit reset's
+    -- tooltip on Appearance > Size and position (settings rework 2026-12-09, amendment 3).
+    resetPositionTooltip = "Move every bar back into the default stack: the Player bar at the "
+        .. "screen's center, Target above it, Focus above that.",
     -- options-ui-§12's global reset, through the confirmation the act has always carried.
     onResetAll       = function() StaticPopup_Show("ABSORBTRACKER_RESET_ALL") end,
 })
@@ -522,10 +528,13 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("AbsorbTrackerGeneralPanel", "General", {
         pageKey         = "general",
         defaultsButton  = true,
-        -- Names the per-unit enables: they are drawn on the Appearance page but stamped here, so
-        -- this button is the one that resets them (options-ui-§14, ABS-L14).
-        defaultsTooltip = "Restore every General setting on this profile to its addon default, "
-            .. "including which bars are shown.",
+        -- Says what it resets, tab by tab (options-ui-§13), and the one row on those tabs it does
+        -- not: `global.minimap.shown` is `resetExempt` (settings/Schema.lua, launcher-§3). The
+        -- per-unit enables are Appearance's since the settings rework of 2026-12-09 (D2), so this
+        -- tooltip no longer names them. It names Skin whole and promises nothing about the
+        -- first-run picker (side finding S-1 of that rework).
+        defaultsTooltip = "Restore Master controls, Behavior and Skin on this profile to their "
+            .. "addon defaults. The Minimap button is left as it is.",
     })
     -- Parked, not wired: the Defaults button does not exist yet — it is built
     -- on first OnShow (see Helpers.EnsureDefaultsButton).

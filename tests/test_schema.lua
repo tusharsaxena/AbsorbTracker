@@ -733,7 +733,7 @@ test("the enable row is per-unit, lives on Appearance, and survives mirroring", 
     assertEqual(row.alwaysPerUnit, true)
     -- Drawn in the Appearance band (ABS-L01) and STAMPED there (settings rework 2026-12-09, D2;
     -- options-ui-§14's SHOULD), so Appearance's Defaults resets which bars are shown and
-    -- `/at list` prints them under [appearance].
+    -- `/at list` prints them under [appearance / <unit>].
     -- red under: restamping the enables back to `general`.
     assertEqual(row.page, "appearance", "the enables are stamped to the page that draws them")
     assertEqual(row.skipRender, true, "the Appearance band draws it, not a tab body")

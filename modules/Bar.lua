@@ -59,7 +59,7 @@ end
 --- No combat rule of its own: the strip is only shown unlocked, and the lock closes in combat.
 local function closeBar(unit, label)
     NS.SetByPath("units." .. unit .. ".enabled", false)
-    NS.Print(format(L["%s bar hidden. Re-enable it on the Appearance page or with /at toggle %s."],
+    NS.Print(format(L["%s bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."],
         label, unit))
 end
 
@@ -112,7 +112,7 @@ end
 --- carries its own descriptor, so none falls back to the strip's "Drag to move".
 local function buildHandle(bar, unit, globalName)
     local label = L[NS.Units.LABEL[unit] or unit]
-    local wayBack = format(L["Re-enable it on the Appearance page or with /at toggle %s."], unit)
+    local wayBack = format(L["Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."], unit)
     local handle = Widgets.DragHandle(bar, {
         name      = globalName .. "Handle",
         label     = label,

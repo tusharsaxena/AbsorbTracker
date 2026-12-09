@@ -582,16 +582,16 @@ end)
 test("clicking X prints one line naming the way back", function()
   local _, lines = clickClose("target")
   assertEqual(#lines, 1)
-  assertEqual(lines[1], "Target bar hidden. Re-enable it on the Appearance page or with /at toggle target.")
+  assertEqual(lines[1], "Target bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle target.")
   local _, playerLines = clickClose("player")
-  assertEqual(playerLines[1], "Player bar hidden. Re-enable it on the Appearance page or with /at toggle player.")
+  assertEqual(playerLines[1], "Player bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle player.")
 end)
 
 test("the close mark's tooltip says what X does and names the same way back", function()
   local title, lines = hover(NS.bars.focus.handle.close, NS.bars.focus.handle)
   assertEqual(title, "Hide the Focus bar")
   assertEqual(lines[1], "Click to hide this bar.")
-  assertEqual(lines[#lines], "Re-enable it on the Appearance page or with /at toggle focus.")
+  assertEqual(lines[#lines], "Re-enable it with Enable this unit on the Appearance page, or with /at toggle focus.")
 end)
 
 -- ── the settings mark (AD-86-AT, LibKa0s#86; AF-STRIP-AT): every bar, between the ? and the X ──────────────────
@@ -721,7 +721,7 @@ test("the close mark's tooltip says the bar can be turned back on, and where", f
   -- The owner's ruling (AF-STRIP): close is restorable, and the X's tooltip says how.
   for _, unit in ipairs(NS.Units.LIST) do
     local _, lines = hover(NS.bars[unit].handle.close, NS.bars[unit].handle)
-    assertEqual(lines[#lines], "Re-enable it on the Appearance page or with /at toggle " .. unit .. ".")
+    assertEqual(lines[#lines], "Re-enable it with Enable this unit on the Appearance page, or with /at toggle " .. unit .. ".")
   end
 end)
 

@@ -482,20 +482,67 @@ test("General's Reset all settings tooltip says it is the same act as Profiles -
   assertEqual(lines[1], RESET_ALL_TIP)
 end)
 
--- ── the two Defaults tooltips name the cross-page enables (item 020, ABS-L14) ──────────────────
+-- ── the two Defaults tooltips say what each resets (settings rework 2026-12-09) ────────────────
 --
--- The per-unit enables are drawn in the Appearance band but stay stamped to General, so General's
--- Defaults resets them and Appearance's does not. options-ui-§14 lets a row stay stamped to another
--- page only when BOTH pages' Defaults tooltips say so, which these two sentences do.
--- red under: either tooltip losing its sentence about which bars are shown.
-test("both Defaults tooltips say which page resets which bars are shown", function()
+-- options-ui-§13: a page's Defaults tooltip says what it resets. Since the rework (D2) the per-unit
+-- enables are stamped to Appearance, so Appearance's names which bars are shown and General's does
+-- not; Appearance's lists every band control it resets, Link to Player included (amendment 2), and
+-- General's says the Minimap button is left alone, because `global.minimap.shown` is resetExempt
+-- (settings/Schema.lua, launcher-§3; amendment 1).
+-- red under: either tooltip drifting from these words, or General's promising the minimap row.
+test("both Defaults tooltips say what each page resets", function()
   assertEqual(Helpers.__panelFor("appearance").panel.defaultsTooltip,
-    "Restore every Appearance setting on this profile to its addon default, on every unit, and "
-    .. "put every bar back in the default stack. Which bars are shown is reset by the General "
-    .. "page's Defaults.")
+    "Restore every Appearance setting on this profile to its addon default, on every unit: which "
+    .. "bars are shown, Link to Player, size and position, bar and text. Every bar goes back in "
+    .. "the default stack.")
   assertEqual(Helpers.__panelFor("general").panel.defaultsTooltip,
-    "Restore every General setting on this profile to its addon default, including which bars "
-    .. "are shown.")
+    "Restore Master controls, Behavior and Skin on this profile to their addon defaults. The "
+    .. "Minimap button is left as it is.")
+end)
+
+-- ── the two reset-position buttons, one stack in one casing (settings rework, amendment 3) ───────
+--
+-- Master controls' Reset position moves every bar, Appearance's Reset unit position the picked
+-- one; both tooltips describe the same default stack, so they name it with the band picker's own
+-- labels and read the same. The per-unit button's words are H.PositionBlock's `resetText`
+-- (options-ui-§21, Acts on an instance), so it no longer reads like the addon-wide one.
+-- red under: dropping `resetPositionTooltip` from settings/General.lua's MasterControls call (the
+-- composer's generic sentence comes back), dropping `resetText` from settings/Appearance.lua, or
+-- either tooltip going back to lowercase unit names.
+local function hoverLines(btn)
+  local tip, lines = T.mocks.GameTooltip, {}
+  local saved = rawget(tip, "AddLine")
+  rawset(tip, "AddLine", function(_, text) lines[#lines + 1] = text end)
+  local ok, err = pcall(btn.callbacks.OnEnter)
+  rawset(tip, "AddLine", saved)
+  assertTrue(ok, tostring(err))
+  return lines
+end
+
+test("both reset-position buttons name the default stack with the picker's labels", function()
+  local general = Helpers.__panelFor("general")
+  general.activeTab = Helpers.MASTER_GROUP
+  general.panel:Show()
+  Helpers.RefreshPanel(general, true)
+  local all = findButton(general.scroll, "Reset position")
+  assertTrue(all ~= nil, "Master controls draws Reset position")
+  local allLines = hoverLines(all)
+  assertEqual(allLines[#allLines], "Move every bar back into the default stack: the Player bar "
+    .. "at the screen's center, Target above it, Focus above that.")
+
+  local appearance = Helpers.__panelFor("appearance")
+  appearance.unit, appearance.activeTab = "player", "Size and position"
+  appearance.panel:Show()
+  Helpers.RenderUnitPanel(appearance, "appearance")
+  assertEqual(findButton(appearance.scroll, "Reset position"), nil,
+    "the per-unit button does not read like the addon-wide one")
+  local one = findButton(appearance.scroll, "Reset unit position")
+  assertTrue(one ~= nil, "Size and position draws Reset unit position")
+  local oneLines = hoverLines(one)
+  assertEqual(oneLines[#oneLines], "Put this bar back in the default stack: the Player bar at "
+    .. "the screen's center, Target above it, Focus above that.")
+  appearance.activeTab = nil
+  Helpers.RenderUnitPanel(appearance, "appearance")
 end)
 
 -- ── the folder name, for the library's help-mark art (LibKa0s#42) ─────────────────

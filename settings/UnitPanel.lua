@@ -61,7 +61,7 @@ function Helpers.ResetAllPositions()
     clearPositions(nil)
 end
 
---- Clear ONE unit's saved position: the Appearance page's Reset position button (ATF-03), which
+--- Clear ONE unit's saved position: the Appearance page's Reset unit position button (ATF-03), which
 --- resets the bar the page is editing and leaves the other two where they are. The same clear
 --- as ResetAllPositions, for one unit.
 function Helpers.ResetUnitPosition(unit)
@@ -125,8 +125,10 @@ end
 ---      Drawn by H.RenderTabbedSchema with three opts OptionsTabs minor 8 added for this page
 ---      (LibKa0s v1.66.0, issue #32). Each replaces a piece the page used to compose itself:
 ---
----        untabbedSkipRender -- the link row is the Link group's only row and carries skipRender
----                              (its widget is the checkbox in the block above), so Link is no tab.
+---        untabbedSkipRender -- the link row is the Link group's only row and the enable row the
+---                              Unit group's (settings rework 2026-12-09), each carrying skipRender
+---                              (their widgets are the boxes in the block above), so neither Link
+---                              nor Unit is a tab.
 ---                              The strip is one tab per remaining group, in declaration order.
 ---        disabledReplaces   -- a mirrored unit draws the hint INSTEAD of its rows, never the rows
 ---                              disabled under it. disabledFor answers the mirror state this render
@@ -348,7 +350,7 @@ end
 Helpers.__releaseStaleChromeWidgets = releaseStaleChromeWidgets
 
 
---- The Position block's Reset position button, for the unit the page is editing: the hook
+--- The Position block's Reset unit position button, for the unit the page is editing: the hook
 --- settings/Appearance.lua composed for that unit (H.PositionBlock), or nothing.
 local function positionHook(ctx, group)
     local hook = NS.PositionResetHooks and NS.PositionResetHooks[ctx.unit]
@@ -397,7 +399,7 @@ local function renderUnitPanelBody(ctx, pageKey)
         -- Says which control undoes it and where it is (ABS-L10, XC-15).
         disabledNotice     = "Linked to Player. Untick Link to Player above to give this unit its own look.",
         rerender           = function(c) Helpers.RenderUnitPanel(c, pageKey) end,
-        -- The picked unit's Reset position button, under its Position block (ATF-03).
+        -- The picked unit's Reset unit position button, under its Position block (ATF-03).
         afterSubgroup      = { Position = positionHook },
     })
 

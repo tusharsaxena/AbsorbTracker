@@ -383,8 +383,8 @@ that reaches it:
   (`settings/UnitPanel.lua`) set the anchor to the center and apply both rows' defaults, in one
   `reset` bracket, then publish `POSITION` once. Four acts reach them: `/at resetposition`
   (`settings/Slash.lua`), the General page's **Reset Position** button (`settings/General.lua`), the
-  Appearance page's **Defaults** (all three units) and its Position block's **Reset position** (the
-  unit the page edits). With no rows they clear the table through `Units.SetPosition(unit, nil)`.
+  Appearance page's **Defaults** (all three units) and its Position block's **Reset unit position** (the
+  unit the page edits; the composer's `resetText`). With no rows they clear the table through `Units.SetPosition(unit, nil)`.
 
 Nothing else writes it at runtime. Reset All Settings (`/at resetall`, the descriptor's
 `resetProfile` and the degraded-path `Helpers.RestoreAllDefaults`) is the options-ui-§12 profile

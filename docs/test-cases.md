@@ -619,13 +619,13 @@ Total.
 - position rows: a write keeps the anchor a drag stored
 - position rows: the Size and position tab draws them, and a slider writes the bar's position
 - position rows: dragging the bar moves its sliders
-- position rows: Reset position puts this bar back in the stack, and only this one
+- position rows: Reset unit position puts this bar back in the stack, and only this one
 - position rows: the page's Defaults puts every bar back in the stack
 - position rows: a linked unit's Size and position tab shows the hint, Position rows included
 - position rows: /at set moves a bar
 - position rows: a write back onto the stacked default clears the position
 - position rows: a drag writes its offsets through the schema seam
-- position rows: Reset position writes through the schema seam too
+- position rows: Reset unit position writes through the schema seam too
 
 ### test_launcher.lua (34)
 
@@ -668,7 +668,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (22)
+### test_optionssetup.lua (23)
 
 - the live and degraded builds veto exactly the same rows from Reset All
 - Reset All resets a sessionOnly row and fires its onChange once, on both builds
@@ -688,7 +688,8 @@ Total.
 - PARENT_TITLE reaches the library through the descriptor, not the namespace
 - the Profiles page SHOWS the container AceConfigDialog fills, even a pooled (hidden) one
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
-- both Defaults tooltips say which page resets which bars are shown
+- both Defaults tooltips say what each page resets
+- both reset-position buttons name the default stack with the picker's labels
 - the Options descriptor tells the library the FOLDER name
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
@@ -1405,7 +1406,7 @@ Total.
 | test_positionrows.lua | 13 |
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 22 |
+| test_optionssetup.lua | 23 |
 | test_slashcmds.lua | 57 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
@@ -1445,4 +1446,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1171** |
+| **Total** | **1172** |

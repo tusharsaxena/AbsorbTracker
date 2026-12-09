@@ -81,12 +81,12 @@ Profiles     unchanged (options-ui-§3)
 
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file); no branch, by the run's fence | done | SR: rows (this commit) |
-| 2 | Rows: Size and position tab (D1), enables to `appearance` / `Unit` (D2), Performance heading | done | SR: rows (this commit) |
-| 3 | Hooks: the Position `afterSubgroup` hook follows its subgroup unchanged; no map edit owed | done | SR: rows (this commit) |
+| 1 | Plan (this file); no branch, by the run's fence | done | 54a0323 |
+| 2 | Rows: Size and position tab (D1), enables to `appearance` / `Unit` (D2), Performance heading | done | 54a0323 |
+| 3 | Hooks: the Position `afterSubgroup` hook follows its subgroup unchanged; no map edit owed | done | 54a0323 |
 | 4 | Duplicates: none on this panel | n/a | |
-| 5 | Words: Defaults tooltips, `resetText`, `resetPositionTooltip`, per-unit `resetTooltip`, way-back locale keys | pending | |
-| 6 | Tests: layout cases moved, strip and reset-set cases added (amendment 5), inventory and badge | done for the rows | SR: rows (this commit) |
-| 7 | Docs: settings-panel, module-map (row 26), schema, scope, README, ARCHITECTURE, common tasks, file headers, smoke rows | done for the rows | SR: rows (this commit) |
-| 8 | Gate: luacheck 0/0, `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever` green, eol per `git check-attr` | done for the rows | SR: rows (this commit) |
-| 9 | Finish: report | pending | |
+| 5 | Words: Defaults tooltips (amendments 1, 2), `resetText` *Reset unit position*, `resetPositionTooltip` and the per-unit `resetTooltip` in one casing (amendment 3), way-back locale keys (old keys removed) | done | SR: words (this commit) |
+| 6 | Tests: layout cases moved, strip and reset-set cases added (amendment 5); tooltip and reset-button words pinned; inventory and badge (1172) | done | 54a0323, SR: words (this commit) |
+| 7 | Docs: settings-panel, module-map (row 26), schema, scope, README, ARCHITECTURE, common tasks, file headers, smoke rows | done | 54a0323, SR: words (this commit) |
+| 8 | Gate: luacheck 0/0, `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever` green, eol per `git check-attr`, 1500-line cap | done | before each commit |
+| 9 | Finish: report to the run lead; smoke rows owed are listed in `docs/smoke-tests.md` | done | |

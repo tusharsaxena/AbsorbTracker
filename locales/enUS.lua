@@ -52,17 +52,19 @@ L["Lock the bars to hide this handle \226\128\148 /at lock."] =
     "Lock the bars to hide this handle \226\128\148 /at lock."
 
 -- The close mark's tooltip and the chat line its click prints. `%s` in the way back is the unit
--- token `/at toggle` takes (player, target, focus), not its label.
+-- token `/at toggle` takes (player, target, focus), not its label. The way back quotes the band
+-- control's exact label, Enable this unit (options-ui-§21, Location strings; settings rework
+-- 2026-12-09). It sits in the band, under no tab, so there is no `> <Tab>` to append.
 L["Hide the %s bar"] = "Hide the %s bar"
 -- The settings mark's tooltip (AF-STRIP-AT): `%s` is the unit's label, as in the help mark's title.
 L["%s bar settings"] = "%s bar settings"
 L["Click to open this bar's settings on the Appearance page."] =
     "Click to open this bar's settings on the Appearance page."
 L["Click to hide this bar."] = "Click to hide this bar."
-L["Re-enable it on the Appearance page or with /at toggle %s."] =
-    "Re-enable it on the Appearance page or with /at toggle %s."
-L["%s bar hidden. Re-enable it on the Appearance page or with /at toggle %s."] =
-    "%s bar hidden. Re-enable it on the Appearance page or with /at toggle %s."
+L["Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."] =
+    "Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."
+L["%s bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."] =
+    "%s bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."
 
 -- The simulation's strip on each bar's top edge while `/at sim` runs (modules/Bar.lua, AD-88-AT).
 L["SIM: a simulated shield, not live data."] = "SIM: a simulated shield, not live data."

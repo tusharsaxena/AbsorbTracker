@@ -15,7 +15,7 @@ local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 -- `page` is pinned too, and that is deliberate: a re-stamp is a visible change to two Defaults
 -- buttons' reach. The three per-unit enables are drawn in the Appearance band and, since the
 -- settings rework of 2026-12-09 (D2, options-ui-§14's SHOULD), stamped to `appearance` too, so
--- Appearance's Defaults resets them and `/at list` prints them under [appearance]. Until then they
+-- Appearance's Defaults resets them and `/at list` prints them under [appearance / <unit>]. Until then they
 -- were stamped to `general`; this table moved with that ruling, in the same commit.
 --
 -- If a later change MEANS to add or alter a setting, it edits this table in the same commit, and
