@@ -1,0 +1,15 @@
+Ka0s Absorb Tracker — offline perf  (v1.12.0, label 'offline')
+1000 absorb events coalesced into 1 repaint
+
+scenario                iters      ms/iter     api/iter   bytes/iter
+absorbEvent              1000      0.00055          0.0          0.0
+paintBars                1000      0.02078         12.0         48.0
+repaintPass              1000      0.02191         12.0          0.0
+appearancePass            200      0.41334         87.0        436.2
+settingsRead            10000      0.00040          0.0          0.0
+bgClassSwap              1000      0.00324          0.0          0.6
+probeOverheadOff         1000      0.02190         12.0          0.0
+probeOverheadOn          1000      0.02382         12.0          0.5
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261209-184144/perf.json
