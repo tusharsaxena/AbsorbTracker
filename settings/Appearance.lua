@@ -80,9 +80,10 @@
 -- different subject, so they lead on their own tab, Size and position, with Size then Position:
 -- options-ui-§16's "Size and position" shape, verbatim. Position stays directly under Size, as
 -- the owner's ATF-03 ask put it. A drag strip's settings mark lands on that first tab, on the size
--- and place the player was just changing. Size under a tab named Size and position restates a stem
--- of the tab name, which options-ui-§7 forbids; §16, the more specific rule, names exactly these
--- subsections, and the contradiction is logged upstream as a standard gap, not a deviation here.
+-- and place the player was just changing. Size and Position are the two subjects the tab label
+-- joins with "and", named as the label names them and in its order: the two-subject case
+-- options-ui-§7 allows, so neither restates the tab (standard v2.129.0 settled the §7/§16 clash
+-- this rework logged upstream, gap G-06).
 --
 -- THE BACKGROUND SUBSECTION IS NOT A BAR GROUP, and options-ui-§16 says so: a group over a background
 -- takes the swatch and its companion and nothing else. Its texture row survives because this addon's

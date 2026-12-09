@@ -345,9 +345,11 @@ General tab named **Behavior** — the name MultiMeters and QuickComms ship — 
 controls' `extra` slot. The simulator's **Simulation step delay (seconds)** (`sim.stepDelay`) is the
 tab's second drawn row, under its own **Simulator** heading. The throttle above it sits under a
 **Performance** heading (settings rework 2026-12-09): it carried none from XC-22 until then, but
-options-ui-§7 lets only a leading master switch sit unheaded, and the throttle cannot join
-*Simulator*, a different subject whose name options-ui-§21 fixes. The standard names no heading for
-a performance knob, so *Performance* is this addon's word until it does. The three per-unit enables
+options-ui-§7 lets only a leading governing row (a master switch, a selector or a shared input,
+U-05b) sit unheaded, the throttle governs nothing below it, and it cannot join *Simulator*, a
+different subject whose name options-ui-§21 fixes. The standard leaves this heading's name free on
+purpose (gap G-46, declined at standard v2.129.0: the subject differs from addon to
+addon), so *Performance* is this addon's choice, not a placeholder. The three per-unit enables
 rode in this group as skipRender rows until the same rework restamped them to Appearance's `Unit`
 group (D2). The one-line tab was a
 ratified options-ui-§13 deviation until the second row arrived; the row is retired in

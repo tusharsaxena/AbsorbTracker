@@ -32,7 +32,7 @@ local H = NS.Helpers
 -- the bar they switch on is styled, which leaves the throttle. XC-23 sends an addon-wide
 -- performance knob to a General tab named Behavior -- the name MultiMeters and QuickComms ship --
 -- rather than into Master controls' `extra` slot. The throttle sits under a Performance heading
--- (settings rework 2026-12-09): options-ui-§7 lets only a leading master switch sit unheaded, and
+-- (settings rework 2026-12-09): options-ui-§7 lets only a leading governing row sit unheaded, and
 -- the throttle is not one; it cannot join Simulator, a different subject whose name options-ui-§21
 -- fixes. The simulator's step delay, the tab's second drawn row, sits under its own Simulator
 -- heading. The one-line tab was a ratified options-ui-§13 deviation until that second row arrived;

@@ -97,7 +97,9 @@ end
 --- Why a simulation may not start now, or nil. Runs inside the seam's Live. A hold or a running
 --- perf capture answers the collection's line for it, through NS.RefusalLine (slash-commands-§7).
 --- Then the world rules preview-mode MUSTs and the library leaves to the host: combat, an instance,
---- a group, each one plain line, read at call time (ABT-2).
+--- a group, each one plain line, read at call time (ABT-2). An unlocked display is not refused:
+--- unlocking is this addon's test mode (lockIsPreview), and under preview-mode's unlock-is-preview
+--- Exception a session MAY start and keep running while the bars are unlocked (v2.129.0, gap G-48).
 function Host.Refusal()
     local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
     if held then return held end
