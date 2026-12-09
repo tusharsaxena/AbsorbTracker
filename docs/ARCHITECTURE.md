@@ -353,7 +353,7 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`) — except this
-file, the hub the map itself lives in. Frozen and generated bundles are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/superpowers/`, `docs/perf-analysis/<run>/`, `docs/investigations/`, `docs/revendor/`. The `README.md` beside the `<run>` folders (and `automated-tests/RESULTS.md`) are registered in the tables below.
+file, the hub the map itself lives in. Frozen and generated bundles are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/superpowers/`, `docs/perf-analysis/<run>/`, `docs/investigations/`, `docs/revendor/`, `docs/test-sim/` (the test and sim mode re-looks, one `<date>/` bundle each, whose `04_PLAN.md` ledger alone moves until its run ends). The `README.md` beside the `<run>` folders (and `automated-tests/RESULTS.md`) are registered in the tables below.
 
 The repo **root** ships exactly three docs plus `LICENSE`, and never a fourth: the player-facing
 `README.md`, the `CLAUDE.md` stub and `DEPENDENCIES.md` (the toolchain contract). Everything else

@@ -257,7 +257,7 @@ opens the next line with Minimap button beside it. `settings/General.lua` hands 
 carries (`core/LauncherSetup.lua`), so the box, the launcher's Sim mode entry and `/at sim` are one
 act. The row is `state.sim`, `sessionOnly`, default false, and its `get` / `set` are the composer's
 over those hooks: nothing is stored, and `/at get state.sim` and `/at set state.sim` reach it.
-Ticking from idle is the bare `/at sim`: it opens the *Absorb Tracker - Simulation* step window, and
+Ticking from idle is the bare `/at sim`: it opens the *Absorb Tracker - SIM* step window, and
 nothing plays until a scenario is started there, and the box reads ticked while the window is shown
 or a sim runs (`NS.IsSimOn`, R7-SIM). Unticking it is `/at sim stop` and also closes the window. A start the library refuses (in
 combat) leaves it unticked. Reset all settings writes its default, false, so it stops a running sim

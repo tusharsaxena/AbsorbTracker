@@ -68,6 +68,6 @@ The lead delegated these to this run's judgment. Each follows the fix list's rec
 | TS-3 | The sim fills against the player's max health, with one over-max step | done | 96d50a3 |
 | TS-4 | The held-shield case reads the bar, not `PaintHold`'s argument | done | 1508f22 |
 | TS-5 | A secret absorb and a secret max health reach the widgets, on `Kit.secret` | done | bd8b7ad |
-| TS-6 | The diagnostics report carries a `sim` section | done | (this commit) |
-| TS-7 | Smoke index ranges and SIM-1's panel title | open | |
+| TS-6 | The diagnostics report carries a `sim` section | done | fbe0345 |
+| TS-7 | Smoke index ranges and SIM-1's panel title | done | (this commit) |
 | TS-8 | Standard: does the sim refusal bind a `lockIsPreview` addon | P4 | n/a |
