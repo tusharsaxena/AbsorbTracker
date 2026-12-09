@@ -389,10 +389,11 @@ end)
 
 test("parity: the Sim stub carries every Sim member the addon reaches", function()
   -- The Perf and Widgets cases' shape (ABT-14): modules/Sim.lua publishes the live
-  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert five-member stub, and
+  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert six-member stub, and
   -- the session publishes far more than the host touches. The reached set is derived:
   --   grep -rhoE 'NS\.Sim[:.][A-Za-z_]+' core modules settings | sort -u
-  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop, RunVerb and Stop. ShowPanel left
+  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop, RunVerb, Status and Stop (Status
+  -- since TS-6, the diagnostics report's sim section). ShowPanel left
   -- the set (and the stub) with ABT-13: the host no longer wraps it, the library's onShown tells it.
   -- AddListener and OnStop are excluded: both are called only inside modules/Sim.lua's live branch,
   -- after Lib:New, so the degraded build never reaches them. Stop joined the derived set with TS-1
@@ -403,7 +404,7 @@ test("parity: the Sim stub carries every Sim member the addon reaches", function
   -- red under: a stub member removed (IsPanelShown, say), or NS.Sim unpublished on either arm.
   local LIVE_ONLY = { AddListener = true, OnStop = true }
   local derived = reachedMembers("NS%.Sim")
-  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb,Stop",
+  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb,Status,Stop",
     "the host reaches exactly these members of NS.Sim, derived: " .. table.concat(derived, ","))
   local reached = {}
   for _, k in ipairs(derived) do

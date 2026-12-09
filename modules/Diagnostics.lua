@@ -305,6 +305,25 @@ local function pickerLine(out)
         num(out, st.height), num(out, st.artAlpha), tostring(st.value))
 end
 
+--- The `/at sim` session (the Sim document's H8, test-sim 2026-12-09 TS-6): idle, or the scenario,
+--- its step, whether it plays, the step window, the hold and whether the ladder's sim rung shows the
+--- bars. Read through the session's getters (Status, IsPanelShown), which the inert stub answers too.
+local function simSection(out)
+    if not NS.Sim then return out:add("Sim", "session=absent") end
+    local panel = yesno(NS.Sim:IsPanelShown())
+    local st = NS.Sim:Status() or {}
+    if not st.active then
+        return out:add("Sim", "session=idle panel shown=%s library=%s", panel,
+            (LibStub and LibStub("LibKa0s-Sim-1.0", true)) and "yes" or "absent")
+    end
+    local untilAt, now = NS.testHoldUntil, GetTime()
+    local held = out:readable(untilAt) and out:readable(now) and untilAt > now
+    out:add("Sim", "session=running scenario=%s step=%s/%s playing=%s paused=%s panel shown=%s "
+        .. "hold armed=%s shows bars=%s scale=%s", tostring(st.scenario), tostring(st.pos),
+        tostring(st.total), yesno(st.playing), yesno(st.paused), panel, yesno(held),
+        yesno(NS.SimShowsBars and NS.SimShowsBars()), num(out, NS.SimHost and NS.SimHost.scale))
+end
+
 --- The settings panel, the launcher, and any library missing from this install.
 local function uiSection(out)
     local panel = _G.SettingsPanel
@@ -340,6 +359,7 @@ local SECTIONS = {
     { "rejected",  rejectedSection },
     { "repaint",   repaintSection },
     { "counters",  countersSection },
+    { "sim",       simSection },
     { "ui",        uiSection },
 }
 

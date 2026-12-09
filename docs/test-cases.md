@@ -1257,7 +1257,7 @@ Total.
 - bus: the stand-down and stand-up counts are the record's, and the latch drives both
 - lifecycle stub: PrintHolds names the addon and its holds as one space-joined line
 
-### test_diagnostics.lua (13)
+### test_diagnostics.lua (14)
 
 - diagnostics: the row sits straight after debug and its text is routed through NS.L
 - diagnostics: the report carries every DX-AT section, and none of them fails
@@ -1272,6 +1272,7 @@ Total.
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
 - diagnostics: with the library absent both forms print the one absent line
+- diagnostics: the sim section reports idle, and a running scenario with its step and hold
 
 ### test_debugcoverage.lua (23)
 
@@ -1440,7 +1441,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
 | test_disabled.lua | 23 |
-| test_diagnostics.lua | 13 |
+| test_diagnostics.lua | 14 |
 | test_debugcoverage.lua | 23 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1451,4 +1452,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1177** |
+| **Total** | **1178** |

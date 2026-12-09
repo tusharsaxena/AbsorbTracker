@@ -240,6 +240,7 @@ else
     local line = "The simulator needs LibKa0s-Sim-1.0."
     NS.Sim = {
         IsActive = function() return false end,
+        Status = function() return { active = false } end,
         Stop = function() return false end,
         HidePanel = function() end,
         IsPanelShown = function() return false end,
