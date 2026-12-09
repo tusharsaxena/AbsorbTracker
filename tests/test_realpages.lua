@@ -325,7 +325,7 @@ test("every unit's Appearance strip is its schema's groups, and each tab draws t
   for _, unit in ipairs(NS.Units.LIST) do
     withAppearance(unit, false, function(ctx, specs)
       local groups, rowLabels = appearanceGroups(unit)
-      assertEqual(#groups, 2, unit .. ": Bar and Text")
+      assertEqual(#groups, 3, unit .. ": Size and position, Bar and Text")
       local keys = {}
       for i, tab in ipairs(specs[#specs].tabs) do keys[i] = tab.key end
       assertEqual(table.concat(keys, ","), table.concat(groups, ","),

@@ -13,14 +13,15 @@
 --                                     ^ the band (chrome), options-ui-§14: ONE row, four cells;
 --                                       the last two are target / focus only, empty for player
 --     ------------------------------------------
---     [ Bar ][ Text ]                                        <- the tab strip (chrome), options-ui-§13
+--     [ Size and position ][ Bar ][ Text ]                   <- the tab strip (chrome), options-ui-§13
 --
---     Bar    -- Size --
+--     Size and position
+--            -- Size --
 --            [Bar width (px)]         [Bar height (px)]
 --            -- Position --
 --            [X offset]               [Y offset]
---            [Reset position]
---            -- Fill --
+--            [Reset unit position]
+--     Bar    -- Fill --
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
 --            [Use the skin's texture] [Use the skin's color]
@@ -72,12 +73,16 @@
 -- this file's private `fontFlagOptions` / `fontFlagSorting` tables: the flag set is H.FONT_FLAGS
 -- now, which is the whole point of having one.
 --
--- ONE TAB PER STYLED SURFACE (item 020, ABS-L03, L04, L-new2; XC-19). The bar is one surface, so it
--- is one tab, Bar, with a subsection heading per part of it -- Size, Fill (the composed bar block),
--- Background, Border -- because options-ui-§7 asks for a heading wherever a tab mixes kinds, and
--- §16's last bullet allows composed groups to share a tab under their own headings. Size and fill
--- are read together, and a fill color is chosen against the background and border it sits in, so
--- one tab replaces four clicks. No heading repeats the tab's name, which §7 forbids.
+-- ONE TAB PER STYLED SURFACE, AND ONE FOR SIZE AND PLACE (item 020, ABS-L03, L04, L-new2; XC-19;
+-- settings rework 2026-12-09 D1). The bar's paint is one surface, so it is one tab, Bar, with a
+-- subsection heading per part of it -- Fill (the composed bar block), Background, Border -- in
+-- options-ui-§16's "One tab per styled surface" order. Where the bar sits and how big it is are a
+-- different subject, so they lead on their own tab, Size and position, with Size then Position:
+-- options-ui-§16's "Size and position" shape, verbatim. Position stays directly under Size, as
+-- the owner's ATF-03 ask put it. A drag strip's settings mark lands on that first tab, on the size
+-- and place the player was just changing. Size under a tab named Size and position restates a stem
+-- of the tab name, which options-ui-§7 forbids; §16, the more specific rule, names exactly these
+-- subsections, and the contradiction is logged upstream as a standard gap, not a deviation here.
 --
 -- THE BACKGROUND SUBSECTION IS NOT A BAR GROUP, and options-ui-§16 says so: a group over a background
 -- takes the swatch and its companion and nothing else. Its texture row survives because this addon's
@@ -86,14 +91,18 @@
 --
 -- TAB ORDER IS DECLARATION ORDER; SUBSECTION ORDER IS `order`. H.RenderTabbedSchema partitions a
 -- page's rows by `group` in the order the rows were registered, so the array below IS the strip.
+-- (The per-unit enables, stamped here as the skipRender `Unit` group by settings/General.lua,
+-- register first, and `untabbedSkipRender` keeps them off the strip, as it keeps `Link`.)
 -- Inside a group SchemaForPage sorts by `order`, so each subsection takes its own run (Size
--- 10-20, Position 50+, Fill 100+, Background 200+, Border 300+) and the runs cannot interleave --
--- an interleaved subsection prints its heading twice. tests/test_schema.lua pins the five runs.
+-- 10-20 and Position 50+ on Size and position; Fill 100+, Background 200+, Border 300+ on Bar) and
+-- the runs cannot interleave -- an interleaved subsection prints its heading twice.
+-- tests/test_schema.lua pins the runs.
 --
--- Size leads because dimensions are what a player opens this page for; Fill, Background and Border
--- follow front to back; Text is last because it is set once. The three colored surfaces plus Text
--- all run the SAME two lines -- `[<surface> color] [Use class color]` -- so a reader who has learned
--- one has learned four, and the headings tell the two "Use class color" rows on Bar apart.
+-- Size and position leads because dimensions and place are what a player opens this page for;
+-- Fill, Background and Border follow front to back; Text is last because it is set once. The three
+-- colored surfaces plus Text all run the SAME two lines -- `[<surface> color] [Use class color]` --
+-- so a reader who has learned one has learned four, and the headings tell the three "Use class
+-- color" rows on Bar apart.
 --
 -- Every row is generated once per unit in NS.Units.LIST: the path is prefixed with `units.<unit>.`
 -- and tagged `unit = unit`, so Helpers.RenderUnitPanel can filter the page to the selected unit
@@ -185,11 +194,13 @@ local function colorFromSkin(path, unitName, label, governs)
     }
 end
 
--- ── Bar > Position (ATF-03) ─────────────────────────────────────────────────────
+-- ── Size and position > Position (ATF-03) ───────────────────────────────────────
 --
 -- The owner's ask of 2026-11-23: "Add "psoition" settings in appearance > bar just below size sub
 -- section - allows faine control of every bar". H.PositionBlock (OptionsCompose minor 15) composes
--- the canonical block: [X offset] [Y offset], then [Reset position] from its afterSubgroup hook.
+-- the canonical block: [X offset] [Y offset], then the reset button from its afterSubgroup hook.
+-- The settings rework of 2026-12-09 (D1) moved Size and Position together onto their own first tab;
+-- Position still sits directly under Size, and the hook follows, keyed by the subgroup name.
 --
 -- THE ROWS ARE THE BAR'S POSITION TABLE, NOT TWO LEAVES OF IT. A drag stores
 -- `units.<unit>.position = { point, relPoint, x, y }` (modules/Bar.lua), and nil means the stacked
@@ -221,7 +232,7 @@ local function positionBlock(unit, p)
     local rows, hook = H.PositionBlock({
         prefix   = p,
         page     = PAGE,
-        group    = "Bar",
+        group    = "Size and position",
         order    = 50,
         keys     = { x = "position.x", y = "position.y" },
         tooltips = {
@@ -280,7 +291,10 @@ local function addUnitRows(unit)
     local p = "units." .. unit .. "."
     local classColor = classColorFor(unit)
 
-    -- ── Bar > Size ────────────────────────────────────────────────────────────
+    -- ── Size and position > Size ──────────────────────────────────────────────
+    --
+    -- Declared FIRST, so Size and position is the strip's first tab (the strip is declaration
+    -- order, OptionsTabbed), with Bar and Text after it.
     --
     -- Hand-written, and legitimately so: options-ui-§16 names three canonical blocks and a
     -- width/height pair is none of them, so there is no composer to reach for. The tooltips name
@@ -290,7 +304,7 @@ local function addUnitRows(unit)
             path     = p .. "barWidth",
             page     = PAGE,
             unit     = unit,
-            group    = "Bar",
+            group    = "Size and position",
             subgroup = "Size",
             order    = 10,
             type    = "number",
@@ -303,7 +317,7 @@ local function addUnitRows(unit)
             path     = p .. "barHeight",
             page     = PAGE,
             unit     = unit,
-            group    = "Bar",
+            group    = "Size and position",
             subgroup = "Size",
             order    = 20,
             type    = "number",

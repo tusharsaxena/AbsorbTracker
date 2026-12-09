@@ -30,7 +30,7 @@ Total.
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- the Bar tab runs Size, Position, Fill, Background, Border, each contiguous
+- Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)
@@ -70,15 +70,15 @@ Total.
 - SchemaForPage filtered to a unit excludes the other units' rows
 - the appearance page carries a full row set for all three units
 - each unit's row set for a page is the same size
-- the enable row is per-unit, lives on General, and survives mirroring
+- the enable row is per-unit, lives on Appearance, and survives mirroring
 - the Master controls tab is the canonical set, in order, and leads the General page
 - there is no Test mode row beside Lock frame
 - Reset all settings returns the lock to its shipped default
-- the Behavior tab draws the throttle and the step delay, the enables riding along undrawn
+- the Behavior tab draws the throttle under Performance and the step delay under Simulator
 - item 020: the Appearance and Master controls words
 - the mirror row exists for target and focus but not the player
 - the mirror row is kept out of the auto-rendered body
-- General's rows are the flat globals plus one enable toggle per unit
+- General's rows are the flat globals; each unit's one enable toggle is on Appearance
 - FormatSchemaValue resolves the Slash major at load, never per call
 - a build without LibKa0s-Slash-1.0 falls back to a minimal FormatSchemaValue
 - degraded Schema stub: SetMany refuses the whole batch on one invalid entry
@@ -515,7 +515,7 @@ Total.
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
-### test_helpers.lua (40)
+### test_helpers.lua (42)
 
 - CreatePanel returns a ctx wired to a panel, a body and an empty refresher list
 - the canvas frame carries OnCommit, OnDefault and OnRefresh from the library
@@ -531,6 +531,8 @@ Total.
 - EnsureDefaultsButton leaves a panel that never wanted one alone
 - RestoreDefaults resets every row on the named page
 - RestoreDefaults leaves other pages untouched
+- Appearance's Defaults shows every hidden bar again, on every unit
+- General's Defaults leaves every unit's enable as it is
 - RestoreDefaults runs the ctx refreshers so open widgets re-read
 - RestoreDefaults survives a refresher that throws
 - RestoreDefaults on a page with no rows is a harmless no-op
@@ -598,7 +600,7 @@ Total.
 - an ordinary schema write does NOT re-render the whole unit page
 - a mirror-state change DOES re-render -- the two-tier refresher keeps both halves
 - after a tab click the two-tier refresher is still registered
-- the Link group never becomes a tab, mirrored or not
+- every unit's strip is exactly Size and position, Bar, Text: Unit and Link draw no tab
 - a hidden Appearance page is not rebuilt by a mirror flip; its next OnShow rebuilds it
 
 ### test_profilepanel.lua (5)
@@ -611,15 +613,15 @@ Total.
 
 ### test_positionrows.lua (13)
 
-- position rows: X and Y offset per unit, under Bar > Position, on a 1 px step
+- position rows: X and Y offset per unit, under Size and position > Position, on a 1 px step
 - position rows: they read the stacked default while nothing is stored
 - position rows: a write stores the whole position and moves the bar live
 - position rows: a write keeps the anchor a drag stored
-- position rows: the Bar tab draws them, and a slider writes the bar's position
+- position rows: the Size and position tab draws them, and a slider writes the bar's position
 - position rows: dragging the bar moves its sliders
 - position rows: Reset position puts this bar back in the stack, and only this one
 - position rows: the page's Defaults puts every bar back in the stack
-- position rows: a linked unit's Bar tab shows the hint, Position rows included
+- position rows: a linked unit's Size and position tab shows the hint, Position rows included
 - position rows: /at set moves a bar
 - position rows: a write back onto the stacked default clears the position
 - position rows: a drag writes its offsets through the schema seam
@@ -977,7 +979,7 @@ Total.
 - RenderSchema emits a Heading for each schema group
 - an afterGroup callback fires exactly once, after its group's last row
 - General draws the canonical pairs and no per-unit enable toggle
-- every tracked unit keeps an enable row stamped to General, drawn nowhere on it
+- every tracked unit's enable row is stamped to Appearance and drawn nowhere on General
 - visibility repaints for a target-only setup, not just for the player
 - the Reset All popup does not claim success when the settings helpers are absent
 - a pairWith partner is attached to the named row and is one-shot
@@ -1396,7 +1398,7 @@ Total.
 | test_display.lua | 63 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
-| test_helpers.lua | 40 |
+| test_helpers.lua | 42 |
 | test_panelpages.lua | 27 |
 | test_panelmirror.lua | 10 |
 | test_profilepanel.lua | 5 |
@@ -1443,4 +1445,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1169** |
+| **Total** | **1171** |

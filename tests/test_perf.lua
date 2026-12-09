@@ -494,9 +494,10 @@ end)
 -- So this pins three figures rather than one equality (options-ui-§1: both counts and the delta,
 -- as a named figure attributed to the composers). FULL is the live count, DEGRADED the library-
 -- absent count, and the GAP is the live path set minus the degraded one, attributed per composed
--- tab: Master controls (H.MasterControls) and the two Appearance tabs whose blocks are composed
--- (H.BarGroup, H.ColorPair and H.BorderGroup on Bar since item 020, H.FontGroup on Text, once per
--- tracked unit). Measured at the
+-- tab: Master controls (H.MasterControls) and the three Appearance tabs whose blocks are composed
+-- (H.PositionBlock on Size and position since the settings rework of 2026-12-09, H.BarGroup,
+-- H.ColorPair and H.BorderGroup on Bar since item 020, H.FontGroup on Text, once per tracked
+-- unit). Measured at the
 -- commit that made the composers hollow; a page that grows a row moves FULL and DEGRADED together,
 -- and a composer that grows a leaf moves FULL and one GAP entry together.
 -- red under: a stub composer emitting rows (the degraded set stops being a subset, or the gap
@@ -507,12 +508,13 @@ test("perf: the schema with LibKa0s absent is the full one minus the composed ro
   -- skin.fullSkinReset with FS-AT-FLIP) are
   -- hand-written, so they move both counts.
   -- The Sim mode box (R6-SIM) is a composed Master controls row: FULL and that GAP entry move.
-  -- The Position block (ATF-03, H.PositionBlock) is two composed rows per unit on Bar.
+  -- The Position block (ATF-03, H.PositionBlock) is two composed rows per unit on Size and
+  -- position (settings rework 2026-12-09, D1).
   local FULL, DEGRADED = 111, 25
-  -- Bar: BarGroup 18 + ColorPair 9 + BorderGroup 18 + PositionBlock 6, the Fill, Background,
-  -- Border and Position subsections; each composer's fromSkin companion (AT-03) and each color's
-  -- or shadow's extra (FS-AT-FLIP) is one composed row per unit.
-  local GAP = { ["Master controls"] = 8, Bar = 51, Text = 27 }
+  -- Bar: BarGroup 18 + ColorPair 9 + BorderGroup 18, the Fill, Background and Border
+  -- subsections; each composer's fromSkin companion (AT-03) and each color's or shadow's extra
+  -- (FS-AT-FLIP) is one composed row per unit. Size and position: PositionBlock 6.
+  local GAP = { ["Master controls"] = 8, ["Size and position"] = 6, Bar = 45, Text = 27 }
   assertEqual(#NS.Schema, FULL, "the full schema's row count")
   assertEqual(#NS2.Schema, DEGRADED,
     "the degraded schema's row count: a page file that aborts at load takes its rows with it")

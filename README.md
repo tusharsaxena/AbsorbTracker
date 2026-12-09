@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1450165)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1169%2F1169_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1171%2F1171_passing-green)
 
 Supports Retail and WoW Forever. Absorb Tracker shows your absorb shields as a movable bar. It adds every shield on the unit
 into one number, so a glance tells you how much damage you can eat before your health starts
@@ -33,7 +33,7 @@ you, and you can't unlock in the middle of a fight.
 Setting up takes four steps.
 
 - Place the bars. Drag a bar or its handle strip where you want it, then type `/at lock`. For
-  finer control, the Appearance page's Bar tab has **Position**: **X offset** and **Y offset** move
+  finer control, the Appearance page's Size and position tab has **Position**: **X offset** and **Y offset** move
   the picked bar a pixel at a time, and **Reset position** puts it back in the stack. If a bar ever
   ends up somewhere you can't reach, `/at resetposition` puts every bar back in the middle. The strip's right end carries three small marks: `?` for help, a gear that opens that
   bar's settings on the Appearance page, and an X that turns that bar off. Your settings stay put;
@@ -45,8 +45,9 @@ Setting up takes four steps.
   Focus bar only draws while you have that unit, but it shows while unlocked even with nothing
   targeted, so you can drag it into place. Each bar keeps its own position.
 - Style the bars. The **Unit** picker at the top of the Appearance page picks the bar you're
-  editing, and the Bar and Text tabs sit under it. The Bar tab holds the bar's size, fill,
-  background and border, each under its own heading. The fill, background, border and text can
+  editing, and the Size and position, Bar and Text tabs sit under it. Size and position holds the
+  bar's width, height and place; the Bar tab holds its fill, background and border, each under its
+  own heading. The fill, background, border and text can
   each take a class color, and it's always the class of that bar's own unit, so the Target bar
   wears your target's. On a new profile each bar has its own look. Tick **Link to Player** on Target
   or Focus to have it follow the Player bar live, or press **Copy from Player** for a one-time copy.

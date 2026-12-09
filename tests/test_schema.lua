@@ -19,12 +19,15 @@ end)
 test("SchemaForPage keeps groups in registration order, which IS the Appearance tab strip",
   function()
   -- Filtered to one unit so the three units' rows don't interleave when checking group order.
-  -- This is the strip a player sees, left to right: RenderTabbedSchema takes one tab per distinct
-  -- `group` in declaration order (the page keeps its skipRender-only Link group off the strip with
-  -- `untabbedSkipRender`, OptionsTabs minor 8). The whole list, in order, not just
-  -- the first ones -- a run that ends where the assertions stop is a run that can grow a third
-  -- tab nobody named. Since item 020 (ABS-L03, L04, L-new2) Size, Background and Border are
-  -- subsections of Bar, so the strip is [ Bar ][ Text ] and the page opens on Bar.
+  -- RenderTabbedSchema takes one tab per distinct `group` in declaration order, and the page keeps
+  -- its skipRender-only groups off the strip with `untabbedSkipRender` (OptionsTabs minor 8): Unit,
+  -- the per-unit enables settings/General.lua declares first (settings rework 2026-12-09, D2), and
+  -- on target and focus Link. The whole list, in order, not just the first ones -- a run that ends
+  -- where the assertions stop is a run that can grow a tab nobody named. Since the settings rework
+  -- (D1) Size and Position lead on their own tab, so the strip a player sees is
+  -- [ Size and position ][ Bar ][ Text ] and the page opens on Size and position;
+  -- tests/test_realpages.lua pins the drawn strip itself.
+  -- red under: declaring Bar's rows before Size and position's, or the enables moving off the page.
   local rows = NS.SchemaForPage("appearance", "player")
   local order, seen = {}, {}
   for _, r in ipairs(rows) do
@@ -33,31 +36,38 @@ test("SchemaForPage keeps groups in registration order, which IS the Appearance 
       order[#order + 1] = r.group
     end
   end
-  local want = { "Bar", "Text" }
-  assertEqual(#order, #want, "unexpected tab count on the Appearance page")
+  local want = { "Unit", "Size and position", "Bar", "Text" }
+  assertEqual(#order, #want, "unexpected group count on the Appearance page")
   for i, name in ipairs(want) do
     assertEqual(order[i], name, "Appearance tab " .. i)
   end
 end)
 
--- The Bar tab's five subsections, in reading order and each contiguous (options-ui-§7, §16; XC-19).
--- Contiguity is the half that matters: SchemaForPage sorts a group's rows by `order`, so a
+-- The two styled tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
+-- XC-19). Contiguity is the half that matters: SchemaForPage sorts a group's rows by `order`, so a
 -- subsection whose orders overlap another's interleaves with it and the flow engine prints its
--- heading twice. Size leads (ABS-L03), the composed bar block is Fill, then Background (L04) and
--- Border (L-new2). Position sits straight after Size (ATF-03, the owner's 2026-11-23 ask).
--- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved off Bar.
-test("the Bar tab runs Size, Position, Fill, Background, Border, each contiguous", function()
+-- heading twice. Size and position runs Size then Position (options-ui-§16's "Size and position";
+-- Position straight under Size, as the owner's ATF-03 ask of 2026-11-23 put it; settings rework
+-- 2026-12-09, D1). Bar runs the composed bar block as Fill, then Background (L04) and Border
+-- (L-new2), options-ui-§16's "One tab per styled surface".
+-- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved to the
+-- other tab.
+test("Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous", function()
+  local want = {
+    ["Size and position"] = { "Size", "Position" },
+    ["Bar"]               = { "Fill", "Background", "Border" },
+  }
   for _, unit in ipairs(NS.Units.LIST) do
-    local runs = {}
+    local runs = { ["Size and position"] = {}, ["Bar"] = {} }
     for _, r in ipairs(NS.SchemaForPage("appearance", unit)) do
-      if r.group == "Bar" then
-        if runs[#runs] ~= r.subgroup then runs[#runs + 1] = r.subgroup end
-      end
+      local tabRuns = runs[r.group]
+      if tabRuns and tabRuns[#tabRuns] ~= r.subgroup then tabRuns[#tabRuns + 1] = r.subgroup end
     end
-    local want = { "Size", "Position", "Fill", "Background", "Border" }
-    assertEqual(#runs, #want, unit .. ": Bar tab subsection runs")
-    for i, name in ipairs(want) do
-      assertEqual(runs[i], name, unit .. ": Bar subsection " .. i)
+    for tab, names in pairs(want) do
+      assertEqual(#runs[tab], #names, unit .. ": " .. tab .. " tab subsection runs")
+      for i, name in ipairs(names) do
+        assertEqual(runs[tab][i], name, unit .. ": " .. tab .. " subsection " .. i)
+      end
     end
   end
 end)
@@ -67,9 +77,8 @@ end)
 -- shows up in a test that only asserts the tab NAMES.
 --
 -- Counts are per unit for the Appearance page (it renders one unit at a time behind the banner) and
--- unfiltered for General (it renders with ctx.unit nil, so every unit's enable toggle is on screen
--- at once). The mirror row is excluded from every count on purpose: it carries no `group`, belongs
--- to no tab, and is drawn bespoke in the header.
+-- unfiltered for General (it renders with ctx.unit nil). The player has no mirror row, so its
+-- Appearance page has no Link group; its Unit group is the one skipRender enable the band draws.
 test("the page -> tab -> row-count partition is the designed one", function()
   local want = {
     -- Master controls is FIRST and holds exactly the eight schema rows options-ui-§15 entitles this
@@ -82,16 +91,19 @@ test("the page -> tab -> row-count partition is the designed one", function()
     -- counted here -- tests/test_realpages.lua is what pins them onto this tab. The eighth is Sim
     -- mode (R6-SIM, OptionsCompose minor 19), a session row beside Lock frame, where Test mode
     -- would have sat.
-    -- Behavior counts the three per-unit enables, which stay stamped here (skipRender, drawn in the
-    -- Appearance band, ABS-L01) beside the two rows it draws: the throttle and the step delay.
+    -- Behavior is the two rows it draws, the throttle (Performance) and the step delay
+    -- (Simulator). The per-unit enables left it for the Appearance page's Unit group (settings
+    -- rework 2026-12-09, D2).
     -- Appearance is the Skin tab's group (AT-01): seven skip-render rows the library's
     -- O.AppearanceTab draws as its own controls, the host tab keyed by this group's name.
     { page = "general", unit = nil,
-      tabs = { { "Master controls", 8 }, { "Behavior", 5 }, { "Appearance", 9 } } },
-    -- Bar is Size 2 + Position 2 (ATF-03) + Fill 5 + Background 3 + Border 5 (item 020), and Text
-    -- the font block's six plus one: Fill, Border and Text each end on their "Use the skin's ..."
-    -- companion (AT-03).
-    { page = "appearance", unit = "player", tabs = { { "Bar", 20 }, { "Text", 9 } } },
+      tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Appearance", 9 } } },
+    -- Unit is the player's enable (skipRender, drawn in the band, no tab). Size and position is
+    -- Size 2 + Position 2 (ATF-03; settings rework D1), Bar is Fill 5 + Background 3 + Border 5
+    -- (item 020), and Text the font block's six plus one: Fill, Border and Text each end on their
+    -- "Use the skin's ..." companion (AT-03).
+    { page = "appearance", unit = "player",
+      tabs = { { "Unit", 1 }, { "Size and position", 4 }, { "Bar", 16 }, { "Text", 9 } } },
   }
   for _, page in ipairs(want) do
     local counts, order, seen = {}, {}, {}
@@ -712,19 +724,20 @@ test("each unit's row set for a page is the same size", function()
   end
 end)
 
-test("the enable row is per-unit, lives on General, and survives mirroring", function()
+test("the enable row is per-unit, lives on Appearance, and survives mirroring", function()
   for _, unit in ipairs(NS.Units.LIST) do
     local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
     assertTrue(row ~= nil, unit .. " has no enable row")
     -- alwaysPerUnit is what keeps `/at get units.<unit>.enabled` free of the "(mirrored)" note:
     -- the flag is honored per-unit whatever the mirror says.
     assertEqual(row.alwaysPerUnit, true)
-    -- Drawn in the Appearance band (ABS-L01) but STAMPED to General, so General's Defaults still
-    -- resets which bars are shown and `/at list` still prints them under [general]; both Defaults
-    -- tooltips say so (ABS-L14, options-ui-§14's cross-page stamp).
-    assertEqual(row.page, "general", "the enables stay stamped to General")
-    assertEqual(row.skipRender, true, "the Appearance band draws it, not the General body")
-    assertEqual(row.group, "Behavior")
+    -- Drawn in the Appearance band (ABS-L01) and STAMPED there (settings rework 2026-12-09, D2;
+    -- options-ui-§14's SHOULD), so Appearance's Defaults resets which bars are shown and
+    -- `/at list` prints them under [appearance].
+    -- red under: restamping the enables back to `general`.
+    assertEqual(row.page, "appearance", "the enables are stamped to the page that draws them")
+    assertEqual(row.skipRender, true, "the Appearance band draws it, not a tab body")
+    assertEqual(row.group, "Unit", "an all-skipRender group, which untabbedSkipRender keeps off the strip")
     -- No subgroup: the flow engine opens a subgroup heading even for skipRender rows, and an
     -- empty "Tracked units" heading would sit over nothing.
     assertEqual(row.subgroup, nil, unit .. " enable carries no subgroup")
@@ -812,21 +825,17 @@ test("Reset all settings returns the lock to its shipped default", function()
   assertTrue(NS.InPreview(), "and unlocked is preview, so the placeholders come back with it")
 end)
 
-test("the Behavior tab draws the throttle and the step delay, the enables riding along undrawn", function()
-  -- Item 020 (ABS-L01, ABS-L-new1): the three per-unit enables are drawn in the Appearance band,
-  -- one at a time for the picked unit, but stay stamped to this page, so they ride in this group
-  -- as skipRender rows. What the tab DRAWS is the Update throttle (seconds) slider, the
-  -- addon-wide performance knob XC-23 sends to a General tab named Behavior, then the Simulator's
-  -- step delay under its own heading (SG-AT-1). No subgroup on the first four: the old one-row
-  -- "Updates" heading went (XC-22), and a subgroup on a skipRender row still opens a heading over
-  -- nothing.
-  -- red under: an enable drawn on General again, a subgroup coming back, or the tab renamed.
+test("the Behavior tab draws the throttle under Performance and the step delay under Simulator", function()
+  -- The Update throttle (seconds) slider is the addon-wide performance knob XC-23 sends to a
+  -- General tab named Behavior; the Simulator's step delay follows under its own heading (SG-AT-1).
+  -- The throttle sits under a Performance heading (settings rework 2026-12-09): options-ui-§7 lets
+  -- only a leading master switch sit unheaded. The three per-unit enables rode here as skipRender
+  -- rows until the same rework restamped them to the Appearance page (D2), so nothing rides along.
+  -- red under: an enable restamped back into this group, the Performance heading dropped, or the
+  -- tab renamed.
   local want = {
-    { "units.player.enabled", true },
-    { "units.target.enabled", true },
-    { "units.focus.enabled",  true },
-    { "throttleWindow",       nil  },
-    { "sim.stepDelay",        nil  },   -- the Simulator heading (SG-AT-1), the one subgroup
+    { "throttleWindow",       nil, "Performance" },
+    { "sim.stepDelay",        nil, "Simulator"   },
   }
   local got = {}
   for _, r in ipairs(NS.SchemaForPage("general")) do
@@ -836,7 +845,7 @@ test("the Behavior tab draws the throttle and the step delay, the enables riding
   for i, spec in ipairs(want) do
     assertEqual(got[i].path, spec[1], "Behavior row " .. i)
     assertEqual(got[i].skipRender, spec[2], "Behavior row " .. i .. " skipRender")
-    assertEqual(got[i].subgroup, spec[1] == "sim.stepDelay" and "Simulator" or nil, "Behavior row " .. i .. " subgroup")
+    assertEqual(got[i].subgroup, spec[3], "Behavior row " .. i .. " subgroup")
   end
   local throttle = NS.FindSchemaRow("throttleWindow")
   assertEqual(throttle.label, "Update throttle (seconds)")   -- options-ui-§21 units, XC-08
@@ -895,21 +904,21 @@ end)
 -- unit-scoped belongs here: appearance is what the Appearance page's Unit banner is for, and a
 -- second unit-scoped row would silently render all three units' copies at once (the General page
 -- renders with ctx.unit nil, so SchemaForPage does no unit filtering).
-test("General's rows are the flat globals plus one enable toggle per unit", function()
-  local enables = {}
+-- Since the settings rework of 2026-12-09 (D2) the per-unit enables are stamped to Appearance, so
+-- General holds no per-unit row at all, and each unit's Appearance rows carry exactly one enable.
+-- red under: restamping the enables back to `general`, or a per-unit path with no unit tag.
+test("General's rows are the flat globals; each unit's one enable toggle is on Appearance", function()
   for _, r in ipairs(NS.SchemaForPage("general")) do
-    if r.unit then
-      assertEqual(r.path, "units." .. r.unit .. ".enabled",
-        r.path .. " is unit-scoped but is not an enable toggle")
-      assertTrue(not enables[r.unit], "duplicate enable row for " .. r.unit)
-      enables[r.unit] = true
-    else
-      assertTrue(not r.path:match("^units%."),
-        r.path .. " writes a per-unit path but carries no unit tag")
-    end
+    assertEqual(r.unit, nil, r.path .. " is unit-scoped on General")
+    assertTrue(not r.path:match("^units%."),
+      r.path .. " writes a per-unit path on General")
   end
   for _, unit in ipairs(NS.Units.LIST) do
-    assertTrue(enables[unit], unit .. " has no enable toggle on General")
+    local n = 0
+    for _, r in ipairs(NS.SchemaForPage("appearance", unit)) do
+      if r.path == "units." .. unit .. ".enabled" then n = n + 1 end
+    end
+    assertEqual(n, 1, unit .. " has exactly one enable toggle on Appearance")
   end
 end)
 

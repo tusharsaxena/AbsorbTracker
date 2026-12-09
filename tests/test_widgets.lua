@@ -569,9 +569,11 @@ test("General draws the canonical pairs and no per-unit enable toggle", function
   assertEqual(consoleRow.children[2].labelText, "Minimap button", "with Minimap button beside it")
 end)
 
-test("every tracked unit keeps an enable row stamped to General, drawn nowhere on it", function()
-  -- Stamped here so General's Defaults still resets which bars are shown (ABS-L01, L14); drawn by
-  -- the Appearance band, so the General body shows none of them.
+test("every tracked unit's enable row is stamped to Appearance and drawn nowhere on General", function()
+  -- Drawn by the Appearance band (ABS-L01) and stamped there since the settings rework of
+  -- 2026-12-09 (D2), so Appearance's Defaults resets which bars are shown; the General body shows
+  -- none of them.
+  -- red under: restamping the enables back to `general`.
   local ctx = newCtx()
   Helpers.RenderSchema(ctx, "general")
   local labels = {}
@@ -585,7 +587,7 @@ test("every tracked unit keeps an enable row stamped to General, drawn nowhere o
   assertTrue(not labels["Enable this unit"], "no enable toggle is drawn on the General page")
   for _, unit in ipairs(NS.Units.LIST) do
     local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
-    assertEqual(row.page, "general", unit .. "'s enable stays stamped to General")
+    assertEqual(row.page, "appearance", unit .. "'s enable is stamped to the page that draws it")
   end
 end)
 

@@ -180,6 +180,33 @@ test("RestoreDefaults leaves other pages untouched", function()
   Helpers.RestoreDefaults("general")
 end)
 
+-- WHICH DEFAULTS BRINGS A HIDDEN BAR BACK (settings rework 2026-12-09, D2, amendment 5). The
+-- per-unit enables are drawn in the Appearance band and stamped to the Appearance page, so the page
+-- that draws them is the page that resets them (options-ui-§14's SHOULD). Pinned as the reset sets
+-- themselves, for all three units, not only as the rows' `page` field.
+-- red under: restamping `units.<unit>.enabled` back to page `general` in settings/General.lua.
+test("Appearance's Defaults shows every hidden bar again, on every unit", function()
+  for _, unit in ipairs(NS.Units.LIST) do T.rawSet("units." .. unit .. ".enabled", false) end
+  Helpers.RestoreDefaults("appearance")
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
+    assertEqual(NS.GetSetting(row.path), row.default, unit .. "'s enable is back at its default")
+    assertEqual(row.default, true, "and the default shows the bar (ATF-02)")
+  end
+end)
+
+-- The other half: General's Defaults no longer reaches which bars are shown.
+-- red under: restamping `units.<unit>.enabled` back to page `general` in settings/General.lua.
+test("General's Defaults leaves every unit's enable as it is", function()
+  for _, unit in ipairs(NS.Units.LIST) do T.rawSet("units." .. unit .. ".enabled", false) end
+  Helpers.RestoreDefaults("general")
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertEqual(NS.GetSetting("units." .. unit .. ".enabled"), false,
+      unit .. "'s hidden bar survives a General-page reset")
+  end
+  Helpers.RestoreDefaults("appearance")
+end)
+
 test("RestoreDefaults runs the ctx refreshers so open widgets re-read", function()
   local ctx = Helpers.CreatePanel("ATTestPanelI", "Test I", { pageKey = "appearance" })
   local ran = 0

@@ -301,8 +301,8 @@ test("after a tab click the two-tier refresher is still registered", function()
   ctx.unit, ctx.activeTab = "focus", nil
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 
-  tabButtons(ctx)[2]:__fire("OnClick")
-  assertEqual(ctx.activeTab, "Text", "the click retargets the page to the second tab")
+  tabButtons(ctx)[3]:__fire("OnClick")
+  assertEqual(ctx.activeTab, "Text", "the click retargets the page to the third tab")
   local _, texts = scrollContent(ctx)
   assertTrue(texts["Linked to Player. Untick Link to Player above to give this unit its own look."],
     "precondition: the linked unit's Text tab shows the hint")
@@ -320,10 +320,16 @@ test("after a tab click the two-tier refresher is still registered", function()
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 end)
 
-test("the Link group never becomes a tab, mirrored or not", function()
+test("every unit's strip is exactly Size and position, Bar, Text: Unit and Link draw no tab", function()
   -- The mirror row is the Link group's only row and carries skipRender: its widget is the bespoke
-  -- checkbox in the chrome block. A partition that kept skipRender rows would grow a third tab,
-  -- "Link", holding nothing, on target and focus.
+  -- checkbox in the chrome block. The per-unit enable is the Unit group's only row on each unit's
+  -- page (settings rework 2026-12-09, D2) and carries skipRender too: the band's Enable this unit
+  -- box draws it. A partition that kept skipRender rows would grow a "Unit" tab on every unit, and
+  -- a "Link" tab on target and focus, each holding nothing. Pinned for all three units, linked and
+  -- not, and as the whole strip in order (settings rework amendment 5).
+  -- red under: dropping `untabbedSkipRender` from settings/UnitPanel.lua (a Unit tab leads every
+  -- strip), or declaring the Bar rows before Size and position's in settings/Appearance.lua (the
+  -- strip opens on Bar).
   local panel = barPanel()
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__lastUnitCtx
@@ -334,15 +340,15 @@ test("the Link group never becomes a tab, mirrored or not", function()
     return realStrip(c, spec, ...)
   end
   local ok, err = pcall(function()
-    for _, unit in ipairs({ "target", "focus" }) do
-      for _, mirrored in ipairs({ false, true }) do
-        NS.db.profile.units[unit].mirror = mirrored
+    for _, unit in ipairs(NS.Units.LIST) do
+      for _, mirrored in ipairs(unit == "player" and { false } or { false, true }) do
+        if unit ~= "player" then NS.db.profile.units[unit].mirror = mirrored end
         ctx.unit, ctx.activeTab, keys = unit, nil, nil
         NS.Helpers.RenderUnitPanel(ctx, "appearance")
         local where = unit .. (mirrored and " (mirrored)" or "")
         assertTrue(keys ~= nil, where .. ": the strip was drawn")
-        assertEqual(table.concat(keys, ","), "Bar,Text",
-          where .. ": two tabs, and Link is none of them")
+        assertEqual(table.concat(keys, ","), "Size and position,Bar,Text",
+          where .. ": three tabs, and neither Unit nor Link is one of them")
       end
     end
   end)
@@ -365,9 +371,9 @@ test("a hidden Appearance page is not rebuilt by a mirror flip; its next OnShow 
   local ctx = NS.Helpers.__lastUnitCtx
   NS.db.profile.units.focus.mirror = false
   ctx.unit = "focus"
-  -- The Bar tab, whose Size subsection holds the "Bar width (px)" row mirrorHeaderState looks
-  -- for, rather than whichever tab an earlier case left active.
-  ctx.activeTab = "Bar"
+  -- The Size and position tab, whose Size subsection holds the "Bar width (px)" row
+  -- mirrorHeaderState looks for, rather than whichever tab an earlier case left active.
+  ctx.activeTab = "Size and position"
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
   assertTrue(select(2, mirrorHeaderState(ctx)), "precondition: the unlinked unit's rows are drawn")
 
