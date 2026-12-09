@@ -59,8 +59,8 @@ local function isUnitDropdown(w) return w.type == "Dropdown" and w.labelText == 
 -- The widgets in the page's ONE chrome block (options-ui-§14), in creation order: the Unit picker,
 -- and for target/focus the mirror checkbox and the copy button. They are not in the scroll and they
 -- are not the library's, so `findWidget` cannot see them: RenderUnitPanel records them on
--- ctx.__chromeWidgets, which is both its release ledger and the only handle a suite has on a widget
--- a click would reach.
+-- ctx.__chromeWidgets, the only handle a suite has on a widget a click would reach (the library
+-- releases them, with the band's group, since LibKa0s v1.130.0).
 local function chromeWidget(ctx, pred)
   for _, w in ipairs(ctx.__chromeWidgets or {}) do
     if pred(w) then return w end
@@ -123,8 +123,9 @@ end)
 -- ── The band's enable box (item 020, ABS-L01, L08, L13) ──────────────────────────────
 --
 -- The selected unit's `units.<unit>.enabled` is drawn in the band's one row, quarter cell 2 (the
--- right side of the left half), beside the Unit picker, for every unit (the player too). The row stays stamped to General (General's
--- Defaults resets it; both Defaults tooltips say so), so this box is bespoke, like the link
+-- right side of the left half), beside the Unit picker, for every unit (the player too). The row is
+-- stamped page = "appearance", group = "Unit" (Appearance's Defaults resets it; General's Defaults
+-- does not touch it and its tooltip no longer mentions it), so this box is bespoke, like the link
 -- checkbox: it writes through NS.SetByPath, so the row's onChange fires exactly as `/at toggle`
 -- and `/at set` make it fire, and the block's refresher re-syncs it.
 
@@ -528,11 +529,15 @@ local function renderRecordingAnchors(ctx, unit)
   assertTrue(ok, tostring(err))
 end
 
--- Where a widget sits: the frame and point each top corner hangs off, and the offsets.
-local function anchorOf(w)
-  local a = w and w.frame and w.frame.__anchors
-  assertTrue(a and a.TOPLEFT and a.TOPRIGHT, "the widget is anchored by both top corners")
-  return a.TOPLEFT, a.TOPRIGHT
+-- The band's AceGUI group (OptionsHeader minor 2's `layout`, G-36): the container whose first child
+-- is this render's Unit picker. The library's own slots for it are private, so it is found the way
+-- a widget is, through the factory's record of everything it handed out.
+local function bandGroup(ctx)
+  local created = NS.AceGUI.__created
+  for i = #created, 1, -1 do
+    local w = created[i]
+    if w.type == "SimpleGroup" and w.children and w.children[1] == ctx.__bannerWidget then return w end
+  end
 end
 
 test("the chrome band is the same height for every unit", function()
@@ -555,68 +560,34 @@ test("the chrome band is the same height for every unit", function()
 end)
 
 test("the four band controls sit on one row, at the same x for every unit", function()
+  -- G-36 (LibKa0s v1.130.0): the controls are quarter cells of the library's Flow group, in order,
+  -- and the player's two empty cells come last, so the picker and the enable box are cells 1 and 2
+  -- for every unit. AceGUI's Flow lines the boxes up with the dropdown's control; the host anchors
+  -- nothing itself.
+  -- red under: building the block into the band frame by hand again (no group child, or a host
+  -- SetPoint on a control), or a cell that is not a quarter.
   local panel = barPanel()
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__lastUnitCtx
 
-  local CONTROL_H = 24   -- AceGUI's own CheckBox and Button frame height
-  local where = {}
+  local expect = {
+    player = { "Unit", "Enable this unit" },
+    target = { "Unit", "Enable this unit", "Link to Player", "Copy from Player" },
+    focus  = { "Unit", "Enable this unit", "Link to Player", "Copy from Player" },
+  }
   for _, unit in ipairs(NS.Units.LIST) do
     renderRecordingAnchors(ctx, unit)
-    local cells = {
-      picker = chromeLabel(ctx, "Unit"),
-      enable = chromeLabel(ctx, "Enable this unit"),
-      link   = chromeLabel(ctx, "Link to Player"),
-      copy   = chromeButton(ctx, "Copy from Player"),
-    }
-    where[unit] = {}
-    for name, w in pairs(cells) do
-      if w then
-        local tl, tr = anchorOf(w)
-        where[unit][name] = { tl = tl, tr = tr }
-        if name ~= "picker" then
-          -- Bottom-aligned with the dropdown, whose label sits above its control.
-          assertEqual(-tl.y, Helpers.BANNER_H - CONTROL_H, unit .. ": " .. name .. " sits on row 1's bottom")
-          assertEqual(-tr.y, Helpers.BANNER_H - CONTROL_H, unit .. ": " .. name .. " sits on row 1's bottom")
-        else
-          assertEqual(tl.y, 0, unit .. ": the picker tops the band")
-        end
-      end
+    local group = bandGroup(ctx)
+    assertTrue(group ~= nil, unit .. ": the block is drawn into the library's band group")
+    assertEqual(group.layout, "Flow", unit .. ": a Flow row")
+    assertEqual(#group.children, #expect[unit], unit .. ": one child per drawn control")
+    for i, want in ipairs(expect[unit]) do
+      local w = group.children[i]
+      assertEqual(w.labelText or w.text, want, unit .. ": cell " .. i)
+      assertEqual(w.relativeWidth, 0.25, unit .. ": cell " .. i .. " is a quarter of the band")
+      assertEqual(next(w.frame.__anchors or {}), nil, unit .. ": the host anchors no control itself")
+      assertEqual(ctx.__chromeWidgets[i], w, unit .. ": the test seam lists the cells in order")
     end
-  end
-
-  assertEqual(where.player.link, nil, "the player has no link cell: it is the link source")
-  assertEqual(where.player.copy, nil, "and no copy cell")
-  for _, unit in ipairs({ "target", "focus" }) do
-    assertTrue(where[unit].link and where[unit].copy, unit .. " draws the link and copy cells")
-  end
-
-  -- Same frame, same point, same offset: the same x, whichever unit is picked.
-  local function same(a, b, msg)
-    assertTrue(a.rel == b.rel, msg .. " (anchored to the same frame)")
-    assertEqual(a.relPoint, b.relPoint, msg .. " (same relative point)")
-    assertEqual(a.x, b.x, msg .. " (same x offset)")
-  end
-  for _, name in ipairs({ "picker", "enable" }) do
-    for _, unit in ipairs({ "target", "focus" }) do
-      same(where[unit][name].tl, where.player[name].tl, name .. ": " .. unit .. " left edge matches the player's")
-      same(where[unit][name].tr, where.player[name].tr, name .. ": " .. unit .. " right edge matches the player's")
-    end
-  end
-  for _, name in ipairs({ "link", "copy" }) do
-    same(where.focus[name].tl, where.target[name].tl, name .. ": focus left edge matches target's")
-    same(where.focus[name].tr, where.target[name].tr, name .. ": focus right edge matches target's")
-  end
-
-  -- Four distinct cells: no two controls share a left edge.
-  local seen = {}
-  for _, name in ipairs({ "picker", "enable", "link", "copy" }) do
-    local tl = where.target[name].tl
-    for _, other in ipairs(seen) do
-      assertFalse(other.rel == tl.rel and other.relPoint == tl.relPoint and other.x == tl.x,
-        name .. " does not share a cell with an earlier control")
-    end
-    seen[#seen + 1] = tl
   end
 
   ctx.unit = "player"
@@ -693,39 +664,32 @@ test("a raise in the unit panel body is reported as one space-joined chat line",
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 end)
 
-test("the chrome block's widgets go back to AceGUI's pool, after the render and not before",
+test("the chrome block's group goes back to AceGUI's pool one render late, never while in use",
   function()
-  -- ClearScroll gets this for free (ReleaseChildren releases everything in the scroll); the chrome
-  -- band has no equivalent, because the library's ledger hides and unparents the FRAME the host
-  -- drew into and knows nothing about the AceGUI widgets parented to it. Unreleased, the page mints
-  -- a fresh Dropdown, CheckBox and Button on every unit switch, tab click and mirror toggle -- and
-  -- a WoW frame, once created, is never destroyed.
-  -- red under: dropping releaseStaleChromeWidgets; or calling it on the way IN, where the widget
-  -- whose callback is running would be back in the pool in time for that same render to hand it
-  -- straight out again.
+  -- The band's group is the library's since LibKa0s v1.130.0 (OptionsHeader minor 2, G-36): the
+  -- next PageHeader hides the group this render drew and holds it, and the one after releases it,
+  -- with every widget in it. A render is usually reached from one of the block's own callbacks, so
+  -- the group holding that widget must still be out of the pool when the callback returns.
+  -- red under: the host releasing the block itself on the way in, or the page not passing `layout`.
   local panel = barPanel()
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__lastUnitCtx
   ctx.unit = "focus"
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
-
-  local before = {}
-  for i, w in ipairs(ctx.__chromeWidgets) do before[i] = w end
-  assertEqual(#before, 4,
+  local first = bandGroup(ctx)
+  assertTrue(first ~= nil and #first.children == 4,
     "the block holds the picker, the enable box, the link checkbox and the copy button")
-  for _, w in ipairs(before) do
-    assertFalse(w.__released, "the live block's widgets are not released")
-  end
 
   -- Driven from the picker's OWN callback, which is how a render is usually reached.
   ctx.__bannerWidget:__fire("OnValueChanged", "target")
+  local second = bandGroup(ctx)
+  assertTrue(second ~= nil and second ~= first, "the re-render draws a fresh group")
+  assertFalse(first.__released, "the group whose picker started the render is held, not pooled")
 
-  for _, w in ipairs(before) do
-    assertTrue(w.__released, "every widget of the previous block must go back to the pool")
-  end
-  for _, w in ipairs(ctx.__chromeWidgets) do
-    assertFalse(w.__released, "and the block this render built must not go with them")
-  end
+  NS.Helpers.RenderUnitPanel(ctx, "appearance")
+  assertTrue(first.__released, "one render later the library releases it")
+  assertFalse(second.__released, "and holds the group the last render drew")
+  assertFalse(bandGroup(ctx).__released, "the live group is never released")
 
   ctx.unit = "player"
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
@@ -836,6 +800,58 @@ test("the Reset position button and /at resetposition run the SAME shared helper
   assertEqual(calls, 2, "and so must the slash verb")
 
   NS.Helpers.ResetAllPositions = real
+end)
+
+-- G-37 (LibKa0s v1.130.0, Options minor 41, options-ui-§2): the Reset all settings confirmation is a
+-- StaticPopup at DIALOG, above the page's combat cover, so it can be opened before a pull and
+-- accepted during it, past the library's write seam. Both the press and OnAccept ask the library's
+-- O.RefuseInCombat; a refused act opens nothing, writes nothing and claims nothing.
+--
+-- red under: dropping the OnAccept guard in settings/General.lua (the accept resets the profile and
+-- prints the acknowledgment). The press case is held twice: the library's button pair refuses the
+-- click itself, and the host's own guard refuses any other caller of onResetAll.
+local function inCombatDo(fn)
+  local savedICL, savedShow = T.mocks.InCombatLockdown, T.mocks.StaticPopup_Show
+  local shown, lines = {}, {}
+  local cf  = T.mocks.DEFAULT_CHAT_FRAME
+  local old = rawget(cf, "AddMessage")
+  cf.AddMessage = function(_, msg) lines[#lines + 1] = msg end
+  T.mocks.StaticPopup_Show = function(which) shown[#shown + 1] = which end
+  T.mocks.InCombatLockdown = function() return true end
+  local ok, err = pcall(fn)
+  T.mocks.InCombatLockdown, T.mocks.StaticPopup_Show = savedICL, savedShow
+  cf.AddMessage = old
+  -- The end-of-combat edge, so the library's once-per-combat notice is re-armed for the cases after.
+  local lib = T.mocks.LibStub("LibKa0s-Options-1.0")
+  for hook in pairs(lib.__combatHooks) do hook(false) end
+  if not ok then error(err) end
+  return shown, table.concat(lines, "\n")
+end
+
+test("the Reset all settings press opens no confirmation in combat (G-37)", function()
+  T.mocks.__subcategories["General"]:__fire("OnShow")
+  local btn = aceGUIButton("Reset all settings")
+  assertTrue(btn ~= nil, "no Reset all settings button was rendered on the General page")
+  local shown = inCombatDo(function() btn:__fire("OnClick") end)
+  assertEqual(#shown, 0, "the press must be refused in combat, not open the popup")
+
+  local savedShow, opened = T.mocks.StaticPopup_Show, nil
+  T.mocks.StaticPopup_Show = function(which) opened = which end
+  btn:__fire("OnClick")
+  T.mocks.StaticPopup_Show = savedShow
+  assertEqual(opened, "ABSORBTRACKER_RESET_ALL", "out of combat the press still opens the popup")
+end)
+
+test("the Reset all settings confirmation resets nothing when accepted in combat (G-37)", function()
+  local dialog = T.mocks.StaticPopupDialogs["ABSORBTRACKER_RESET_ALL"]
+  local savedScale = NS.GetSetting("scale")
+  T.rawSet("scale", 1.7)
+  local _, said = inCombatDo(function() dialog.OnAccept() end)
+  local after = NS.GetSetting("scale")
+  T.rawSet("scale", savedScale)
+  assertEqual(after, 1.7, "a confirmation accepted in combat must not reset the profile")
+  assertTrue(said:find("All settings reset to defaults", 1, true) == nil,
+    "nothing was reset, so nothing may claim it was: " .. said)
 end)
 
 test("/at resetposition does not claim success when the settings helpers are absent", function()

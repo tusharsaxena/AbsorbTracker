@@ -25,9 +25,11 @@ Three groups, and most readers need exactly one:
 `## Interface:` line; toc-file-§3). One codebase serves both clients. That is the whole runtime requirement.
 
 The addon declares **no** `## Dependencies` line. Its `## OptionalDeps` (`AbsorbTracker.toc`) reads
-`Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0`, and
-**every one of those is vendored** under `libs/` and listed in the TOC's `# Libraries` block
-(`AbsorbTracker.toc`), alongside `LibKa0s` (`libs\LibKa0s\LibKa0s.xml`). `OptionalDeps` exists
+`Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI`.
+**Every one of those but EllesmereUI is vendored** under `libs/` and listed in the TOC's `# Libraries` block
+(`AbsorbTracker.toc`), alongside `LibKa0s` (`libs\LibKa0s\LibKa0s.xml`). EllesmereUI is a separate
+addon the player may already run, never shipped here: it is listed only so it loads first when present,
+because the Skin tab's **Skin source** can take its look (`eui`, `core/SkinSetup.lua`'s `SKIN_SOURCE_OPTIONS`). `OptionalDeps` exists
 so the client loads a *standalone* copy first when the user happens to have one; it is not an
 install instruction. **A player installs the addon and nothing else** (`library-stack`).
 
@@ -212,20 +214,23 @@ git clone https://github.com/tusharsaxena/LibKa0s.git ../LibKa0s
 
 ### A POSIX shell with `ls` and `find`
 
-Lua 5.1 has no directory API and this repo deliberately does not depend on LuaFileSystem, so three
+Lua 5.1 has no directory API and this repo deliberately does not depend on LuaFileSystem, so four
 places list directories by shelling out:
 
 ```
 tests/test_docs.lua         glob        io.popen("ls -1 " .. pattern .. " 2>/dev/null")
 tests/_kit/vendor_sync.lua  localNames  collect(('cd "%s" 2>/dev/null && find . -type f 2>/dev/null'):format(dir))
 tests/_kit/inventory.lua    listDir     collect(('ls -A "%s" 2>/dev/null'):format(dir))
+tests/test_sample_names.lua files       collect("find . -type f -not -path './.git/*' 2>/dev/null")
 ```
 
 The comparator recurses, so it lists with `find`, not `ls` — a vendored payload has subdirectories
 (`libs/LibKa0s/media/fonts/`, `media/icons/`) and a flat listing would report every file in them as
 missing. `tests/_kit/vendor_sync.lua`'s `localNames` falls back to `dir /b /s /a-d` for `cmd.exe`, so that suite
 survives a Windows shell, and the kit's suite inventory (`tests/_kit/inventory.lua`'s `listDir`) likewise falls
-back to `dir /b` for `cmd.exe`; `tests/test_docs.lua` does not, and needs a POSIX shell. Under WSL2 you
+back to `dir /b` for `cmd.exe`; `tests/test_docs.lua` does not, and needs a POSIX shell.
+`tests/test_sample_names.lua` reads `git ls-files` first and lists with `find` only when that returns
+nothing. Under WSL2 you
 already have both and there is nothing to install.
 
 The kit's runner also bounds every run through that shell: `tests/_kit/framework.lua`'s `guardedCommand` sets
@@ -300,12 +305,14 @@ do when one is red — this file only tells you what to install.
 
 ```sh
 lua tests/run.lua                                       # the headless suite — all green
+KA0S_KIT_CLIENT=forever lua tests/run.lua               # the same suite under the WoW Forever kit profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .       # 0 warnings / 0 errors
 bash tests/_kit/run-automated-tests.sh --suite complexity   # the `complexity` suite (sighted, kit 35)
 lizard --version                                        # tool install check only; raw lizard is blind in Lua
 ```
 
-The first two are the **green gate**: both must pass before every commit. The third is a **report**
+The first three are the **green gate**: all three must pass before every commit (the addon serves
+Retail and WoW Forever, so the suite runs under both kit profiles, `CLAUDE.md`). The fourth is a **report**
 read at release time and is explicitly **not** a commit gate (`performance-§10`).
 
 ---

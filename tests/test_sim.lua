@@ -38,6 +38,23 @@ local function start(scenario)
   addon.ScheduleTimer = real
 end
 
+-- Record what `bar`'s fill and text were last handed: the mock StatusBar and FontString keep no min,
+-- max, value or text of their own.
+local function paintRecorder(bar)
+  local got = {}
+  local sb, fs = bar.statusBar, bar.valueText
+  local saved = { SetMinMaxValues = rawget(sb, "SetMinMaxValues"), SetValue = rawget(sb, "SetValue") }
+  local savedText = rawget(fs, "SetText")
+  rawset(sb, "SetMinMaxValues", function(self, lo, hi) got.lo, got.hi = lo, hi return self end)
+  rawset(sb, "SetValue", function(self, v) got.value = v return self end)
+  rawset(fs, "SetText", function(self, t) got.text = t return self end)
+  got.restore = function()
+    for k, v in pairs(saved) do rawset(sb, k, v) end
+    rawset(fs, "SetText", savedText)
+  end
+  return got
+end
+
 local function reset()
   if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
   NS.ClearPreview()
@@ -63,7 +80,7 @@ test("sim: three scenarios, each a list of shield steps with a wait", function()
     assertTrue(#steps >= 5, name)
     for _, s in ipairs(steps) do
       assertEqual(s.kind, "shield")
-      assertTrue(type(s.value) == "number" and type(s.wait) == "number", name)
+      assertTrue(type(s.fraction) == "number" and type(s.wait) == "number", name)
     end
   end
 end)
@@ -113,17 +130,29 @@ test("sim: a start holds the bars, opens the stepper and plays the steps", funct
   reset()
 end)
 
+-- TS-4 (docs/test-sim/2026-12-09): read the bar, not PaintHold's argument. The case used to record
+-- what NS.PaintHold was handed, so a paint that reached no bar still passed (testing-§12).
+-- red under: paintHold returning without painting.
 test("sim: the held shield is what the last step painted", function()
   reset()
-  local painted = {}
-  local real = NS.PaintHold
-  NS.PaintHold = function(n) painted[#painted + 1] = n return real(n) end
-  start("drain")
-  drain()
-  NS.PaintHold = real
-  assertEqual(painted[1], 120000)
-  assertEqual(painted[#painted], 20000)
+  local bar = NS.bars.player
+  local rec = paintRecorder(bar)
+  local ok, err = pcall(function()
+    local scale = NS.SimHost.ReadScale()
+    local fractions = NS.SimHost.SCENARIO_FRACTIONS.drain
+    slash("sim start drain")
+    slash("sim step")
+    local first = math.floor(fractions[1] * scale + 0.5)
+    assertEqual(rec.value, first, "the first step reached the Player bar's fill")
+    assertEqual(rec.text, M.AbbreviateNumbers(first), "and its text")
+    for _ = 2, #fractions do slash("sim step") end
+    local last = math.floor(fractions[#fractions] * scale + 0.5)
+    assertEqual(rec.value, last, "the last step is what the fill holds")
+    assertEqual(rec.text, M.AbbreviateNumbers(last), "and what the text reads")
+  end)
+  rec.restore()
   reset()
+  if not ok then error(err, 0) end
 end)
 
 test("sim: a manual step paints one value and holds the run", function()
@@ -466,4 +495,149 @@ test("sim box: Reset all settings stops a running sim and never starts one", fun
   NS.Helpers.RestoreAllDefaults()
   assertFalse(NS.Sim:IsActive(), "the reset stopped the sim")
   reset()
+end)
+
+-- TS-1 (docs/test-sim/2026-12-09): a session running when combat starts stops with it. OnEnterCombat
+-- used to re-lock only, and the re-lock is a no-op on locked bars, so a locked sim's 6 h hold kept
+-- live repaints off the bars through a real fight (the Sim document's H6 names combat as a host
+-- reason to Stop; preview-mode's combat refusal is the same intent).
+-- red under: OnEnterCombat only re-locks, so a locked sim survives the pull.
+test("sim: combat starting mid-sim stops the session and releases the hold, locked or unlocked", function()
+  local savedLocked = NS.GetSetting("locked")
+  for _, locked in ipairs({ true, false }) do
+    reset()
+    NS.SetByPath("locked", locked)
+    start("fight")
+    assertTrue(NS.Sim:IsActive(), "the session is running")
+    local savedCombat = M.__inCombat
+    M.__inCombat = true
+    local out = {}
+    local cf = M.DEFAULT_CHAT_FRAME
+    local old = rawget(cf, "AddMessage")
+    cf.AddMessage = function(_, msg) out[#out + 1] = msg end
+    local ok, err = pcall(function() NS.addon:OnEnterCombat() end)
+    cf.AddMessage = old
+    M.__inCombat = savedCombat
+    assertTrue(ok, tostring(err))
+    local which = locked and "locked" or "unlocked"
+    assertFalse(NS.Sim:IsActive(), which .. ": the session stopped")
+    assertEqual(NS.testHoldUntil, nil, which .. ": the hold went with it")
+    for _, unit in ipairs(NS.Units.LIST) do
+      assertFalse(NS.bars[unit].simStrip:IsShown(), which .. ": " .. unit .. "'s strip is hidden")
+    end
+    local said = table.concat(out, "\n")
+    assertTrue(said:find("Simulation stopped: combat started.", 1, true) ~= nil, which .. ": " .. said)
+    assertTrue(NS.GetSetting("locked"), which .. ": the fight starts locked")
+  end
+  NS.SetByPath("locked", savedLocked)
+  reset()
+end)
+
+-- TS-2 (docs/test-sim/2026-12-09): a locked sim shows every enabled bar. NS.PaintHold paints only the
+-- bars the show ladder answers true for, so with General visibility at Only in combat or Never the
+-- steps played to an empty screen, and with no target or focus only the Player bar moved. A running
+-- session now passes the visibility and unit-exists rungs, as unlocking does; the stand-down and
+-- per-unit rungs still win, and the stop hides the bars again.
+-- red under: the ladder ignores the session, so visibility "inCombat" hides every bar the sim paints.
+test("sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit", function()
+  local savedVis, savedLocked = NS.GetSetting("visibility"), NS.GetSetting("locked")
+  local savedExists = { target = M.__unitExists.target, focus = M.__unitExists.focus }
+  local ok, err = pcall(function()
+    for _, mode in ipairs({ "inCombat", "never", "always" }) do
+      reset()
+      NS.SetByPath("locked", true)
+      NS.SetByPath("visibility", mode)
+      M.__unitExists.target, M.__unitExists.focus = false, false
+      NS.bus:SendMessage(NS.MSG.VISIBILITY)
+      if mode ~= "always" then
+        assertFalse(NS.bars.player:IsShown(), mode .. ": the Player bar is hidden before the sim")
+      end
+      assertFalse(NS.bars.target:IsShown(), mode .. ": no target, no Target bar before the sim")
+      local recs = {}
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit] = paintRecorder(NS.bars[unit]) end
+      local painted = pcall(function()
+        start("drain")
+        drain()
+      end)
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit].restore() end
+      assertTrue(painted, mode .. ": the sim played")
+      for _, unit in ipairs(NS.Units.LIST) do
+        local bar = NS.bars[unit]
+        assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
+        assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= "Absorb",
+          mode .. ": " .. unit .. " carries a step, not the placeholder")
+      end
+      slash("sim stop")
+      assertFalse(NS.bars.target:IsShown(), mode .. ": the stop hides the Target bar again")
+      if mode ~= "always" then
+        assertFalse(NS.bars.player:IsShown(), mode .. ": and the Player bar")
+      end
+    end
+    -- A disabled bar stays hidden: the per-unit rung still wins.
+    reset()
+    NS.SetByPath("visibility", "always")
+    NS.SetByPath("units.focus.enabled", false)
+    start("drain")
+    assertFalse(NS.bars.focus:IsShown(), "a disabled bar stays hidden under the sim")
+    assertTrue(NS.bars.target:IsShown(), "while an enabled one shows")
+    slash("sim stop")
+    NS.SetByPath("units.focus.enabled", true)
+  end)
+  NS.SetByPath("visibility", savedVis)
+  NS.SetByPath("locked", savedLocked)
+  M.__unitExists.target, M.__unitExists.focus = savedExists.target, savedExists.focus
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  reset()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-3 (docs/test-sim/2026-12-09): the sim fills as live does. Live, the fill is the absorb over the
+-- unit's max health (NS.UpdateAbsorbBar); the sim used to scale every value against a 100K floor, so
+-- 120K, 158K and 200K all drew a full bar, and its Retail-sized numbers were implausible on Forever.
+-- Each step is now a fraction of the player's max health, read once at prepare and used as the scale.
+-- red under: paintHold's 100K floor scale.
+test("sim: each step fills the bar as live would: value over the player's max health, full past it", function()
+  local saved = M.__maxHealth.player
+  local rec = paintRecorder(NS.bars.player)
+  local ok, err = pcall(function()
+    for _, hp in ipairs({ 250000, 4200 }) do   -- a Retail-sized and a Forever-sized character
+      reset()
+      M.__maxHealth.player = hp
+      slash("sim start fight")
+      local fractions = NS.SimHost.SCENARIO_FRACTIONS.fight
+      local sawOver = false
+      for i = 1, #fractions do
+        rec.lo, rec.hi, rec.value = nil, nil, nil
+        slash("sim step")
+        local f = fractions[i]
+        assertEqual(rec.lo, 0, hp .. ": step " .. i .. " min")
+        assertEqual(rec.hi, hp, hp .. ": step " .. i .. " scales against max health")
+        assertEqual(rec.value, math.floor(f * hp + 0.5), hp .. ": step " .. i .. " value")
+        if f > 1 then sawOver = true end
+      end
+      assertTrue(sawOver, hp .. ": one step goes past max health, so the bar reads full")
+      reset()
+    end
+    -- A max health that is not a plain positive number falls back to the debug hold's 100K scale.
+    reset()
+    M.__maxHealth.player = T.secret(250000)
+    rec.hi = nil
+    slash("sim start drain")
+    slash("sim step")
+    assertEqual(rec.hi, NS.SimHost.FALLBACK_SCALE, "an unreadable max health falls back")
+  end)
+  rec.restore()
+  M.__maxHealth.player = saved
+  reset()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-3: the step labels name fractions, so the idle window's step list reads no client value.
+test("sim: step labels name a share of health, never a number", function()
+  local sc = NS.SimHost.SCENARIOS
+  for _, name in ipairs(sc.names) do
+    for _, s in ipairs(sc.defs[name].timeline(sc.defs[name], { scenario = name })) do
+      assertTrue(s.label == "Shield breaks" or s.label:find("%% of your health") ~= nil, name .. ": " .. s.label)
+    end
+  end
 end)

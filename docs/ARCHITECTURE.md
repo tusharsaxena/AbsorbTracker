@@ -73,16 +73,16 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
 
 ## Settings Schema
 
-`NS.Schema` is a flat array of **105 rows**; each `settings/<page>.lua` calls
+`NS.Schema` is a flat array of **111 rows**; each `settings/<page>.lua` calls
 `NS.RegisterSchemaRows({...})` at file load, and the same array drives the panel widgets
 (`LibKa0s-Options-1.0`) and the `/at list|get|set|reset|resetall` CLI, so adding an option is one
 schema row. **Nineteen** rows carry an absolute path, all on General: the six flat globals
 (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`), the simulator's
 `sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
-the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **86** are unit-relative (`units.<unit>.<key>`): the three
-`units.<unit>.enabled` toggles on General, plus the Appearance page's 83 (twenty-seven keys × three
-units, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
-declaration order, and 80 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
+the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **92** are unit-relative (`units.<unit>.<key>`): the three
+`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 89 (twenty-nine keys × three
+units, the twenty-seven appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
+declaration order, and 86 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
 The runtime is **`LibKa0s-Schema-1.0`**, instanced in `settings/Schema.lua` as `NS.SchemaRuntime`.
@@ -217,7 +217,7 @@ AceAddon lifecycle in `core/AbsorbTracker.lua`:
   enabled. `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent → `OnUnitSwap`) are gated the
   same way.
 - **AceEvent, unconditional:** `PLAYER_ENTERING_WORLD` (`OnEnterWorld`), `PLAYER_REGEN_DISABLED`
-  (`OnEnterCombat`, which re-locks unlocked bars first) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
+  (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
 - **Every registration is pcalled** (events-frames-taint-§1). All seven call sites go through
   `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` (`LibKa0s-Core-1.0`), so a refused name costs
   only itself and lands in `NS.State.rejectedEvents`.
@@ -353,7 +353,7 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`) — except this
-file, the hub the map itself lives in. Frozen and generated bundles are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/superpowers/`, `docs/perf-analysis/<run>/`, `docs/investigations/`, `docs/revendor/`. The `README.md` beside the `<run>` folders (and `automated-tests/RESULTS.md`) are registered in the tables below.
+file, the hub the map itself lives in. Frozen and generated bundles are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/superpowers/`, `docs/perf-analysis/<run>/`, `docs/investigations/`, `docs/revendor/`, `docs/test-sim/` (the test and sim mode re-looks, one `<date>/` bundle each, whose `04_PLAN.md` ledger alone moves until its run ends), `docs/settings-rework/` (the settings-panel reworks, one `<date>/` bundle each, frozen once its run ends). The `README.md` beside the `<run>` folders (and `automated-tests/RESULTS.md`) are registered in the tables below.
 
 The repo **root** ships exactly three docs plus `LICENSE`, and never a fourth: the player-facing
 `README.md`, the `CLAUDE.md` stub and `DEPENDENCIES.md` (the toolchain contract). Everything else
@@ -443,8 +443,8 @@ an open issue naming the seam a peel would follow, or a ratified row in the regi
 a re-check trigger. The census records which one, one row per over-cap file; the 1000-1500 band is
 observed and dispositioned in the automated-tests watch list alone (`automated-tests-§4`).
 
-Nothing is over the cap today. The largest authored file is `tests/test_schema.lua` at 1097 lines
-(then `tests/test_display.lua` at 1001), measured on 2026-11-21 with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' |
+Nothing is over the cap today. The largest authored file is `tests/test_schema.lua` at 1109 lines
+(then `tests/test_display.lua` at 1097), measured on 2026-12-09 with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' |
 xargs wc -l | sort -rn`. `tests/test_slashcmds.lua` was peeled into `tests/test_perfcmds.lua` when it
 crossed the cap, its value-hold cases later moved to `tests/test_debughold.lua` with the verb, and its `/at profile` cases moved to `tests/test_slashprofile.lua` when it reached 1472 lines. In the 1000–1500 band, on 2026-10-31, its `enable`/`disable` and disabled-gate cases moved to `tests/test_slashgate.lua` and `tests/test_widgets.lua`'s real-page cases to `tests/test_realpages.lua`, both ahead of anti-pattern #53's third release run. `tests/test_helpers.lua` (1447) had its rendered-page cases peeled into `tests/test_panelpages.lua` before it reached the cap (R-14), and that file's mirror half later moved to `tests/test_panelmirror.lua` when it entered the 1000–1500 band. The vendored `tests/_kit/test_layout_cap.lua` gates this census against the tree.
 

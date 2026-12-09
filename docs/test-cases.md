@@ -30,7 +30,7 @@ Total.
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- the Bar tab runs Size, Position, Fill, Background, Border, each contiguous
+- Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)
@@ -70,15 +70,15 @@ Total.
 - SchemaForPage filtered to a unit excludes the other units' rows
 - the appearance page carries a full row set for all three units
 - each unit's row set for a page is the same size
-- the enable row is per-unit, lives on General, and survives mirroring
+- the enable row is per-unit, lives on Appearance, and survives mirroring
 - the Master controls tab is the canonical set, in order, and leads the General page
 - there is no Test mode row beside Lock frame
 - Reset all settings returns the lock to its shipped default
-- the Behavior tab draws the throttle and the step delay, the enables riding along undrawn
+- the Behavior tab draws the throttle under Performance and the step delay under Simulator
 - item 020: the Appearance and Master controls words
 - the mirror row exists for target and focus but not the player
 - the mirror row is kept out of the auto-rendered body
-- General's rows are the flat globals plus one enable toggle per unit
+- General's rows are the flat globals; each unit's one enable toggle is on Appearance
 - FormatSchemaValue resolves the Slash major at load, never per call
 - a build without LibKa0s-Slash-1.0 falls back to a minimal FormatSchemaValue
 - degraded Schema stub: SetMany refuses the whole batch on one invalid entry
@@ -377,7 +377,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (63)
+### test_display.lua (64)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -442,6 +442,7 @@ Total.
 - ForEachUnit walks all three units in order
 - the absorb and max-health reads compare with nil, never truth-test
 - a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched
+- a secret absorb and a secret max health both reach the widgets untouched
 
 ### test_draghandle.lua (54)
 
@@ -515,7 +516,7 @@ Total.
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
-### test_helpers.lua (40)
+### test_helpers.lua (44)
 
 - CreatePanel returns a ctx wired to a panel, a body and an empty refresher list
 - the canvas frame carries OnCommit, OnDefault and OnRefresh from the library
@@ -531,6 +532,8 @@ Total.
 - EnsureDefaultsButton leaves a panel that never wanted one alone
 - RestoreDefaults resets every row on the named page
 - RestoreDefaults leaves other pages untouched
+- Appearance's Defaults shows every hidden bar again, on every unit
+- General's Defaults leaves every unit's enable as it is
 - RestoreDefaults runs the ctx refreshers so open widgets re-read
 - RestoreDefaults survives a refresher that throws
 - RestoreDefaults on a page with no rows is a harmless no-op
@@ -552,13 +555,15 @@ Total.
 - RestoreAllDefaults clears the saved bar position so the bar recenters
 - RestoreAllDefaults publishes POSITION so the bar moves immediately
 - RestoreAllDefaults skips the profiles page (resetting it would delete user data)
+- Reset all settings puts the lock back to its shipped default (G-11, lockIsPreview)
+- Reset all settings with the lock already at its default moves nothing and says nothing of it
 - RefreshAllPanels runs the refreshers of every registered panel
 - RefreshAllPanels isolates a throwing refresher from the rest
 - NS.RefreshOptionsPanel delegates to RefreshAllPanels
 - the cross-slice layout constants are published for the widget/about slices
 - the Defaults button the library renders is prose, not its own STRINGS key
 
-### test_panelpages.lua (27)
+### test_panelpages.lua (29)
 
 - a page renders nothing until its first OnShow
 - the Appearance page opens on the player unit with no mirror controls
@@ -581,11 +586,13 @@ Total.
 - the four band controls sit on one row, at the same x for every unit
 - a raise inside the chrome block costs the block, not the page
 - a raise in the unit panel body is reported as one space-joined chat line
-- the chrome block's widgets go back to AceGUI's pool, after the render and not before
+- the chrome block's group goes back to AceGUI's pool one render late, never while in use
 - the mirrored hint is a full-width line followed by a ROW_VSPACER
 - ClearScroll resets ctx.refreshers, so repeated renders do not leak stale closures
 - the General page's Reset position button clears EVERY unit's saved position
 - the Reset position button and /at resetposition run the SAME shared helper
+- the Reset all settings press opens no confirmation in combat (G-37)
+- the Reset all settings confirmation resets nothing when accepted in combat (G-37)
 - /at resetposition does not claim success when the settings helpers are absent
 
 ### test_panelmirror.lua (10)
@@ -598,7 +605,7 @@ Total.
 - an ordinary schema write does NOT re-render the whole unit page
 - a mirror-state change DOES re-render -- the two-tier refresher keeps both halves
 - after a tab click the two-tier refresher is still registered
-- the Link group never becomes a tab, mirrored or not
+- every unit's strip is exactly Size and position, Bar, Text: Unit and Link draw no tab
 - a hidden Appearance page is not rebuilt by a mirror flip; its next OnShow rebuilds it
 
 ### test_profilepanel.lua (5)
@@ -611,19 +618,19 @@ Total.
 
 ### test_positionrows.lua (13)
 
-- position rows: X and Y offset per unit, under Bar > Position, on a 1 px step
+- position rows: X and Y offset per unit, under Size and position > Position, on a 1 px step
 - position rows: they read the stacked default while nothing is stored
 - position rows: a write stores the whole position and moves the bar live
 - position rows: a write keeps the anchor a drag stored
-- position rows: the Bar tab draws them, and a slider writes the bar's position
+- position rows: the Size and position tab draws them, and a slider writes the bar's position
 - position rows: dragging the bar moves its sliders
-- position rows: Reset position puts this bar back in the stack, and only this one
+- position rows: Reset unit position puts this bar back in the stack, and only this one
 - position rows: the page's Defaults puts every bar back in the stack
-- position rows: a linked unit's Bar tab shows the hint, Position rows included
+- position rows: a linked unit's Size and position tab shows the hint, Position rows included
 - position rows: /at set moves a bar
 - position rows: a write back onto the stacked default clears the position
 - position rows: a drag writes its offsets through the schema seam
-- position rows: Reset position writes through the schema seam too
+- position rows: Reset unit position writes through the schema seam too
 
 ### test_launcher.lua (34)
 
@@ -666,7 +673,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (22)
+### test_optionssetup.lua (23)
 
 - the live and degraded builds veto exactly the same rows from Reset All
 - Reset All resets a sessionOnly row and fires its onChange once, on both builds
@@ -686,7 +693,8 @@ Total.
 - PARENT_TITLE reaches the library through the descriptor, not the namespace
 - the Profiles page SHOWS the container AceConfigDialog fills, even a pooled (hidden) one
 - General's Reset all settings tooltip says it is the same act as Profiles -> Reset Profile
-- both Defaults tooltips say which page resets which bars are shown
+- both Defaults tooltips say what each page resets
+- both reset-position buttons name the default stack with the picker's labels
 - the Options descriptor tells the library the FOLDER name
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
@@ -871,7 +879,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (32)
+### test_sim.lua (36)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -905,6 +913,10 @@ Total.
 - sim box: the row's write publishes no appearance pass
 - sim box: a sim started or stopped elsewhere refreshes the open page
 - sim box: Reset all settings stops a running sim and never starts one
+- sim: combat starting mid-sim stops the session and releases the hold, locked or unlocked
+- sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit
+- sim: each step fills the bar as live would: value over the player's max health, full past it
+- sim: step labels name a share of health, never a number
 
 ### test_sim_strip.lua (10)
 
@@ -977,7 +989,7 @@ Total.
 - RenderSchema emits a Heading for each schema group
 - an afterGroup callback fires exactly once, after its group's last row
 - General draws the canonical pairs and no per-unit enable toggle
-- every tracked unit keeps an enable row stamped to General, drawn nowhere on it
+- every tracked unit's enable row is stamped to Appearance and drawn nowhere on General
 - visibility repaints for a target-only setup, not just for the player
 - the Reset All popup does not claim success when the settings helpers are absent
 - a pairWith partner is attached to the named row and is one-shot
@@ -1155,7 +1167,7 @@ Total.
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 - docs/smoke-tests.md carries a non-English-client section
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1171,6 +1183,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_ltrap.lua (8)
@@ -1249,7 +1262,7 @@ Total.
 - bus: the stand-down and stand-up counts are the record's, and the latch drives both
 - lifecycle stub: PrintHolds names the addon and its holds as one space-joined line
 
-### test_diagnostics.lua (13)
+### test_diagnostics.lua (14)
 
 - diagnostics: the row sits straight after debug and its text is routed through NS.L
 - diagnostics: the report carries every DX-AT section, and none of them fails
@@ -1264,6 +1277,7 @@ Total.
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
 - diagnostics: with the library absent both forms print the one absent line
+- diagnostics: the sim section reports idle, and a running scenario with its step and hold
 
 ### test_debugcoverage.lua (23)
 
@@ -1393,23 +1407,23 @@ Total.
 | test_visibility.lua | 26 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 63 |
+| test_display.lua | 64 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
-| test_helpers.lua | 40 |
-| test_panelpages.lua | 27 |
+| test_helpers.lua | 44 |
+| test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 22 |
+| test_optionssetup.lua | 23 |
 | test_slashcmds.lua | 57 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 32 |
+| test_sim.lua | 36 |
 | test_sim_strip.lua | 10 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 3 |
@@ -1425,14 +1439,14 @@ Total.
 | test_skin_notice.lua | 4 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 6 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_ltrap.lua | 8 |
 | test_surface_parity.lua | 14 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
 | test_disabled.lua | 23 |
-| test_diagnostics.lua | 13 |
+| test_diagnostics.lua | 14 |
 | test_debugcoverage.lua | 23 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1443,4 +1457,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1169** |
+| **Total** | **1183** |

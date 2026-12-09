@@ -2,17 +2,20 @@ local addonName, NS = ...
 -- modules/Sim.lua — the absorb fight simulator, on LibKa0s-Sim-1.0 with its step window (SG-AT-1;
 -- the same shape as MultiMeters' and KickCD's `/<slash> sim`).
 --
--- THE WORLD. A made-up shield is painted onto the real bars: each timeline step is one shield value
--- handed to NS.PaintHold, and the bars are held (NS.HoldPreview) for the whole session, which is what
--- keeps live repaints off them. Nothing is read from the client, so the seam wraps nothing (an empty
--- compat table), and nothing is stored: the panel's position is session-only and no setting is written.
+-- THE WORLD. A made-up shield is painted onto the real bars: each timeline step is one shield, a
+-- fraction of the player's max health, handed to NS.PaintHold with that health as the bar's scale, so
+-- the sim fills as live does (absorb over max health, TS-3) on either client's numbers. The bars are
+-- held (NS.HoldPreview) for the whole session, which is what keeps live repaints off them. The one
+-- client read is UnitHealthMax("player"), once at prepare (out of combat, by the refusal); it is a
+-- read, not a call the sim replaces, so the seam wraps nothing (an empty compat table). Nothing is
+-- stored: the panel's position is session-only and no setting is written.
 --
 -- STEP DURATION. A step's `wait` is the gap to the next one, so a Run plays the fight on the same
 -- clock the retired timer script used; a click on a step in the window jumps there at once.
 --
--- THE STOP. Whatever ends the session (the window's Stop, `/at sim stop`, a lock toggle, a stand-down,
--- a debug hold) ends the hold with it, hands unlocked bars their placeholder back, and repaints live
--- data, so a finished sim leaves no state behind. NS.ClearPreview reaches the session through
+-- THE STOP. Whatever ends the session (the window's Stop, `/at sim stop`, combat starting, a lock
+-- toggle, a stand-down, a debug hold) ends the hold with it, hands unlocked bars their placeholder
+-- back, and repaints live data, so a finished sim leaves no state behind. NS.ClearPreview reaches the session through
 -- NS.SimStop, and the session's own stop reaches the hold through ClearPreview; Host.arming and the
 -- library's re-entrancy-safe Stop break the loop.
 
@@ -23,12 +26,18 @@ local Host = NS.SimHost
 Host.HOLD_SECONDS = 6 * 3600
 Host.DEFAULT_WAIT = 1.5
 
--- The shield steps, { seconds after the start, shield value }. `fight` is the whole story; `drain` and
--- `refresh` are its two halves, each played alone.
+-- The shield steps, { seconds after the start, shield as a fraction of the player's max health }.
+-- `fight` is the whole story; `drain` and `refresh` are its two halves, each played alone. The 1.25
+-- step is a shield larger than your health: the bar reads full and the text shows the number, as a
+-- live over-max shield does (TS-3).
 local FIGHT = {
-    { 0, 120000 }, { 1.5, 96000 }, { 3, 71000 }, { 4.5, 44000 }, { 6, 20000 },
-    { 7, 200000 }, { 9, 158000 }, { 11, 90000 }, { 13, 31000 }, { 14.5, 0 },
+    { 0, 0.6 }, { 1.5, 0.48 }, { 3, 0.36 }, { 4.5, 0.22 }, { 6, 0.1 },
+    { 7, 1.25 }, { 9, 0.8 }, { 11, 0.45 }, { 13, 0.15 }, { 14.5, 0 },
 }
+
+-- The bar's scale when the player's max health is not a plain positive number: `/at debug hold`'s
+-- own 100K floor (settings/Slash.lua). Out of combat the read is plain, so this is a guard, not a path.
+Host.FALLBACK_SCALE = 100000
 Host.SCENARIO_STEPS = {
     fight   = { from = 1, to = #FIGHT, label = "A full fight: a shield drains, is refreshed, then breaks" },
     drain   = { from = 1, to = 5, label = "One shield draining away" },
@@ -36,9 +45,12 @@ Host.SCENARIO_STEPS = {
 }
 Host.SCENARIOS = Host.SCENARIOS or { names = { "fight", "drain", "refresh" }, defs = {} }
 
-local function shortNumber(n)
-    if n >= 1000 then return ("%gk"):format(n / 1000) end
-    return tostring(n)
+-- Each scenario's fractions in step order, for the suite and the smoke rows to read rather than copy.
+Host.SCENARIO_FRACTIONS = {}
+for key, s in pairs(Host.SCENARIO_STEPS) do
+    local list = {}
+    for i = s.from, s.to do list[#list + 1] = FIGHT[i][2] end
+    Host.SCENARIO_FRACTIONS[key] = list
 end
 
 --- The steps of scenario `key`: fresh tables each call (the library previews while idle).
@@ -47,11 +59,13 @@ local function timeline(def, opts)
     local s = Host.SCENARIO_STEPS[key] or Host.SCENARIO_STEPS.fight
     local steps = {}
     for i = s.from, s.to do
-        local at, value = FIGHT[i][1], FIGHT[i][2]
+        local at, fraction = FIGHT[i][1], FIGHT[i][2]
         local nextAt = FIGHT[i + 1] and i < s.to and FIGHT[i + 1][1] or nil
+        -- The label names the share, never a number, so the idle window's list reads no client value.
         steps[#steps + 1] = {
-            kind = "shield", value = value, wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
-            label = value == 0 and "Shield breaks" or ("Shield at " .. shortNumber(value)),
+            kind = "shield", fraction = fraction, wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
+            label = fraction == 0 and "Shield breaks"
+                or ("Shield at %d%% of your health"):format(math.floor(fraction * 100 + 0.5)),
         }
     end
     return steps
@@ -83,7 +97,9 @@ end
 --- Why a simulation may not start now, or nil. Runs inside the seam's Live. A hold or a running
 --- perf capture answers the collection's line for it, through NS.RefusalLine (slash-commands-§7).
 --- Then the world rules preview-mode MUSTs and the library leaves to the host: combat, an instance,
---- a group, each one plain line, read at call time (ABT-2).
+--- a group, each one plain line, read at call time (ABT-2). An unlocked display is not refused:
+--- unlocking is this addon's test mode (lockIsPreview), and under preview-mode's unlock-is-preview
+--- Exception a session MAY start and keep running while the bars are unlocked (v2.129.0, gap G-48).
 function Host.Refusal()
     local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
     if held then return held end
@@ -105,22 +121,47 @@ function Host.PanelAnchor()
     return nil
 end
 
+--- `v` when it is a plain positive number, else nil. The comparison runs under pcall: a secret
+--- raises on it in the client (client-quirks), and the kit's simulator is a table, not a number.
+local function plainScale(v)
+    if type(v) ~= "number" then return nil end
+    local ok, positive = pcall(function() return v == v and v > 0 end)
+    if ok and positive then return v end
+    return nil
+end
+
+--- The bar's scale for this session: the player's max health, read once (TS-3).
+function Host.ReadScale()
+    return plainScale(UnitHealthMax("player")) or Host.FALLBACK_SCALE
+end
+
 --- The descriptor's prepare: hold the bars for the session. The step window is the library's to
 --- open: since LibKa0s v1.113.0 (Sim minor 5) every start shows it after prepare (FB2-AT-01, D2).
 function Host.Prepare(_, _, _, ready)
     Host.arming = true
     NS.HoldPreview(Host.HOLD_SECONDS)
     Host.arming = false
+    -- The sim's world shows its bars (TS-2): every enabled bar, whatever the visibility mode or the
+    -- unit, as unlocking does (NS.ShouldShowBar's sim rung). The stop clears it before its own pass.
+    Host.showing = true
+    Host.scale = Host.ReadScale()
+    if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
     -- Every bar drawing the made-up shield says so: the cyan strip on its top edge (AD-88-AT).
     NS.ShowSimStrips(true)
     ready()
 end
 
---- One step is one shield value on the bars.
+--- One step is one shield on the bars: its fraction of the session's scale, painted against that scale.
 function Host.Play(step)
-    NS.PaintHold(step.value)
+    local scale = Host.scale or Host.ReadScale()
+    NS.PaintHold(math.floor(step.fraction * scale + 0.5), scale)
     return step.label
 end
+
+--- Whether a session is painting the bars, so the show ladder passes its visibility and unit-exists
+--- rungs (TS-2). True from prepare to the first step of the stop; the session's own IsActive stays
+--- true through the stop, which is too late for the stop's VISIBILITY pass.
+function NS.SimShowsBars() return Host.showing == true end
 
 --- NS.ClearPreview's hook: a lock toggle, a stand-down or a second hold ends the session.
 function NS.SimStop()
@@ -167,7 +208,10 @@ if Lib then
         play = function(step) return Host.Play(step) end,
         refusal = function() return Host.Refusal() end,
         stepDelay = function(step) return Host.DelayAfter(step) end,
-        stopText = { preview = "Simulation stopped: the bars were released." },
+        stopText = {
+            preview = "Simulation stopped: the bars were released.",
+            combat = "Simulation stopped: combat started.",   -- TS-1: OnEnterCombat
+        },
         print = function(line) NS.Print(line) end,
         debug = function(_, fmt, ...) if NS.Debug then NS.Debug("Sim", fmt, ...) end end,
         panel = {
@@ -185,9 +229,12 @@ if Lib then
     NS.Sim:AddListener(function() Host.RefreshPage() end)
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
+        Host.showing = false
         NS.ShowSimStrips(false)
         if NS.ClearPreview then NS.ClearPreview() end
         if NS.InPreview and NS.InPreview() then NS.ForEachUnit(NS.PaintPlaceholder) end
+        -- VISIBILITY first: the bars the sim showed go back to what the ladder says (TS-2).
+        if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
         if NS.bus then NS.bus:SendMessage(NS.MSG.REPAINT) end
     end)
 else
@@ -195,6 +242,7 @@ else
     local line = "The simulator needs LibKa0s-Sim-1.0."
     NS.Sim = {
         IsActive = function() return false end,
+        Status = function() return { active = false } end,
         Stop = function() return false end,
         HidePanel = function() end,
         IsPanelShown = function() return false end,

@@ -389,22 +389,24 @@ end)
 
 test("parity: the Sim stub carries every Sim member the addon reaches", function()
   -- The Perf and Widgets cases' shape (ABT-14): modules/Sim.lua publishes the live
-  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert five-member stub, and
+  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert six-member stub, and
   -- the session publishes far more than the host touches. The reached set is derived:
   --   grep -rhoE 'NS\.Sim[:.][A-Za-z_]+' core modules settings | sort -u
-  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop and RunVerb. ShowPanel left the
-  -- set (and the stub) with ABT-13: the host no longer wraps it, the library's onShown tells it.
+  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop, RunVerb, Status and Stop (Status
+  -- since TS-6, the diagnostics report's sim section). ShowPanel left
+  -- the set (and the stub) with ABT-13: the host no longer wraps it, the library's onShown tells it.
   -- AddListener and OnStop are excluded: both are called only inside modules/Sim.lua's live branch,
-  -- after Lib:New, so the degraded build never reaches them. Stop is added: NS.SimStop reaches it
-  -- through the local alias `sim = NS.Sim`, which the grep cannot see. reachedMembers re-runs the
+  -- after Lib:New, so the degraded build never reaches them. Stop joined the derived set with TS-1
+  -- (core/AbsorbTracker.lua's OnEnterCombat); NS.SimStop reaches it too, through the local alias
+  -- `sim = NS.Sim`, which the grep cannot see. reachedMembers re-runs the
   -- grep over the TOC's own files with comments stripped, so a member the host starts reaching
   -- turns this red until it is listed here (and carried by the stub, or excluded with a reason).
   -- red under: a stub member removed (IsPanelShown, say), or NS.Sim unpublished on either arm.
   local LIVE_ONLY = { AddListener = true, OnStop = true }
   local derived = reachedMembers("NS%.Sim")
-  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb",
+  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb,Status,Stop",
     "the host reaches exactly these members of NS.Sim, derived: " .. table.concat(derived, ","))
-  local reached = { "Stop" }
+  local reached = {}
   for _, k in ipairs(derived) do
     if not LIVE_ONLY[k] then reached[#reached + 1] = k end
   end

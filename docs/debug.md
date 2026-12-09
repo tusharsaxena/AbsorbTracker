@@ -87,6 +87,7 @@ line of the report: *Diagnostic report written to the debug console: N lines. Us
 | `rejected` | `[Events]` | this addon | What `/at debug events` prints: every event name the client refused this session. The topic word stays for a quick look without the rest |
 | `repaint` | `[Repaint]` | this addon | Whether a coalesced repaint is pending (`NS.IsRepaintPending`), the throttle window, and the time left on a `/at debug hold` |
 | `counters` | `[Counters]` | this addon | `NS.SessionCounters()`: absorb events, repaints and the last absorb since the last combat start. They count only while logging is on, which the line says |
+| `sim` | `[Sim]` | this addon | The `/at sim` session (the Sim document's H8, TS-6): `session=idle` with whether the step window is shown and the library present, or `session=running` with the scenario, the step against the total, playing and paused, the step window, whether the hold is armed, whether the show ladder's sim rung shows the bars, and the scale (the player's max health read at the start) |
 | `ui` | `[UI]` | this addon | Whether the settings panel is open, the launcher registered and shown, and any library from the addon's list that is missing from this install |
 | `truncated` line | `[Diag]` | the library | Only when a cap bit: `truncated: N line(s) omitted, per-list caps hit=yes/no` |
 | End marker | `[Diag]` | the library | `==== Ka0s Absorb Tracker diagnostics end: N line(s) ====`, counting both markers |

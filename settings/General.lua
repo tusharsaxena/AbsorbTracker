@@ -1,7 +1,7 @@
 -- AbsorbTracker: settings/General.lua
 --
 -- General sub-page — what `/at config` opens by default. The addon-wide controls and how the bars
--- behave. Which bars exist is drawn on the Appearance page (see below) but reset from here.
+-- behave. Which bars exist is drawn, stamped and reset on the Appearance page (see below).
 
 local _, NS = ...
 
@@ -11,35 +11,42 @@ local flatDefaults = NS.flatDefaults
 
 local H = NS.Helpers
 
--- TWO TABS (options-ui-§13), and the strip is the schema array's own order:
+-- THREE TABS (options-ui-§13), and the strip is the schema array's own order:
 --
---     [ Master controls ][ Behavior ]
+--     [ Master controls ][ Behavior ][ Skin ]
 --
 --     Master controls  [Enable Absorb Tracker]  [General visibility]
 --                      [Master scale]           [Master opacity]
 --                      [Lock frame]             [Sim mode]             <- no Test mode row: Sim
 --                      [Debug console]          [Minimap button]          pairs with the lock
 --                      [Reset position]         [Reset all settings]   <- button pair, afterGroup
---     Behavior         [Update throttle (seconds)]
+--     Behavior         -- Performance --
+--                      [Update throttle (seconds)]
 --                      -- Simulator --
 --                      [Simulation step delay (seconds)]
+--     Skin             the library's O.AppearanceTab (see General > Skin below)
 --
 -- BEHAVIOR DRAWS TWO SLIDERS (item 020, ABS-L-new1, XC-22/XC-23; SG-AT-1). The tab used to be
 -- "Bars": the three per-unit enables under a "Tracked units" heading and the throttle under
 -- "Updates". The enables now draw in the Appearance band beside the Unit picker (ABS-L01), where
 -- the bar they switch on is styled, which leaves the throttle. XC-23 sends an addon-wide
 -- performance knob to a General tab named Behavior -- the name MultiMeters and QuickComms ship --
--- rather than into Master controls' `extra` slot. The throttle carries no heading (XC-22); the
--- simulator's step delay, the tab's second drawn row, sits under its own Simulator heading. The
--- one-line tab was a ratified options-ui-§13 deviation until that second row arrived; the row is
--- retired in docs/recorded-decisions.md (ABT-8).
+-- rather than into Master controls' `extra` slot. The throttle sits under a Performance heading
+-- (settings rework 2026-12-09): options-ui-§7 lets only a leading governing row sit unheaded, and
+-- the throttle is not one; it cannot join Simulator, a different subject whose name options-ui-§21
+-- fixes. The simulator's step delay, the tab's second drawn row, sits under its own Simulator
+-- heading. The one-line tab was a ratified options-ui-§13 deviation until that second row arrived;
+-- the row is retired in docs/recorded-decisions.md (ABT-8).
 --
--- THE ENABLES STAY STAMPED HERE. They are skipRender rows in the Behavior group with `page =
--- "general"`, so General's Defaults still resets which bars are shown and `/at list` still prints
--- them under [general], exactly as before the move. options-ui-§14 allows a row drawn on one page to
--- stay stamped to another when both pages' Defaults tooltips say so; both do (ABS-L14). They carry
--- no `subgroup`: the flow engine opens a subgroup heading even for skipRender rows, and an empty
--- "Tracked units" heading would sit over nothing.
+-- THE ENABLES ARE STAMPED TO THE APPEARANCE PAGE (settings rework 2026-12-09, D2). They are
+-- declared in this file, but as skipRender rows with `page = "appearance"` and `group = "Unit"`, so
+-- the page that draws them is the page that resets them (options-ui-§14's SHOULD): Appearance's
+-- Defaults brings hidden bars back, General's no longer reaches them, and `/at list` prints them
+-- under [appearance / <unit>]. Until 2026-12-09 they rode in General's Behavior group under the §14 MAY,
+-- with both Defaults tooltips disclosing the cross-page reach. The Appearance page hands
+-- RenderTabbedSchema `untabbedSkipRender`, so the all-skipRender `Unit` group draws no tab, exactly
+-- as `Link` draws none. They carry no `subgroup`: the flow engine opens a subgroup heading even for
+-- skipRender rows, and a heading over nothing is a defect.
 --
 -- MASTER CONTROLS LEADS, AND IS NOT OPTIONAL (options-ui-§15). The one thing every player looks for
 -- first -- how do I turn this off, how do I make it smaller, how do I put it back -- is in the same
@@ -74,7 +81,7 @@ local H = NS.Helpers
 -- leaf `alpha`; options-ui-§15 forbids conflating an addon-wide row with a per-instance one): one
 -- dims all three bars, the other dims one, and NS.GetBarAlpha multiplies them. Nor are the three
 -- per-unit `enabled` toggles the addon-wide `Enable` row -- they are which bars exist, drawn in the
--- Appearance band and stamped to this page.
+-- Appearance band and stamped to that page.
 --
 -- Schema rows below double as the source for `/at list/get/set` on these paths.
 
@@ -98,6 +105,17 @@ local SIM_PATH = "state.sim"
 -- publish it -- so a library-less build gets an honest toggle rather than a row wired to nothing.
 -- Stamped onto the composed row below, as the row's own get/set.
 local consoleCheckbox = NS.DebugLog and NS.DebugLog.ConsoleCheckbox and NS.DebugLog:ConsoleCheckbox()
+
+-- REFUSED IN COMBAT, ON THE PRESS AND ON THE ACCEPT (options-ui-§2, LibKa0s v1.130.0 Options minor 41,
+-- G-37). The Reset all settings confirmation is a StaticPopup at DIALOG, above the page's combat
+-- cover, so it can be opened before a pull and accepted during it, past the library's write seam.
+-- Both ends ask the library's own refusal, which prints its gray notice once per combat and writes
+-- the one [Cfg] line, so this file adds no combat sentence of its own. Read at call time: on a
+-- library-absent load NS.Helpers is the stub, whose RefuseInCombat answers false.
+local function resetAllRefused()
+    local h = NS.Helpers
+    return h ~= nil and h.RefuseInCombat ~= nil and h.RefuseInCombat("defaults", "all settings") == true
+end
 
 -- The canonical block. `defaults` names this addon's own starting values without changing any
 -- stored path: every leaf here already IS the path the composer derives, so `keys` is unnecessary
@@ -151,8 +169,17 @@ local masterRows, masterTail = H.MasterControls({
     -- Resolved at CLICK time, not captured: settings/UnitPanel.lua decorates the helper onto the
     -- instance AFTER this file loads, and tests/test_panelpages.lua swaps it out to spy on it.
     onResetPosition  = function() NS.Helpers.ResetAllPositions() end,
+    -- The one canonical text the composer lets a host replace (compose minor 9, options-ui-§15): the
+    -- generic "Move the frame back to where it started." does not say there are three bars or where
+    -- they go. The unit names are the band picker's labels, the same casing as the per-unit reset's
+    -- tooltip on Appearance > Size and position (settings rework 2026-12-09, amendment 3).
+    resetPositionTooltip = "Move every bar back into the default stack: the Player bar at the "
+        .. "screen's center, Target above it, Focus above that.",
     -- options-ui-§12's global reset, through the confirmation the act has always carried.
-    onResetAll       = function() StaticPopup_Show("ABSORBTRACKER_RESET_ALL") end,
+    onResetAll       = function()
+        if resetAllRefused() then return end
+        StaticPopup_Show("ABSORBTRACKER_RESET_ALL")
+    end,
 })
 
 -- The composer emits DATA; `onChange` is the host's half and is attached here. Keyed by PATH rather
@@ -290,10 +317,13 @@ NS.RegisterSchemaRows(masterRows)
 -- SchemaForPage(page, nil) returns every unit's rows, so the tag is inert here — it is kept so the
 -- row is still identifiable as per-unit by anything walking the schema.
 --
--- DRAWN ON THE APPEARANCE PAGE, STAMPED TO THIS ONE (item 020, ABS-L01). `skipRender` keeps each
--- off the General body; settings/UnitPanel.lua draws the picked unit's as "Enable this unit" in
--- the band, beside the Unit picker, reading this row's label and desc and writing through
--- NS.SetByPath so the onChange below fires. See the head of this file for why `page` stays.
+-- DRAWN AND STAMPED ON THE APPEARANCE PAGE (item 020, ABS-L01; settings rework 2026-12-09, D2).
+-- settings/UnitPanel.lua draws the picked unit's as "Enable this unit" in the band, beside the
+-- Unit picker, reading this row's label and desc and writing through NS.SetByPath so the onChange
+-- below fires. `skipRender` keeps it out of every tab body. Declared here, not in
+-- settings/Appearance.lua, because this file loads first and the rows need nothing of that one's;
+-- the `Unit` group they open is therefore the first group the Appearance page sees, and it draws no
+-- tab (see the head of this file), so the strip order does not move.
 --
 -- One tooltip per unit (ABS-L13): the player's reads "yourself", and only target and focus carry
 -- the sentence about the unit having to exist.
@@ -310,14 +340,14 @@ for i, unit in ipairs(NS.Units.LIST) do
     NS.RegisterSchemaRows({
         {
             path    = "units." .. unit .. ".enabled",
-            page    = "general",
+            page    = "appearance",
             unit    = unit,
             -- Honored per-unit even while that unit mirrors the player, so settings/Slash.lua
             -- must not tag `/at get units.focus.enabled` with the "(mirrored)" note. Still load
             -- bearing after the move off the Bar page — that note is keyed off this flag.
             alwaysPerUnit = true,
             skipRender = true,
-            group    = "Behavior",
+            group    = "Unit",
             order   = i * 10,
             type    = "bool",
             -- options-ui-§21 (XC-16): a checkbox on the picked instance names the picker's noun.
@@ -345,7 +375,7 @@ end
 
 NS.RegisterSchemaRows({
     {
-        -- The first of the two rows the Behavior tab draws, with no heading over it. See the
+        -- The first of the two rows the Behavior tab draws, under its Performance heading. See the
         -- note at the head of this file.
         --
         -- `solo` went with the bespoke debug-console checkbox it existed for: this row HOSTED that
@@ -355,6 +385,7 @@ NS.RegisterSchemaRows({
         path     = "throttleWindow",
         page     = "general",
         group    = "Behavior",
+        subgroup = "Performance",
         order    = 40,
         type    = "number",
         -- options-ui-§21 units: "(seconds)" in the label; the `fmt` readout is not a label.
@@ -493,7 +524,9 @@ StaticPopupDialogs["ABSORBTRACKER_RESET_ALL"] = {
         -- runResetAll spells out: on a load where settings/OptionsSetup.lua never ran there is
         -- nothing to delegate to, and printing the ack anyway claims success for work that did not
         -- happen. Same two branches as the slash verb; the wording keeps this popup's trailing
-        -- period, which docs/smoke-tests.md PANEL-7 checks for.
+        -- period, which docs/smoke-tests.md PANEL-7 checks for. A combat refusal comes first and
+        -- says nothing here: the library's notice is the one line (resetAllRefused, above).
+        if resetAllRefused() then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print("All settings reset to defaults.")
@@ -511,10 +544,13 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("AbsorbTrackerGeneralPanel", "General", {
         pageKey         = "general",
         defaultsButton  = true,
-        -- Names the per-unit enables: they are drawn on the Appearance page but stamped here, so
-        -- this button is the one that resets them (options-ui-§14, ABS-L14).
-        defaultsTooltip = "Restore every General setting on this profile to its addon default, "
-            .. "including which bars are shown.",
+        -- Says what it resets, tab by tab (options-ui-§13), and the one row on those tabs it does
+        -- not: `global.minimap.shown` is `resetExempt` (settings/Schema.lua, launcher-§3). The
+        -- per-unit enables are Appearance's since the settings rework of 2026-12-09 (D2), so this
+        -- tooltip no longer names them. It names Skin whole and promises nothing about the
+        -- first-run picker (side finding S-1 of that rework).
+        defaultsTooltip = "Restore Master controls, Behavior and Skin on this profile to their "
+            .. "addon defaults. The Minimap button is left as it is.",
     })
     -- Parked, not wired: the Defaults button does not exist yet — it is built
     -- on first OnShow (see Helpers.EnsureDefaultsButton).

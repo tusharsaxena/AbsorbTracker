@@ -5,13 +5,13 @@ What's in scope, what's out, and the resolved decisions that shaped the contract
 ## In scope
 
 - **Three movable absorb status bars — player, target, and focus — each displaying the total of all active absorb shields on that unit as one combined value. A new profile shows all three, unlinked and stacked; an existing profile keeps its target and focus as they were (ladder step v11).**
-- **Per-unit appearance and position (drag, or Appearance > Bar > Position's X and Y offset), selected through a Unit picker pinned above the Appearance page's tab strip, with a live "mirror the Player bar" link and a one-shot "copy from Player" snapshot.**
+- **Per-unit appearance and position (drag, or Appearance > Size and position's X and Y offset), selected through a Unit picker pinned above the Appearance page's tab strip, with a live "mirror the Player bar" link and a one-shot "copy from Player" snapshot.**
 - **LibSharedMedia-backed media** for fill texture, background texture, border style, and font. Each is independently configurable per unit.
 - **Independent class-color overrides** on bar fill, background, border and the absorb number via four separate `useClassColor*` toggles.
 - **AceDB-3.0 profile management** with a Profiles sub-page exposed under Blizzard Settings.
 - **Per-profile saved bar position** (the bar is unlocked by default — `flatDefaults.locked = false`; drag to position, `/at lock` to fix once placed).
 - **Blizzard Settings panel** — the About parent page and three sub-pages (General, Appearance, Profiles) — plus a matching `/at` slash CLI for every panel-shaped operation via `/at list / get / set / reset / resetall`.
-- **A made-up absorb fight on the bars** (`/at sim`, the Master controls **Sim mode** box, the launcher's Sim mode entry): `LibKa0s-Sim-1.0`'s step window over three scripted scenarios, painted through the hold preview, with nothing stored.
+- **A made-up absorb fight on the bars** (`/at sim`, the Master controls **Sim mode** box, the launcher's Sim mode entry): `LibKa0s-Sim-1.0`'s step window over three scripted scenarios, painted through the hold preview, with nothing stored. Each step is a share of your max health, so the bar fills as it would live on either client (TS-3). It shows every enabled bar while it runs, whatever the visibility mode and with no target or focus (TS-2), and combat starting stops it (TS-1).
 - **Cyan `[AT]` chat prefix** on all addon output.
 - **Retail Midnight and WoW Forever** (Interface 120105, 16001), from one codebase. English only.
 

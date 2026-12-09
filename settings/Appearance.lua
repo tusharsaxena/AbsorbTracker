@@ -13,14 +13,15 @@
 --                                     ^ the band (chrome), options-ui-§14: ONE row, four cells;
 --                                       the last two are target / focus only, empty for player
 --     ------------------------------------------
---     [ Bar ][ Text ]                                        <- the tab strip (chrome), options-ui-§13
+--     [ Size and position ][ Bar ][ Text ]                   <- the tab strip (chrome), options-ui-§13
 --
---     Bar    -- Size --
+--     Size and position
+--            -- Size --
 --            [Bar width (px)]         [Bar height (px)]
 --            -- Position --
 --            [X offset]               [Y offset]
---            [Reset position]
---            -- Fill --
+--            [Reset unit position]     <- H.PositionBlock's resetText
+--     Bar    -- Fill --
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
 --            [Use the skin's texture] [Use the skin's color]
@@ -72,12 +73,17 @@
 -- this file's private `fontFlagOptions` / `fontFlagSorting` tables: the flag set is H.FONT_FLAGS
 -- now, which is the whole point of having one.
 --
--- ONE TAB PER STYLED SURFACE (item 020, ABS-L03, L04, L-new2; XC-19). The bar is one surface, so it
--- is one tab, Bar, with a subsection heading per part of it -- Size, Fill (the composed bar block),
--- Background, Border -- because options-ui-§7 asks for a heading wherever a tab mixes kinds, and
--- §16's last bullet allows composed groups to share a tab under their own headings. Size and fill
--- are read together, and a fill color is chosen against the background and border it sits in, so
--- one tab replaces four clicks. No heading repeats the tab's name, which §7 forbids.
+-- ONE TAB PER STYLED SURFACE, AND ONE FOR SIZE AND PLACE (item 020, ABS-L03, L04, L-new2; XC-19;
+-- settings rework 2026-12-09 D1). The bar's paint is one surface, so it is one tab, Bar, with a
+-- subsection heading per part of it -- Fill (the composed bar block), Background, Border -- in
+-- options-ui-§16's "One tab per styled surface" order. Where the bar sits and how big it is are a
+-- different subject, so they lead on their own tab, Size and position, with Size then Position:
+-- options-ui-§16's "Size and position" shape, verbatim. Position stays directly under Size, as
+-- the owner's ATF-03 ask put it. A drag strip's settings mark lands on that first tab, on the size
+-- and place the player was just changing. Size and Position are the two subjects the tab label
+-- joins with "and", named as the label names them and in its order: the two-subject case
+-- options-ui-§7 allows, so neither restates the tab (standard v2.129.0 settled the §7/§16 clash
+-- this rework logged upstream, gap G-06).
 --
 -- THE BACKGROUND SUBSECTION IS NOT A BAR GROUP, and options-ui-§16 says so: a group over a background
 -- takes the swatch and its companion and nothing else. Its texture row survives because this addon's
@@ -86,14 +92,18 @@
 --
 -- TAB ORDER IS DECLARATION ORDER; SUBSECTION ORDER IS `order`. H.RenderTabbedSchema partitions a
 -- page's rows by `group` in the order the rows were registered, so the array below IS the strip.
+-- (The per-unit enables, stamped here as the skipRender `Unit` group by settings/General.lua,
+-- register first, and `untabbedSkipRender` keeps them off the strip, as it keeps `Link`.)
 -- Inside a group SchemaForPage sorts by `order`, so each subsection takes its own run (Size
--- 10-20, Position 50+, Fill 100+, Background 200+, Border 300+) and the runs cannot interleave --
--- an interleaved subsection prints its heading twice. tests/test_schema.lua pins the five runs.
+-- 10-20 and Position 50+ on Size and position; Fill 100+, Background 200+, Border 300+ on Bar) and
+-- the runs cannot interleave -- an interleaved subsection prints its heading twice.
+-- tests/test_schema.lua pins the runs.
 --
--- Size leads because dimensions are what a player opens this page for; Fill, Background and Border
--- follow front to back; Text is last because it is set once. The three colored surfaces plus Text
--- all run the SAME two lines -- `[<surface> color] [Use class color]` -- so a reader who has learned
--- one has learned four, and the headings tell the two "Use class color" rows on Bar apart.
+-- Size and position leads because dimensions and place are what a player opens this page for;
+-- Fill, Background and Border follow front to back; Text is last because it is set once. The three
+-- colored surfaces plus Text all run the SAME two lines -- `[<surface> color] [Use class color]` --
+-- so a reader who has learned one has learned four, and the headings tell the three "Use class
+-- color" rows on Bar apart.
 --
 -- Every row is generated once per unit in NS.Units.LIST: the path is prefixed with `units.<unit>.`
 -- and tagged `unit = unit`, so Helpers.RenderUnitPanel can filter the page to the selected unit
@@ -185,11 +195,13 @@ local function colorFromSkin(path, unitName, label, governs)
     }
 end
 
--- ── Bar > Position (ATF-03) ─────────────────────────────────────────────────────
+-- ── Size and position > Position (ATF-03) ───────────────────────────────────────
 --
 -- The owner's ask of 2026-11-23: "Add "psoition" settings in appearance > bar just below size sub
 -- section - allows faine control of every bar". H.PositionBlock (OptionsCompose minor 15) composes
--- the canonical block: [X offset] [Y offset], then [Reset position] from its afterSubgroup hook.
+-- the canonical block: [X offset] [Y offset], then the reset button from its afterSubgroup hook.
+-- The settings rework of 2026-12-09 (D1) moved Size and Position together onto their own first tab;
+-- Position still sits directly under Size, and the hook follows, keyed by the subgroup name.
 --
 -- THE ROWS ARE THE BAR'S POSITION TABLE, NOT TWO LEAVES OF IT. A drag stores
 -- `units.<unit>.position = { point, relPoint, x, y }` (modules/Bar.lua), and nil means the stacked
@@ -216,12 +228,12 @@ local function currentPosition(unit)
     return NS.DefaultPosition(unit)
 end
 
---- The two rows of `unit`'s Position block, and the hook that draws its Reset position button.
+--- The two rows of `unit`'s Position block, and the hook that draws its Reset unit position button.
 local function positionBlock(unit, p)
     local rows, hook = H.PositionBlock({
         prefix   = p,
         page     = PAGE,
-        group    = "Bar",
+        group    = "Size and position",
         order    = 50,
         keys     = { x = "position.x", y = "position.y" },
         tooltips = {
@@ -231,8 +243,13 @@ local function positionBlock(unit, p)
                 .. "is the screen's center until the bar is dragged. Dragging the bar sets it too.",
         },
         onReset      = function() NS.Helpers.ResetUnitPosition(unit) end,
-        resetTooltip = "Put this bar back in the default stack: the player bar at the screen's "
-            .. "center, target above it, focus above that.",
+        -- The picker's noun with no article (options-ui-§21, Acts on an instance), so it does not
+        -- read the same as Master controls' addon-wide Reset position (settings rework
+        -- 2026-12-09). The tooltip names the stack with the band picker's labels, the casing
+        -- Master controls' resetPositionTooltip uses too (amendment 3).
+        resetText    = "Reset unit position",
+        resetTooltip = "Put this bar back in the default stack: the Player bar at the screen's "
+            .. "center, Target above it, Focus above that.",
     })
     local function stacked(axis)
         local _, _, x, y = NS.DefaultPosition(unit)
@@ -272,7 +289,7 @@ local function positionBlock(unit, p)
     return rows, hook
 end
 
--- Each unit's Reset position hook, keyed by unit: settings/UnitPanel.lua hands the picked unit's
+-- Each unit's Reset unit position hook, keyed by unit: settings/UnitPanel.lua hands the picked unit's
 -- to RenderTabbedSchema's `afterSubgroup`, so the button resets the bar the page is editing.
 NS.PositionResetHooks = {}
 
@@ -280,7 +297,10 @@ local function addUnitRows(unit)
     local p = "units." .. unit .. "."
     local classColor = classColorFor(unit)
 
-    -- ── Bar > Size ────────────────────────────────────────────────────────────
+    -- ── Size and position > Size ──────────────────────────────────────────────
+    --
+    -- Declared FIRST, so Size and position is the strip's first tab (the strip is declaration
+    -- order, OptionsTabbed), with Bar and Text after it.
     --
     -- Hand-written, and legitimately so: options-ui-§16 names three canonical blocks and a
     -- width/height pair is none of them, so there is no composer to reach for. The tooltips name
@@ -290,7 +310,7 @@ local function addUnitRows(unit)
             path     = p .. "barWidth",
             page     = PAGE,
             unit     = unit,
-            group    = "Bar",
+            group    = "Size and position",
             subgroup = "Size",
             order    = 10,
             type    = "number",
@@ -303,7 +323,7 @@ local function addUnitRows(unit)
             path     = p .. "barHeight",
             page     = PAGE,
             unit     = unit,
-            group    = "Bar",
+            group    = "Size and position",
             subgroup = "Size",
             order    = 20,
             type    = "number",
@@ -498,11 +518,12 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("AbsorbTrackerAppearancePanel", "Appearance", {
         pageKey         = PAGE,
         defaultsButton  = true,
-        -- The second sentence is options-ui-§14's disclosure for the per-unit enables this page's
-        -- band draws but General's Defaults resets (ABS-L14).
+        -- Lists every band control and tab it resets (options-ui-§13): the per-unit enables are
+        -- stamped to this page since the settings rework of 2026-12-09 (D2, options-ui-§14), and
+        -- the link flag is reset too (amendment 2). The positions are cleared by the click below.
         defaultsTooltip = "Restore every Appearance setting on this profile to its addon default, "
-            .. "on every unit, and put every bar back in the default stack. Which bars are shown "
-            .. "is reset by the General page's Defaults.",
+            .. "on every unit: which bars are shown, Link to Player, size and position, bar and "
+            .. "text. Every bar goes back in the default stack.",
     })
     -- Parked, not wired: the Defaults button does not exist yet — it is built
     -- on first OnShow (see Helpers.EnsureDefaultsButton).

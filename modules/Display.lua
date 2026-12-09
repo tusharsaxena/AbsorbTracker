@@ -328,13 +328,20 @@ end
 -- Effective bar visibility, composed in order — the first false wins:
 --   0. the lifecycle latch: is the addon stood down, for ANY reason (`disabled` or `perf`)
 --   1. the per-unit `enabled` flag
---      (UNLOCKED answers true here, skipping 2 and 3)
+--      (UNLOCKED answers true here, skipping 2 and 3; so does a RUNNING SIM, TS-2)
 --   2. the `visibility` dropdown
 --   3. for target/focus only, whether the unit exists
 --
 -- UNLOCKING skips exactly the two rungs that hide a bar the player has asked for: you unlock to see
 -- and place the bars, and out of combat with no target those are the two that hide them. The rungs
 -- above it still win, because a stood-down addon or a disabled bar is not something to preview.
+--
+-- A running sim skips the same two rungs (TS-2, docs/test-sim/2026-12-09), asked through
+-- NS.SimShowsBars (modules/Sim.lua, read at call time: Sim loads after this file). The sim paints only
+-- the bars this ladder shows (NS.PaintHold), so with visibility at Only in combat or Never its steps
+-- played to an empty screen, and with no target only the Player bar moved. The flag is the host's,
+-- not the session's IsActive, which stays true through the library's stop: the stop's VISIBILITY
+-- pass must already see the bars hidden.
 --
 -- This rung used to read `NS.State.testMode`, and moving it onto the lock is what let the Test mode
 -- row go (options-ui-§15). Unlocking previously made the bars draggable and painted the placeholder
@@ -364,6 +371,7 @@ function NS.ShouldShowBar(unit)
     if NS.IsStoodDown() then return false end
     if not NS.Units.IsEnabled(unit) then return false end
     if not NS.GetSetting("locked") then return true end
+    if NS.SimShowsBars and NS.SimShowsBars() then return true end
     if not visibilityAllows() then return false end
     if unit ~= "player" and not UnitExists(unit) then return false end
     return true
@@ -379,6 +387,7 @@ local function visibilityReason(unit)
     end
     if not NS.Units.IsEnabled(unit) then return "unit disabled" end
     if not NS.GetSetting("locked") then return "unlocked" end
+    if NS.SimShowsBars and NS.SimShowsBars() then return "sim" end
     if not visibilityAllows() then
         return "visibility=" .. NS.SafeToString(NS.GetSetting("visibility"))
     end

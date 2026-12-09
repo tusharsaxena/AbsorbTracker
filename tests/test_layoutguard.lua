@@ -12,10 +12,11 @@ local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 -- live schema, so a pass that renames a key, moves a default, narrows a range, adds a setting or
 -- drops one goes red on the line that names it.
 --
--- `page` is pinned too, and that is deliberate. The three per-unit enables are drawn in the
--- Appearance band but stay stamped to `general` (options-ui-§14's cross-page stamp, disclosed in
--- both Defaults tooltips), so General's Defaults still resets them and `/at list` still prints
--- them under [general]. A re-stamp would be a visible change to two buttons' reach.
+-- `page` is pinned too, and that is deliberate: a re-stamp is a visible change to two Defaults
+-- buttons' reach. The three per-unit enables are drawn in the Appearance band and, since the
+-- settings rework of 2026-12-09 (D2, options-ui-§14's SHOULD), stamped to `appearance` too, so
+-- Appearance's Defaults resets them and `/at list` prints them under [appearance / <unit>]. Until then they
+-- were stamped to `general`; this table moved with that ruling, in the same commit.
 --
 -- If a later change MEANS to add or alter a setting, it edits this table in the same commit, and
 -- the diff of this file is then the review of exactly that.
@@ -79,7 +80,7 @@ local PINNED = {
   ["units.focus.border"] = { type = "string", page = "appearance", default = "None" },
   ["units.focus.borderColor"] = { type = "color", page = "appearance", default = { a = 1, b = 0.5, g = 0.5, r = 0.5 } },
   ["units.focus.borderSize"] = { type = "number", page = "appearance", default = 12, min = 0, max = 16, step = 1 },
-  ["units.focus.enabled"] = { type = "bool", page = "general", default = true },
+  ["units.focus.enabled"] = { type = "bool", page = "appearance", default = true },
   ["units.focus.font"] = { type = "string", page = "appearance", default = "Ka0s Prototype" },
   ["units.focus.fontColor"] = { type = "color", page = "appearance", default = { a = 1, b = 1, g = 1, r = 1 } },
   ["units.focus.fontFlags"] = { type = "string", page = "appearance", default = "@skin" },
@@ -102,7 +103,7 @@ local PINNED = {
   ["units.player.border"] = { type = "string", page = "appearance", default = "None" },
   ["units.player.borderColor"] = { type = "color", page = "appearance", default = { a = 1, b = 0.5, g = 0.5, r = 0.5 } },
   ["units.player.borderSize"] = { type = "number", page = "appearance", default = 12, min = 0, max = 16, step = 1 },
-  ["units.player.enabled"] = { type = "bool", page = "general", default = true },
+  ["units.player.enabled"] = { type = "bool", page = "appearance", default = true },
   ["units.player.font"] = { type = "string", page = "appearance", default = "Ka0s Prototype" },
   ["units.player.fontColor"] = { type = "color", page = "appearance", default = { a = 1, b = 1, g = 1, r = 1 } },
   ["units.player.fontFlags"] = { type = "string", page = "appearance", default = "@skin" },
@@ -124,7 +125,7 @@ local PINNED = {
   ["units.target.border"] = { type = "string", page = "appearance", default = "None" },
   ["units.target.borderColor"] = { type = "color", page = "appearance", default = { a = 1, b = 0.5, g = 0.5, r = 0.5 } },
   ["units.target.borderSize"] = { type = "number", page = "appearance", default = 12, min = 0, max = 16, step = 1 },
-  ["units.target.enabled"] = { type = "bool", page = "general", default = true },
+  ["units.target.enabled"] = { type = "bool", page = "appearance", default = true },
   ["units.target.font"] = { type = "string", page = "appearance", default = "Ka0s Prototype" },
   ["units.target.fontColor"] = { type = "color", page = "appearance", default = { a = 1, b = 1, g = 1, r = 1 } },
   ["units.target.fontFlags"] = { type = "string", page = "appearance", default = "@skin" },

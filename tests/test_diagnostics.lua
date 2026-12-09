@@ -94,6 +94,7 @@ local ONCE = {
   "[Repaint] pending=",
   "[Repaint] hold remaining=",
   "[Counters] since last combat start",
+  "[Sim] session=",
   "[UI] settings panel open=",
   "[UI] launcher: registered=",
   "[UI] libraries missing:",
@@ -368,4 +369,49 @@ test("diagnostics: with the library absent both forms print the one absent line"
     assertEqual(hits, 1, "/at " .. form .. ": " .. table.concat(M2.__printed(), " / "))
   end
   assertFalse(NS2.DebugLog:DebugVerb("events"), "the stub leaves the topic words to the host")
+end)
+
+-- TS-6 (docs/test-sim/2026-12-09): the Sim document's H8 asks every host for a `sim` section, and
+-- the report had none, so a stuck sim (a hold left armed, a bar the sim shows, the step window open)
+-- could not be read off a report. The section reads the session through its own getters and writes
+-- nothing.
+-- red under: no sim section.
+test("diagnostics: the sim section reports idle, and a running scenario with its step and hold", function()
+  local function quiet(line)
+    local cf = M.DEFAULT_CHAT_FRAME
+    local old = rawget(cf, "AddMessage")
+    cf.AddMessage = function() end
+    local ok, err = pcall(NS.Slash.OnSlash, NS.Slash, line)
+    cf.AddMessage = old
+    if not ok then error(err, 0) end
+  end
+  if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+  NS.Sim:HidePanel()
+  NS.ClearPreview()
+  local idle = report()
+  assertEqual(#failures(idle), 0, "no section failed: " .. joined(failures(idle)))
+  assertTrue(find(idle, "[Sim] session=idle") ~= nil, joined(idle))
+  assertTrue(find(idle, "[Sim] session=idle panel shown=no") ~= nil, joined(idle))
+
+  local ok, err = pcall(function()
+    quiet("sim start drain")
+    quiet("sim step")
+    quiet("sim step")
+    local running = report()
+    assertEqual(#failures(running), 0, "no section failed: " .. joined(failures(running)))
+    local line = find(running, "[Sim] session=running")
+    assertTrue(line ~= nil, joined(running))
+    assertTrue(line:find("scenario=drain", 1, true) ~= nil, line)
+    assertTrue(line:find("step=2/5", 1, true) ~= nil, line)
+    assertTrue(line:find("panel shown=yes", 1, true) ~= nil, line)
+    assertTrue(line:find("hold armed=yes", 1, true) ~= nil, line)
+    assertTrue(line:find("shows bars=yes", 1, true) ~= nil, line)
+    assertTrue(NS.Sim:IsActive(), "the report changed nothing: the session still runs")
+  end)
+  if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+  NS.Sim:HidePanel()
+  NS.ClearPreview()
+  if not ok then error(err, 0) end
+  local after = report()
+  assertTrue(find(after, "[Sim] session=idle") ~= nil, "after the stop it reads idle: " .. joined(after))
 end)

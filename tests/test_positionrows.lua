@@ -3,10 +3,13 @@ local NS = T.NS
 local test, assertEqual, assertTrue =
   T.test, T.assertEqual, T.assertTrue
 
--- Appearance > Bar > Position (ATF-03, owner 2026-11-23: "Add "psoition" settings in appearance >
--- bar just below size sub section - allows faine control of every bar").
+-- Appearance > Size and position > Position (ATF-03, owner 2026-11-23: "Add "psoition" settings in
+-- appearance > bar just below size sub section - allows faine control of every bar"). The settings
+-- rework of 2026-12-09 (D1) moved Size and Position together onto their own first tab; Position
+-- still sits directly under Size.
 --
--- The rows are H.PositionBlock's (OptionsCompose minor 15): X offset, Y offset and Reset position,
+-- The rows are H.PositionBlock's (OptionsCompose minor 15): X offset, Y offset and the reset button
+-- (worded Reset unit position through its `resetText`, settings rework 2026-12-09),
 -- per unit, directly after Size. Each row keeps its path (`units.<unit>.position.x` / `.y`) and
 -- reads and writes the bar's real position through its own get and set: the stored offset, or the
 -- stacked default's while nothing is stored. A slider moves the bar live, a drag moves the slider,
@@ -34,7 +37,7 @@ local function button(ctx, text)
   return find(ctx, function(w) return w.type == "Button" and w.text == text end)
 end
 
---- Open Appearance on `unit`, unlinked, on the Bar tab. Answers the ctx.
+--- Open Appearance on `unit`, unlinked, on its first tab, Size and position. Answers the ctx.
 local function open(unit)
   local p = panel()
   p:Show(); p:__fire("OnShow")
@@ -76,14 +79,14 @@ end
 
 -- red under: no Position rows, rows that sit anywhere but straight after Size, or rows of the
 -- wrong kind (a stored number with no 1 px step, or one the mirror would answer for).
-test("position rows: X and Y offset per unit, under Bar > Position, on a 1 px step", function()
+test("position rows: X and Y offset per unit, under Size and position > Position, on a 1 px step", function()
   for _, unit in ipairs(NS.Units.LIST) do
     for _, axis in ipairs({ "x", "y" }) do
       local row = NS.FindSchemaRow("units." .. unit .. ".position." .. axis)
       assertTrue(row ~= nil, unit .. " has a " .. axis .. " row")
       assertEqual(row.type, "number", axis .. " is a number row")
       assertEqual(row.page, "appearance")
-      assertEqual(row.group, "Bar")
+      assertEqual(row.group, "Size and position")
       assertEqual(row.subgroup, "Position")
       assertEqual(row.unit, unit, "tagged with its unit, so the picker filters it")
       assertEqual(row.step, 1, "a 1 px step")
@@ -140,11 +143,11 @@ test("position rows: a write keeps the anchor a drag stored", function()
   end)
 end)
 
-test("position rows: the Bar tab draws them, and a slider writes the bar's position", function()
+test("position rows: the Size and position tab draws them, and a slider writes the bar's position", function()
   guarded(function()
     local ctx = open("target")
     local sx = slider(ctx, "X offset")
-    assertTrue(sx ~= nil, "an X offset slider on the Bar tab")
+    assertTrue(sx ~= nil, "an X offset slider on the Size and position tab")
     assertTrue(slider(ctx, "Y offset") ~= nil, "and a Y offset slider")
     assertEqual(sx.value, 0, "the slider shows where the bar is")
     sx:__fire("OnMouseUp", -25)
@@ -168,13 +171,13 @@ test("position rows: dragging the bar moves its sliders", function()
   end)
 end)
 
-test("position rows: Reset position puts this bar back in the stack, and only this one", function()
+test("position rows: Reset unit position puts this bar back in the stack, and only this one", function()
   guarded(function()
     NS.Units.SetPosition("player", { point = "CENTER", relPoint = "CENTER", x = 5, y = 5 })
     NS.Units.SetPosition("target", { point = "CENTER", relPoint = "CENTER", x = 7, y = 7 })
     local ctx = open("target")
-    local btn = button(ctx, "Reset position")
-    assertTrue(btn ~= nil, "a Reset position button under the block")
+    local btn = button(ctx, "Reset unit position")
+    assertTrue(btn ~= nil, "a Reset unit position button under the block")
     btn:__fire("OnClick")
     assertEqual(NS.Units.Position("target"), nil, "the target is back on its stacked default")
     assertTrue(NS.Units.Position("player") ~= nil, "the player bar kept its place")
@@ -200,14 +203,14 @@ end)
 -- The page's existing behavior: a linked unit's tabs show the hint instead of their rows.
 -- red under: Position rows that stay on screen over a linked unit. The unlinked half comes first,
 -- so the case cannot pass on a page that draws no Position rows at all.
-test("position rows: a linked unit's Bar tab shows the hint, Position rows included", function()
+test("position rows: a linked unit's Size and position tab shows the hint, Position rows included", function()
   guarded(function()
     local ctx = open("focus")
     assertTrue(slider(ctx, "X offset") ~= nil, "precondition: an unlinked focus draws them")
     NS.db.profile.units.focus.mirror = true
     ctx = open("focus")
     assertEqual(slider(ctx, "X offset"), nil, "no Position rows on a linked unit")
-    assertEqual(button(ctx, "Reset position"), nil, "and no reset button")
+    assertEqual(button(ctx, "Reset unit position"), nil, "and no reset button")
   end)
 end)
 
@@ -265,7 +268,7 @@ test("position rows: a drag writes its offsets through the schema seam", functio
   end)
 end)
 
-test("position rows: Reset position writes through the schema seam too", function()
+test("position rows: Reset unit position writes through the schema seam too", function()
   guarded(function()
     NS.Units.SetPosition("focus", { point = "TOPLEFT", relPoint = "TOPLEFT", x = 300, y = -200 })
     local seen = 0

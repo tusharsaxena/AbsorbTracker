@@ -180,6 +180,33 @@ test("RestoreDefaults leaves other pages untouched", function()
   Helpers.RestoreDefaults("general")
 end)
 
+-- WHICH DEFAULTS BRINGS A HIDDEN BAR BACK (settings rework 2026-12-09, D2, amendment 5). The
+-- per-unit enables are drawn in the Appearance band and stamped to the Appearance page, so the page
+-- that draws them is the page that resets them (options-ui-§14's SHOULD). Pinned as the reset sets
+-- themselves, for all three units, not only as the rows' `page` field.
+-- red under: restamping `units.<unit>.enabled` back to page `general` in settings/General.lua.
+test("Appearance's Defaults shows every hidden bar again, on every unit", function()
+  for _, unit in ipairs(NS.Units.LIST) do T.rawSet("units." .. unit .. ".enabled", false) end
+  Helpers.RestoreDefaults("appearance")
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
+    assertEqual(NS.GetSetting(row.path), row.default, unit .. "'s enable is back at its default")
+    assertEqual(row.default, true, "and the default shows the bar (ATF-02)")
+  end
+end)
+
+-- The other half: General's Defaults no longer reaches which bars are shown.
+-- red under: restamping `units.<unit>.enabled` back to page `general` in settings/General.lua.
+test("General's Defaults leaves every unit's enable as it is", function()
+  for _, unit in ipairs(NS.Units.LIST) do T.rawSet("units." .. unit .. ".enabled", false) end
+  Helpers.RestoreDefaults("general")
+  for _, unit in ipairs(NS.Units.LIST) do
+    assertEqual(NS.GetSetting("units." .. unit .. ".enabled"), false,
+      unit .. "'s hidden bar survives a General-page reset")
+  end
+  Helpers.RestoreDefaults("appearance")
+end)
+
 test("RestoreDefaults runs the ctx refreshers so open widgets re-read", function()
   local ctx = Helpers.CreatePanel("ATTestPanelI", "Test I", { pageKey = "appearance" })
   local ran = 0
@@ -502,6 +529,45 @@ test("RestoreAllDefaults skips the profiles page (resetting it would delete user
     assertTrue(page ~= "profiles", "no profiles-page row may be reset")
   end
   T.mocks.__fireTimers()
+end)
+
+-- G-11 (LibKa0s v1.130.0): every host checks what Reset all settings does to its test mode, and that
+-- the bound reaction takes the value it is handed. This addon has no Test mode row: unlocking IS its
+-- preview (lockIsPreview, settings/General.lua), and `locked` is a stored row whose shipped default
+-- is UNLOCKED (defaults/Profile.lua), so a fresh profile opens on the placeholder to be placed. Reset
+-- all settings therefore puts the lock back to that default, which shows the preview rather than
+-- ending it; options-ui-§15's "ended by Reset all settings" binds the session-only Test mode row,
+-- which this addon omits. Pinned so a change to either half is a decision, not a drift.
+--
+-- red under: giving the composed `locked` row no default (the reset would leave the lock where it
+-- was), or a `locked` onChange that flips the lock instead of reading it.
+test("Reset all settings puts the lock back to its shipped default (G-11, lockIsPreview)", function()
+  local saved = NS.GetSetting("locked")
+  NS.SetByPath("locked", true)
+  Helpers.RestoreAllDefaults()
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting("locked"), NS.flatDefaults.locked, "the lock returns to its default")
+  local preview = NS.InPreview()
+  NS.SetByPath("locked", saved)
+  assertEqual(preview, not NS.flatDefaults.locked, "and the preview follows the lock")
+end)
+
+test("Reset all settings with the lock already at its default moves nothing and says nothing of it", function()
+  local saved = NS.GetSetting("locked")
+  NS.SetByPath("locked", NS.flatDefaults.locked)
+  local lines = {}
+  local cf  = T.mocks.DEFAULT_CHAT_FRAME
+  local old = rawget(cf, "AddMessage")
+  cf.AddMessage = function(_, msg) lines[#lines + 1] = msg end
+  local ok, err = pcall(Helpers.RestoreAllDefaults)
+  cf.AddMessage = old
+  T.mocks.__fireTimers()
+  local after = NS.GetSetting("locked")
+  NS.SetByPath("locked", saved)
+  if not ok then error(err) end
+  assertEqual(after, NS.flatDefaults.locked, "the lock stays where it was")
+  local joined = table.concat(lines, "\n")
+  assertTrue(joined:find("unlock", 1, true) == nil, "no lock line from a value that did not move: " .. joined)
 end)
 
 -- ── RefreshAllPanels ───────────────────────────────────────────────────────────────

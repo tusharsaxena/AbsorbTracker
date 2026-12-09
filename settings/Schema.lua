@@ -16,8 +16,9 @@ local _, NS = ...
 --     order   = 10,                -- render order within the group
 --     type    = "bool"|"number"|"string"|"color",
 --     subgroup = "Size",           -- a heading INSIDE a tab, for a tab that mixes control kinds
---                                  -- (options-ui-§7). The Appearance page's Bar tab is the one
---                                  -- that does: Size, Fill, Background and Border, each over its
+--                                  -- (options-ui-§7). The Appearance page's tabs that do are
+--                                  -- "Size and position" (Size, then the Position block) and
+--                                  -- Bar (Fill, Background and Border), each heading over its
 --                                  -- own `order` range (settings/Appearance.lua). A subgroup
 --                                  -- repeating its tab's own name is forbidden
 --     label   = "Bar width (px)",  -- widget label and /at list/get display

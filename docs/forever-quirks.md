@@ -2,7 +2,7 @@
 
 This file has two parts: the collection's Forever quirks catalog, vendored whole from the Ka0s WoW Addon Standard between the markers below and never edited here, and then this addon's own WoW Forever quirks under `## AbsorbTracker-specific quirks`. Ka0s Absorb Tracker ships on Retail and WoW Forever (clients-§2), so it carries this file beside `docs/midnight-quirks.md`, which holds the Retail catalog and this addon's Retail and both-client quirks.
 
-<!-- BEGIN VENDORED: forever quirks catalog v2.127.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: forever quirks catalog v2.129.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/forever-quirks.md` of every addon that ships on WoW Forever (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Forever quirks
