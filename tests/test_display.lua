@@ -1058,3 +1058,40 @@ test("a nil read paints 0 of 1, and a secret absorb reaches the status bar untou
   NS.testHoldUntil = savedHold
   if not ok then error(err, 0) end
 end)
+
+-- TS-5 (docs/test-sim/2026-12-09): the case above hand-rolls its secret and keeps max health plain, so
+-- it never hands a secret to SetMinMaxValues or AbbreviateNumbers. This one runs both reads through
+-- the kit's simulator (tests/_kit/secrets.lua, exposed as T.secret), which traps arithmetic,
+-- concatenation, indexing and comparison between secrets. What Lua 5.1 cannot trap (a boolean test,
+-- `==` against a non-table) is pinned by the source checks above.
+-- red under: any arithmetic or comparison on either read in NS.UpdateAbsorbBar.
+test("a secret absorb and a secret max health both reach the widgets untouched", function()
+  local M = T.mocks
+  local savedHold = NS.testHoldUntil
+  NS.testHoldUntil = nil
+  local realAbs, realMax, realAbbr = M.UnitGetTotalAbsorbs, M.UnitHealthMax, M.AbbreviateNumbers
+  local absorb, health = T.secret(42000), T.secret(250000)
+  local values, ranges, abbreviated = nil, nil, {}
+  local ok, err = pcall(function()
+    M.UnitGetTotalAbsorbs = function() return absorb end
+    M.UnitHealthMax = function() return health end
+    M.AbbreviateNumbers = function(n) abbreviated[#abbreviated + 1] = n return "42K" end
+    withLocked(function()
+      withUnitSetting("player", "enabled", true, function()
+        ranges = record(NS.bars.player.statusBar, "SetMinMaxValues", function()
+          values = record(NS.bars.player.statusBar, "SetValue", function() NS.UpdateAbsorbBar("player") end)
+        end)
+      end)
+    end)
+    assertTrue(#values > 0 and #ranges > 0, "the bar painted")
+    assertEqual(ranges[#ranges][1], 0, "the range starts at 0")
+    assertTrue(rawequal(ranges[#ranges][2], health), "the secret max health is the range as handed")
+    assertTrue(rawequal(values[#values][1], absorb), "the secret absorb is the value as handed")
+    assertTrue(#abbreviated > 0 and rawequal(abbreviated[#abbreviated], absorb),
+      "the secret absorb reaches AbbreviateNumbers as handed")
+    assertTrue(T.isSecret(absorb) and T.reveal(health) == 250000, "the kit's wrappers, not plain numbers")
+  end)
+  M.UnitGetTotalAbsorbs, M.UnitHealthMax, M.AbbreviateNumbers = realAbs, realMax, realAbbr
+  NS.testHoldUntil = savedHold
+  if not ok then error(err, 0) end
+end)

@@ -66,8 +66,8 @@ The lead delegated these to this run's judgment. Each follows the fix list's rec
 | TS-1 | Combat starting mid-sim stops the session, locked or unlocked | done | ee7b1c8 |
 | TS-2 | A locked sim shows every enabled bar, whatever the visibility mode or the unit | done | 0df84e4 |
 | TS-3 | The sim fills against the player's max health, with one over-max step | done | 96d50a3 |
-| TS-4 | The held-shield case reads the bar, not `PaintHold`'s argument | done | (this commit) |
-| TS-5 | A secret absorb and a secret max health reach the widgets, on `Kit.secret` | open | |
+| TS-4 | The held-shield case reads the bar, not `PaintHold`'s argument | done | 1508f22 |
+| TS-5 | A secret absorb and a secret max health reach the widgets, on `Kit.secret` | done | (this commit) |
 | TS-6 | The diagnostics report carries a `sim` section | open | |
 | TS-7 | Smoke index ranges and SIM-1's panel title | open | |
 | TS-8 | Standard: does the sim refusal bind a `lockIsPreview` addon | P4 | n/a |

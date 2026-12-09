@@ -377,7 +377,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (63)
+### test_display.lua (64)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -442,6 +442,7 @@ Total.
 - ForEachUnit walks all three units in order
 - the absorb and max-health reads compare with nil, never truth-test
 - a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched
+- a secret absorb and a secret max health both reach the widgets untouched
 
 ### test_draghandle.lua (54)
 
@@ -1400,7 +1401,7 @@ Total.
 | test_visibility.lua | 26 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 63 |
+| test_display.lua | 64 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
 | test_helpers.lua | 42 |
@@ -1450,4 +1451,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1176** |
+| **Total** | **1177** |
