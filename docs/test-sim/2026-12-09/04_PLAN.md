@@ -63,8 +63,8 @@ The lead delegated these to this run's judgment. Each follows the fix list's rec
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | Combat starting mid-sim stops the session, locked or unlocked | done | (this commit) |
-| TS-2 | A locked sim shows every enabled bar, whatever the visibility mode or the unit | open | |
+| TS-1 | Combat starting mid-sim stops the session, locked or unlocked | done | ee7b1c8 |
+| TS-2 | A locked sim shows every enabled bar, whatever the visibility mode or the unit | done | (this commit) |
 | TS-3 | The sim fills against the player's max health, with one over-max step | open | |
 | TS-4 | The held-shield case reads the bar, not `PaintHold`'s argument | open | |
 | TS-5 | A secret absorb and a secret max health reach the widgets, on `Kit.secret` | open | |

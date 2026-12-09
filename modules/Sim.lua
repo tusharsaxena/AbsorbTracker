@@ -111,6 +111,10 @@ function Host.Prepare(_, _, _, ready)
     Host.arming = true
     NS.HoldPreview(Host.HOLD_SECONDS)
     Host.arming = false
+    -- The sim's world shows its bars (TS-2): every enabled bar, whatever the visibility mode or the
+    -- unit, as unlocking does (NS.ShouldShowBar's sim rung). The stop clears it before its own pass.
+    Host.showing = true
+    if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
     -- Every bar drawing the made-up shield says so: the cyan strip on its top edge (AD-88-AT).
     NS.ShowSimStrips(true)
     ready()
@@ -121,6 +125,11 @@ function Host.Play(step)
     NS.PaintHold(step.value)
     return step.label
 end
+
+--- Whether a session is painting the bars, so the show ladder passes its visibility and unit-exists
+--- rungs (TS-2). True from prepare to the first step of the stop; the session's own IsActive stays
+--- true through the stop, which is too late for the stop's VISIBILITY pass.
+function NS.SimShowsBars() return Host.showing == true end
 
 --- NS.ClearPreview's hook: a lock toggle, a stand-down or a second hold ends the session.
 function NS.SimStop()
@@ -188,9 +197,12 @@ if Lib then
     NS.Sim:AddListener(function() Host.RefreshPage() end)
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
+        Host.showing = false
         NS.ShowSimStrips(false)
         if NS.ClearPreview then NS.ClearPreview() end
         if NS.InPreview and NS.InPreview() then NS.ForEachUnit(NS.PaintPlaceholder) end
+        -- VISIBILITY first: the bars the sim showed go back to what the ladder says (TS-2).
+        if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
         if NS.bus then NS.bus:SendMessage(NS.MSG.REPAINT) end
     end)
 else

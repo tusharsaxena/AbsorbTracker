@@ -502,3 +502,53 @@ test("sim: combat starting mid-sim stops the session and releases the hold, lock
   NS.SetByPath("locked", true)
   reset()
 end)
+
+-- TS-2 (docs/test-sim/2026-12-09): a locked sim shows every enabled bar. NS.PaintHold paints only the
+-- bars the show ladder answers true for, so with General visibility at Only in combat or Never the
+-- steps played to an empty screen, and with no target or focus only the Player bar moved. A running
+-- session now passes the visibility and unit-exists rungs, as unlocking does; the stand-down and
+-- per-unit rungs still win, and the stop hides the bars again.
+-- red under: the ladder ignores the session, so visibility "inCombat" hides every bar the sim paints.
+test("sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit", function()
+  local savedVis = NS.GetSetting("visibility")
+  local savedExists = { target = M.__unitExists.target, focus = M.__unitExists.focus }
+  local ok, err = pcall(function()
+    for _, mode in ipairs({ "inCombat", "never", "always" }) do
+      reset()
+      NS.SetByPath("locked", true)
+      NS.SetByPath("visibility", mode)
+      M.__unitExists.target, M.__unitExists.focus = false, false
+      NS.bus:SendMessage(NS.MSG.VISIBILITY)
+      if mode ~= "always" then
+        assertFalse(NS.bars.player:IsShown(), mode .. ": the Player bar is hidden before the sim")
+      end
+      assertFalse(NS.bars.target:IsShown(), mode .. ": no target, no Target bar before the sim")
+      start("drain")
+      drain()
+      for _, unit in ipairs(NS.Units.LIST) do
+        local bar = NS.bars[unit]
+        assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
+        assertTrue(bar.valueText:GetText() ~= "Absorb", mode .. ": " .. unit .. " carries a step, not the placeholder")
+      end
+      slash("sim stop")
+      assertFalse(NS.bars.target:IsShown(), mode .. ": the stop hides the Target bar again")
+      if mode ~= "always" then
+        assertFalse(NS.bars.player:IsShown(), mode .. ": and the Player bar")
+      end
+    end
+    -- A disabled bar stays hidden: the per-unit rung still wins.
+    reset()
+    NS.SetByPath("visibility", "always")
+    NS.SetByPath("units.focus.enabled", false)
+    start("drain")
+    assertFalse(NS.bars.focus:IsShown(), "a disabled bar stays hidden under the sim")
+    assertTrue(NS.bars.target:IsShown(), "while an enabled one shows")
+    slash("sim stop")
+    NS.SetByPath("units.focus.enabled", true)
+  end)
+  NS.SetByPath("visibility", savedVis)
+  M.__unitExists.target, M.__unitExists.focus = savedExists.target, savedExists.focus
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  reset()
+  if not ok then error(err, 0) end
+end)

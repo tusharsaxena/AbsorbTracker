@@ -11,7 +11,7 @@ What's in scope, what's out, and the resolved decisions that shaped the contract
 - **AceDB-3.0 profile management** with a Profiles sub-page exposed under Blizzard Settings.
 - **Per-profile saved bar position** (the bar is unlocked by default — `flatDefaults.locked = false`; drag to position, `/at lock` to fix once placed).
 - **Blizzard Settings panel** — the About parent page and three sub-pages (General, Appearance, Profiles) — plus a matching `/at` slash CLI for every panel-shaped operation via `/at list / get / set / reset / resetall`.
-- **A made-up absorb fight on the bars** (`/at sim`, the Master controls **Sim mode** box, the launcher's Sim mode entry): `LibKa0s-Sim-1.0`'s step window over three scripted scenarios, painted through the hold preview, with nothing stored. Combat starting stops it (TS-1).
+- **A made-up absorb fight on the bars** (`/at sim`, the Master controls **Sim mode** box, the launcher's Sim mode entry): `LibKa0s-Sim-1.0`'s step window over three scripted scenarios, painted through the hold preview, with nothing stored. It shows every enabled bar while it runs, whatever the visibility mode and with no target or focus (TS-2), and combat starting stops it (TS-1).
 - **Cyan `[AT]` chat prefix** on all addon output.
 - **Retail Midnight and WoW Forever** (Interface 120105, 16001), from one codebase. English only.
 
