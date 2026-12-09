@@ -83,10 +83,9 @@ _G.AT_TEST = Kit.expose{
   -- earlier") or seed a fixture. The addon itself has no such writer: since LibKa0s-Schema-1.0 every
   -- write goes through NS.SetByPath (architecture-§5), which is why this lives in the harness.
   rawSet = function(path, value) NS.SetPath(NS.db.profile, path, value) end,
-  -- The kit's secret-value simulator (tests/_kit/secrets.lua), for the cases that hand a Retail
-  -- combat read to a render path (test-sim 2026-12-09 TS-3, TS-5): a plain number satisfies every
-  -- assertion a secret would fail.
-  secret = Kit.secret, isSecret = Kit.isSecret, reveal = Kit.reveal,
+  -- The kit's secret-value simulator (tests/_kit/secrets.lua) -- T.secret, T.isSecret, T.reveal --
+  -- is NOT threaded here: Kit.expose publishes it itself since kit revision 73 (LG-12), for the
+  -- cases that hand a Retail combat read to a render path (test-sim 2026-12-09 TS-3, TS-5).
 }
 
 -- The facts the kit's diagnostics contract runs against (tests/_kit/test_diagnostics_contract.lua):
