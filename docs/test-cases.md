@@ -586,7 +586,7 @@ Total.
 - the four band controls sit on one row, at the same x for every unit
 - a raise inside the chrome block costs the block, not the page
 - a raise in the unit panel body is reported as one space-joined chat line
-- the chrome block's widgets go back to AceGUI's pool, after the render and not before
+- the chrome block's group goes back to AceGUI's pool one render late, never while in use
 - the mirrored hint is a full-width line followed by a ROW_VSPACER
 - ClearScroll resets ctx.refreshers, so repeated renders do not leak stale closures
 - the General page's Reset position button clears EVERY unit's saved position
