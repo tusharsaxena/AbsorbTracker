@@ -516,7 +516,7 @@ Total.
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
-### test_helpers.lua (42)
+### test_helpers.lua (44)
 
 - CreatePanel returns a ctx wired to a panel, a body and an empty refresher list
 - the canvas frame carries OnCommit, OnDefault and OnRefresh from the library
@@ -555,6 +555,8 @@ Total.
 - RestoreAllDefaults clears the saved bar position so the bar recenters
 - RestoreAllDefaults publishes POSITION so the bar moves immediately
 - RestoreAllDefaults skips the profiles page (resetting it would delete user data)
+- Reset all settings puts the lock back to its shipped default (G-11, lockIsPreview)
+- Reset all settings with the lock already at its default moves nothing and says nothing of it
 - RefreshAllPanels runs the refreshers of every registered panel
 - RefreshAllPanels isolates a throwing refresher from the rest
 - NS.RefreshOptionsPanel delegates to RefreshAllPanels
@@ -1408,7 +1410,7 @@ Total.
 | test_display.lua | 64 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
-| test_helpers.lua | 42 |
+| test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
 | test_profilepanel.lua | 5 |
@@ -1455,4 +1457,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1181** |
+| **Total** | **1183** |

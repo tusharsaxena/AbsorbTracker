@@ -531,6 +531,45 @@ test("RestoreAllDefaults skips the profiles page (resetting it would delete user
   T.mocks.__fireTimers()
 end)
 
+-- G-11 (LibKa0s v1.130.0): every host checks what Reset all settings does to its test mode, and that
+-- the bound reaction takes the value it is handed. This addon has no Test mode row: unlocking IS its
+-- preview (lockIsPreview, settings/General.lua), and `locked` is a stored row whose shipped default
+-- is UNLOCKED (defaults/Profile.lua), so a fresh profile opens on the placeholder to be placed. Reset
+-- all settings therefore puts the lock back to that default, which shows the preview rather than
+-- ending it; options-ui-§15's "ended by Reset all settings" binds the session-only Test mode row,
+-- which this addon omits. Pinned so a change to either half is a decision, not a drift.
+--
+-- red under: giving the composed `locked` row no default (the reset would leave the lock where it
+-- was), or a `locked` onChange that flips the lock instead of reading it.
+test("Reset all settings puts the lock back to its shipped default (G-11, lockIsPreview)", function()
+  local saved = NS.GetSetting("locked")
+  NS.SetByPath("locked", true)
+  Helpers.RestoreAllDefaults()
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting("locked"), NS.flatDefaults.locked, "the lock returns to its default")
+  local preview = NS.InPreview()
+  NS.SetByPath("locked", saved)
+  assertEqual(preview, not NS.flatDefaults.locked, "and the preview follows the lock")
+end)
+
+test("Reset all settings with the lock already at its default moves nothing and says nothing of it", function()
+  local saved = NS.GetSetting("locked")
+  NS.SetByPath("locked", NS.flatDefaults.locked)
+  local lines = {}
+  local cf  = T.mocks.DEFAULT_CHAT_FRAME
+  local old = rawget(cf, "AddMessage")
+  cf.AddMessage = function(_, msg) lines[#lines + 1] = msg end
+  local ok, err = pcall(Helpers.RestoreAllDefaults)
+  cf.AddMessage = old
+  T.mocks.__fireTimers()
+  local after = NS.GetSetting("locked")
+  NS.SetByPath("locked", saved)
+  if not ok then error(err) end
+  assertEqual(after, NS.flatDefaults.locked, "the lock stays where it was")
+  local joined = table.concat(lines, "\n")
+  assertTrue(joined:find("unlock", 1, true) == nil, "no lock line from a value that did not move: " .. joined)
+end)
+
 -- ── RefreshAllPanels ───────────────────────────────────────────────────────────────
 
 test("RefreshAllPanels runs the refreshers of every registered panel", function()
