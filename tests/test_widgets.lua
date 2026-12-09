@@ -531,8 +531,9 @@ end)
 -- re-numbered `order` silently re-columns the page. That is what these pin.
 --
 -- The per-unit enable toggles are not drawn here at all since item 020 (ABS-L01): each is drawn in
--- the Appearance band beside the Unit picker, for the picked unit, and stays a skipRender row
--- stamped to General. What the General body pairs is the canonical set.
+-- the Appearance band beside the Unit picker, for the picked unit, and is a skipRender row stamped
+-- to Appearance (page = "appearance", group = "Unit"). What the General body pairs is the
+-- canonical set.
 test("General draws the canonical pairs and no per-unit enable toggle", function()
   local ctx = newCtx()
   Helpers.RenderSchema(ctx, "general")
