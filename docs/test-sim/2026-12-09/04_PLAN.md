@@ -69,5 +69,49 @@ The lead delegated these to this run's judgment. Each follows the fix list's rec
 | TS-4 | The held-shield case reads the bar, not `PaintHold`'s argument | done | 1508f22 |
 | TS-5 | A secret absorb and a secret max health reach the widgets, on `Kit.secret` | done | bd8b7ad |
 | TS-6 | The diagnostics report carries a `sim` section | done | fbe0345 |
-| TS-7 | Smoke index ranges and SIM-1's panel title | done | (this commit) |
+| TS-7 | Smoke index ranges and SIM-1's panel title | done | 0863cdc |
 | TS-8 | Standard: does the sim refusal bind a `lockIsPreview` addon | P4 | n/a |
+
+## Finish
+
+All seven approved rows landed, one commit each, behind a green gate before every commit:
+`ka0s-bounded luacheck .` 0 warnings / 0 errors in 93 files, and `ka0s-bounded lua tests/run.lua`
+1178 passed, 0 failed, 1 skipped under both the Retail and the `KA0S_KIT_CLIENT=forever` profiles
+(the baseline was 1172 passed, 0 failed, 1 skipped on both). `docs/test-cases.md` and the README badge
+moved with the count.
+
+### Matrix totals, before and after
+
+| | Retail before | Retail after | Forever before | Forever after |
+|---|---|---|---|---|
+| Covered by `U`/`P`/`S` | 23 | 26 (rows 4, 5 and 20 join) | 22 | 26 (rows 4, 5, 20 and 35 join) |
+| `K` only (with or without `M`) | 7 | 9 (row 4 leaves; rows 8, 33 and 36 join) | 7 | 9 |
+| `—` | 5 | 0 | 6 | 0 |
+| `n/a` | 2 | 2 | 2 | 2 |
+
+Rows 33 (the combat stop) and 36 (the report's sim section) stay `K` with an `M`: neither mode can
+play a combat edge, and the report is a diagnostic line, not a view test mode draws.
+
+### Side effects worth knowing
+
+- TS-4's recorder showed that TS-2's first draft compared the mock FontString's `GetText` (a table)
+  against a string, which can never fail. Its placeholder check reads the recorder now.
+- TS-7 also fixed two index ranges the fix list did not name, LOOK-1–25 and FOREVER-1–15, which the
+  settings rework and an earlier run left behind.
+- Module-map line counts for files the settings rework touched (`settings/Schema.lua`,
+  `settings/UnitPanel.lua`, `tests/run.lua`, `tests/test_panelpages.lua`, `tests/test_debughold.lua`,
+  `tests/test_widgets.lua`) were refreshed with this run's own.
+
+### Smoke rows owed (Results blank)
+
+SIM-1 (rewritten, its sign-off cleared), SIM-9, SIM-10, SIM-11 and DIAG-57.
+
+### Left alone, filed elsewhere
+
+- Side findings SF-1 and SF-2: rows S-3 and S-4 in
+  `Ka0sAddonsCommonTasks/docs/2026-12-09-ADDON_POLISH/plan-data/side-findings/AbsorbTracker.md`.
+- U-1 (LibKa0s Sim document) and TS-8 (the standard): rows in
+  `Ka0sAddonsCommonTasks/docs/2026-12-09-ADDON_POLISH/plan-data/gaps/AbsorbTracker.md`, for P4.
+
+The next `/dev-copilot:bump-version` asks Step 1b's preview and simulation question. This bundle
+and its commits are the evidence for a *Refreshed* answer.
