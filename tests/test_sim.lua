@@ -467,3 +467,38 @@ test("sim box: Reset all settings stops a running sim and never starts one", fun
   assertFalse(NS.Sim:IsActive(), "the reset stopped the sim")
   reset()
 end)
+
+-- TS-1 (docs/test-sim/2026-12-09): a session running when combat starts stops with it. OnEnterCombat
+-- used to re-lock only, and the re-lock is a no-op on locked bars, so a locked sim's 6 h hold kept
+-- live repaints off the bars through a real fight (the Sim document's H6 names combat as a host
+-- reason to Stop; preview-mode's combat refusal is the same intent).
+-- red under: OnEnterCombat only re-locks, so a locked sim survives the pull.
+test("sim: combat starting mid-sim stops the session and releases the hold, locked or unlocked", function()
+  for _, locked in ipairs({ true, false }) do
+    reset()
+    NS.SetByPath("locked", locked)
+    start("fight")
+    assertTrue(NS.Sim:IsActive(), "the session is running")
+    local savedCombat = M.__inCombat
+    M.__inCombat = true
+    local out = {}
+    local cf = M.DEFAULT_CHAT_FRAME
+    local old = rawget(cf, "AddMessage")
+    cf.AddMessage = function(_, msg) out[#out + 1] = msg end
+    local ok, err = pcall(function() NS.addon:OnEnterCombat() end)
+    cf.AddMessage = old
+    M.__inCombat = savedCombat
+    assertTrue(ok, tostring(err))
+    local which = locked and "locked" or "unlocked"
+    assertFalse(NS.Sim:IsActive(), which .. ": the session stopped")
+    assertEqual(NS.testHoldUntil, nil, which .. ": the hold went with it")
+    for _, unit in ipairs(NS.Units.LIST) do
+      assertFalse(NS.bars[unit].simStrip:IsShown(), which .. ": " .. unit .. "'s strip is hidden")
+    end
+    local said = table.concat(out, "\n")
+    assertTrue(said:find("Simulation stopped: combat started.", 1, true) ~= nil, which .. ": " .. said)
+    assertTrue(NS.GetSetting("locked"), which .. ": the fight starts locked")
+  end
+  NS.SetByPath("locked", true)
+  reset()
+end)

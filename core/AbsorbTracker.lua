@@ -352,6 +352,13 @@ function addon:OnEnterCombat()
     -- (NS.UpdateBarAppearance), so visibility is re-evaluated on that path too. Publishing again
     -- here would run the whole ladder over all three bars a second time on every pull that started
     -- unlocked: six ApplyVisibility calls where three is the answer.
+    --
+    -- A running sim stops FIRST (TS-1, docs/test-sim/2026-12-09; the Sim document's H6 names combat as
+    -- a host reason to Stop). The re-lock is a no-op on locked bars, so without this a locked sim's
+    -- 6 h hold kept live repaints off the bars through a real fight. Before the re-lock, so an
+    -- unlocked sim stops on the combat line rather than the re-lock's released-bars line; the
+    -- session's OnStop clears the hold and publishes the repaint (modules/Sim.lua).
+    if NS.Sim and NS.Sim:IsActive() then NS.Sim:Stop("combat") end
     local relocked = NS.RelockForCombat("combat started")
     if not relocked then
         NS.bus:SendMessage(NS.MSG.VISIBILITY)

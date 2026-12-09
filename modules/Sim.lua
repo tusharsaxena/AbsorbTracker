@@ -10,9 +10,9 @@ local addonName, NS = ...
 -- STEP DURATION. A step's `wait` is the gap to the next one, so a Run plays the fight on the same
 -- clock the retired timer script used; a click on a step in the window jumps there at once.
 --
--- THE STOP. Whatever ends the session (the window's Stop, `/at sim stop`, a lock toggle, a stand-down,
--- a debug hold) ends the hold with it, hands unlocked bars their placeholder back, and repaints live
--- data, so a finished sim leaves no state behind. NS.ClearPreview reaches the session through
+-- THE STOP. Whatever ends the session (the window's Stop, `/at sim stop`, combat starting, a lock
+-- toggle, a stand-down, a debug hold) ends the hold with it, hands unlocked bars their placeholder
+-- back, and repaints live data, so a finished sim leaves no state behind. NS.ClearPreview reaches the session through
 -- NS.SimStop, and the session's own stop reaches the hold through ClearPreview; Host.arming and the
 -- library's re-entrancy-safe Stop break the loop.
 
@@ -167,7 +167,10 @@ if Lib then
         play = function(step) return Host.Play(step) end,
         refusal = function() return Host.Refusal() end,
         stepDelay = function(step) return Host.DelayAfter(step) end,
-        stopText = { preview = "Simulation stopped: the bars were released." },
+        stopText = {
+            preview = "Simulation stopped: the bars were released.",
+            combat = "Simulation stopped: combat started.",   -- TS-1: OnEnterCombat
+        },
         print = function(line) NS.Print(line) end,
         debug = function(_, fmt, ...) if NS.Debug then NS.Debug("Sim", fmt, ...) end end,
         panel = {

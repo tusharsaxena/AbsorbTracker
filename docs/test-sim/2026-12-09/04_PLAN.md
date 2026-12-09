@@ -3,7 +3,8 @@
 Phase 2b of `/dev-copilot:wow-test-sim-mode-data`, run from [03_FIX_LIST.md](./03_FIX_LIST.md) over
 [01_INVENTORY.md](./01_INVENTORY.md) and [02_COVERAGE.md](./02_COVERAGE.md). Checked against Ka0s WoW
 Addon Standard v2.128.0 and LibKa0s v1.129.0. Files 01 to 03 are frozen from approval on; only the
-ledger below moves.
+ledger below moves. A row's Commit cell is filled by the next commit, since a commit cannot name
+its own hash.
 
 **No branch is created.** The run lead's fence puts this work on the already checked-out
 `feat/2026-12-09-addon-polish`, a repo-local convention that takes precedence over the command's
@@ -62,7 +63,7 @@ The lead delegated these to this run's judgment. Each follows the fix list's rec
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | Combat starting mid-sim stops the session, locked or unlocked | open | |
+| TS-1 | Combat starting mid-sim stops the session, locked or unlocked | done | (this commit) |
 | TS-2 | A locked sim shows every enabled bar, whatever the visibility mode or the unit | open | |
 | TS-3 | The sim fills against the player's max health, with one over-max step | open | |
 | TS-4 | The held-shield case reads the bar, not `PaintHold`'s argument | open | |

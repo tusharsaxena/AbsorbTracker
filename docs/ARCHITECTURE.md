@@ -217,7 +217,7 @@ AceAddon lifecycle in `core/AbsorbTracker.lua`:
   enabled. `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent → `OnUnitSwap`) are gated the
   same way.
 - **AceEvent, unconditional:** `PLAYER_ENTERING_WORLD` (`OnEnterWorld`), `PLAYER_REGEN_DISABLED`
-  (`OnEnterCombat`, which re-locks unlocked bars first) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
+  (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
 - **Every registration is pcalled** (events-frames-taint-§1). All seven call sites go through
   `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` (`LibKa0s-Core-1.0`), so a refused name costs
   only itself and lands in `NS.State.rejectedEvents`.
