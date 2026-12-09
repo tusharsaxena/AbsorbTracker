@@ -839,6 +839,58 @@ test("the Reset position button and /at resetposition run the SAME shared helper
   NS.Helpers.ResetAllPositions = real
 end)
 
+-- G-37 (LibKa0s v1.130.0, Options minor 41, options-ui-§2): the Reset all settings confirmation is a
+-- StaticPopup at DIALOG, above the page's combat cover, so it can be opened before a pull and
+-- accepted during it, past the library's write seam. Both the press and OnAccept ask the library's
+-- O.RefuseInCombat; a refused act opens nothing, writes nothing and claims nothing.
+--
+-- red under: dropping the OnAccept guard in settings/General.lua (the accept resets the profile and
+-- prints the acknowledgment). The press case is held twice: the library's button pair refuses the
+-- click itself, and the host's own guard refuses any other caller of onResetAll.
+local function inCombatDo(fn)
+  local savedICL, savedShow = T.mocks.InCombatLockdown, T.mocks.StaticPopup_Show
+  local shown, lines = {}, {}
+  local cf  = T.mocks.DEFAULT_CHAT_FRAME
+  local old = rawget(cf, "AddMessage")
+  cf.AddMessage = function(_, msg) lines[#lines + 1] = msg end
+  T.mocks.StaticPopup_Show = function(which) shown[#shown + 1] = which end
+  T.mocks.InCombatLockdown = function() return true end
+  local ok, err = pcall(fn)
+  T.mocks.InCombatLockdown, T.mocks.StaticPopup_Show = savedICL, savedShow
+  cf.AddMessage = old
+  -- The end-of-combat edge, so the library's once-per-combat notice is re-armed for the cases after.
+  local lib = T.mocks.LibStub("LibKa0s-Options-1.0")
+  for hook in pairs(lib.__combatHooks) do hook(false) end
+  if not ok then error(err) end
+  return shown, table.concat(lines, "\n")
+end
+
+test("the Reset all settings press opens no confirmation in combat (G-37)", function()
+  T.mocks.__subcategories["General"]:__fire("OnShow")
+  local btn = aceGUIButton("Reset all settings")
+  assertTrue(btn ~= nil, "no Reset all settings button was rendered on the General page")
+  local shown = inCombatDo(function() btn:__fire("OnClick") end)
+  assertEqual(#shown, 0, "the press must be refused in combat, not open the popup")
+
+  local savedShow, opened = T.mocks.StaticPopup_Show, nil
+  T.mocks.StaticPopup_Show = function(which) opened = which end
+  btn:__fire("OnClick")
+  T.mocks.StaticPopup_Show = savedShow
+  assertEqual(opened, "ABSORBTRACKER_RESET_ALL", "out of combat the press still opens the popup")
+end)
+
+test("the Reset all settings confirmation resets nothing when accepted in combat (G-37)", function()
+  local dialog = T.mocks.StaticPopupDialogs["ABSORBTRACKER_RESET_ALL"]
+  local savedScale = NS.GetSetting("scale")
+  T.rawSet("scale", 1.7)
+  local _, said = inCombatDo(function() dialog.OnAccept() end)
+  local after = NS.GetSetting("scale")
+  T.rawSet("scale", savedScale)
+  assertEqual(after, 1.7, "a confirmation accepted in combat must not reset the profile")
+  assertTrue(said:find("All settings reset to defaults", 1, true) == nil,
+    "nothing was reset, so nothing may claim it was: " .. said)
+end)
+
 test("/at resetposition does not claim success when the settings helpers are absent", function()
   -- Same silent-lie shape as the Reset Position no-op: the acknowledgment must live inside the
   -- guard, not after it.

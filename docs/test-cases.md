@@ -561,7 +561,7 @@ Total.
 - the cross-slice layout constants are published for the widget/about slices
 - the Defaults button the library renders is prose, not its own STRINGS key
 
-### test_panelpages.lua (27)
+### test_panelpages.lua (29)
 
 - a page renders nothing until its first OnShow
 - the Appearance page opens on the player unit with no mirror controls
@@ -589,6 +589,8 @@ Total.
 - ClearScroll resets ctx.refreshers, so repeated renders do not leak stale closures
 - the General page's Reset position button clears EVERY unit's saved position
 - the Reset position button and /at resetposition run the SAME shared helper
+- the Reset all settings press opens no confirmation in combat (G-37)
+- the Reset all settings confirmation resets nothing when accepted in combat (G-37)
 - /at resetposition does not claim success when the settings helpers are absent
 
 ### test_panelmirror.lua (10)
@@ -1407,7 +1409,7 @@ Total.
 | test_draghandle.lua | 54 |
 | test_layers.lua | 12 |
 | test_helpers.lua | 42 |
-| test_panelpages.lua | 27 |
+| test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
@@ -1453,4 +1455,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1179** |
+| **Total** | **1181** |

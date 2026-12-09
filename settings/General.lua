@@ -106,6 +106,17 @@ local SIM_PATH = "state.sim"
 -- Stamped onto the composed row below, as the row's own get/set.
 local consoleCheckbox = NS.DebugLog and NS.DebugLog.ConsoleCheckbox and NS.DebugLog:ConsoleCheckbox()
 
+-- REFUSED IN COMBAT, ON THE PRESS AND ON THE ACCEPT (options-ui-§2, LibKa0s v1.130.0 Options minor 41,
+-- G-37). The Reset all settings confirmation is a StaticPopup at DIALOG, above the page's combat
+-- cover, so it can be opened before a pull and accepted during it, past the library's write seam.
+-- Both ends ask the library's own refusal, which prints its gray notice once per combat and writes
+-- the one [Cfg] line, so this file adds no combat sentence of its own. Read at call time: on a
+-- library-absent load NS.Helpers is the stub, whose RefuseInCombat answers false.
+local function resetAllRefused()
+    local h = NS.Helpers
+    return h ~= nil and h.RefuseInCombat ~= nil and h.RefuseInCombat("defaults", "all settings") == true
+end
+
 -- The canonical block. `defaults` names this addon's own starting values without changing any
 -- stored path: every leaf here already IS the path the composer derives, so `keys` is unnecessary
 -- and nothing about what is stored moves.
@@ -165,7 +176,10 @@ local masterRows, masterTail = H.MasterControls({
     resetPositionTooltip = "Move every bar back into the default stack: the Player bar at the "
         .. "screen's center, Target above it, Focus above that.",
     -- options-ui-§12's global reset, through the confirmation the act has always carried.
-    onResetAll       = function() StaticPopup_Show("ABSORBTRACKER_RESET_ALL") end,
+    onResetAll       = function()
+        if resetAllRefused() then return end
+        StaticPopup_Show("ABSORBTRACKER_RESET_ALL")
+    end,
 })
 
 -- The composer emits DATA; `onChange` is the host's half and is attached here. Keyed by PATH rather
@@ -510,7 +524,9 @@ StaticPopupDialogs["ABSORBTRACKER_RESET_ALL"] = {
         -- runResetAll spells out: on a load where settings/OptionsSetup.lua never ran there is
         -- nothing to delegate to, and printing the ack anyway claims success for work that did not
         -- happen. Same two branches as the slash verb; the wording keeps this popup's trailing
-        -- period, which docs/smoke-tests.md PANEL-7 checks for.
+        -- period, which docs/smoke-tests.md PANEL-7 checks for. A combat refusal comes first and
+        -- says nothing here: the library's notice is the one line (resetAllRefused, above).
+        if resetAllRefused() then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print("All settings reset to defaults.")
