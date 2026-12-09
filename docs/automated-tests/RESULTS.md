@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-022453`](20261210-022453/) | `345b386` | clean | 1.12.0 | 0/0 | 93 | 1183/1/1184 | pass | 21110 | 3283 | 6.3 | 1.8 | 14 | 0 | **green** |
 | [`20261209-184144`](20261209-184144/) | `4ad763d` | clean | 1.12.0 | 0/0 | 93 | 1183/1/1184 | pass | 21109 | 3283 | 6.3 | 1.8 | 14 | 0 | **green** |
 | [`20261104-042117`](20261104-042117/) | `6529089` | clean | 1.12.0 | 0/0 | 85 | 1058/1/1059 | pass | 18425 | 2832 | 6.4 | 1.8 | 14 | 0 | **green** |
 | [`20261102-115815`](20261102-115815/) | `a58d9fb` | clean | 1.12.0 | 0/0 | 84 | 1033/1/1034 | pass | 17996 | 2763 | 6.4 | 1.8 | 14 | 0 | **green** |
@@ -67,10 +68,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **1184 cases** — 1183 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-184144/test-cases.md`](20261209-184144/test-cases.md) is the authority on which cases existed at this run;
+[`20261210-022453/test-cases.md`](20261210-022453/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1059 → 1184** since the previous run.
+Unchanged from the previous run at 1184 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -87,25 +88,25 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **8 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-184144/perf.json`](20261209-184144/perf.json).
+[`20261210-022453/perf.json`](20261210-022453/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `absorbEvent` | 1000 | 0.00055 | 0.0 | 0.0 |
-| `paintBars` | 1000 | 0.02078 | 12.0 | 48.0 |
-| `repaintPass` | 1000 | 0.02191 | 12.0 | 0.0 |
-| `appearancePass` | 200 | 0.41334 | 87.0 | 436.2 |
-| `settingsRead` | 10000 | 0.00040 | 0.0 | 0.0 |
-| `bgClassSwap` | 1000 | 0.00324 | 0.0 | 0.6 |
-| `probeOverheadOff` | 1000 | 0.02190 | 12.0 | 0.0 |
-| `probeOverheadOn` | 1000 | 0.02382 | 12.0 | 0.5 |
+| `absorbEvent` | 1000 | 0.00040 | 0.0 | 0.0 |
+| `paintBars` | 1000 | 0.01232 | 12.0 | 48.0 |
+| `repaintPass` | 1000 | 0.01299 | 12.0 | 0.0 |
+| `appearancePass` | 200 | 0.20904 | 90.0 | 139.2 |
+| `settingsRead` | 10000 | 0.00024 | 0.0 | 0.0 |
+| `bgClassSwap` | 1000 | 0.00178 | 0.0 | 0.6 |
+| `probeOverheadOff` | 1000 | 0.01220 | 12.0 | 0.0 |
+| `probeOverheadOn` | 1000 | 0.01611 | 12.0 | 0.5 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-184144`](20261209-184144/) — **this run's measurement, not its diff.** Max CCN **14** across 3283
+Current as of [`20261210-022453`](20261210-022453/) — **this run's measurement, not its diff.** Max CCN **14** across 3283
 functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
