@@ -150,6 +150,10 @@ for _, unit in ipairs(NS.Units.LIST) do
       countLookups(handle)
       countLookups(handle.help)
       countLookups(handle.close)
+      -- The gear mark, standard on every strip since LibKa0s v1.107.0 (WidgetsDragHandle minor 15).
+      -- Unwrapped, its two SetFrameLevel lookups per ApplyLevel booked 288 bytes of mock closures as
+      -- the addon's allocation and hid its 3 calls (S-8, 2026-12-10). A new mark needs a line here.
+      countLookups(handle.settings)
     end
     NS.bars[unit] = countCalls(bar)
   end
@@ -267,8 +271,21 @@ assert_(repaintPass.apiPerIter == 12,
 -- and the payload is not ours to edit. Nearly all of the move's 1166 bytes were a fresh opts table per bar, which
 -- modules/Display.lua now refills; the byte ceiling did not move.
 --
+-- RE-PINNED 2026-12-10 (S-8). The 418 -> ~146 drop came when LibKa0s DragHandle minor 9 named its
+-- two marks instead of building a table per ApplyLevel, and the ceiling stayed at 442. Then 146.3
+-- rose to 436.2 at run 20261209-184144. Bisected (each commit's tree run in isolation) to 73e4d5e,
+-- the LibKa0s v1.107.0 re-vendor: DragHandle minor 15 made the gear mark standard, ApplyLevel
+-- re-levels it, and the counting layer above did not wrap handle.settings -- the 2552.1 bug again.
+--
+--   measured   90 calls; 150.2 bytes/pass Retail, 151.3 Forever, three runs each, identical.
+--   real rise  +3 calls (one SetFrameLevel per gear mark, frame-layering-§3) and ~3 bytes, the
+--              wrapper's one-off memo amortized over 200 passes; 0 bytes per pass in steady state
+--              (49.0/pass at 20000 iterations, the ForEachUnit closure). Nothing to remove.
+--   ceiling    175 = 151.3 + 24 (the Forever figure, the higher one).
+--   margin     unchanged: 24 < 64, the cost of one empty table per pass.
+--
 -- Raise it only by filling in those lines again -- a rise IS the finding.
-local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 87, 442
+local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 90, 175
 local appearancePass = measure("appearancePass", 200, function()
   NS.ForEachUnit(function(unit) NS.UpdateBarAppearance(unit) end)
 end)

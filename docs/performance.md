@@ -87,11 +87,27 @@ test closure, not the bars. The dormant arm is held under `PROBE_OFF_BYTES_CEILI
 measurement plus 24 bytes of headroom, less than the 64 bytes one empty table costs).
 `tests/perf.lua` records how that ceiling was derived.
 
-`appearancePass` asserts 87 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (442: the
-418.0 measurement it was derived from, plus 24). The count was 81 until its 2026-11-01 re-derivation
-(FS-AT-FIX): `S.BarGloss` and `S.HudFont` each ask their target's `GetObjectType` first, 2 calls × 3
-bars. The byte ceiling did not move; on 2026-12-08 the pass measured 424.4 bytes on the Retail kit
-profile and 425.5 on Forever, under it on both. It read 2552.1 bytes from `59147e7` until 2026-10-31, and that was the
+`appearancePass` asserts 90 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (175: the
+151.3 bytes it measured on the Forever kit profile on 2026-12-10, plus 24; Retail measured 150.2). The
+count was 81 until its 2026-11-01 re-derivation (FS-AT-FIX): `S.BarGloss` and `S.HudFont` each ask
+their target's `GetObjectType` first, 2 calls × 3 bars. It went from 87 to 90 on 2026-12-10 (S-8),
+when the counting layer started wrapping the strip's gear mark.
+
+**The 2026-12-10 re-pin (S-8).** The ceiling had been 442 since 2026-10-31, while the pass measured
+about 146 from early November (LibKa0s DragHandle minor 9 dropped the table per `ApplyLevel`). At run
+20261209-184144 the pass read 436.2 bytes, 5.8 under the old ceiling. Running each commit's tree in
+isolation traced the rise to `73e4d5e`, the LibKa0s v1.107.0 re-vendor. That release made the strip's
+gear mark (`handle.settings`, DragHandle minor 15) standard, and `ApplyLevel` re-levels it. The
+runner's counting layer wrapped the help and close marks but not the gear, so the mock's two fresh
+closures per `SetFrameLevel` lookup (288 bytes a pass across three bars) were booked as the addon's
+allocation, and the gear's three calls went uncounted. It is the same runner gap as the 2552.1 bytes
+below. With the gear wrapped, the steady-state cost does not move: 49.0 bytes a pass at 20,000
+iterations both before v1.107.0 and now, which is the scenario's own `ForEachUnit` closure. The extra
+~3 bytes at 200 iterations come from the wrapper's one-off memo. No addon allocation needed removing.
+The three added calls are real: one `SetFrameLevel` per gear mark, the re-level frame-layering-§3
+requires. The 24-byte margin is less than the 64 bytes one empty table costs per pass.
+
+It read 2552.1 bytes from `59147e7` until 2026-10-31, and that was the
 runner, not the addon. The frame-layering commit added `bar.border`, `bar.overlay` and the strip's
 `ApplyLevel`, the counting layer did not wrap them, and the mock answers an undefined method with a
 fresh closure on each lookup. Once they were wrapped, 288 of the then 418 bytes were the library's
