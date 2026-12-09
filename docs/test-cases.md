@@ -1163,7 +1163,7 @@ Total.
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 - docs/smoke-tests.md carries a non-English-client section
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1179,6 +1179,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_ltrap.lua (8)
@@ -1434,7 +1435,7 @@ Total.
 | test_skin_notice.lua | 4 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 6 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_ltrap.lua | 8 |
 | test_surface_parity.lua | 14 |
 | test_vendor_sync.lua | 3 |
@@ -1452,4 +1453,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1178** |
+| **Total** | **1179** |

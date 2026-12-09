@@ -365,6 +365,10 @@ if not lib then
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     Helpers.LabelFont          = function() end
+    -- The combat refusal for a host's own confirmation (LibKa0s v1.130.0, Options minor 41,
+    -- options-ui-§2), owed by every Options stub. No library means no panel and no lock, so
+    -- nothing is refused: false, the live answer out of combat.
+    Helpers.RefuseInCombat     = function() return false end
     Helpers.__panels   = function() return {} end
     Helpers.__panelFor = function() return nil end
 
