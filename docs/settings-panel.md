@@ -129,7 +129,8 @@ NS.RegisterOptionsPage("appearance", "Appearance", function(mainCategory)
         pageKey         = "appearance",
         defaultsButton  = true,
         defaultsTooltip = "Restore every Appearance setting on this profile to its addon default, "
-            .. "on every unit. Which bars are shown is reset by the General page's Defaults.",
+            .. "on every unit: which bars are shown, Link to Player, size and position, bar and "
+            .. "text. Every bar goes back in the default stack.",
     })
     -- Parked, not wired: the button does not exist until the panel's first
     -- OnShow (Helpers.EnsureDefaultsButton), which attaches this.
