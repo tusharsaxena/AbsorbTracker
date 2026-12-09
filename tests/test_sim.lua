@@ -38,6 +38,23 @@ local function start(scenario)
   addon.ScheduleTimer = real
 end
 
+-- Record what `bar`'s fill and text were last handed: the mock StatusBar and FontString keep no min,
+-- max, value or text of their own.
+local function paintRecorder(bar)
+  local got = {}
+  local sb, fs = bar.statusBar, bar.valueText
+  local saved = { SetMinMaxValues = rawget(sb, "SetMinMaxValues"), SetValue = rawget(sb, "SetValue") }
+  local savedText = rawget(fs, "SetText")
+  rawset(sb, "SetMinMaxValues", function(self, lo, hi) got.lo, got.hi = lo, hi return self end)
+  rawset(sb, "SetValue", function(self, v) got.value = v return self end)
+  rawset(fs, "SetText", function(self, t) got.text = t return self end)
+  got.restore = function()
+    for k, v in pairs(saved) do rawset(sb, k, v) end
+    rawset(fs, "SetText", savedText)
+  end
+  return got
+end
+
 local function reset()
   if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
   NS.ClearPreview()
@@ -113,18 +130,29 @@ test("sim: a start holds the bars, opens the stepper and plays the steps", funct
   reset()
 end)
 
+-- TS-4 (docs/test-sim/2026-12-09): read the bar, not PaintHold's argument. The case used to record
+-- what NS.PaintHold was handed, so a paint that reached no bar still passed (testing-§12).
+-- red under: paintHold returning without painting.
 test("sim: the held shield is what the last step painted", function()
   reset()
-  local painted = {}
-  local real = NS.PaintHold
-  NS.PaintHold = function(n) painted[#painted + 1] = n return real(n) end
-  start("drain")
-  drain()
-  NS.PaintHold = real
-  local scale = NS.SimHost.ReadScale()
-  assertEqual(painted[1], math.floor(0.6 * scale + 0.5))
-  assertEqual(painted[#painted], math.floor(0.1 * scale + 0.5))
+  local bar = NS.bars.player
+  local rec = paintRecorder(bar)
+  local ok, err = pcall(function()
+    local scale = NS.SimHost.ReadScale()
+    local fractions = NS.SimHost.SCENARIO_FRACTIONS.drain
+    slash("sim start drain")
+    slash("sim step")
+    local first = math.floor(fractions[1] * scale + 0.5)
+    assertEqual(rec.value, first, "the first step reached the Player bar's fill")
+    assertEqual(rec.text, M.AbbreviateNumbers(first), "and its text")
+    for _ = 2, #fractions do slash("sim step") end
+    local last = math.floor(fractions[#fractions] * scale + 0.5)
+    assertEqual(rec.value, last, "the last step is what the fill holds")
+    assertEqual(rec.text, M.AbbreviateNumbers(last), "and what the text reads")
+  end)
+  rec.restore()
   reset()
+  if not ok then error(err, 0) end
 end)
 
 test("sim: a manual step paints one value and holds the run", function()
@@ -525,12 +553,19 @@ test("sim: a locked sim shows every enabled bar, whatever the visibility mode or
         assertFalse(NS.bars.player:IsShown(), mode .. ": the Player bar is hidden before the sim")
       end
       assertFalse(NS.bars.target:IsShown(), mode .. ": no target, no Target bar before the sim")
-      start("drain")
-      drain()
+      local recs = {}
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit] = paintRecorder(NS.bars[unit]) end
+      local painted = pcall(function()
+        start("drain")
+        drain()
+      end)
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit].restore() end
+      assertTrue(painted, mode .. ": the sim played")
       for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars[unit]
         assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
-        assertTrue(bar.valueText:GetText() ~= "Absorb", mode .. ": " .. unit .. " carries a step, not the placeholder")
+        assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= "Absorb",
+          mode .. ": " .. unit .. " carries a step, not the placeholder")
       end
       slash("sim stop")
       assertFalse(NS.bars.target:IsShown(), mode .. ": the stop hides the Target bar again")
@@ -560,17 +595,6 @@ end)
 -- unit's max health (NS.UpdateAbsorbBar); the sim used to scale every value against a 100K floor, so
 -- 120K, 158K and 200K all drew a full bar, and its Retail-sized numbers were implausible on Forever.
 -- Each step is now a fraction of the player's max health, read once at prepare and used as the scale.
--- Record what `bar`'s fill widget was last handed: the mock StatusBar keeps no min, max or value.
-local function paintRecorder(bar)
-  local got = {}
-  local sb = bar.statusBar
-  local saved = { SetMinMaxValues = rawget(sb, "SetMinMaxValues"), SetValue = rawget(sb, "SetValue") }
-  rawset(sb, "SetMinMaxValues", function(self, lo, hi) got.lo, got.hi = lo, hi return self end)
-  rawset(sb, "SetValue", function(self, v) got.value = v return self end)
-  got.restore = function() for k, v in pairs(saved) do rawset(sb, k, v) end end
-  return got
-end
-
 -- red under: paintHold's 100K floor scale.
 test("sim: each step fills the bar as live would: value over the player's max health, full past it", function()
   local saved = M.__maxHealth.player
