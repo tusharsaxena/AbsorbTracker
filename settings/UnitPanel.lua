@@ -83,9 +83,10 @@ end
 ---      and focus -- the "Link to Player" checkbox and the "Copy from Player" button. The player
 ---      leaves the last two cells empty, so the band is the same height for every unit.
 ---
----      THE ENABLE BOX IS A ROW STAMPED TO ANOTHER PAGE (item 020, ABS-L01). `units.<unit>.enabled`
----      keeps `page = "general"` and `skipRender`, so General's Defaults still resets it and both
----      Defaults tooltips say so (options-ui-§14). It is drawn here because §14 makes *enable* on
+---      THE ENABLE BOX IS DRAWN AND STAMPED ON THIS PAGE (item 020, ABS-L01; settings rework
+---      2026-12-09, D2). `units.<unit>.enabled` is `page = "appearance"`, `group = "Unit"`, with
+---      `skipRender` (settings/General.lua declares it), so this page's Defaults resets it and
+---      General's does not: options-ui-§14's SHOULD. It is drawn here because §14 makes *enable* on
 ---      the edited instance a band act and §15 keeps per-instance settings on the instance's page,
 ---      and it has to be the band rather than a tab: a linked unit's tabs are replaced by the hint
 ---      (disabledReplaces), and its enable is not part of the link. Its label and tooltip are the
