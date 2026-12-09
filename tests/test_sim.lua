@@ -63,7 +63,7 @@ test("sim: three scenarios, each a list of shield steps with a wait", function()
     assertTrue(#steps >= 5, name)
     for _, s in ipairs(steps) do
       assertEqual(s.kind, "shield")
-      assertTrue(type(s.value) == "number" and type(s.wait) == "number", name)
+      assertTrue(type(s.fraction) == "number" and type(s.wait) == "number", name)
     end
   end
 end)
@@ -121,8 +121,9 @@ test("sim: the held shield is what the last step painted", function()
   start("drain")
   drain()
   NS.PaintHold = real
-  assertEqual(painted[1], 120000)
-  assertEqual(painted[#painted], 20000)
+  local scale = NS.SimHost.ReadScale()
+  assertEqual(painted[1], math.floor(0.6 * scale + 0.5))
+  assertEqual(painted[#painted], math.floor(0.1 * scale + 0.5))
   reset()
 end)
 
@@ -474,6 +475,7 @@ end)
 -- reason to Stop; preview-mode's combat refusal is the same intent).
 -- red under: OnEnterCombat only re-locks, so a locked sim survives the pull.
 test("sim: combat starting mid-sim stops the session and releases the hold, locked or unlocked", function()
+  local savedLocked = NS.GetSetting("locked")
   for _, locked in ipairs({ true, false }) do
     reset()
     NS.SetByPath("locked", locked)
@@ -499,7 +501,7 @@ test("sim: combat starting mid-sim stops the session and releases the hold, lock
     assertTrue(said:find("Simulation stopped: combat started.", 1, true) ~= nil, which .. ": " .. said)
     assertTrue(NS.GetSetting("locked"), which .. ": the fight starts locked")
   end
-  NS.SetByPath("locked", true)
+  NS.SetByPath("locked", savedLocked)
   reset()
 end)
 
@@ -510,7 +512,7 @@ end)
 -- per-unit rungs still win, and the stop hides the bars again.
 -- red under: the ladder ignores the session, so visibility "inCombat" hides every bar the sim paints.
 test("sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit", function()
-  local savedVis = NS.GetSetting("visibility")
+  local savedVis, savedLocked = NS.GetSetting("visibility"), NS.GetSetting("locked")
   local savedExists = { target = M.__unitExists.target, focus = M.__unitExists.focus }
   local ok, err = pcall(function()
     for _, mode in ipairs({ "inCombat", "never", "always" }) do
@@ -547,8 +549,71 @@ test("sim: a locked sim shows every enabled bar, whatever the visibility mode or
     NS.SetByPath("units.focus.enabled", true)
   end)
   NS.SetByPath("visibility", savedVis)
+  NS.SetByPath("locked", savedLocked)
   M.__unitExists.target, M.__unitExists.focus = savedExists.target, savedExists.focus
   NS.bus:SendMessage(NS.MSG.VISIBILITY)
   reset()
   if not ok then error(err, 0) end
+end)
+
+-- TS-3 (docs/test-sim/2026-12-09): the sim fills as live does. Live, the fill is the absorb over the
+-- unit's max health (NS.UpdateAbsorbBar); the sim used to scale every value against a 100K floor, so
+-- 120K, 158K and 200K all drew a full bar, and its Retail-sized numbers were implausible on Forever.
+-- Each step is now a fraction of the player's max health, read once at prepare and used as the scale.
+-- Record what `bar`'s fill widget was last handed: the mock StatusBar keeps no min, max or value.
+local function paintRecorder(bar)
+  local got = {}
+  local sb = bar.statusBar
+  local saved = { SetMinMaxValues = rawget(sb, "SetMinMaxValues"), SetValue = rawget(sb, "SetValue") }
+  rawset(sb, "SetMinMaxValues", function(self, lo, hi) got.lo, got.hi = lo, hi return self end)
+  rawset(sb, "SetValue", function(self, v) got.value = v return self end)
+  got.restore = function() for k, v in pairs(saved) do rawset(sb, k, v) end end
+  return got
+end
+
+-- red under: paintHold's 100K floor scale.
+test("sim: each step fills the bar as live would: value over the player's max health, full past it", function()
+  local saved = M.__maxHealth.player
+  local rec = paintRecorder(NS.bars.player)
+  local ok, err = pcall(function()
+    for _, hp in ipairs({ 250000, 4200 }) do   -- a Retail-sized and a Forever-sized character
+      reset()
+      M.__maxHealth.player = hp
+      slash("sim start fight")
+      local fractions = NS.SimHost.SCENARIO_FRACTIONS.fight
+      local sawOver = false
+      for i = 1, #fractions do
+        rec.lo, rec.hi, rec.value = nil, nil, nil
+        slash("sim step")
+        local f = fractions[i]
+        assertEqual(rec.lo, 0, hp .. ": step " .. i .. " min")
+        assertEqual(rec.hi, hp, hp .. ": step " .. i .. " scales against max health")
+        assertEqual(rec.value, math.floor(f * hp + 0.5), hp .. ": step " .. i .. " value")
+        if f > 1 then sawOver = true end
+      end
+      assertTrue(sawOver, hp .. ": one step goes past max health, so the bar reads full")
+      reset()
+    end
+    -- A max health that is not a plain positive number falls back to the debug hold's 100K scale.
+    reset()
+    M.__maxHealth.player = T.secret(250000)
+    rec.hi = nil
+    slash("sim start drain")
+    slash("sim step")
+    assertEqual(rec.hi, NS.SimHost.FALLBACK_SCALE, "an unreadable max health falls back")
+  end)
+  rec.restore()
+  M.__maxHealth.player = saved
+  reset()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-3: the step labels name fractions, so the idle window's step list reads no client value.
+test("sim: step labels name a share of health, never a number", function()
+  local sc = NS.SimHost.SCENARIOS
+  for _, name in ipairs(sc.names) do
+    for _, s in ipairs(sc.defs[name].timeline(sc.defs[name], { scenario = name })) do
+      assertTrue(s.label == "Shield breaks" or s.label:find("%% of your health") ~= nil, name .. ": " .. s.label)
+    end
+  end
 end)

@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1450165)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1174%2F1174_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1176%2F1176_passing-green)
 
 Supports Retail and WoW Forever. Absorb Tracker shows your absorb shields as a movable bar. It adds every shield on the unit
 into one number, so a glance tells you how much damage you can eat before your health starts
@@ -62,7 +62,8 @@ five seconds (add a second number for anywhere from half a second to a minute).
 To watch a whole fight instead, type `/at sim`. A step window opens beside the bar. Pick a scenario
 (a full fight, one shield draining, or a bigger shield landing and breaking) and start it, and every
 bar you have turned on shows, even with nothing targeted or with the bars set to show only in
-combat. The bars play a made-up shield going up and down, each with a cyan **SIM** strip just above its top edge
+combat. The bars play a made-up shield going up and down, sized against your own health (one step
+is bigger than your health, so you can see a full bar), each with a cyan **SIM** strip just above its top edge
 (above the handle strip while the bars are unlocked, and under the bar instead when it sits at the very top of the screen). Click a step to jump to it. `/at sim stop`, or Stop
 in the window, gives the bars back to your real shields, and nothing is saved. The **Sim mode** box
 next to **Lock frame** on General → Master controls does the same thing as the command. It stays

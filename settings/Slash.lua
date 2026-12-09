@@ -312,12 +312,14 @@ local function parseHold(rest)
     return n, secs
 end
 
-local function paintHold(n)
+--- Paint `n` on every shown bar, against `scale` when given (the sim's: the player's max health,
+--- TS-3), else against a 100K floor (the debug hold, which has no health to scale by).
+local function paintHold(n, scale)
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars[unit]
         if bar and NS.ShouldShowBar(unit) then
             bar.valueText:SetText(AbbreviateNumbers(n))
-            bar.statusBar:SetMinMaxValues(0, math.max(n, 100000))
+            bar.statusBar:SetMinMaxValues(0, scale or math.max(n, 100000))
             bar.statusBar:SetValue(n)
         end
     end
