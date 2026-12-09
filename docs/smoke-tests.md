@@ -487,6 +487,8 @@ The test and sim re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`, phase 2b) s
 
 The LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`) refuses the Reset all settings popup in combat through the library's `O.RefuseInCombat`, on the press and on **Yes** (G-37). It adds PANEL-12. Owed: PANEL-12.
 
+The same re-vendor draws the Appearance band's four controls into the library's Flow group (`O.PageHeader{ layout = "Flow" }`, OptionsHeader minor 2, G-36) in place of the page's own hand-anchored cells, and lets the library release them. Nothing should look different apart from a point or two of vertical placement: the boxes and the button sit level with the dropdown's control, by AceGUI's own alignment now. Re-run LOOK-3 and LOOK-19, and SKIN-8 for the band's paint. Owed: LOOK-3, LOOK-19, SKIN-8.
+
 ## Help glyph (2026-11-27)
 
 The owner picked the help and missing-icon glyphs (Ka0sAddonsCommonTasks round 6). Unrun.
