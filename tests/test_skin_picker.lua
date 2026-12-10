@@ -293,6 +293,34 @@ test("Skin picker: the close control puts the old skin back, saves nothing, and 
   assertEqual(seen(), true, "a close by the player still counts as seen")
 end))
 
+test("Skin picker: a new profile closed with no choice keeps the client's default skin, worn and stored", clean(function()
+  -- The owner's first-run ruling (PF-LK-04 of Ka0sAddonsCommonTasks
+  -- docs/2026-12-10-PERF_FINDINGS_REMEDIATION): a player who only closes a new profile's picker still
+  -- gets Skin:DefaultSkin() (WoW Forever on Forever, Ka0s Default on Retail). This addon's profile
+  -- default stores NS.DEFAULT_SKIN and NS.SkinChoice answers it, so the library's put-back wears it
+  -- and its settle (OptionsSkinPickerQueue 3) has nothing to write. Runs under both kit profiles.
+  -- red under: a profile default that is not DefaultSkin(), or a get that answers another skin.
+  local db = NS.db
+  local default = Skin:DefaultSkin()
+  quietly(function()
+    db:SetProfile("PickerDefaultProbe")
+    Skin:SetChoice(OWNER, "ka0s", "obsidian")   -- whatever the previous profile wore
+    local f = NS.MaybeShowSkinPicker()
+    assertTrue(f ~= nil and f:IsShown(), "a new profile shows the picker")
+    pickRow(f, "obsidian")
+    f.close:__fire("OnClick")
+    assertTrue(not f:IsShown(), "the close control closes the window")
+  end)
+  local ok, err = pcall(function()
+    assertEqual(stored(), default, "the new profile stores the client's default skin")
+    assertEqual(worn(), default, "and wears it after a close with no choice")
+    assertEqual(seen(), true, "the close counts as seen")
+  end)
+  quietly(function() db:SetProfile("Default") end)
+  if db.DeleteProfile then pcall(db.DeleteProfile, db, "PickerDefaultProbe", true) end
+  if not ok then error(err, 0) end
+end))
+
 test("Skin picker: the gear saves the pick and opens General on its Skin tab", onWindow(function(f)
   -- red under: a page key the library cannot open, or a tab key that is not the Skin tab's.
   local realOpen, realSelect = O.OpenOptionsPanel, O.SelectTab
