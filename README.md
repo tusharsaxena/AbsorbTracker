@@ -1,4 +1,4 @@
-# Absorb Tracker
+# Absorb Tracker (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1450165)
@@ -6,7 +6,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1183%2F1183_passing-green)
 
-Supports Retail and WoW Forever. Absorb Tracker shows your absorb shields as a movable bar. It adds every shield on the unit
+Absorb Tracker shows your absorb shields as a movable bar. It adds every shield on the unit
 into one number, so a glance tells you how much damage you can eat before your health starts
 moving.
 
@@ -16,6 +16,8 @@ to the Player bar and let it follow along. The fill, background, border and abso
 take a class color if you prefer, and the class is always that bar's own unit's. The bars wear the
 same skins as the other Ka0s addons, and a built-in sim plays a made-up fight on them so you can
 see how they behave before you pull.
+
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -62,7 +64,8 @@ it and the bars show it at once, and **Apply** keeps it; closing without it puts
 The picker shows the skin on unlocked bars, so it unlocks them while it's open (its eye button locks
 and unlocks them) and puts the lock back when it closes. The General page's **Skin** tab holds the
 same choice, plus the font, the bar texture and **Font outline**, which outlines all text, only the
-bars' numbers (the default) or nothing.
+bars' numbers (the default) or nothing. A new profile starts on Ka0s Default on Retail and on the
+WoW Forever skin on WoW Forever.
 
 To see how a real number looks, `/at debug hold 50000` puts a 50K absorb on every visible bar for
 five seconds (add a second number for anywhere from half a second to a minute). To watch a whole
@@ -73,16 +76,15 @@ targeted or with the bars set to show only in combat, and plays a made-up shield
 own health, with a cyan **SIM** strip so you know it isn't real. Click a step to jump to it, and set
 how long each step waits with **Simulation step delay** on General → Behavior. `/at sim stop`, Stop
 in the window, or unticking **Sim mode** gives the bars back to your real shields, and nothing is
-saved. The sim won't start in combat, in a dungeon or raid, or in a group, and it stops if a fight
-starts.
+saved. The sim won't start in combat, inside an instance (a dungeon, raid, battleground or arena) or in a
+group, and it stops if a fight starts.
 
 The minimap button opens the settings on a left-click. A right-click gives you a small menu: turn
 the addon on or off (the same as `/at enable` and `/at disable`), lock or unlock the bars, start or
 stop the sim, open the settings, or open the skin picker. You can hide the button with
 **Minimap button** on General → Master controls.
 
-Everything else is on the addon's page under Settings → AddOns, which `/at` (or `/absorbtracker`)
-on its own opens, and `/at help` prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens, and `/at help` (or `/absorbtracker help`) prints the full command list.
 
 ## How the bar works
 
@@ -104,7 +106,7 @@ At any moment, then, the bar shows how much a unit can take before its health st
 
 | Question | Answer |
 |----------|--------|
-| Do I need to install anything else? | No. Everything the addon needs is bundled, so it works on its own. The bundled Ka0s library also registers a shared set of bar textures and fonts, and those show up in the dropdowns without any extra addon, each font drawn in its own face and each texture beside a sample. If you want more choices than that, install a media pack (such as one that includes SharedMedia). |
+| Do I need to install anything else? | No. Everything the addon needs comes inside it. It also brings a shared set of Ka0s bar textures and fonts, which show up in the dropdowns with each font drawn in its own face and each texture beside a sample. For more choices than that, install a media pack (such as one that includes SharedMedia). |
 | Does this replace the shield display on my unit frames? | No. These are separate movable bars. The addon leaves Blizzard's shield overlay on the player, target, and focus frames alone. Hide it in *Edit Mode* if you don't want to see both. |
 | How do I turn on the Target or Focus bar? | Appearance page → pick **Target** or **Focus** in the **Unit** picker → tick **Enable this unit** beside it (or type `/at toggle target`). It only appears while you actually have that unit. The Appearance page's **Defaults** button turns them back off. |
 | Can the Target/Focus bar match my Player bar automatically? | Yes, tick **Link to Player**. It's a live link, so anything you change on the Player bar carries over at once. Untick it when you want to style that bar on its own, or use **Copy from Player** for a one-time copy you can then take in your own direction. |
@@ -116,7 +118,7 @@ At any moment, then, the bar shows how much a unit can take before its health st
 | Why won't the settings panel open in combat? | WoW doesn't let addons change settings screens while you're fighting, so `/at config` answers with a gray "cannot open settings during combat" line instead. Run it again once you're out of combat and it opens normally. |
 | What is the "Update throttle" setting (General → Behavior) for? | The bar redraws the moment a shield changes, not on a timer. The throttle only caps how fast it can repaint during a burst of rapid changes. The default suits almost everyone, so you'll rarely need to touch it. |
 | How do I see debug logs? | `/at debug` toggles the on-screen debug window, and `/at debug on` / `off` starts and stops logging there instead of in chat. The **Debug console** checkbox on the General page toggles the window too. Logging resets to off on every reload. To send logs with a bug report, follow [Reporting a bug](#reporting-a-bug). |
-| An addon CPU profiler shows Absorb Tracker using a lot of CPU. Is that real? | Almost certainly not. Its actual cost is tiny (~0.18% of one core). WoW addon profilers blame all of a shared library's work on whichever addon loaded it first. `AbsorbTracker` sorts near the top alphabetically, so it "owns" the shared Ace event frame and gets billed for *every* Ace addon's event traffic. Disabling Absorb Tracker just moves that CPU to the next addon in line. [Read the full investigation](https://github.com/tusharsaxena/absorbtracker/blob/master/docs/investigations/2026-07-14-addon-profiler-attribution/analysis.md). |
+| An addon CPU profiler shows Absorb Tracker using a lot of CPU. Is that real? | Almost certainly not. Its actual cost is tiny (~0.18% of one core). WoW addon profilers blame all of a shared library's work on whichever addon loaded it first. `AbsorbTracker` sorts near the top alphabetically, so it "owns" the shared Ace event frame and gets billed for *every* Ace addon's event traffic. Disabling Absorb Tracker just moves that CPU to the next addon in line. [Read the full investigation](https://github.com/tusharsaxena/AbsorbTracker/blob/master/docs/investigations/2026-07-14-addon-profiler-attribution/analysis.md). |
 
 ## Troubleshooting
 
@@ -128,9 +130,8 @@ At any moment, then, the bar shows how much a unit can take before its health st
 | `/at debug hold 50000` does nothing | It needs at least one enabled bar to paint on. If every bar is off, run `/at toggle` (or tick **Enable this unit** on the Appearance page) and try again. It also needs a number. To see the bars without one, just `/at unlock`. The old `test` command is gone, and `/at debug hold` does the same job. |
 | A bar won't stay where I put it | Lock it once it's positioned: `/at lock`, or tick **Lock frame** on **General → Master controls**. Unlock again whenever you want to drag it. |
 | My class color isn't showing | The bar has to be visible and have an active shield for the color to appear. Check that the matching **Use class color** toggle is on. It follows the *bar's own unit*, so a Target bar takes your target's class, and falls back to your picked color when there is no target to read one from. |
-| Custom textures or fonts aren't in the dropdowns | Install a media pack addon (one that includes SharedMedia). Without one you still get WoW's built-in options plus the shared Ka0s textures and fonts the bundled library registers, but nothing beyond those. JetBrains Mono, the face the debug console prints in, is one of them. |
+| Custom textures or fonts aren't in the dropdowns | Install a media pack addon (one that includes SharedMedia). Without one you still get WoW's built-in options plus the shared Ka0s textures and fonts, but nothing beyond those. JetBrains Mono, the face the debug console prints in, is one of them. |
 | A bar's position resets after I log out | WoW only saves your settings on a clean logout, so a crash or a force-quit can drop the last position. Log out through the menu and it will stick. |
-| I want detailed logs | `/at debug` toggles a log window, and `/at debug on` starts logging there instead of in chat. You can also open it from the **Debug console** checkbox on the General page. Logging resets to off every time you reload. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
@@ -144,14 +145,14 @@ The report is added after the debug trace in the same window, so one copy carrie
 ## Issues and feature requests
 
 Bugs, feature requests, and planned work are all tracked on GitHub:
-[https://github.com/tusharsaxena/absorbtracker/issues](https://github.com/tusharsaxena/absorbtracker/issues).
+[https://github.com/tusharsaxena/AbsorbTracker/issues](https://github.com/tusharsaxena/AbsorbTracker/issues).
 Please file new reports there rather than in comments, so nothing gets lost.
 
 ## Version History
 
 | Version | Date | Highlights |
 |---------|------|------------|
-| Unreleased | Unreleased | - Runs on WoW Forever as well as Retail, from the same download. On Forever a new profile wears the WoW Forever skin<br>- Skins: the bars wear the same looks as the other Ka0s addons. A picker asks the first time you log in, and `/at skin`, the minimap menu or the new Skin tab on the General page change it any time. Each bar's texture, border, font and colors follow the skin until you untick its **Use the skin's** box, and **Font outline** picks which text gets an outline<br>- Sim mode: `/at sim`, the **Sim mode** box next to **Lock frame** or the minimap menu plays a made-up absorb fight on every bar you have turned on, sized against your own health, with a step window to pick a scenario and jump between steps. **Simulation step delay** on General → Behavior sets its pace. It won't start in combat, in a dungeon or raid, or in a group, and it stops if a fight starts<br>- A new profile shows all three bars, each with its own look. Existing profiles keep theirs<br>- The **Enable Player/Target/Focus Bar** boxes are gone from General: pick a bar in the Appearance page's **Unit** picker and tick **Enable this unit** beside it. The Appearance page's tabs are now **Size and position**, **Bar** and **Text**<br>- **Size and position** adds **X offset**, **Y offset** and **Reset unit position** for placing the picked bar exactly<br>- Renamed **Use same styling as Player** to **Link to Player**, **Copy styling from Player** to **Copy from Player**, and **Master alpha** to **Master opacity**<br>- An unlocked bar's handle strip has a gear that opens that bar's settings, and right-clicking the strip does the same<br>- The minimap menu can also start or stop the sim, open the settings and open the skin picker<br>- The font and texture dropdowns draw each font in its own face and each texture beside a sample<br>- **Reset all settings** can't be confirmed in the middle of a fight<br>- Updated for game patch 12.1.5 |
+| Unreleased | Unreleased | - Runs on WoW Forever as well as Retail, from the same download. On Forever a new profile wears the WoW Forever skin<br>- Skins: the bars wear the same looks as the other Ka0s addons. A picker asks the first time you log in, and `/at skin`, the minimap menu or the new Skin tab on the General page change it any time. Each bar's texture, border, font and colors follow the skin until you untick its **Use the skin's** box, and **Font outline** picks which text gets an outline<br>- Sim mode: `/at sim`, the **Sim mode** box next to **Lock frame** or the minimap menu plays a made-up absorb fight on every bar you have turned on, sized against your own health, with a step window to pick a scenario and jump between steps. **Simulation step delay** on General → Behavior sets its pace. It won't start in combat, inside an instance or in a group, and it stops if a fight starts<br>- A new profile shows all three bars, each with its own look. Existing profiles keep theirs<br>- The **Enable Player/Target/Focus Bar** boxes are gone from General: pick a bar in the Appearance page's **Unit** picker and tick **Enable this unit** beside it. The Appearance page's tabs are now **Size and position**, **Bar** and **Text**<br>- **Size and position** adds **X offset**, **Y offset** and **Reset unit position** for placing the picked bar exactly<br>- Renamed **Use same styling as Player** to **Link to Player**, **Copy styling from Player** to **Copy from Player**, and **Master alpha** to **Master opacity**<br>- An unlocked bar's handle strip has a gear that opens that bar's settings, and right-clicking the strip does the same<br>- The minimap menu can also start or stop the sim, open the settings and open the skin picker<br>- The font and texture dropdowns draw each font in its own face and each texture beside a sample<br>- **Reset all settings** can't be confirmed in the middle of a fight<br>- Updated for game patch 12.1.5 |
 | 1.12.0 | 2026-10-09 | - `/at profile` followed by a profile's name switches to it, the way it does in every other Ka0s addon, and a bare `/at profile` lists your profiles with the current one marked. `/at profile use` no longer turns a mistyped name into a new profile<br>- Tooltips on an unlocked bar's handle, help mark and X open beside the bar, and flip to its left near the right edge of the screen<br>- Unlocked bars lock again if you enable the addon or reload in the middle of a fight<br>- The Appearance page tabs and the hint shown on a mirrored unit now look the same as in the other Ka0s addons |
 | 1.11.0 | 2026-09-27 | - Added a minimap button. Left-click opens settings; right-click turns the addon on or off and locks or unlocks the bars. Hide it from General → Master controls. `/at enable` and `/at disable` do the same from chat<br>- An unlocked bar shows a handle with the unit's name, a help mark and an X that turns that bar off. Unlocking is the preview now: entering combat locks the bars again, and you can't unlock mid-fight<br>- `/at test` is now `/at debug hold`, with a duration from 0.5 to 60 seconds. Update any macros that use `/at test`<br>- Added `/at diagnostics`, which writes a report to include with a bug report<br>- Fixed: bars no longer flash on reload, a bare `/at` opens settings, and `/at profile new` refuses a name that already exists |
 | 1.10.0 | 2026-09-10 | - The settings panel is now three tabbed pages with a **Master controls** group, replacing the single scrolling wall<br>- Target and Focus bars take composed appearance groups and unit-scoped class coloring<br>- Fixed the unlocked placeholder fill vanishing when a bar repainted<br>- Updated for game patch 12.1.0 |
