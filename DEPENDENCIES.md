@@ -21,7 +21,7 @@ Three groups, and most readers need exactly one:
 ## Runtime (in-game)
 
 **World of Warcraft, Retail or WoW Forever,** at the interface the TOC declares for that client:
-`## Interface: 120105, 16001`, Retail's number first and Forever's second (`AbsorbTracker.toc`, its
+`## Interface: 120107, 16001`, Retail's number first and Forever's second (`AbsorbTracker.toc`, its
 `## Interface:` line; toc-file-§3). One codebase serves both clients. That is the whole runtime requirement.
 
 The addon declares **no** `## Dependencies` line. Its `## OptionalDeps` (`AbsorbTracker.toc`) reads
