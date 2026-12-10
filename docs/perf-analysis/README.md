@@ -139,6 +139,7 @@ profile", or swapped out by a profile switch.
 |---|---|---|---|---|
 | `20260807-125002` | 1.9.0 | `2026-08-07 12:47` | First in-game capture. Murder Row, party of 5, 26.6 s active arm: **0.34 ms/s** of accounted addon cost. Frame-time delta **unresolved** (−0.18 ms/frame, backwards-signed — two loading screens and a 62 s gap between the arms). `appearance` never fired. | [20260807-125002](20260807-125002/ANALYSIS.md) |
 | `20260909-013016` | 1.9.0 | `2026-09-09 01:24` | Solo, Silvermoon City — The Bazaar, 90.7 s active arm: **0.14 ms/s** of accounted addon cost, 0.014% of a 13.05 ms frame. Frame-time delta **unresolved** (+0.26 ms/frame — inside the floor, so its sign carries no information either; no reload or zone change between the arms). First capture in which `paintBar`'s nesting inside `repaintPass` is **observed** rather than declared. `appearance` never fired, for the second run running. | [20260909-013016](20260909-013016/ANALYSIS.md) |
+| `20261210-115114` | 1.12.0 | `2026-12-10 11:49` | First capture on **WoW Forever** (interface 16001). Solo level-48 hunter, Desolace, 22.0 s active arm: **0.042 ms/s** of accounted addon cost, all of it transition work — **`absorbEvent` never fired** (no absorb source on the character), so the core path is unmeasured on Forever. Delta +1.58 ms/frame is nominally above the floor but about 3,800 times the bucket total on ~20 s arms, and **not attributable** to the addon. `appearance` never ran, for the third run running. | [20261210-115114](20261210-115114/ANALYSIS.md) |
 
 ## Field notes
 
