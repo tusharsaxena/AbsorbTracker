@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Absorb Tracker",
+    "tagline": "Your absorb shields at a glance",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-sim-fight",
+      "file": "01-sim-fight.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "Stand out of combat, outside an instance and not in a group",
+        "Turn on all three bars if any is off (/at toggle target, /at toggle focus)",
+        "/at lock",
+        "/at sim",
+        "Pick A full fight and start it, then click the step Shield at 80% of your health"
+      ],
+      "shows": "The Player, Target and Focus bars, each with its cyan SIM strip and a number, and the sim step window beside them with the scenario and step list"
+    },
+    {
+      "id": "02-unlocked",
+      "file": "02-unlocked.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/at sim stop",
+        "/at unlock",
+        "Drag the bars a little apart so each handle strip is clear"
+      ],
+      "shows": "The three unlocked bars with their handle strips reading Player, Target and Focus, and the ?, gear and X marks at each strip's right end"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-sim-fight",
+      "crop": "auto",
+      "kicker": "ABSORB SHIELDS",
+      "headline": [
+        "Every shield,",
+        "one number"
+      ],
+      "body": "All the absorb shields on a unit, added into one bar,\nfor you, your target and your focus."
+    },
+    {
+      "id": "02-sim",
+      "layout": "callouts",
+      "shot": "01-sim-fight",
+      "crop": "auto",
+      "kicker": "SIM MODE",
+      "headline": [
+        "See a fight",
+        "before you pull"
+      ],
+      "body": "/at sim plays a made-up shield on every bar you have on,\nsized against your own health. Nothing is saved.",
+      "callouts": [
+        {
+          "title": "Scenarios",
+          "text": "A full fight, one shield draining, or one breaking",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Steps",
+          "text": "Click a step to jump to it",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "SIM strip",
+          "text": "Cyan, so you know it isn't real",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "The number",
+          "text": "Short form, written by the game itself",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-placement",
+      "layout": "callouts",
+      "shot": "02-unlocked",
+      "crop": "auto",
+      "kicker": "PLACEMENT",
+      "headline": [
+        "Three bars,",
+        "each its own"
+      ],
+      "body": "Player, Target and Focus each keep their own place and look.\nLink Target or Focus to Player and it follows along.",
+      "callouts": [
+        {
+          "title": "Handle strip",
+          "text": "Drag to move; /at lock pins it",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Help",
+          "text": "The ? explains the drag moves",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Gear",
+          "text": "Opens that bar's settings",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Off switch",
+          "text": "The X turns that bar off",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Bars, handles and the debug console follow the skin you pick.\nPreview each one with /at skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "the debug console (/at debug, cleared with its Clear button) with the three unlocked bars (/at unlock) placed beside it; pick each skin in /at skin, Apply, then capture",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}
