@@ -53,9 +53,9 @@
       "shot": "01-sim-fight",
       "crop": [
         1580,
-        500,
-        1790,
-        500
+        545,
+        280,
+        205
       ],
       "kicker": "ABSORB SHIELDS",
       "headline": [
@@ -65,65 +65,14 @@
       "body": "All the absorb shields on a unit, added into one bar,\nfor you, your target and your focus."
     },
     {
-      "id": "02-sim",
-      "layout": "callouts",
-      "shot": "01-sim-fight",
-      "crop": [
-        1580,
-        500,
-        1790,
-        500
-      ],
-      "kicker": "SIM MODE",
-      "headline": [
-        "See a fight",
-        "before you pull"
-      ],
-      "body": "/at sim plays a made-up shield on every bar you have on,\nunder a cyan SIM strip, sized against your own health. Nothing is saved.",
-      "callouts": [
-        {
-          "title": "Scenarios",
-          "text": "A full fight, one shield draining, or one breaking",
-          "target": [
-            0.996,
-            0.15
-          ]
-        },
-        {
-          "title": "Steps",
-          "text": "Click any step to jump to it",
-          "target": [
-            0.996,
-            0.526
-          ]
-        },
-        {
-          "title": "Progress",
-          "text": "Played steps turn green, the current one white",
-          "target": [
-            0.996,
-            0.712
-          ]
-        },
-        {
-          "title": "Controls",
-          "text": "Pause, restart or stop the sim",
-          "target": [
-            0.947,
-            0.876
-          ]
-        }
-      ]
-    },
-    {
-      "id": "03-placement",
+      "id": "02-placement",
       "layout": "callouts",
       "shot": "02-unlocked",
       "crop": [
-        1420,
-        515,
-        600,
-        280
+        1580,
+        540,
+        280,
+        210
       ],
       "kicker": "PLACEMENT",
       "headline": [
@@ -136,38 +85,38 @@
           "title": "Handle strip",
           "text": "Drag to move; /at lock pins it",
           "target": [
-            0.717,
-            0.211
+            0.964,
+            0.162
           ]
         },
         {
           "title": "Help",
           "text": "The ? explains the drag moves",
           "target": [
-            0.617,
-            0.143
+            0.75,
+            0.071
           ]
         },
         {
           "title": "Gear",
           "text": "Opens that bar's settings",
           "target": [
-            0.645,
-            0.364
+            0.811,
+            0.367
           ]
         },
         {
           "title": "Off switch",
           "text": "The X turns that bar off",
           "target": [
-            0.672,
-            0.579
+            0.868,
+            0.652
           ]
         }
       ]
     },
     {
-      "id": "04-style",
+      "id": "03-style",
       "layout": "callouts",
       "shot": "03-appearance",
       "crop": [
@@ -218,7 +167,7 @@
       ]
     },
     {
-      "id": "05-skins",
+      "id": "04-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
