@@ -52,10 +52,10 @@
       "layout": "title",
       "shot": "01-sim-fight",
       "crop": [
-        1580,
-        545,
-        280,
-        205
+        1440,
+        445,
+        560,
+        400
       ],
       "kicker": "ABSORB SHIELDS",
       "headline": [
@@ -69,10 +69,10 @@
       "layout": "callouts",
       "shot": "02-unlocked",
       "crop": [
-        1580,
-        540,
-        280,
-        210
+        1440,
+        446,
+        560,
+        400
       ],
       "kicker": "PLACEMENT",
       "headline": [
@@ -85,32 +85,32 @@
           "title": "Handle strip",
           "text": "Drag to move; /at lock pins it",
           "target": [
-            0.964,
-            0.162
+            0.732,
+            0.32
           ]
         },
         {
           "title": "Help",
           "text": "The ? explains the drag moves",
           "target": [
-            0.75,
-            0.071
+            0.625,
+            0.273
           ]
         },
         {
           "title": "Gear",
           "text": "Opens that bar's settings",
           "target": [
-            0.811,
-            0.367
+            0.655,
+            0.427
           ]
         },
         {
           "title": "Off switch",
           "text": "The X turns that bar off",
           "target": [
-            0.868,
-            0.652
+            0.684,
+            0.578
           ]
         }
       ]
