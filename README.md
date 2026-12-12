@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1183%2F1183_passing-green)
 
+![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
+
 Absorb Tracker shows your absorb shields as a movable bar. It adds every shield on the unit
 into one number, so a glance tells you how much damage you can eat before your health starts
 moving.
@@ -21,9 +23,21 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-_**Absorb Tracker in Action**_
+**_Every shield, one number_**
 
-![Absorb Tracker in Action](https://media.forgecdn.net/attachments/1936/457/absorbtracker-screenshot-01-png.png)
+![Every shield, one number](https://media.forgecdn.net/attachments/2383/457/absorbtracker-showcase-01-jpg.jpg)
+
+**_Three bars, each its own_**
+
+![Three bars, each its own](https://media.forgecdn.net/attachments/2383/458/absorbtracker-showcase-02-jpg.jpg)
+
+**_Style each bar, or link them_**
+
+![Style each bar, or link them](https://media.forgecdn.net/attachments/2383/459/absorbtracker-showcase-03-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2383/461/absorbtracker-showcase-04-jpg.jpg)
 
 ## Usage
 

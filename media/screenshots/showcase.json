@@ -250,5 +250,43 @@
   "capture": {
     "commit": "dfe28e293d502890face4fa3dc95f9b09aa641a3",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1450165,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2383456,
+          "file": "showcase.gif",
+          "title": "Absorb Tracker: Your absorb shields at a glance",
+          "url": "https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif"
+        },
+        {
+          "id": 2383457,
+          "file": "01-hero.jpg",
+          "title": "Every shield, one number",
+          "url": "https://media.forgecdn.net/attachments/2383/457/absorbtracker-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2383458,
+          "file": "02-placement.jpg",
+          "title": "Three bars, each its own",
+          "url": "https://media.forgecdn.net/attachments/2383/458/absorbtracker-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2383459,
+          "file": "03-style.jpg",
+          "title": "Style each bar, or link them",
+          "url": "https://media.forgecdn.net/attachments/2383/459/absorbtracker-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2383461,
+          "file": "04-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2383/461/absorbtracker-showcase-04-jpg.jpg"
+        }
+      ]
+    }
   }
 }
