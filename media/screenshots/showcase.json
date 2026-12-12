@@ -31,6 +31,19 @@
         "Drag the bars a little apart so each handle strip is clear"
       ],
       "shows": "The three unlocked bars with their handle strips reading Player, Target and Focus, and the ?, gear and X marks at each strip's right end"
+    },
+    {
+      "id": "03-appearance",
+      "file": "03-appearance.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/at unlock",
+        "Type /at, open the Appearance page",
+        "Pick Target in the Unit picker and open the Bar tab",
+        "Tick Use class color for the bar so the swatch row shows it"
+      ],
+      "shows": "The Appearance page with the Unit picker on Target, Enable this unit, Link to Player and Copy from Player at the top, the Size and position, Bar and Text tabs, and the Bar color row with Use class color ticked"
     }
   ],
   "slides": [
@@ -139,7 +152,53 @@
       ]
     },
     {
-      "id": "04-skins",
+      "id": "04-style",
+      "layout": "callouts",
+      "shot": "03-appearance",
+      "crop": "auto",
+      "kicker": "APPEARANCE",
+      "headline": [
+        "Style each bar,",
+        "or link them"
+      ],
+      "body": "Every bar has its own size, fill, border and text.\nClass colors follow the bar's own unit.",
+      "callouts": [
+        {
+          "title": "Unit picker",
+          "text": "Choose the bar you are editing",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Link to Player",
+          "text": "Target or Focus follows the Player bar live",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Three tabs",
+          "text": "Size and position, Bar and Text",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Class color",
+          "text": "Fill, background, border or text in the unit's class color",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
@@ -150,7 +209,7 @@
     }
   ],
   "skins": {
-    "surface": "the debug console (/at debug, cleared with its Clear button) with the three unlocked bars (/at unlock) placed beside it; pick each skin in /at skin, Apply, then capture",
+    "surface": "the debug console (/at debug, emptied with its Clear button) with the three unlocked bars (/at unlock) placed beside it, the whole screen in one shot; pick each skin in /at skin, Apply, then capture",
     "shots": {
       "ka0s": "skin-ka0s.png",
       "obsidian": "skin-obsidian.png",
