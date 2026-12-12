@@ -51,7 +51,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-sim-fight",
-      "crop": "auto",
+      "crop": [
+        1580,
+        500,
+        1790,
+        500
+      ],
       "kicker": "ABSORB SHIELDS",
       "headline": [
         "Every shield,",
@@ -63,44 +68,49 @@
       "id": "02-sim",
       "layout": "callouts",
       "shot": "01-sim-fight",
-      "crop": "auto",
+      "crop": [
+        1580,
+        500,
+        1790,
+        500
+      ],
       "kicker": "SIM MODE",
       "headline": [
         "See a fight",
         "before you pull"
       ],
-      "body": "/at sim plays a made-up shield on every bar you have on,\nsized against your own health. Nothing is saved.",
+      "body": "/at sim plays a made-up shield on every bar you have on,\nunder a cyan SIM strip, sized against your own health. Nothing is saved.",
       "callouts": [
         {
           "title": "Scenarios",
           "text": "A full fight, one shield draining, or one breaking",
           "target": [
-            0.5,
-            0.5
+            0.996,
+            0.15
           ]
         },
         {
           "title": "Steps",
-          "text": "Click a step to jump to it",
+          "text": "Click any step to jump to it",
           "target": [
-            0.5,
-            0.5
+            0.996,
+            0.526
           ]
         },
         {
-          "title": "SIM strip",
-          "text": "Cyan, so you know it isn't real",
+          "title": "Progress",
+          "text": "Played steps turn green, the current one white",
           "target": [
-            0.5,
-            0.5
+            0.996,
+            0.712
           ]
         },
         {
-          "title": "The number",
-          "text": "Short form, written by the game itself",
+          "title": "Controls",
+          "text": "Pause, restart or stop the sim",
           "target": [
-            0.5,
-            0.5
+            0.947,
+            0.876
           ]
         }
       ]
@@ -109,7 +119,12 @@
       "id": "03-placement",
       "layout": "callouts",
       "shot": "02-unlocked",
-      "crop": "auto",
+      "crop": [
+        1420,
+        515,
+        600,
+        280
+      ],
       "kicker": "PLACEMENT",
       "headline": [
         "Three bars,",
@@ -121,32 +136,32 @@
           "title": "Handle strip",
           "text": "Drag to move; /at lock pins it",
           "target": [
-            0.5,
-            0.5
+            0.717,
+            0.211
           ]
         },
         {
           "title": "Help",
           "text": "The ? explains the drag moves",
           "target": [
-            0.5,
-            0.5
+            0.617,
+            0.143
           ]
         },
         {
           "title": "Gear",
           "text": "Opens that bar's settings",
           "target": [
-            0.5,
-            0.5
+            0.645,
+            0.364
           ]
         },
         {
           "title": "Off switch",
           "text": "The X turns that bar off",
           "target": [
-            0.5,
-            0.5
+            0.672,
+            0.579
           ]
         }
       ]
@@ -155,7 +170,12 @@
       "id": "04-style",
       "layout": "callouts",
       "shot": "03-appearance",
-      "crop": "auto",
+      "crop": [
+        1168,
+        151,
+        1104,
+        869
+      ],
       "kicker": "APPEARANCE",
       "headline": [
         "Style each bar,",
@@ -167,32 +187,32 @@
           "title": "Unit picker",
           "text": "Choose the bar you are editing",
           "target": [
-            0.5,
-            0.5
+            0.399,
+            0.252
           ]
         },
         {
           "title": "Link to Player",
           "text": "Target or Focus follows the Player bar live",
           "target": [
-            0.5,
-            0.5
+            0.666,
+            0.211
           ]
         },
         {
           "title": "Three tabs",
           "text": "Size and position, Bar and Text",
           "target": [
-            0.5,
-            0.5
+            0.554,
+            0.306
           ]
         },
         {
           "title": "Class color",
           "text": "Fill, background, border or text in the unit's class color",
           "target": [
-            0.5,
-            0.5
+            0.725,
+            0.491
           ]
         }
       ]
@@ -205,11 +225,11 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "Bars, handles and the debug console follow the skin you pick.\nPreview each one with /at skin before you apply it."
+      "body": "Bars, handles and every window follow the skin you pick.\nPreview each one with /at skin before you apply it."
     }
   ],
   "skins": {
-    "surface": "the debug console (/at debug, emptied with its Clear button) with the three unlocked bars (/at unlock) placed beside it, the whole screen in one shot; pick each skin in /at skin, Apply, then capture",
+    "surface": "the skin picker (/at skin) with the three unlocked bars (/at unlock) placed below it, the whole screen in one shot; select each skin in the picker, then capture",
     "shots": {
       "ka0s": "skin-ka0s.png",
       "obsidian": "skin-obsidian.png",
@@ -220,6 +240,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1537,
+        183,
+        370,
+        555
+      ],
+      "obsidian": [
+        1538,
+        183,
+        369,
+        555
+      ],
+      "azeroth": [
+        1537,
+        183,
+        370,
+        549
+      ],
+      "glass": [
+        1535,
+        184,
+        371,
+        554
+      ],
+      "contrast": [
+        1537,
+        183,
+        370,
+        549
+      ],
+      "ember": [
+        1538,
+        183,
+        368,
+        555
+      ],
+      "wow": [
+        1533,
+        180,
+        378,
+        551
+      ],
+      "midnight": [
+        1537,
+        183,
+        370,
+        549
+      ],
+      "forever": [
+        1538,
+        183,
+        368,
+        555
+      ]
     }
+  },
+  "capture": {
+    "commit": "dfe28e293d502890face4fa3dc95f9b09aa641a3",
+    "date": "2026-12-12"
   }
 }
