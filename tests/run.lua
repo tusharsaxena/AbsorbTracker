@@ -292,6 +292,8 @@ Kit.run{
     "test_border_offset",
     -- AT-4: the Fill direction, its getter, the pass and the placeholder reversing the fill.
     "test_fill_direction",
+    -- AT-2: the Text position and offsets, their getters and the value text's placement.
+    "test_text_position",
     "test_helpers",
     -- Peeled out of test_helpers near the layout-§1 cap (R-14). Straight after it: its first case
     -- asserts the Appearance page has not rendered yet, so nothing earlier may fire that OnShow.

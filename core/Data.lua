@@ -473,6 +473,35 @@ function NS.GetFillDirection(unit)
     return "LTR"
 end
 
+-- The Text position choices as a set, for the getter's membership check.
+local TEXT_POSITION_SET = {}
+for _, v in ipairs(C.TEXT_POSITIONS) do TEXT_POSITION_SET[v] = true end
+
+--- Where the bar's absorb value text sits (AT-2, issue #2): one of C.TEXT_POSITIONS, else
+--- "INSIDE_CENTER", the place the text always drew, so a hand-edited or retired value never reaches
+--- NS.PlaceValueText. Mirrors like every appearance key (core/Units.lua).
+function NS.GetTextPosition(unit)
+    local v = unitSetting(unit, "textPosition")
+    if TEXT_POSITION_SET[v] then return v end
+    return "INSIDE_CENTER"
+end
+
+local function textOffsetAxis(unit, key)
+    local v = tonumber(unitSetting(unit, key))
+    if not v or v ~= v then return 0 end
+    v = math.floor(v + 0.5)
+    if v > C.MAX_TEXT_OFFSET then return C.MAX_TEXT_OFFSET end
+    if v < C.MIN_TEXT_OFFSET then return C.MIN_TEXT_OFFSET end
+    return v
+end
+
+--- The value text's nudge from its position, x then y, in whole pixels (AT-2): right and up are
+--- positive. Each axis is clamped to the rows' C.MIN_TEXT_OFFSET .. C.MAX_TEXT_OFFSET and rounded;
+--- a non-number reads 0.
+function NS.GetTextOffset(unit)
+    return textOffsetAxis(unit, "textOffsetX"), textOffsetAxis(unit, "textOffsetY")
+end
+
 -- ── the coalescing window ────────────────────────────────────────────────────────────────────
 
 --- The repaint throttle, clamped to the row's own 0.05 .. 1 (the `throttleWindow` row in

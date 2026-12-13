@@ -542,6 +542,21 @@ Total.
 - Fill direction: the unlocked placeholder fills the bar's way too
 - Fill direction: one dropdown per unit, last on Bar > Fill, two choices
 
+### test_text_position.lua (12)
+
+- Text position: the default is inside, center, where the text always drew, with no offset
+- Text position: the getter answers a listed choice and INSIDE_CENTER for anything else
+- Text position: the offsets are clamped, rounded and a non-number reads 0
+- Text position: a bar linked to Player places its text the Player bar's way
+- Text position: inside, the text spans the bar and is justified, so a wider face never clips (SF-AT-1)
+- Text position: left or right outside, a sized box off the bar's side, justified toward it
+- Text position: above and below span the outer frame, clear of its edge
+- Text position: outside text clears an outward border (AT-3), inside text keeps the bar
+- Text position: Hidden hides the overlay and leaves the text's anchors alone
+- Text position: the appearance pass places the text
+- Text position: three rows per unit, last on Text, after the font block
+- Text position: the offset rows gray only while the position is Hidden
+
 ### test_helpers.lua (44)
 
 - CreatePanel returns a ctx wired to a panel, a body and an empty refresher list
@@ -725,7 +740,7 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_slashcmds.lua (60)
+### test_slashcmds.lua (61)
 
 - every COMMANDS entry is a {name, description, handler} triple
 - COMMANDS verbs are unique and already lower-case
@@ -785,6 +800,7 @@ Total.
 - /at set stores a multi-word string value whole
 - /at set takes a Frame strata choice and refuses Dialog (AT-9)
 - /at set takes a Fill direction choice and refuses another (AT-4)
+- /at set takes a Text position choice and refuses another, and clamps a Text offset (AT-2)
 - /at set takes a Border offset inside its range and clamps one outside it (AT-3)
 - degraded: /at profile prints the library-absent line and switches nothing
 
@@ -1444,6 +1460,7 @@ Total.
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
 | test_fill_direction.lua | 6 |
+| test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
@@ -1452,7 +1469,7 @@ Total.
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 23 |
-| test_slashcmds.lua | 60 |
+| test_slashcmds.lua | 61 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
@@ -1491,4 +1508,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1209** |
+| **Total** | **1222** |

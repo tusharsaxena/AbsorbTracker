@@ -32,6 +32,12 @@ local function appearance()
         -- the bars always drew, or "RTL". NS.GetFillDirection (core/Data.lua) reads anything else
         -- as "LTR".
         fillDirection = "LTR",
+        -- Where the absorb value text sits (AT-2, issue #2): INSIDE_CENTER, the place it always
+        -- drew, or one of C.TEXT_POSITIONS; NS.GetTextPosition (core/Data.lua) reads anything else
+        -- as INSIDE_CENTER. The two offsets nudge it from there, in pixels, right and up positive.
+        textPosition = "INSIDE_CENTER",
+        textOffsetX = 0,
+        textOffsetY = 0,
         -- The three "Use the skin's ..." companions (the composers' `fromSkin`, LibKa0s
         -- OptionsCompose minor 12), default ON so a new or reset profile follows the skin the way
         -- an adopted one does after the v6 reset (core/Database.lua). Each governs a media pick:

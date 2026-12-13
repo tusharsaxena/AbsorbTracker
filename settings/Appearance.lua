@@ -42,6 +42,8 @@
 --            [Font flags]             [Font shadow]
 --            [Use the skin's font]    [Use the skin's color]
 --            [Use the skin's shadow]
+--            [Text position]           <- AT-2, the addon's extras after the font block
+--            [Text X offset (px)]     [Text Y offset (px)]
 --
 -- FOLLOWING THE SKIN (skinning-§6). Each composer takes `fromSkin = true` and appends its
 -- "Use the skin's ..." companion on a line of its own, default ON (defaults/Profile.lua). While a
@@ -133,6 +135,35 @@ local FILL_DIRECTION_VALUES = {
     { value = "LTR", text = "Left to right" },
     { value = "RTL", text = "Right to left" },
 }
+
+-- The Text position row's choices (AT-2), in C.TEXT_POSITIONS order, as the player reads them.
+local TEXT_POSITION_TEXT = {
+    INSIDE_LEFT = "Inside, left", INSIDE_CENTER = "Inside, center", INSIDE_RIGHT = "Inside, right",
+    OUTSIDE_LEFT = "Outside, left", OUTSIDE_RIGHT = "Outside, right",
+    ABOVE = "Above the bar", BELOW = "Below the bar", HIDDEN = "Hidden",
+}
+local TEXT_POSITION_VALUES = {}
+for i, v in ipairs(NS.Constants.TEXT_POSITIONS) do
+    TEXT_POSITION_VALUES[i] = { value = v, text = TEXT_POSITION_TEXT[v] }
+end
+
+--- One of the value text's two offset rows (AT-2): whole pixels in the C.MIN_TEXT_OFFSET ..
+--- C.MAX_TEXT_OFFSET range, the first of the pair opening its line. Grayed while Text position is
+--- Hidden, the one choice that draws no text to move (options-ui-§22: disabledIf, not hidden).
+local function textOffsetRow(p, unit, key, label, desc)
+    return {
+        path       = p .. key,
+        unit       = unit,
+        type       = "number",
+        label      = label,
+        desc       = desc .. " Not read while Text position is Hidden.",
+        default    = unitDefaults[key],
+        min = NS.Constants.MIN_TEXT_OFFSET, max = NS.Constants.MAX_TEXT_OFFSET,
+        step = 1, fmt = "%d px",
+        startsLine = key == "textOffsetX" or nil,
+        disabledIf = function() return NS.GetTextPosition(unit) == "HIDDEN" end,
+    }
+end
 
 -- The page's ctx, kept by `build` below, so NS.OpenUnitSettings can pick the unit it shows. Nil on
 -- a build with no Settings API or no Options library, where `build` never runs.
@@ -537,6 +568,24 @@ local function addUnitRows(unit)
         extra      = {
             colorFromSkin(p .. "fontColorFromSkin", unit, "Use the skin's color", "Font color"),
             colorFromSkin(p .. "fontShadowFromSkin", unit, "Use the skin's shadow", "Font shadow"),
+            -- Where the text sits, and its nudge (AT-2, issue #2): the addon's own extras, after
+            -- the font block and its companions (options-ui-§16: "More rows MAY follow, after the
+            -- block"). Each opens its line, so the position reads alone and the offsets pair.
+            {
+                path       = p .. "textPosition",
+                unit       = unit,
+                type       = "string",
+                label      = "Text position",
+                desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
+                    .. "outside it (left or right of the bar, or above or below it), or hidden.",
+                default    = unitDefaults.textPosition,
+                values     = TEXT_POSITION_VALUES,
+                startsLine = true,
+            },
+            textOffsetRow(p, unit, "textOffsetX", "Text X offset (px)",
+                "How far the absorb amount moves right of its Text position, in pixels (left is negative)."),
+            textOffsetRow(p, unit, "textOffsetY", "Text Y offset (px)",
+                "How far the absorb amount moves up from its Text position, in pixels (down is negative)."),
         },
         keys       = { useClassColorFont = "useClassColorText" },
         defaults   = {

@@ -269,6 +269,60 @@ function NS.PlaceBarBorder(bar)
     end
 end
 
+--- Put `bar`'s absorb value text at its unit's Text position and offsets (AT-2, issue #2). Called at
+--- creation and by every appearance pass, after NS.PlaceBarBorder, since the outside positions
+--- measure NS.BarOuterFrame.
+---
+--- INSIDE the text keeps the span-and-justify shape SF-AT-1 settled on: anchored LEFT and RIGHT to
+--- the bar, so its width is the bar's and never the width it measured under the previous face, and
+--- justified left, center or right inside that span (left and right sit C.TEXT_INSIDE_PAD in from
+--- the edge). ABOVE and BELOW span the outer frame's width the same way, centered, just clear of its
+--- top or bottom edge. OUTSIDE_LEFT and OUTSIDE_RIGHT have no span to take, so the text is a SIZED
+--- box (C.TEXT_OUTSIDE_WIDTH) anchored C.TEXT_OUTSIDE_GAP off the outer frame's side and justified
+--- toward the bar: sized for the same SF-AT-1 reason. Never wrapped. The offsets move every anchor.
+---
+--- HIDDEN hides the overlay that hosts the text, never the text itself (the overlay holds nothing
+--- else), so a paint that sets the text cannot bring it back.
+function NS.PlaceValueText(bar)
+    local valueText = bar and bar.valueText
+    if not valueText then return end
+    local unit = bar.unit
+    local pos = NS.GetTextPosition(unit)
+    local overlay = bar.overlay
+    if overlay then overlay:SetShown(pos ~= "HIDDEN") end
+    if pos == "HIDDEN" then return end
+    local ox, oy = NS.GetTextOffset(unit)
+    local pad, gap = C.TEXT_INSIDE_PAD, C.TEXT_OUTSIDE_GAP
+    valueText:ClearAllPoints()
+    if pos == "OUTSIDE_LEFT" then
+        valueText:SetPoint("RIGHT", NS.BarOuterFrame(bar), "LEFT", ox - gap, oy)
+        valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
+        valueText:SetJustifyH("RIGHT")
+    elseif pos == "OUTSIDE_RIGHT" then
+        valueText:SetPoint("LEFT", NS.BarOuterFrame(bar), "RIGHT", ox + gap, oy)
+        valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
+        valueText:SetJustifyH("LEFT")
+    elseif pos == "ABOVE" then
+        local outer = NS.BarOuterFrame(bar)
+        valueText:SetPoint("BOTTOMLEFT", outer, "TOPLEFT", ox, oy + gap)
+        valueText:SetPoint("BOTTOMRIGHT", outer, "TOPRIGHT", ox, oy + gap)
+        valueText:SetJustifyH("CENTER")
+    elseif pos == "BELOW" then
+        local outer = NS.BarOuterFrame(bar)
+        valueText:SetPoint("TOPLEFT", outer, "BOTTOMLEFT", ox, oy - gap)
+        valueText:SetPoint("TOPRIGHT", outer, "BOTTOMRIGHT", ox, oy - gap)
+        valueText:SetJustifyH("CENTER")
+    else
+        -- INSIDE_LEFT, INSIDE_CENTER (the default, the place the text always drew) or INSIDE_RIGHT.
+        local left = pos == "INSIDE_LEFT" and pad or 0
+        local right = pos == "INSIDE_RIGHT" and pad or 0
+        valueText:SetPoint("LEFT", bar, "LEFT", ox + left, oy)
+        valueText:SetPoint("RIGHT", bar, "RIGHT", ox - right, oy)
+        valueText:SetJustifyH(pos == "INSIDE_LEFT" and "LEFT" or pos == "INSIDE_RIGHT" and "RIGHT" or "CENTER")
+    end
+    valueText:SetWordWrap(false)
+end
+
 --- After the host moves `bar` (a drop, a restored position, an appearance pass): place its drag
 --- handle and docked sim strip again, while either shows (a hidden handle places itself on its next
 --- show, and a hidden strip on its own). Without `place.onDrop` the library re-places only on the
@@ -387,14 +441,12 @@ function NS.CreateBar(unit, globalName)
     local S = NS.Skin
     valueText:SetFont(NS.GetFont(unit), S.HudFontSize(unitDefaults.fontSize, unitDefaults.fontFromSkin),
         S.FontFlags(unitDefaults.fontFlags))
-    -- Spans the bar rather than keeping the width of its own text: an unsized FontString holds the
-    -- width it measured under the previous face, so a wider skin face (High Contrast) clipped
-    -- "Absorb" to "Absor" (SF-AT-1). Centered inside the span, never wrapped.
-    valueText:SetPoint("LEFT", bar, "LEFT", 0, 0)
-    valueText:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
-    valueText:SetJustifyH("CENTER")
-    valueText:SetWordWrap(false)
+    -- Placed at the unit's Text position (AT-2) by NS.PlaceValueText, which the appearance pass
+    -- calls again so a change lands live. Every inside position spans the bar rather than keeping
+    -- the width of its own text: an unsized FontString holds the width it measured under the
+    -- previous face, so a wider skin face (High Contrast) clipped "Absorb" to "Absor" (SF-AT-1).
     bar.valueText = valueText
+    NS.PlaceValueText(bar)
 
     -- The unlocked drag handle above the bar, naming its unit. Nil on a build without
     -- LibKa0s-Widgets-1.0; see buildHandle.

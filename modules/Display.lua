@@ -250,6 +250,9 @@ function NS.UpdateBarAppearance(unit)
     -- The border's rect, the bar's grown by the unit's Border offset (AT-3, issue #3), and the
     -- clamp rect with it. Before the drag handle is placed below, which measures the outer frame.
     NS.PlaceBarBorder(bar)
+    -- The value text at the unit's Text position and offsets (AT-2, issue #2). After the border,
+    -- because a position outside the bar measures the outer frame (NS.BarOuterFrame).
+    NS.PlaceValueText(bar)
 
     -- The size scales with the skin while the bar uses the skin's face, From skin flags follow the
     -- Skin tab's Font outline (core/Data.lua, LibKa0s v1.82.0), and the shadow is the sixth row of

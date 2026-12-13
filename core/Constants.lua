@@ -87,6 +87,26 @@ C.MINIMAP_PATH = "global.minimap.shown"
 C.MIN_BORDER_OFFSET = -10
 C.MAX_BORDER_OFFSET = 20
 
+-- The Text position row's choices (AT-2, issue #2): where each bar's absorb value text sits, in the
+-- row's order. INSIDE_CENTER is the default, the place the text always drew. NS.GetTextPosition
+-- (core/Data.lua) reads anything else as INSIDE_CENTER; NS.PlaceValueText (modules/Bar.lua) draws
+-- each one.
+C.TEXT_POSITIONS = {
+    "INSIDE_LEFT", "INSIDE_CENTER", "INSIDE_RIGHT",
+    "OUTSIDE_LEFT", "OUTSIDE_RIGHT", "ABOVE", "BELOW", "HIDDEN",
+}
+-- The X and Y offset rows' range, in pixels, and NS.GetTextOffset's clamp.
+C.MIN_TEXT_OFFSET = -100
+C.MAX_TEXT_OFFSET = 100
+-- How far inside-left and inside-right text sits in from the bar's edge, so it clears the edge.
+C.TEXT_INSIDE_PAD = 4
+-- The gap between the bar's outer edge and text placed outside it (left, right, above, below).
+C.TEXT_OUTSIDE_GAP = 2
+-- The width of the box text placed left or right of the bar is drawn in, justified toward the bar.
+-- A SIZED box, wider than any abbreviated amount at the largest font, because an unsized
+-- FontString keeps the width it measured under the previous face and clips a wider one (SF-AT-1).
+C.TEXT_OUTSIDE_WIDTH = 200
+
 -- ---------------------------------------------------------------------------
 -- Frame layering (frame-layering-§1..§6, standard v2.88.0)
 -- ---------------------------------------------------------------------------

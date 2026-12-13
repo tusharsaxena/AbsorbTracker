@@ -151,6 +151,17 @@ local PINNED = {
   ["units.player.fillDirection"] = { type = "string", page = "appearance", default = "LTR" },
   ["units.target.fillDirection"] = { type = "string", page = "appearance", default = "LTR" },
   ["units.focus.fillDirection"] = { type = "string", page = "appearance", default = "LTR" },
+  -- The Text position row and its two offsets per unit (AT-2, issue #2), Text, INSIDE_CENTER = where
+  -- the text always drew.
+  ["units.player.textPosition"] = { type = "string", page = "appearance", default = "INSIDE_CENTER" },
+  ["units.target.textPosition"] = { type = "string", page = "appearance", default = "INSIDE_CENTER" },
+  ["units.focus.textPosition"] = { type = "string", page = "appearance", default = "INSIDE_CENTER" },
+  ["units.player.textOffsetX"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.target.textOffsetX"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.focus.textOffsetX"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.player.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.target.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.focus.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
 }
 
 local function same(a, b)
@@ -194,6 +205,7 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- and the nine skin companions (AT-03), and the Sim mode box (R6-SIM), and the Position block's
   -- six (ATF-03: X and Y offset per unit, each defaulting to its axis of the stacked default
   -- position at the shipped 20 px player bar height), and the Frame strata row per unit (AT-9),
-  -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4).
-  assertEqual(n, 120, "the schema row count")
+  -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4), and the
+  -- Text position row and its two offsets per unit (AT-2).
+  assertEqual(n, 129, "the schema row count")
 end)

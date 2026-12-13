@@ -284,8 +284,22 @@ assert_(repaintPass.apiPerIter == 12,
 --   ceiling    175 = 151.3 + 24 (the Forever figure, the higher one).
 --   margin     unchanged: 24 < 64, the cost of one empty table per pass.
 --
+-- RE-PINNED 2026-12-14 (AT-2, the 2026-12-13 issue batch). Four per-bar settings each added calls
+-- to the pass, measured commit by commit (each tree run in isolation, 200 passes):
+--
+--   measured   126 calls; 180.2 bytes/pass Retail, 181.3 Forever, two runs each, identical.
+--   real rise  +36 calls, all placement the new settings require, x 3 bars: AT-9's SetFrameStrata
+--              (90 -> 93), AT-3's PlaceBarBorder, ClearAllPoints + two SetPoint + SetClampRectInsets
+--              (-> 105), AT-4's SetReverseFill (-> 108), AT-2's PlaceValueText, the overlay's
+--              SetShown, ClearAllPoints, two SetPoint, SetJustifyH, SetWordWrap (-> 126). The bytes
+--              rose 150.9 -> 180.2 with them, and none of it is per pass: at 20000 passes the
+--              figure is 49.2 before AT-2 and 49.3 after, the ForEachUnit closure as before, so
+--              the rise is the counting wrapper's one-off memo of each new method, amortized.
+--   ceiling    205 = 181.3 + 24 (the Forever figure, the higher one).
+--   margin     unchanged: 24 < 64, the cost of one empty table per pass.
+--
 -- Raise it only by filling in those lines again -- a rise IS the finding.
-local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 90, 175
+local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 126, 205
 local appearancePass = measure("appearancePass", 200, function()
   NS.ForEachUnit(function(unit) NS.UpdateBarAppearance(unit) end)
 end)
