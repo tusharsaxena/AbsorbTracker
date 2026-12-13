@@ -178,10 +178,11 @@ The vendor-sync gate shells out to `git` to prove the vendored `libs/LibKa0s/` a
 checks, at `tests/_kit/vendor_sync.lua`:
 
 ```
-tests/_kit/vendor_sync.lua  gitOut   io.popen(('git -C "%s" %s 2>/dev/null'):format(SIBLING, args), "r")
+tests/_kit/vendor_sync.lua  gitOut       io.popen(('git -C "%s" %s 2>/dev/null'):format(SIBLING, args), "r")
+tests/_kit/vendor_sync.lua  gitShowMany  io.popen(('git -C "%s" cat-file --batch <"%s" 2>/dev/null'):format(SIBLING, listPath), "r")
 ```
 
-It runs `git show` and `git ls-tree` against a **sibling checkout at `../LibKa0s`**
+It runs `git show`, `git cat-file --batch` (every payload blob from one process) and `git ls-tree` against a **sibling checkout at `../LibKa0s`**
 (`tests/_kit/vendor_sync.lua`, `DEFAULT_SIBLING`, resolved in `resolveOpts`), and `git ls-files -s` against this repo
 (its `rootGit`) to read the runner's recorded mode.
 
