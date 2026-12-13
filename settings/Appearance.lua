@@ -27,6 +27,7 @@
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
 --            [Use the skin's texture] [Use the skin's color]
+--            [Fill direction]          <- AT-4, the last of BarGroup's `extra`
 --            -- Background --
 --            [Background texture]
 --            [Background color]       [Use class color]
@@ -126,6 +127,12 @@ local STRATA_CHOICES = NS.Constants.LAYERS.STRATA_CHOICES
 local STRATA_TEXT = { BACKGROUND = "Background", LOW = "Low", MEDIUM = "Medium", HIGH = "High" }
 local STRATA_VALUES = {}
 for i, s in ipairs(STRATA_CHOICES) do STRATA_VALUES[i] = { value = s, text = STRATA_TEXT[s] } end
+
+-- The Fill direction row's choices (AT-4): where the fill starts, as the player sees it.
+local FILL_DIRECTION_VALUES = {
+    { value = "LTR", text = "Left to right" },
+    { value = "RTL", text = "Right to left" },
+}
 
 -- The page's ctx, kept by `build` below, so NS.OpenUnitSettings can pick the unit it shows. Nil on
 -- a build with no Settings API or no Options library, where `build` never runs.
@@ -391,7 +398,22 @@ local function addUnitRows(unit)
         order      = 100,
         classColor = classColor,
         fromSkin   = true,
-        extra      = { colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color") },
+        -- The Fill direction (AT-4, issue #4) is the addon's own extra, appended after the
+        -- composer's mandated rows (options-ui-§16: "a fill direction" is named there). It is not
+        -- governed by Use the skin's texture: no skin states a direction.
+        extra      = {
+            colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color"),
+            {
+                path    = p .. "fillDirection",
+                unit    = unit,
+                type    = "string",
+                label   = "Fill direction",
+                desc    = "Which edge the absorb fill grows from. Left to right starts at the "
+                    .. "bar's left edge; right to left starts at its right edge.",
+                default = unitDefaults.fillDirection,
+                values  = FILL_DIRECTION_VALUES,
+            },
+        },
         tooltips   = {
             barAlpha = "Opacity of this whole bar (fill, background, border, text). "
                 .. "Multiplied by Master opacity on General > Master controls.",

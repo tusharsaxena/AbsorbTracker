@@ -52,7 +52,7 @@ See [schema.md](./schema.md) for the full row grammar (knobs like `disabledIf`, 
 
 ## Add a per-unit setting
 
-Appearance settings are per-unit (player/target/focus) rather than a single flat schema row. Use this recipe instead of "Add a new setting" above when the new knob is a bar-appearance value that should exist for all three units (and mirror the same way the existing twenty-nine do). If the knob belongs to a **font**, **border** or **bar** block, it is not a hand-written row at all: options-ui-§16 fixes those row sets and the composers emit them, so an addition goes in the composer's `spec.extra` — appended **after** the mandated rows, never interleaved. Add its key to `NS.Units.APPEARANCE_KEYS` too — `tests/test_units.lua` fails if you forget, which is the point: a key missing from that list renders and stores fine and is silently left out of the mirror.
+Appearance settings are per-unit (player/target/focus) rather than a single flat schema row. Use this recipe instead of "Add a new setting" above when the new knob is a bar-appearance value that should exist for all three units (and mirror the same way the existing thirty do). If the knob belongs to a **font**, **border** or **bar** block, it is not a hand-written row at all: options-ui-§16 fixes those row sets and the composers emit them, so an addition goes in the composer's `spec.extra` — appended **after** the mandated rows, never interleaved. Add its key to `NS.Units.APPEARANCE_KEYS` too — `tests/test_units.lua` fails if you forget, which is the point: a key missing from that list renders and stores fine and is silently left out of the mirror.
 
 1. **Add the key to `defaults/Profile.lua`'s `appearance()` factory** (not `NS.defaults.profile` directly — `appearance()` is called once per unit so no table gets shared across units):
 
@@ -79,7 +79,7 @@ Appearance settings are per-unit (player/target/focus) rather than a single flat
        "barTextureFromSkin", "borderFromSkin", "fontFromSkin",
        "barColorFromSkin", "bgColorFromSkin", "borderColorFromSkin", "fontColorFromSkin",
        "fontShadowFromSkin",
-       "strata", "borderOffset",
+       "strata", "borderOffset", "fillDirection",
        "myNewKnob",
    }
    ```

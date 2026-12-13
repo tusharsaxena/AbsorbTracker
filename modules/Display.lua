@@ -103,6 +103,8 @@ function NS.PaintPlaceholder(unit)
     -- appearance pass now ask NS.GetBarAlpha, so the placeholder, a live repaint and a restyle
     -- cannot disagree about how solid the bar is.
     bar:SetAlpha(NS.GetBarAlpha(unit))
+    -- The bar's Fill direction (AT-4), so the placeholder grows from the edge a live fill would.
+    bar.statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     bar.statusBar:SetMinMaxValues(0, 1)
     bar.statusBar:SetValue(PLACEHOLDER_FRACTION)
     bar.valueText:SetText(PLACEHOLDER_TEXT)
@@ -215,6 +217,9 @@ function NS.UpdateBarAppearance(unit)
     bar:SetSize(NS.Units.Get(unit, "barWidth"), NS.Units.Get(unit, "barHeight"))
     statusBar:SetStatusBarTexture(NS.GetBarTexture(unit))
     statusBar:SetStatusBarColor(NS.GetBarColor(unit))
+    -- The Fill direction (AT-4, issue #4): right to left reverses the fill, so the absorb grows
+    -- from the bar's right edge. Every pass, so a change, a link or a profile switch lands live.
+    statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     -- The skin's gloss (cause A3). It belongs to the skin's texture, so a player's own stays plain.
     NS.Skin.BarGloss(statusBar, NS.Units.Get(unit, "barTextureFromSkin") == true)
 

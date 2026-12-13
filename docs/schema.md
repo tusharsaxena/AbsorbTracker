@@ -339,7 +339,7 @@ Two consequences worth remembering:
 - **A write to a mirrored unit is not lost, it is parked.** `/at set units.focus.barWidth 400` really
   does store 400. Untick the mirror (or `/at set units.focus.mirror false`) and 400 is what the focus
   bar renders.
-- **`Units.CopyFromPlayer` is the bridge.** It deep-copies the player's twenty-nine appearance keys into
+- **`Units.CopyFromPlayer` is the bridge.** It deep-copies the player's thirty appearance keys into
   the unit's own storage and clears `mirror`, which makes the stored and resolved answers agree — once.
   It is a snapshot, not a second live link.
 
@@ -457,7 +457,7 @@ Defaults live in `defaults/Profile.lua`'s `NS.defaults.profile`. The six globals
 | General | Skin (group `Appearance`) | 9 (all `skipRender`: the library's tab draws them) |
 | Appearance | *(group `Unit`, no tab)* | 1 (`skipRender`: the band's Enable this unit box) |
 | Appearance | Size and position | 5 (Size 2, Position 2, Layer 1) |
-| Appearance | Bar | 17 (Fill 6, Background 4, Border 7) |
+| Appearance | Bar | 18 (Fill 7, Background 4, Border 7) |
 | Appearance | Text | 9 |
 
 Appearance counts are **per unit** (the page renders one unit at a time behind the banner); General's are unfiltered, because that page renders with `ctx.unit` nil; it holds no per-unit row, so Behavior counts only the two rows it draws, the throttle and the step delay. The Master controls tab's two **reset buttons** are not rows and are not counted — they are the tab's closing button pair. `mirror` (target and focus only) is in no row either: it carries `skipRender`, so `H.RenderTabbedSchema`'s `untabbedSkipRender` (OptionsTabs minor 8) keeps its all-`skipRender` Link group off the strip and the page's chrome block draws it, as it does the `Unit` group's enable. `tests/test_schema.lua` asserts this table.
@@ -517,6 +517,7 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 | `bgColorFromSkin` | bool | `true` | — | The same for the background, `at.barBg` (`bar.bg`). An `extra` row of `H.ColorPair`. |
 | `borderColorFromSkin` | bool | `true` | — | The same for the border, `at.barBorder` (`bar.border`). An `extra` row of `H.BorderGroup`. |
 | `borderOffset` | number | `0` | -10 – 20 px | How far the border sits from the bar's edge (AT-3, issue #3): positive draws it outside the bar, negative inside, over the fill; 0 is the edge it always drew on. The range is `C.MIN_BORDER_OFFSET` .. `C.MAX_BORDER_OFFSET`; `NS.GetBorderOffset` rounds and clamps what is stored, and inward also stops a pixel short of the bar's middle, so a short bar never inverts the border's rect. `NS.PlaceBarBorder` grows the border frame by it on every side and grows the bar's clamp rect with an outward offset; the drag handle measures the border while it sits outside the bar. Not governed by *Use the skin's border*: no skin states an offset. Mirrored by **Link to Player**. Label "Border offset (px)". The last `extra` row of `H.BorderGroup`, after its mandated rows (options-ui-§16). **Bar** tab, *Border* subsection. |
+| `fillDirection` | string | `"LTR"` | `"LTR"`, `"RTL"` | Which edge the absorb fill grows from (AT-4, issue #4): `"LTR"`, left to right, the fill the bars always drew, or `"RTL"`, right to left. The last row under *Bar* > **Fill**, labeled Fill direction (Left to right / Right to left). `NS.GetFillDirection` reads anything but `"RTL"` as `"LTR"`; the appearance pass, `NS.CreateBar` and the unlocked placeholder apply it with `SetReverseFill`. |
 | `fontColorFromSkin` | bool | `true` | — | The same for the absorb amount, `hud.text` (`S.HudTextColor`). An `extra` row of `H.FontGroup`. |
 | `fontShadowFromSkin` | bool | `true` | — | Draw the absorb amount's shadow from `S.HudShadow`: none under Ka0s Default. `fontShadow` is not read while this is on, unless **Ignore fonts** is on, and the composer grays its row meanwhile (OptionsCompose minor 20, LibKa0s v1.108.0). Label "Use the skin's shadow". An `extra` row of `H.FontGroup`. |
 | `strata` | string | `"MEDIUM"` | `BACKGROUND`, `LOW`, `MEDIUM`, `HIGH` | The bar's frame strata (AT-9, issue #9; frame-layering-§1): the layer it draws in, set on the bar's root by every appearance pass before the levels are re-based. The values are `LAYERS.STRATA_CHOICES`; the default is `LAYERS.STRATA.HUD`, what the bars always drew at, and `NS.GetBarStrata` answers it for anything else stored. `/at set` refuses a value outside the four. Mirrored by **Link to Player** like every appearance key. Label "Frame strata"; its tooltip is one host sentence then the library's `H.StrataTooltip(values)`. Hand-written. **Size and position** tab, *Layer* subsection. |

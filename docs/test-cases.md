@@ -533,6 +533,15 @@ Total.
 - Border offset: the appearance pass places the border
 - Border offset: one row per unit, last on Bar > Border, the named range
 
+### test_fill_direction.lua (6)
+
+- Fill direction: the default is left to right, the fill the bars always drew
+- Fill direction: the getter answers RTL only for RTL, LTR for anything else
+- Fill direction: a bar linked to Player fills the Player bar's way
+- Fill direction: the appearance pass reverses the fill for RTL and only for RTL
+- Fill direction: the unlocked placeholder fills the bar's way too
+- Fill direction: one dropdown per unit, last on Bar > Fill, two choices
+
 ### test_helpers.lua (44)
 
 - CreatePanel returns a ctx wired to a panel, a body and an empty refresher list
@@ -716,7 +725,7 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_slashcmds.lua (59)
+### test_slashcmds.lua (60)
 
 - every COMMANDS entry is a {name, description, handler} triple
 - COMMANDS verbs are unique and already lower-case
@@ -775,6 +784,7 @@ Total.
 - degraded: DisabledLine is the live build's line, color escapes intact
 - /at set stores a multi-word string value whole
 - /at set takes a Frame strata choice and refuses Dialog (AT-9)
+- /at set takes a Fill direction choice and refuses another (AT-4)
 - /at set takes a Border offset inside its range and clamps one outside it (AT-3)
 - degraded: /at profile prints the library-absent line and switches nothing
 
@@ -1433,6 +1443,7 @@ Total.
 | test_draghandle.lua | 54 |
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
+| test_fill_direction.lua | 6 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
@@ -1441,7 +1452,7 @@ Total.
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 23 |
-| test_slashcmds.lua | 59 |
+| test_slashcmds.lua | 60 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
@@ -1480,4 +1491,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1202** |
+| **Total** | **1209** |

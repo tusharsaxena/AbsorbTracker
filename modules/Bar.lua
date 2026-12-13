@@ -351,6 +351,9 @@ function NS.CreateBar(unit, globalName)
     statusBar:SetMinMaxValues(0, 100)
     statusBar:SetValue(100)
     statusBar:SetStatusBarColor(NS.GetBarColor(unit))
+    -- The unit's Fill direction (AT-4): right to left reverses the fill. The appearance pass and
+    -- the placeholder paint (modules/Display.lua) set it again, so a change lands live.
+    statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     bar.statusBar = statusBar
 
     -- The border: the backdrop EDGE alone, on its own frame over the whole bar, above the fill.

@@ -775,6 +775,22 @@ test("/at set takes a Frame strata choice and refuses Dialog (AT-9)", function()
   assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
 end)
 
+test("/at set takes a Fill direction choice and refuses another (AT-4)", function()
+  -- The Fill direction row declares LTR and RTL, so the CLI stores either and refuses anything
+  -- else, naming the two it takes. The write goes through NS.SetByPath like every row's.
+  -- red under: the row losing its `values`, which would let `/at set` store LEFT.
+  local path = "units.focus.fillDirection"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " RTL")
+  assertEqual(NS.GetSetting(path), "RTL")
+  local out = slash("set " .. path .. " LEFT")
+  assertEqual(NS.GetSetting(path), "RTL", "LEFT was refused: " .. joined(out))
+  assertTrue(contains(out, "LTR, RTL"), "the refusal names the choices: " .. joined(out))
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+end)
+
 test("/at set takes a Border offset inside its range and clamps one outside it (AT-3)", function()
   -- The Border offset row declares C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET, so the CLI stores a
   -- value inside it, a negative one included, and clamps one past the end to the end (the

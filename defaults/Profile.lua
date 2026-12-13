@@ -28,6 +28,10 @@ local function appearance()
         -- border always drew on, so an untouched bar looks as before. Positive is outward;
         -- NS.GetBorderOffset (core/Data.lua) clamps it to C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET.
         borderOffset = 0,
+        -- Which edge the absorb fill grows from (AT-4, issue #4): "LTR", left to right, the fill
+        -- the bars always drew, or "RTL". NS.GetFillDirection (core/Data.lua) reads anything else
+        -- as "LTR".
+        fillDirection = "LTR",
         -- The three "Use the skin's ..." companions (the composers' `fromSkin`, LibKa0s
         -- OptionsCompose minor 12), default ON so a new or reset profile follows the skin the way
         -- an adopted one does after the v6 reset (core/Database.lua). Each governs a media pick:

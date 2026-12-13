@@ -465,6 +465,14 @@ function NS.GetBorderOffset(unit)
     return v
 end
 
+--- Which edge the absorb fill grows from (AT-4, issue #4): "RTL" when the stored value is exactly
+--- that, else "LTR", the fill the bars always drew, so a hand-edited or retired value never reaches
+--- SetReverseFill as anything but left to right. Mirrors like every appearance key (core/Units.lua).
+function NS.GetFillDirection(unit)
+    if unitSetting(unit, "fillDirection") == "RTL" then return "RTL" end
+    return "LTR"
+end
+
 -- ── the coalescing window ────────────────────────────────────────────────────────────────────
 
 --- The repaint throttle, clamped to the row's own 0.05 .. 1 (the `throttleWindow` row in

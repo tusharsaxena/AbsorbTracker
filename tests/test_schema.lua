@@ -100,11 +100,11 @@ test("the page -> tab -> row-count partition is the designed one", function()
     { page = "general", unit = nil,
       tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Appearance", 9 } } },
     -- Unit is the player's enable (skipRender, drawn in the band, no tab). Size and position is
-    -- Size 2 + Position 2 (ATF-03; settings rework D1) + Layer 1 (AT-9), Bar is Fill 5 + Background 3 + Border 6
-    -- (item 020; Border offset, AT-3), and Text the font block's six plus one: Fill, Border and Text each end on their
+    -- Size 2 + Position 2 (ATF-03; settings rework D1) + Layer 1 (AT-9), Bar is Fill 6 + Background 3 + Border 6
+    -- (item 020; Border offset, AT-3; Fill direction, AT-4), and Text the font block's six plus one: Fill, Border and Text each end on their
     -- "Use the skin's ..." companion (AT-03).
     { page = "appearance", unit = "player",
-      tabs = { { "Unit", 1 }, { "Size and position", 5 }, { "Bar", 17 }, { "Text", 9 } } },
+      tabs = { { "Unit", 1 }, { "Size and position", 5 }, { "Bar", 18 }, { "Text", 9 } } },
   }
   for _, page in ipairs(want) do
     local counts, order, seen = {}, {}, {}
