@@ -1,0 +1,10 @@
+AT independent review (2026-12-14), branch feat/2026-12-13-issue-batch, RV-AT + AT-9/3/4/2/15/8/6.
+Verdict: PASS after fixes. No correctness, taint, combat, secret-value or migration defect found.
+Payload: libs/LibKa0s and tests/_kit match LibKa0s archive v1.132.0 (diff -rq --strip-trailing-cr: only pruned undeclared icons and media/sounds, per the declaration); provenance line v1.132.0; icon declaration kept.
+Findings:
+1. CONFIRMED, FIXED (c94eb21): Frame strata tooltip told heal-absorb bars they link to Player; now names the bar's link source; pinned in test_layers.
+2. CONFIRMED, FIXED (c94eb21): docs drift, comments and docs/lifecycle.md counted 3 unit frames / 5 AceEvent registrations / 27 appearance keys after AT-6 and AT-8 (now 6/6, key counts dropped per #135 S-7).
+3. DISMISSED: /at toggle with no unit turns on all six bars incl. the off-by-default heal-absorb bars; same all-bars semantics as before AT-8.
+4. DISMISSED (plausible, unverifiable headless): valueText keeps SetWidth(200) after leaving an OUTSIDE position; the two-anchor span governs width in-client. Covered by LOOK-32 smoke.
+5. NOTED, owner smoke: UNIT_HEAL_ABSORB_AMOUNT_CHANGED on Forever (FOREVER-16), attach on both clients (LOOK-36..40).
+Gate: lua tests/run.lua 1254 passed/0 failed/1 skipped (1255); KA0S_KIT_CLIENT=forever same; ka0s-bounded luacheck 0 warnings/0 errors in 99 files; largest non-vendored file 1124 lines.
