@@ -364,8 +364,12 @@ Single source of unit identity + per-unit config resolution. **The only file tha
 all call `NS.Units.Get(unit, key)` instead, so mirror resolution lives in exactly one place.
 
 ```lua
-NS.Units.LIST                  -- { "player", "target", "focus" }
-NS.Units.LABEL                 -- { player = "Player", target = "Target", focus = "Focus" }
+NS.Units.LIST                  -- { "player", "target", "focus", "playerheal", "targetheal", "focusheal" }
+NS.Units.LABEL                 -- { player = "Player", ..., playerheal = "Player heal absorb", ... }
+NS.Units.TOKEN / KIND          -- bar key -> client unit token / "absorb" | "healAbsorb" (AT-8)
+NS.Units.AMOUNT_EVENT          -- kind -> UNIT_ABSORB_AMOUNT_CHANGED | UNIT_HEAL_ABSORB_AMOUNT_CHANGED
+NS.Units.LINK_SOURCE           -- target/focus -> "player", targetheal/focusheal -> "playerheal"
+NS.Units.OWN_COLOR_KEYS        -- companions a kind keeps off the skin (healAbsorb: barColorFromSkin)
 NS.Units.APPEARANCE_KEYS       -- the 33 appearance keys, in profile order; mirror resolution and
                                -- CopyFromPlayer both walk this list
 NS.Units.FROM_SKIN_KEYS        -- the three "Use the skin's ..." companions among them; the v6 step
@@ -373,8 +377,15 @@ NS.Units.FROM_SKIN_KEYS        -- the three "Use the skin's ..." companions amon
 
 NS.Units.Config(unit)          -> profile.units[unit] | nil
 NS.Units.IsEnabled(unit)       -> bool             -- the per-unit `enabled` flag
-NS.Units.IsMirrored(unit)      -> bool             -- always false for "player" (the mirror source)
-NS.Units.SourceUnit(unit)      -> "player" | unit  -- IsMirrored(unit) and "player" or unit
+NS.Units.Token(unit)           -> token            -- the client unit every API call takes (AT-8)
+NS.Units.Kind(unit)            -> "absorb" | "healAbsorb"
+NS.Units.Amount(unit)          -> raw amount       -- UnitGetTotalAbsorbs or UnitGetTotalHealAbsorbs
+                                                    -- on the token; pass-through only (secret)
+NS.Units.IsSource(unit)        -> bool             -- player and playerheal, the link sources
+NS.Units.LinkSource(unit)      -> source | nil     -- what the unit links to and copies from
+NS.Units.KeepsOwn(unit, key)   -> bool             -- a companion this bar keeps off the skin
+NS.Units.IsMirrored(unit)      -> bool             -- always false for a source (player, playerheal)
+NS.Units.SourceUnit(unit)      -> source | unit    -- IsMirrored(unit) and LinkSource(unit) or unit
 NS.Units.Get(unit, key)        -> value            -- mirror-resolved read; THE read path for all
                                                     -- 28 appearance keys
 NS.Units.Position(unit)        -> position | nil   -- never mirror-resolved

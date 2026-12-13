@@ -13,8 +13,46 @@ local _, NS = ...
 local Units = {}
 NS.Units = Units
 
-Units.LIST  = { "player", "target", "focus" }
-Units.LABEL = { player = "Player", target = "Target", focus = "Focus" }
+-- Six bars (AT-8, issue #8): the three absorb bars, then the three heal-absorb bars, which track
+-- UnitGetTotalHealAbsorbs on the same three units. A heal-absorb bar is a peer of the absorb bars,
+-- off by default, built by the same per-unit machinery; its key is the unit's plus "heal", all
+-- lowercase so `/at toggle playerheal` (the slash lowercases its verb) and the path agree.
+Units.LIST  = { "player", "target", "focus", "playerheal", "targetheal", "focusheal" }
+Units.LABEL = {
+    player = "Player", target = "Target", focus = "Focus",
+    playerheal = "Player heal absorb", targetheal = "Target heal absorb", focusheal = "Focus heal absorb",
+}
+
+-- The client unit token each bar reads. Every API call that takes a unit (UnitExists, UnitClass,
+-- UnitHealthMax, the absorb reads, RegisterUnitEvent) goes through Units.Token, never the bar key.
+Units.TOKEN = {
+    player = "player", target = "target", focus = "focus",
+    playerheal = "player", targetheal = "target", focusheal = "focus",
+}
+
+-- What each bar tracks: "absorb" (UnitGetTotalAbsorbs) or "healAbsorb" (UnitGetTotalHealAbsorbs).
+Units.KIND = {
+    player = "absorb", target = "absorb", focus = "absorb",
+    playerheal = "healAbsorb", targetheal = "healAbsorb", focusheal = "healAbsorb",
+}
+
+-- The event that says a kind's amount moved, registered per bar on its token.
+Units.AMOUNT_EVENT = {
+    absorb     = "UNIT_ABSORB_AMOUNT_CHANGED",
+    healAbsorb = "UNIT_HEAL_ABSORB_AMOUNT_CHANGED",
+}
+
+-- Each linkable bar's link source: its own kind's player bar. The two sources (player and
+-- playerheal) have no entry, so they can never be linked.
+Units.LINK_SOURCE = {
+    target = "player", focus = "player",
+    targetheal = "playerheal", focusheal = "playerheal",
+}
+
+-- Companions a kind keeps OFF the skin, so its own default swatch draws: the heal-absorb fill is a
+-- distinct color (AT-8), and every skin has one fill color, the absorb bars'. The one step onto the
+-- skin and its fallback (core/Database.lua) leave these alone.
+Units.OWN_COLOR_KEYS = { healAbsorb = { barColorFromSkin = true } }
 
 -- The thirty-six appearance keys, in profile order. Mirror resolution and CopyFromPlayer both walk
 -- this list, so adding a per-unit setting means adding its key here as well as to the defaults.
@@ -65,9 +103,50 @@ for i, key in ipairs(Units.SKIN_COMPANION_KEYS) do Units.SKIN_RESET_KEYS[i + 1] 
 -- The same list as Skin.FollowOnce takes it, one call per profile: dotted from the profile's root.
 Units.SKIN_RESET_PATHS = {}
 for _, unit in ipairs(Units.LIST) do
+    local own = Units.OWN_COLOR_KEYS[Units.KIND[unit]] or {}
     for _, key in ipairs(Units.SKIN_RESET_KEYS) do
-        Units.SKIN_RESET_PATHS[#Units.SKIN_RESET_PATHS + 1] = "units." .. unit .. "." .. key
+        if not own[key] then
+            Units.SKIN_RESET_PATHS[#Units.SKIN_RESET_PATHS + 1] = "units." .. unit .. "." .. key
+        end
     end
+end
+
+--- Whether `unit`'s bar keeps `key` (a skin companion) off the skin: see OWN_COLOR_KEYS.
+function Units.KeepsOwn(unit, key)
+    local own = Units.OWN_COLOR_KEYS[Units.KIND[unit]]
+    return own ~= nil and own[key] == true
+end
+
+--- The client unit token `unit`'s bar reads; an unknown key reads as itself.
+function Units.Token(unit)
+    return Units.TOKEN[unit] or unit
+end
+
+--- "absorb" or "healAbsorb"; an unknown key reads as an absorb bar.
+function Units.Kind(unit)
+    return Units.KIND[unit] or "absorb"
+end
+
+--- Whether `unit` is a link source (player, playerheal): it has no Link row and no Copy button.
+function Units.IsSource(unit)
+    return Units.LINK_SOURCE[unit] == nil
+end
+
+--- The bar `unit` links to and copies from, or nil for a source.
+function Units.LinkSource(unit)
+    return Units.LINK_SOURCE[unit]
+end
+
+--- The bar's amount, raw: UnitGetTotalAbsorbs or UnitGetTotalHealAbsorbs on its token. Possibly a
+--- secret in restricted content, so callers only pass it through (client-quirks-§2). Nil where the
+--- client lacks the read, which every caller already treats as nothing.
+function Units.Amount(unit)
+    local token = Units.Token(unit)
+    if Units.Kind(unit) == "healAbsorb" then
+        if not UnitGetTotalHealAbsorbs then return nil end
+        return UnitGetTotalHealAbsorbs(token)
+    end
+    return UnitGetTotalAbsorbs(token)
 end
 
 local function profile()
@@ -99,16 +178,16 @@ function Units.IsEnabled(unit)
     return c.enabled == true
 end
 
--- Player is the mirror source and can never itself be mirrored, regardless of what a
+-- A link source (player, playerheal) can never itself be mirrored, regardless of what a
 -- hand-edited SavedVariables might contain.
 function Units.IsMirrored(unit)
-    if unit == "player" then return false end
+    if Units.IsSource(unit) then return false end
     local c = Units.Config(unit)
     return c ~= nil and c.mirror == true
 end
 
 function Units.SourceUnit(unit)
-    return Units.IsMirrored(unit) and "player" or unit
+    return Units.IsMirrored(unit) and Units.LinkSource(unit) or unit
 end
 
 --- Mirror-resolved appearance read. THE read path for all twenty-seven appearance keys.
@@ -161,12 +240,14 @@ end
 --- reading a half-copied config; clearing it last makes the final broadcast the one that shows the
 --- finished snapshot. Nothing flickers either way — the values being written are the player's,
 --- which is what a mirrored unit was already drawing.
+--- A heal-absorb bar copies from its own kind's source, the Player heal absorb bar (AT-8).
 function Units.CopyFromPlayer(unit)
-    if unit == "player" then return end
-    local src = Units.Config("player")
+    local from = Units.LinkSource(unit)
+    if not from then return end
+    local src = Units.Config(from)
     if not (src and Units.Config(unit)) then return end
     local base = "units." .. unit .. "."
-    NS.Bulk.Run("copy", "player\226\134\146" .. unit, function() -- glyph: mono (the bracket's scope, drawn only in the debug console's [Set] line)
+    NS.Bulk.Run("copy", from .. "\226\134\146" .. unit, function() -- glyph: mono (the bracket's scope, drawn only in the debug console's [Set] line)
         for _, key in ipairs(Units.APPEARANCE_KEYS) do
             NS.SetByPath(base .. key, deepcopy(src[key]))
         end

@@ -474,4 +474,8 @@ NS.bars = {
     player = NS.CreateBar("player", "AbsorbTrackerFrame"),
     target = NS.CreateBar("target", "AbsorbTrackerTargetFrame"),
     focus  = NS.CreateBar("focus",  "AbsorbTrackerFocusFrame"),
+    -- The heal-absorb peers (AT-8): built like the rest, hidden until enabled.
+    playerheal = NS.CreateBar("playerheal", "AbsorbTrackerPlayerHealFrame"),
+    targetheal = NS.CreateBar("targetheal", "AbsorbTrackerTargetHealFrame"),
+    focusheal  = NS.CreateBar("focusheal",  "AbsorbTrackerFocusHealFrame"),
 }

@@ -7,13 +7,18 @@ alongside this file in `docs/`.
 ## Overview
 
 Three movable absorb status bars — player, target, and focus — each displaying the total of all
-active absorb shields on that unit as one combined value. A new profile shows all three, unlinked
+active absorb shields on that unit as one combined value, and three heal-absorb peers (AT-8:
+`playerheal`, `targetheal`, `focusheal`, off by default) displaying `UnitGetTotalHealAbsorbs` on the
+same units. A bar key is not a client unit: `core/Units.lua` maps each to its token (`Units.Token`)
+and its kind (`Units.Kind`), every client call goes through the token, and `Units.Amount` is the one
+read of either kind. A new profile shows all three, unlinked
 and stacked at the screen's center (a profile from before ATF-02 keeps target and focus off and
 linked, ladder step v11); either can "mirror" the player's appearance live, or take a one-shot "copy from player"
 snapshot and then diverge. Every bar reads `UnitGetTotalAbsorbs(unit)` against its bar maximum
 (`NS.ResolveBarMax`: `UnitHealthMax(unit)` by default, else a Custom maximum or a Percentage of max
 health, per unit, AT-15) on every event-driven, throttled repaint, paints a `BackdropTemplate` + `StatusBar` + `FontString`
-stack (`AbsorbTrackerFrame` / `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`), and exposes
+stack (`AbsorbTrackerFrame` / `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`, and
+`AbsorbTracker{Player,Target,Focus}HealFrame` for the heal-absorb bars), and exposes
 every visual knob through both a three-page Blizzard Settings panel — each page a tab strip
 (options-ui-§13), with a chrome block carrying the Unit picker and the mirror controls (options-ui-§14)
 above the Appearance page's — and the `/at`
@@ -80,10 +85,10 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
 schema row. **Nineteen** rows carry an absolute path, all on General: the six flat globals
 (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`), the simulator's
 `sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
-the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **110** are unit-relative (`units.<unit>.<key>`): the three
-`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 107 (thirty-five keys × three
-units, the thirty-six appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
-declaration order, and 101 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
+the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **238** are unit-relative (`units.<unit>.<key>`): the six
+`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 232 (thirty-eight rows × six
+units, the thirty-six appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in
+declaration order, and 212 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
 The runtime is **`LibKa0s-Schema-1.0`**, instanced in `settings/Schema.lua` as `NS.SchemaRuntime`.
@@ -215,8 +220,9 @@ AceAddon lifecycle in `core/AbsorbTracker.lua`:
   it: the first-run skin picker, which shows nothing while the latch is down.
 - **`UNIT_ABSORB_AMOUNT_CHANGED` / `UNIT_MAXHEALTH`** ride one private `RegisterUnitEvent` frame per
   unit (`addon:SyncUnitEventFrames`, re-run on `UNITS`), registered only while that unit's bar is
-  enabled. `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent → `OnUnitSwap`) are gated the
-  same way.
+  enabled. A heal-absorb bar's frame registers `UNIT_HEAL_ABSORB_AMOUNT_CHANGED` in place of the
+  absorb event, on its token (AT-8). `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent →
+  `OnUnitSwap`) are gated the same way, on while either of that unit's two bars is enabled.
 - **AceEvent, unconditional:** `PLAYER_ENTERING_WORLD` (`OnEnterWorld`), `PLAYER_REGEN_DISABLED`
   (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
 - **Every registration is pcalled** (events-frames-taint-§1). All seven call sites go through
@@ -259,8 +265,8 @@ standard wrote the carve-out.
   category-switch is protected"*), then a return, never touching the protected call. It does **not** defer-and-replay on
   `PLAYER_REGEN_ENABLED`; the user re-runs `/at config` after combat. The gate lives inside the
   open function, so every caller (slash verb, `/run`, internal) is refused.
-- **Bar visibility Show/Hide is taint-free.** All three bar frames (`AbsorbTrackerFrame` /
-  `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`) are plain (non-secure) frames, so
+- **Bar visibility Show/Hide is taint-free.** All six bar frames (`AbsorbTrackerFrame` /
+  `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame` and the three heal-absorb frames) are plain (non-secure) frames, so
   `NS.ApplyVisibility` calling `bar:Show()` / `bar:Hide()` on combat or target/focus transitions
   carries no protected-frame restriction.
 - **`SetBackdrop(nil)` before `SetBackdrop(info)`.** WoW's backdrop API is a no-op when the table
@@ -334,7 +340,8 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 - **English only** — a ratified decision, not an unfinished job. The `NS.L` seam is exported and
   routes only the drag handle's strings; the row, and why it is compliant, is `localization-§1` in
   [Documented deviations](#documented-deviations) below, its single home.
-- **Three bars — player, target, focus.** Group / raid / arena / boss units are out of scope
+- **Three units — player, target, focus**, each with an absorb bar and a heal-absorb bar (AT-8).
+  Group / raid / arena / boss units are out of scope
   ([scope.md](./scope.md)).
 - **With LibKa0s missing, a disable leaves the bus subscriptions live.** `core/Bus.lua`'s
   untracked-target stub (`options-ui-§1`) still gives every receiver a private target, but it

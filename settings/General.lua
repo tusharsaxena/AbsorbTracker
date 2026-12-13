@@ -331,6 +331,13 @@ local ENABLE_DESC = {
     player = "Show the Player bar and track absorbs on yourself.",
     target = "Show the Target bar and track absorbs on your target. It appears only while you have a target.",
     focus  = "Show the Focus bar and track absorbs on your focus. It appears only while you have a focus.",
+    -- The heal-absorb peers (AT-8): what they track is the heal absorb, the damage absorb's opposite.
+    playerheal = "Show the Player heal absorb bar: healing absorbs on yourself (effects that soak up "
+        .. "the healing you receive).",
+    targetheal = "Show the Target heal absorb bar: healing absorbs on your target. It appears only "
+        .. "while you have a target.",
+    focusheal  = "Show the Focus heal absorb bar: healing absorbs on your focus. It appears only "
+        .. "while you have a focus.",
 }
 --
 -- These are the per-BAR visibility switch, a different setting from the Master controls tab's

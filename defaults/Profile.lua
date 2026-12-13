@@ -105,6 +105,17 @@ local function unit(enabled, mirror)
     return t
 end
 
+-- A heal-absorb bar (AT-8, issue #8): off, so an existing profile and a new one draw what they
+-- drew, and unlinked like its absorb peer. Its fill is its own, a dark red-purple that cannot be
+-- read as an absorb bar's blue, so its color companion starts OFF: every skin has one fill color,
+-- the absorb bars' (core/Units.lua OWN_COLOR_KEYS keeps the step onto the skin off it).
+local function healUnit(mirror)
+    local t = unit(false, mirror)
+    t.barColor = { r = 0.6, g = 0.1, b = 0.45, a = 0.8 }
+    t.barColorFromSkin = false
+    return t
+end
+
 NS.defaults.profile = {
     -- PER-PROFILE schema stamp — the per-profile route Ka0s standard savedvariables-§1 sanctions beside
     -- the account-wide stamp under `global` (see docs/profiles.md, and docs/recorded-decisions.md
@@ -179,6 +190,10 @@ NS.defaults.profile = {
         player = unit(true, nil),
         target = unit(true, false),
         focus  = unit(true, false),
+        -- The heal-absorb peers (AT-8): off by default, the player's the link source of the other two.
+        playerheal = healUnit(nil),
+        targetheal = healUnit(false),
+        focusheal  = healUnit(false),
     },
 }
 

@@ -191,7 +191,9 @@ test("Appearance's Defaults shows every hidden bar again, on every unit", functi
   for _, unit in ipairs(NS.Units.LIST) do
     local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
     assertEqual(NS.GetSetting(row.path), row.default, unit .. "'s enable is back at its default")
-    assertEqual(row.default, true, "and the default shows the bar (ATF-02)")
+    -- The absorb bars' default shows them (ATF-02); the heal-absorb bars' keeps them off (AT-8).
+    assertEqual(row.default, NS.Units.Kind(unit) ~= "healAbsorb",
+      "and the default shows an absorb bar (ATF-02) and hides a heal-absorb one (AT-8)")
   end
 end)
 

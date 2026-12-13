@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1235%2F1235_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1240%2F1240_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -14,7 +14,8 @@ Absorb Tracker shows your absorb shields as a movable bar. It adds every shield 
 into one number, so a glance tells you how much damage you can eat before your health starts
 moving.
 
-There are three bars, Player, Target and Focus, and each can be switched off on its own. Put each
+There are three bars, Player, Target and Focus, and each can be switched off on its own. Three
+more, off until you turn them on, track heal absorbs on the same units. Put each
 bar anywhere on screen and restyle it down to the texture, border and font, or link it to the
 Player bar and let it follow along. The bars wear the same skins as the other Ka0s addons, and a
 built-in sim plays a made-up fight on them so you can see how they behave before you pull.
@@ -61,6 +62,11 @@ Setting up takes four steps.
   were. Pick a bar in the **Unit** picker at the top of the Appearance page and tick or untick
   **Enable this unit**, or type `/at toggle target` (or `player`, or `focus`). A Target or Focus bar
   only draws while you have that unit, but it shows while unlocked so you can drag it into place.
+  The picker also lists **Player heal absorb**, **Target heal absorb** and **Focus heal absorb**:
+  bars of their own, off until you enable them (`/at toggle playerheal`, `targetheal` or
+  `focusheal`), that show heal absorbs, the effects that soak up healing before it lands. They
+  stack below the Player bar in a red-purple fill and style like the others; Target and Focus heal
+  absorb link to and copy from **Player heal absorb**.
 - Style the bars. The Unit picker also chooses the bar you're editing, with three tabs under it:
   **Size and position**, **Bar** for the fill, background and border, and **Text** for the number.
   The fill, background, border and text can each take a class color, always that bar's own unit's,
@@ -120,6 +126,10 @@ does math on your shield. It gives the game's number straight to the bar and let
 
 At any moment, then, the bar shows how much a unit can take before its health starts dropping.
 
+A heal-absorb bar works the same way with the game's `UnitGetTotalHealAbsorbs`: the total healing
+a unit's heal absorbs will eat before healing lands, filled against that unit's maximum health and
+handled with the same care when the game keeps the number secret.
+
 ## FAQ
 
 | Question | Answer |
@@ -127,6 +137,7 @@ At any moment, then, the bar shows how much a unit can take before its health st
 | Do I need to install anything else? | No. Everything the addon needs comes inside it, including a shared set of Ka0s bar textures and fonts. For more choices, install a media pack (such as one that includes SharedMedia). |
 | Does this replace the shield display on my unit frames? | No. These are separate movable bars. The addon leaves Blizzard's shield overlay on the player, target, and focus frames alone. Hide it in *Edit Mode* if you don't want to see both. |
 | How do I turn on the Target or Focus bar? | Appearance page → pick **Target** or **Focus** in the **Unit** picker → tick **Enable this unit** (or type `/at toggle target`). It only appears while you actually have that unit. |
+| How do I see heal absorbs? | Appearance page → pick **Player heal absorb** (or the Target or Focus one) in the **Unit** picker → tick **Enable this unit**, or type `/at toggle playerheal`. The bar tracks heal absorbs only; your shields stay on the absorb bars. |
 | Why do my bars look different after updating? | Absorb Tracker now wears a skin, like the other Ka0s addons. The update moved every bar's texture, border, font, colors and shadow onto the skin once; your sizes and class colors stay as you set them, and your own colors are kept. To get your own pick back, untick the matching **Use the skin's ...** box on the Appearance page. To try another skin, use `/at skin` or General → **Skin**. |
 | Can I have different setups? | Yes. Use the Profiles page in the settings panel, or type `/at profile Name` to switch to a saved one (`/at profile` lists them). New characters start on the shared **Default** profile, so your changes carry over until you choose a separate setup. |
 | Why is my bar empty? | The fill only shows a value when that unit has an absorb up. With no shield it sits empty, but the background and border stay where you placed them. |

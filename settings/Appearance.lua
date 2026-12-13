@@ -291,9 +291,10 @@ local function followsSkin(row, companion, token)
 end
 
 --- The companion of the swatch or the shadow row named `governs`, for a block's `extra`.
-local function colorFromSkin(path, unitName, label, governs)
+local function colorFromSkin(path, unitName, label, governs, default)
+    if default == nil then default = true end
     return {
-        path = path, unit = unitName, type = "bool", label = label, default = true,
+        path = path, unit = unitName, type = "bool", label = label, default = default,
         desc = "Draw this in the skin's look. " .. governs .. " is not read while this is on.",
     }
 end
@@ -398,6 +399,9 @@ NS.PositionResetHooks = {}
 
 local function addUnitRows(unit)
     local p = "units." .. unit .. "."
+    -- The unit's own shipped defaults, for the two a heal-absorb bar ships differently (AT-8): its
+    -- fill color and that color's skin companion, off. Every other default is every unit's.
+    local own = NS.defaults.profile.units[unit] or unitDefaults
     local classColor = classColorFor(unit)
 
     -- ── Size and position > Size ──────────────────────────────────────────────
@@ -483,7 +487,8 @@ local function addUnitRows(unit)
     -- follows it: what a full bar means is part of how the fill reads, so its rows are extras of
     -- the same block, after Fill direction.
     local fillExtra = {
-        colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color"),
+        colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color",
+            own.barColorFromSkin),
         {
             path    = p .. "fillDirection",
             unit    = unit,
@@ -513,7 +518,7 @@ local function addUnitRows(unit)
         },
         defaults   = {
             barAlpha           = unitDefaults.barAlpha,
-            barColor           = unitDefaults.barColor,
+            barColor           = own.barColor,
             useClassColorBar   = unitDefaults.useClassColorBar,
             barTextureFromSkin = unitDefaults.barTextureFromSkin,
         },
@@ -669,7 +674,10 @@ local function addUnitRows(unit)
     -- RenderTabbedSchema `untabbedSkipRender` (OptionsTabs minor 8), which keeps an all-skipRender
     -- group off the strip. Naming the subject and drawing no
     -- tab for it is the honest pair — the alternative was a whole tab holding one invisible row.
-    if unit ~= "player" then
+    -- A heal-absorb bar links to its own kind's source, the Player heal absorb bar (AT-8).
+    local source = NS.Units.LinkSource(unit)
+    if source then
+        local sourceLabel = NS.Units.LABEL[source]
         rows[#rows + 1] = {
             path       = p .. "mirror",
             page       = PAGE,
@@ -679,8 +687,9 @@ local function addUnitRows(unit)
             group      = "Link",
             order      = 20,
             type       = "bool",
-            label      = "Link to Player",
-            desc       = "Use the Player bar's look for this bar (all appearance settings). Position and enable stay this bar's own.",
+            label      = "Link to " .. sourceLabel,
+            desc       = "Use the " .. sourceLabel .. " bar's look for this bar (all appearance settings). "
+                .. "Position and enable stay this bar's own.",
             -- Off the shipped defaults: unlinked for a new profile since ATF-02.
             default    = NS.defaults.profile.units[unit].mirror,
         }

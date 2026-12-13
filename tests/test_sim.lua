@@ -563,9 +563,14 @@ test("sim: a locked sim shows every enabled bar, whatever the visibility mode or
       assertTrue(painted, mode .. ": the sim played")
       for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars[unit]
-        assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
-        assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= "Absorb",
-          mode .. ": " .. unit .. " carries a step, not the placeholder")
+        -- Only the enabled bars: the heal-absorb bars (AT-8) ship off, and stay hidden below.
+        if NS.Units.IsEnabled(unit) then
+          assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
+          assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= "Absorb",
+            mode .. ": " .. unit .. " carries a step, not the placeholder")
+        else
+          assertFalse(bar:IsShown(), mode .. ": the disabled " .. unit .. " stays hidden under the sim")
+        end
       end
       slash("sim stop")
       assertFalse(NS.bars.target:IsShown(), mode .. ": the stop hides the Target bar again")

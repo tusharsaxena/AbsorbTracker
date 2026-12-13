@@ -57,7 +57,9 @@ end
 -- subordinate to the gold key / white value of the Ka0s scheme (slash-commands-§5).
 local function MirrorNote(row)
     if row and row.unit and not row.alwaysPerUnit and NS.Units.IsMirrored(row.unit) then
-        return "  |cff808080(mirrored \226\128\148 the bar shows Player's appearance)|r"
+        -- The bar's own link source (AT-8): a heal-absorb bar shows Player heal absorb's.
+        return ("  |cff808080(mirrored \226\128\148 the bar shows %s's appearance)|r"):format(
+            NS.Units.LABEL[NS.Units.LinkSource(row.unit)] or "Player")
     end
     return ""
 end
@@ -113,7 +115,7 @@ NS.COMMANDS = {
             NS.SetByPath("locked", false)
             echoStored("locked")
         end},
-    {"toggle",        "Toggle bars on or off \226\128\148 `/at toggle [player|target|focus]`",
+    {"toggle",        "Toggle bars on or off \226\128\148 `/at toggle [unit]`, the unit one of player, target, focus, playerheal, targetheal, focusheal",
         function(rest) runToggle(rest) end},
     {"debug",         "Toggle the debug console \226\128\148 `on`/`off` logging, `diagnostics`, `events`, `hold <value> [secs]`",
         function(rest) runDebug(rest) end},

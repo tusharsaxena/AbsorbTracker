@@ -94,9 +94,9 @@ end
 for _, unit in ipairs(NS.Units.LIST) do addUnitRows(unit) end
 ```
 
-Each call generates three rows per appearance key — one per `NS.Units.LIST` entry — with the path prefixed `units.<unit>.` and tagged `unit = unit`, so `NS.SchemaForPage(page, unit)` can filter the page down to whichever unit is selected in the panel's Unit picker.
+Each call generates six rows per appearance key — one per `NS.Units.LIST` entry, the three heal-absorb bars (AT-8) included — with the path prefixed `units.<unit>.` and tagged `unit = unit`, so `NS.SchemaForPage(page, unit)` can filter the page down to whichever unit is selected in the panel's Unit picker.
 
-**Defaults reference `unitDefaults` (per-unit pages) or `flatDefaults` (General's globals).** `defaults/Profile.lua` is the single place to change a default — the schema rows just point at it. `NS.flatDefaults` is an alias of `NS.defaults.profile` (the six flat globals, `skin` and `units`); `NS.unitDefaults` is an alias of `NS.defaults.profile.units.player`, the canonical per-row default source shared by all three units (a color picker's default doesn't change based on which unit is selected). Don't hard-code default values in schema rows.
+**Defaults reference `unitDefaults` (per-unit pages) or `flatDefaults` (General's globals).** `defaults/Profile.lua` is the single place to change a default — the schema rows just point at it. `NS.flatDefaults` is an alias of `NS.defaults.profile` (the six flat globals, `skin` and `units`); `NS.unitDefaults` is an alias of `NS.defaults.profile.units.player`, the canonical per-row default source shared by every unit (a color picker's default doesn't change based on which unit is selected). The one exception is the heal-absorb bars' fill (AT-8): `barColor` and `barColorFromSkin` read the unit's own `NS.defaults.profile.units[unit]`, which ships them a red-purple swatch with the skin companion off. Don't hard-code default values in schema rows.
 
 ## How the row drives both surfaces
 

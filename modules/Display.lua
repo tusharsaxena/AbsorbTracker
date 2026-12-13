@@ -169,10 +169,15 @@ end
 --- room plus a gap apart, so a newly-enabled bar lands somewhere visible and non-overlapping
 --- instead of on top of the player's -- and, unlocked, clear of the strips over the bar below it,
 --- the sim strip included.
+--- The heal-absorb bars (AT-8) stack DOWNWARD from it the same way, Player heal absorb first, so
+--- the absorb bars keep the places they always had.
+local HEAL_STACK = { playerheal = -1, targetheal = -2, focusheal = -3 }
 function NS.DefaultPosition(unit)
-    local index = 0
-    for i, u in ipairs(NS.Units.LIST) do
-        if u == unit then index = i - 1 break end
+    local index = HEAL_STACK[unit] or 0
+    if not HEAL_STACK[unit] then
+        for i, u in ipairs(NS.Units.LIST) do
+            if u == unit then index = i - 1 break end
+        end
     end
     local step = NS.Units.Get("player", "barHeight") + HANDLE_ROOM + SIM_STRIP_ROOM + STACK_GAP
     return "CENTER", "CENTER", 0, index * step
@@ -389,7 +394,8 @@ function NS.ShouldShowBar(unit)
     if not NS.GetSetting("locked") then return true end
     if NS.SimShowsBars and NS.SimShowsBars() then return true end
     if not visibilityAllows() then return false end
-    if unit ~= "player" and not UnitExists(unit) then return false end
+    local token = NS.Units.Token(unit)
+    if token ~= "player" and not UnitExists(token) then return false end
     return true
 end
 
@@ -407,7 +413,8 @@ local function visibilityReason(unit)
     if not visibilityAllows() then
         return "visibility=" .. NS.SafeToString(NS.GetSetting("visibility"))
     end
-    if unit ~= "player" and not UnitExists(unit) then return "no unit" end
+    local token = NS.Units.Token(unit)
+    if token ~= "player" and not UnitExists(token) then return "no unit" end
     return "always"
 end
 
@@ -502,7 +509,9 @@ function NS.UpdateAbsorbBar(unit, parentBucket)
 
     -- Both reads are secret in combat, and a truth test on one (`x or 0`) is contested
     -- (client-quirks-§2, §6): compare with nil until it is probed.
-    local totalAbsorb = UnitGetTotalAbsorbs(unit)
+    -- The bar's own kind (AT-8): UnitGetTotalAbsorbs, or UnitGetTotalHealAbsorbs on a heal-absorb
+    -- bar, on its client unit (NS.Units.Amount). The same pass-through-only discipline either way.
+    local totalAbsorb = NS.Units.Amount(unit)
     if totalAbsorb == nil then totalAbsorb = 0 end
     -- The bar maximum (AT-15, issue #15): the unit's max health by default, else the bar's own
     -- Custom maximum or Share of max health. NS.ResolveBarMax reads UnitHealthMax itself, and not

@@ -144,15 +144,18 @@ Total.
 - profile defaults: every stored profile keeps its look, inactive ones included
 - profile defaults: a bar the player turned on or unlinked stays that way
 - profile defaults: the kept values survive AceDB's strip at the next switch
-- profile defaults: a fresh install gets three enabled, unlinked bars
+- profile defaults: a fresh install gets three enabled, unlinked bars and three off heal-absorb bars
 - profile defaults: a profile made after the upgrade gets three enabled, unlinked bars
 - profile defaults: a reset profile starts from the new defaults
 - profile defaults: a pre-v3 profile restored after the upgrade starts with target and focus off
-- profile defaults: a new profile's three bars stack one above another with no overlap
+- profile defaults: a new profile's six bars stack from the center with no overlap
 
-### test_units.lua (17)
+### test_units.lua (20)
 
-- LIST is player, target, focus in render order
+- LIST is player, target, focus, then their heal-absorb bars, in render order
+- AT-8: each heal-absorb bar reads its unit's token, its own kind and links to Player heal absorb
+- AT-8: a linked heal-absorb bar takes Player heal absorb's look, never the Player bar's
+- AT-8: Amount reads UnitGetTotalHealAbsorbs on a heal-absorb bar and UnitGetTotalAbsorbs on an absorb bar
 - Get reads the unit's own value when it is not mirrored
 - Get resolves to the player's value when the unit is mirrored
 - player is never mirrored even if a mirror key is force-written
@@ -298,7 +301,7 @@ Total.
 - every perf step label the library renders is prose, not its own STRINGS key
 - Perf: the descriptor hands the library the FOLDER name, not just the frame name
 
-### test_visibility.lua (26)
+### test_visibility.lua (27)
 
 - ShouldShowBar: a disabled unit wins even in combat
 - ShouldShowBar: default (enabled, visibility=always) is shown
@@ -310,6 +313,7 @@ Total.
 - ShouldShowBar: the addon-wide enable gates every unit, whatever the per-unit flag says
 - ShouldShowBar: combat-only shows when lockdown lags actual combat
 - SyncUnitEventFrames registers each enabled unit on its own frame, one token each
+- AT-8: a heal-absorb bar alone registers its unit's swap event, and its events repaint
 - a disabled unit is registered for nothing at all
 - enabling a unit registers it and disabling it again unregisters
 - the target/focus swap events are registered only while that bar is enabled
@@ -377,7 +381,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (64)
+### test_display.lua (65)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -439,7 +443,8 @@ Total.
 - a mirrored unit paints with the player's size
 - the player bar defaults to dead center
 - target and focus default stacked above the player bar
-- ForEachUnit walks all three units in order
+- ForEachUnit walks all six units in order
+- AT-8: a heal-absorb bar paints the heal absorb of its unit, never the damage absorb
 - the absorb and max-health reads compare with nil, never truth-test
 - a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched
 - a secret absorb and a secret max health both reach the widgets untouched
@@ -1460,7 +1465,7 @@ Total.
 | test_layoutguard.lua | 1 |
 | test_database.lua | 40 |
 | test_profiledefaults.lua | 9 |
-| test_units.lua | 17 |
+| test_units.lua | 20 |
 | test_envsetup.lua | 7 |
 | test_coresetup.lua | 8 |
 | test_mediasetup.lua | 10 |
@@ -1468,10 +1473,10 @@ Total.
 | test_slash.lua | 22 |
 | test_timer.lua | 13 |
 | test_perf.lua | 33 |
-| test_visibility.lua | 26 |
+| test_visibility.lua | 27 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 64 |
+| test_display.lua | 65 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
@@ -1525,4 +1530,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1235** |
+| **Total** | **1240** |

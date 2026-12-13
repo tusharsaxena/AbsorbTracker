@@ -41,6 +41,8 @@ exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "_dev/", "tests/_kit
 read_globals = {
   "_G", "LibStub", "CreateFrame", "UIParent", "GetTime", "format", "time", "STANDARD_TEXT_FONT",
   "UnitClass", "UnitHealthMax", "UnitGetTotalAbsorbs", "UnitExists", "AbbreviateNumbers",
+  -- The heal-absorb bars' read (AT-8, core/Units.lua Units.Amount).
+  "UnitGetTotalHealAbsorbs",
   -- The class-color table, read by core/CoreSetup.lua's library-absent fallback resolver. It is
   -- RAID_CLASS_COLORS rather than C_ClassColor because that is what LibKa0s-Core-1.0 reads, and it
   -- is what every other unit frame on the player's screen is already reading (options-ui-§17).

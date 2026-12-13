@@ -115,7 +115,10 @@ end)
 
 test("every bar owns a drag handle: a named Button parented to the bar", function()
   local names = { player = "AbsorbTrackerFrame", target = "AbsorbTrackerTargetFrame",
-                  focus = "AbsorbTrackerFocusFrame" }
+                  focus = "AbsorbTrackerFocusFrame",
+                  -- The heal-absorb bars (AT-8).
+                  playerheal = "AbsorbTrackerPlayerHealFrame", targetheal = "AbsorbTrackerTargetHealFrame",
+                  focusheal = "AbsorbTrackerFocusHealFrame" }
   for _, unit in ipairs(NS.Units.LIST) do
     local handle = NS.bars[unit].handle
     assertTrue(handle ~= nil, unit .. " bar has no handle")
@@ -236,7 +239,8 @@ test("the default stack keeps every unflipped handle and its shown sim strip cle
   local h = NS.Units.Get("player", "barHeight")
   local SH = Widgets.TEST_STRIP.HEIGHT
   local prevReach
-  for _, unit in ipairs(NS.Units.LIST) do
+  -- Bottom to top: the heal-absorb bars (AT-8) stack downward from the Player bar.
+  for _, unit in ipairs({ "focusheal", "targetheal", "playerheal", "player", "target", "focus" }) do
     local bar = NS.bars[unit]
     local _, _, _, y = NS.DefaultPosition(unit)
     local bottom = 540 + y - h / 2

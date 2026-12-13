@@ -35,6 +35,9 @@ local L = NS.L
 L["Player"] = "Player"
 L["Target"] = "Target"
 L["Focus"]  = "Focus"
+L["Player heal absorb"] = "Player heal absorb"
+L["Target heal absorb"] = "Target heal absorb"
+L["Focus heal absorb"]  = "Focus heal absorb"
 
 -- The strip's tooltip.
 L["Absorb Tracker"] = "Absorb Tracker"

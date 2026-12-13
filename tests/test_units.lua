@@ -26,11 +26,53 @@ local function withUnits(body)
   if not ok then error(err) end
 end
 
-test("LIST is player, target, focus in render order", function()
-  assertEqual(NS.Units.LIST[1], "player")
-  assertEqual(NS.Units.LIST[2], "target")
-  assertEqual(NS.Units.LIST[3], "focus")
-  assertEqual(#NS.Units.LIST, 3)
+test("LIST is player, target, focus, then their heal-absorb bars, in render order", function()
+  local want = { "player", "target", "focus", "playerheal", "targetheal", "focusheal" }
+  assertEqual(#NS.Units.LIST, #want)
+  for i, unit in ipairs(want) do assertEqual(NS.Units.LIST[i], unit) end
+end)
+
+-- AT-8 (issue #8): the heal-absorb bars read their own kind on the same three client units, and
+-- each links to its own kind's Player bar.
+test("AT-8: each heal-absorb bar reads its unit's token, its own kind and links to Player heal absorb", function()
+  local U = NS.Units
+  for heal, token in pairs({ playerheal = "player", targetheal = "target", focusheal = "focus" }) do
+    assertEqual(U.Token(heal), token, heal .. " token")
+    assertEqual(U.Kind(heal), "healAbsorb", heal .. " kind")
+    assertEqual(U.Kind(token), "absorb", token .. " kind")
+    assertEqual(U.Token(token), token, token .. " token")
+  end
+  assertTrue(U.IsSource("player") and U.IsSource("playerheal"), "the two link sources")
+  assertEqual(U.LinkSource("targetheal"), "playerheal")
+  assertEqual(U.LinkSource("focusheal"), "playerheal")
+  assertEqual(U.LinkSource("target"), "player")
+  assertEqual(U.AMOUNT_EVENT.healAbsorb, "UNIT_HEAL_ABSORB_AMOUNT_CHANGED")
+  assertEqual(U.LABEL.playerheal, "Player heal absorb")
+end)
+
+test("AT-8: a linked heal-absorb bar takes Player heal absorb's look, never the Player bar's", function()
+  withUnits(function()
+    local u = NS.db.profile.units
+    u.player.barWidth, u.playerheal.barWidth, u.targetheal.barWidth = 200, 260, 120
+    u.targetheal.mirror = true
+    assertEqual(NS.Units.SourceUnit("targetheal"), "playerheal")
+    assertEqual(NS.Units.Get("targetheal", "barWidth"), 260)
+    u.playerheal.mirror = true
+    assertEqual(NS.Units.IsMirrored("playerheal"), false, "a source is never mirrored")
+  end)
+end)
+
+test("AT-8: Amount reads UnitGetTotalHealAbsorbs on a heal-absorb bar and UnitGetTotalAbsorbs on an absorb bar", function()
+  local m = T.mocks
+  local savedA, savedH = m.UnitGetTotalAbsorbs, m.UnitGetTotalHealAbsorbs
+  local asked = {}
+  m.UnitGetTotalAbsorbs = function(u) asked[#asked + 1] = "a:" .. u; return 111 end
+  m.UnitGetTotalHealAbsorbs = function(u) asked[#asked + 1] = "h:" .. u; return 222 end
+  local a, h = NS.Units.Amount("target"), NS.Units.Amount("targetheal")
+  m.UnitGetTotalAbsorbs, m.UnitGetTotalHealAbsorbs = savedA, savedH
+  assertEqual(a, 111)
+  assertEqual(h, 222)
+  assertEqual(table.concat(asked, ","), "a:target,h:target")
 end)
 
 test("Get reads the unit's own value when it is not mirrored", function()

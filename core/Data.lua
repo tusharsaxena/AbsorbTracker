@@ -345,8 +345,10 @@ end
 --- that resolves, else the skin's while the companion is on, else the stored swatch. An unresolved
 --- class (no target, an NPC) follows the skin; until FB-AT-01 it skipped it for the swatch.
 local function follow(unit, swatch, classToggle, companion, read, token)
+    -- The class is the bar's CLIENT unit's (AT-8): a heal-absorb bar's key is not a unit token.
+    local classOf = NS.Units.Token(unit)
     local r, g, b, a = NS.FollowColor(unitSetting(unit, swatch), unitSetting(unit, classToggle) == true,
-        unit, unitSetting(unit, companion) == true, skinReader(read), token, previewStandIn(unit))
+        classOf, unitSetting(unit, companion) == true, skinReader(read), token, previewStandIn(classOf))
     return r, g, b, a
 end
 
@@ -360,7 +362,7 @@ function NS.GetBgColor(unit)
     unit = unit or "player"
     local stored = unitSetting(unit, "bgColor")
     if unitSetting(unit, "useClassColorBg") == true then
-        local cc = GetBgClassColor(classUnit(unit))
+        local cc = GetBgClassColor(classUnit(NS.Units.Token(unit)))
         if cc then return cc.r, cc.g, cc.b, type(stored) == "table" and stored.a or 1 end
     end
     local read = unitSetting(unit, "bgColorFromSkin") == true and skinReader("Color")
@@ -531,7 +533,7 @@ end
 function NS.ResolveBarMax(unit, maxHealth)
     local mode = NS.GetBarMaxMode(unit)
     if mode == "custom" then return NS.GetBarMaxValue(unit) end
-    if maxHealth == nil then maxHealth = UnitHealthMax(unit) end
+    if maxHealth == nil then maxHealth = UnitHealthMax(NS.Units.Token(unit)) end
     if maxHealth == nil then maxHealth = 1 end
     if mode == "percent" then
         local plain = NS.PlainPositive(maxHealth)

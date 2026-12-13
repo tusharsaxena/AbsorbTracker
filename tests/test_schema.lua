@@ -877,9 +877,12 @@ test("item 020: the Appearance and Master controls words", function()
     assertEqual(row(p .. "barAlpha").label, "Bar opacity", "the composed label stays canonical")
     assertEqual(row(p .. "barAlpha").tooltip, "Opacity of this whole bar (fill, background, border, "
       .. "text). Multiplied by Master opacity on General > Master controls.")
-    if unit ~= "player" then
-      assertEqual(row(p .. "mirror").label, "Link to Player")
-      assertEqual(row(p .. "mirror").desc, "Use the Player bar's look for this bar (all appearance "
+    -- A heal-absorb bar links to the Player heal absorb bar (AT-8).
+    local source = NS.Units.LinkSource(unit)
+    if source then
+      local name = NS.Units.LABEL[source]
+      assertEqual(row(p .. "mirror").label, "Link to " .. name)
+      assertEqual(row(p .. "mirror").desc, "Use the " .. name .. " bar's look for this bar (all appearance "
         .. "settings). Position and enable stay this bar's own.")
     end
   end

@@ -175,6 +175,34 @@ local PINNED = {
   ["units.focus.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
 }
 
+-- The heal-absorb bars (AT-8, issue #8) pin every row their absorb peer pins (player -> playerheal,
+-- target -> targetheal, focus -> focusheal), with the defaults below in place of the peer's: off, a
+-- red-purple fill whose skin companion starts off, and the stack downward from the Player bar.
+local HEAL_PEERS = { playerheal = "player", targetheal = "target", focusheal = "focus" }
+local HEAL_DEFAULTS = {
+  enabled = false,
+  barColor = { r = 0.6, g = 0.1, b = 0.45, a = 0.8 },
+  barColorFromSkin = false,
+}
+local HEAL_Y = { playerheal = -68, targetheal = -136, focusheal = -204 }
+do
+  local added = {}
+  for heal, peer in pairs(HEAL_PEERS) do
+    local prefix = "units." .. peer .. "."
+    for path, want in pairs(PINNED) do
+      if path:sub(1, #prefix) == prefix then
+        local key = path:sub(#prefix + 1)
+        local copy = {}
+        for k, v in pairs(want) do copy[k] = v end
+        if HEAL_DEFAULTS[key] ~= nil then copy.default = HEAL_DEFAULTS[key] end
+        if key == "position.y" then copy.default = HEAL_Y[heal] end
+        added["units." .. heal .. "." .. key] = copy
+      end
+    end
+  end
+  for path, want in pairs(added) do PINNED[path] = want end
+end
+
 local function same(a, b)
   if type(a) ~= type(b) then return false end
   if type(a) ~= "table" then return a == b end
@@ -218,6 +246,6 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- position at the shipped 20 px player bar height), and the Frame strata row per unit (AT-9),
   -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4), and the
   -- Text position row and its two offsets per unit (AT-2), and the Bar maximum and its two value
-  -- rows per unit (AT-15).
-  assertEqual(n, 138, "the schema row count")
+  -- rows per unit (AT-15). Then the heal-absorb bars' (AT-8): the absorb rows three times over.
+  assertEqual(n, 257, "the schema row count")
 end)
