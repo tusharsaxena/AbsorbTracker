@@ -431,6 +431,17 @@ function NS.GetBarAlpha(unit)
     return v
 end
 
+--- The bar's frame strata (AT-9, issue #9; frame-layering-§1): the stored `strata` when it is one
+--- of LAYERS.STRATA_CHOICES, else LAYERS.STRATA.HUD, so a hand-edited or retired value never
+--- reaches SetFrameStrata. Mirrors like every appearance key (core/Units.lua).
+function NS.GetBarStrata(unit)
+    local v = unitSetting(unit, "strata")
+    for _, s in ipairs(C.LAYERS.STRATA_CHOICES) do
+        if v == s then return v end
+    end
+    return C.LAYERS.STRATA.HUD
+end
+
 -- ── the coalescing window ────────────────────────────────────────────────────────────────────
 
 --- The repaint throttle, clamped to the row's own 0.05 .. 1 (the `throttleWindow` row in

@@ -73,15 +73,15 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
 
 ## Settings Schema
 
-`NS.Schema` is a flat array of **111 rows**; each `settings/<page>.lua` calls
+`NS.Schema` is a flat array of **114 rows**; each `settings/<page>.lua` calls
 `NS.RegisterSchemaRows({...})` at file load, and the same array drives the panel widgets
 (`LibKa0s-Options-1.0`) and the `/at list|get|set|reset|resetall` CLI, so adding an option is one
 schema row. **Nineteen** rows carry an absolute path, all on General: the six flat globals
 (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`), the simulator's
 `sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
-the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **92** are unit-relative (`units.<unit>.<key>`): the three
-`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 89 (twenty-nine keys × three
-units, the twenty-seven appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
+the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **95** are unit-relative (`units.<unit>.<key>`): the three
+`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 92 (thirty keys × three
+units, the twenty-eight appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
 declaration order, and 86 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
@@ -273,11 +273,15 @@ The whole stack is the header comment on `NS.Constants.LAYERS` in `core/Constant
 (frame-layering-§5); every strata and level this addon writes reads that table, and nothing here
 copies its numbers. The tiers, lowest first:
 
-- **HUD** — the three bars, `MEDIUM`, stated on each root, toplevel (peers that overlap stack
+- **HUD** — the three bars, `MEDIUM` by default, stated on each root, toplevel (peers that overlap stack
   whole) and clamped. Inside a bar: the backdrop background on the root, then the fill, the border
   frame, the text overlay frame, and the unlocked drag strip on top, which also ignores the bar's
   alpha. `NS.ApplyBarLayers` (`modules/Bar.lua`) sets those offsets and the appearance pass
-  re-asserts them.
+  re-asserts them. Each bar's strata is the player's to pick (AT-9, issue #9; frame-layering-§1):
+  `units.<unit>.strata`, one of `LAYERS.STRATA_CHOICES` (`BACKGROUND` to `HIGH`), on Appearance >
+  *Size and position* > *Layer* > **Frame strata**, mirrored by **Link to Player**.
+  `NS.GetBarStrata` (`core/Data.lua`) answers `STRATA.HUD` for anything else stored, and the
+  appearance pass sets the root's strata before it re-bases the levels.
 - **Library and Blizzard tiers the addon relies on** — the minimap button (LibDBIcon), the Settings
   panel (`HIGH`), the debug console, the perf panel and the first-run skin picker (`DIALOG`,
   toplevel, beside the Reset-all StaticPopup), the console's copy window (`FULLSCREEN`), the color picker

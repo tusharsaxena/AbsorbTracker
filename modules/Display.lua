@@ -264,6 +264,11 @@ function NS.UpdateBarAppearance(unit)
     -- next /reload. It scales the whole frame, so the drag handle and the value text ride with it.
     bar:SetScale(NS.GetMasterScale())
 
+    -- The player's strata for this bar (AT-9; frame-layering-§1), set on the root, which every
+    -- child inherits. Every level below is relative to the root, so the strata goes first and the
+    -- levels are re-based after it.
+    bar:SetFrameStrata(NS.GetBarStrata(unit))
+
     -- Re-assert every child's level over the bar's current one: the bar is toplevel, so a click
     -- raises it and moves its level (frame-layering-§3, re-assert what moves).
     NS.ApplyBarLayers(bar)

@@ -93,10 +93,16 @@ C.MINIMAP_PATH = "global.minimap.shown"
 -- rest are the library's, Blizzard's or a third party's, listed so a new frame is placed around
 -- known neighbors rather than on top of whatever its parent happened to have.
 --
---   HUD      MEDIUM, explicit on each bar root, toplevel, clamped. The three bars
+--   HUD      MEDIUM by default, explicit on each bar root, toplevel, clamped. The three bars
 --            (modules/Bar.lua) are peers that can overlap, so each is toplevel: the one grabbed
---            comes to the front whole (frame-layering-§3, peers stack whole). Inside one bar,
---            from its own level L (the element ladder, §3):
+--            comes to the front whole (frame-layering-§3, peers stack whole). The strata is the
+--            player's to pick per bar (AT-9, issue #9; frame-layering-§1, player-chosen strata):
+--            `units.<unit>.strata`, one of STRATA_CHOICES (BACKGROUND to HIGH), the Appearance
+--            page's Size and position > Layer > Frame strata. STRATA.HUD is its default and the
+--            build-time value; NS.GetBarStrata (core/Data.lua) answers it for anything stored that
+--            is not a choice, and the appearance pass sets the root's strata and then re-bases the
+--            levels below, which are relative to it. Inside one bar, from its own level L (the
+--            element ladder, §3):
 --              L + 0        the bar root: the backdrop BACKGROUND only (bgFile, insets)
 --              L + FILL     the StatusBar fill
 --              L + BORDER   `bar.border`, the backdrop EDGE, a mouse-off frame ABOVE the fill so
@@ -120,6 +126,9 @@ C.LAYERS = {
     STRATA = {
         HUD = "MEDIUM",
     },
+    -- The values the Frame strata row offers, lowest first: frame-layering-§1's set for a new row.
+    -- Dialog and above would cover the Settings window, confirmation dialogs and the debug console.
+    STRATA_CHOICES = { "BACKGROUND", "LOW", "MEDIUM", "HIGH" },
     LEVEL = {
         FILL    = 1,
         BORDER  = 2,

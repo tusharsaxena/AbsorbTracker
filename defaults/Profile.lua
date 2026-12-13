@@ -69,6 +69,10 @@ local function appearance()
         useClassColorBg = false,
         useClassColorBorder = false,
         useClassColorText = false,
+        -- The bar's frame strata (AT-9, issue #9; frame-layering-§1): the HUD tier the bars always
+        -- drew in, so an install that never opens Size and position > Layer draws exactly as before.
+        -- One of LAYERS.STRATA_CHOICES; NS.GetBarStrata answers this for anything else stored.
+        strata = NS.Constants.LAYERS.STRATA.HUD,
         position = nil,
     }
 end

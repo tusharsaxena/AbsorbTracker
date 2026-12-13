@@ -46,15 +46,16 @@ end)
 -- The two styled tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
 -- XC-19). Contiguity is the half that matters: SchemaForPage sorts a group's rows by `order`, so a
 -- subsection whose orders overlap another's interleaves with it and the flow engine prints its
--- heading twice. Size and position runs Size then Position (options-ui-§16's "Size and position";
+-- heading twice. Size and position runs Size, Position, then Layer (options-ui-§16's "Size and position";
 -- Position straight under Size, as the owner's ATF-03 ask of 2026-11-23 put it; settings rework
 -- 2026-12-09, D1). Bar runs the composed bar block as Fill, then Background (L04) and Border
 -- (L-new2), options-ui-§16's "One tab per styled surface".
 -- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved to the
 -- other tab.
-test("Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous", function()
+test("Size and position runs Size, Position, Layer; Bar runs Fill, Background, Border; each contiguous", function()
   local want = {
-    ["Size and position"] = { "Size", "Position" },
+    -- Layer holds the one Frame strata row (AT-9), kept as a subsection by options-ui-§16.
+    ["Size and position"] = { "Size", "Position", "Layer" },
     ["Bar"]               = { "Fill", "Background", "Border" },
   }
   for _, unit in ipairs(NS.Units.LIST) do
@@ -99,11 +100,11 @@ test("the page -> tab -> row-count partition is the designed one", function()
     { page = "general", unit = nil,
       tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Appearance", 9 } } },
     -- Unit is the player's enable (skipRender, drawn in the band, no tab). Size and position is
-    -- Size 2 + Position 2 (ATF-03; settings rework D1), Bar is Fill 5 + Background 3 + Border 5
+    -- Size 2 + Position 2 (ATF-03; settings rework D1) + Layer 1 (AT-9), Bar is Fill 5 + Background 3 + Border 5
     -- (item 020), and Text the font block's six plus one: Fill, Border and Text each end on their
     -- "Use the skin's ..." companion (AT-03).
     { page = "appearance", unit = "player",
-      tabs = { { "Unit", 1 }, { "Size and position", 4 }, { "Bar", 16 }, { "Text", 9 } } },
+      tabs = { { "Unit", 1 }, { "Size and position", 5 }, { "Bar", 16 }, { "Text", 9 } } },
   }
   for _, page in ipairs(want) do
     local counts, order, seen = {}, {}, {}

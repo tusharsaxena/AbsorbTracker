@@ -759,6 +759,22 @@ test("/at set stores a multi-word string value whole", function()
   assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
 end)
 
+test("/at set takes a Frame strata choice and refuses Dialog (AT-9)", function()
+  -- The Frame strata row declares BACKGROUND to HIGH (frame-layering-§1), so the CLI stores a
+  -- choice and refuses anything above it, naming the four it takes.
+  -- red under: the row losing its `values`, which would let `/at set` store DIALOG.
+  local path = "units.target.strata"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " LOW")
+  assertEqual(NS.GetSetting(path), "LOW")
+  local out = slash("set " .. path .. " DIALOG")
+  assertEqual(NS.GetSetting(path), "LOW", "DIALOG was refused: " .. joined(out))
+  assertTrue(contains(out, "BACKGROUND, LOW, MEDIUM, HIGH"), "the refusal names the choices: " .. joined(out))
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+end)
+
 test("degraded: /at profile prints the library-absent line and switches nothing", function()
   -- Spec S3 step 5: the stub's CliProfile and ProfileSwitch take route (b). A fake store with a
   -- SetProfile spy stands in for AceDB, so the sub-tree's own AceDB guard passes and the stub is

@@ -509,8 +509,9 @@ test("perf: the schema with LibKa0s absent is the full one minus the composed ro
   -- hand-written, so they move both counts.
   -- The Sim mode box (R6-SIM) is a composed Master controls row: FULL and that GAP entry move.
   -- The Position block (ATF-03, H.PositionBlock) is two composed rows per unit on Size and
-  -- position (settings rework 2026-12-09, D1).
-  local FULL, DEGRADED = 111, 25
+  -- position (settings rework 2026-12-09, D1). The Frame strata row (AT-9) is hand-written, one
+  -- per unit on Size and position > Layer, so it moves both counts.
+  local FULL, DEGRADED = 114, 28
   -- Bar: BarGroup 18 + ColorPair 9 + BorderGroup 18, the Fill, Background and Border
   -- subsections; each composer's fromSkin companion (AT-03) and each color's or shadow's extra
   -- (FS-AT-FLIP) is one composed row per unit. Size and position: PositionBlock 6.

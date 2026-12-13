@@ -333,9 +333,10 @@ if not lib then
     -- LibKa0s v1.77.0's four instance members (OptionsKeybinds minor 2's KeybindingsTab, KeybindRows
     -- and KEYBINDS_UNCHANGED; OptionsCompose minor 8's StrataTooltip). The library's "What a
     -- consumer owes" puts all four on every Options stub, windowed or not. This addon ships no key
-    -- binding and draws no strata row, so nothing reaches them; each answers inert: no tab, no
-    -- rows (the library's own degraded answer), and an empty sentence rather than a host copy of
-    -- the library's text.
+    -- binding, so nothing reaches the first three. StrataTooltip IS reached, at file load, by the
+    -- Frame strata row (settings/Appearance.lua, AT-9): it answers an empty sentence rather than
+    -- a host copy of the library's text, and the row keeps only its own host sentence. Each
+    -- answers inert: no tab, no rows (the library's own degraded answer), no text.
     Helpers.KeybindingsTab     = function() return nil end
     Helpers.KeybindRows        = function() return nil end
     Helpers.KEYBINDS_UNCHANGED = ""

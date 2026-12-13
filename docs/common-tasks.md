@@ -52,7 +52,7 @@ See [schema.md](./schema.md) for the full row grammar (knobs like `disabledIf`, 
 
 ## Add a per-unit setting
 
-Appearance settings are per-unit (player/target/focus) rather than a single flat schema row. Use this recipe instead of "Add a new setting" above when the new knob is a bar-appearance value that should exist for all three units (and mirror the same way the existing twenty-seven do). If the knob belongs to a **font**, **border** or **bar** block, it is not a hand-written row at all: options-ui-§16 fixes those row sets and the composers emit them, so an addition goes in the composer's `spec.extra` — appended **after** the mandated rows, never interleaved. Add its key to `NS.Units.APPEARANCE_KEYS` too — `tests/test_units.lua` fails if you forget, which is the point: a key missing from that list renders and stores fine and is silently left out of the mirror.
+Appearance settings are per-unit (player/target/focus) rather than a single flat schema row. Use this recipe instead of "Add a new setting" above when the new knob is a bar-appearance value that should exist for all three units (and mirror the same way the existing twenty-eight do). If the knob belongs to a **font**, **border** or **bar** block, it is not a hand-written row at all: options-ui-§16 fixes those row sets and the composers emit them, so an addition goes in the composer's `spec.extra` — appended **after** the mandated rows, never interleaved. Add its key to `NS.Units.APPEARANCE_KEYS` too — `tests/test_units.lua` fails if you forget, which is the point: a key missing from that list renders and stores fine and is silently left out of the mirror.
 
 1. **Add the key to `defaults/Profile.lua`'s `appearance()` factory** (not `NS.defaults.profile` directly — `appearance()` is called once per unit so no table gets shared across units):
 
@@ -79,11 +79,12 @@ Appearance settings are per-unit (player/target/focus) rather than a single flat
        "barTextureFromSkin", "borderFromSkin", "fontFromSkin",
        "barColorFromSkin", "bgColorFromSkin", "borderColorFromSkin", "fontColorFromSkin",
        "fontShadowFromSkin",
+       "strata",
        "myNewKnob",
    }
    ```
 
-3. **Add the row inside `addUnitRows(unit)`** (`settings/Appearance.lua`) — the loop that already calls it once per `NS.Units.LIST` entry picks the new row up automatically. Put it with its tab's other rows: `group` is the tab, `subgroup` the heading inside it, tabs are drawn in the order each group's first row was registered, and a group's rows must stay **contiguous**. Each subsection owns an `order` range (on Size and position: Size 10-20, Position 50+; on Bar: Fill 100+, Background 200+, Border 300+), so give a new row an `order` inside its subsection's range or its heading prints twice.
+3. **Add the row inside `addUnitRows(unit)`** (`settings/Appearance.lua`) — the loop that already calls it once per `NS.Units.LIST` entry picks the new row up automatically. Put it with its tab's other rows: `group` is the tab, `subgroup` the heading inside it, tabs are drawn in the order each group's first row was registered, and a group's rows must stay **contiguous**. Each subsection owns an `order` range (on Size and position: Size 10-20, Position 50+, Layer 80+; on Bar: Fill 100+, Background 200+, Border 300+), so give a new row an `order` inside its subsection's range or its heading prints twice.
 
    ```lua
    -- settings/Appearance.lua, inside addUnitRows(unit)

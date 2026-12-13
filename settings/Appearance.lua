@@ -21,6 +21,8 @@
 --            -- Position --
 --            [X offset]               [Y offset]
 --            [Reset unit position]     <- H.PositionBlock's resetText
+--            -- Layer --
+--            [Frame strata]            <- AT-9, the one row of its subsection (options-ui-§16)
 --     Bar    -- Fill --
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
@@ -117,6 +119,12 @@ local unitDefaults = NS.unitDefaults
 local H = NS.Helpers
 
 local PAGE = "appearance"
+
+-- The Frame strata row's choices (AT-9): LAYERS.STRATA_CHOICES, lowest first, each with its label.
+local STRATA_CHOICES = NS.Constants.LAYERS.STRATA_CHOICES
+local STRATA_TEXT = { BACKGROUND = "Background", LOW = "Low", MEDIUM = "Medium", HIGH = "High" }
+local STRATA_VALUES = {}
+for i, s in ipairs(STRATA_CHOICES) do STRATA_VALUES[i] = { value = s, text = STRATA_TEXT[s] } end
 
 -- The page's ctx, kept by `build` below, so NS.OpenUnitSettings can pick the unit it shows. Nil on
 -- a build with no Settings API or no Options library, where `build` never runs.
@@ -337,6 +345,30 @@ local function addUnitRows(unit)
     local posRows, posHook = positionBlock(unit, p)
     for _, row in ipairs(posRows) do rows[#rows + 1] = row end
     NS.PositionResetHooks[unit] = posHook
+
+    -- ── Size and position > Layer (AT-9, issue #9) ───────────────────────────
+    --
+    -- options-ui-§16's strata row: labeled Frame strata, frame-layering-§1's BACKGROUND to HIGH,
+    -- and the library's one strata tooltip over the row's own values, with only a host sentence
+    -- before it. On a Size and position tab it sits under Layer, which stays even with this one
+    -- row (the standing exception to options-ui-§7's one-row merge). There is no Frame level row:
+    -- the bars are toplevel peers, so their order inside a strata is the last one grabbed.
+    -- Orders 80+, after Position's 50 and its two rows, so the three subsections stay runs.
+    local strataTip = H.StrataTooltip and H.StrataTooltip(STRATA_CHOICES) or ""
+    rows[#rows + 1] = {
+        path     = p .. "strata",
+        page     = PAGE,
+        unit     = unit,
+        group    = "Size and position",
+        subgroup = "Layer",
+        order    = 80,
+        type    = "string",
+        label   = "Frame strata",
+        desc    = "Each bar has its own; a bar linked to Player uses the Player bar's."
+            .. (strataTip ~= "" and (" " .. strataTip) or ""),
+        default = unitDefaults.strata,
+        values  = STRATA_VALUES,
+    }
 
     -- ── Bar > Fill ────────────────────────────────────────────────────────────
     --

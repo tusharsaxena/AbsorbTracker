@@ -30,7 +30,7 @@ Total.
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous
+- Size and position runs Size, Position, Layer; Bar runs Fill, Background, Border; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)
@@ -501,7 +501,7 @@ Total.
 - degraded: NS.Widgets is the stub, whose DragHandle draws nothing and whose strip takes no room
 - an appearance pass over a bar with no handle raises nothing
 
-### test_layers.lua (12)
+### test_layers.lua (17)
 
 - LAYERS names the HUD strata and an ordered level ladder
 - a bar root states its HUD strata, is toplevel and is clamped
@@ -513,6 +513,11 @@ Total.
 - NS.ApplyBarLayers re-bases every child over the bar's current level
 - the appearance pass re-asserts the bar's layers
 - ApplyBarLayers survives a level that is not a plain number
+- STRATA_CHOICES is frame-layering-§1's BACKGROUND to HIGH, and holds the HUD default
+- the appearance pass sets the bar's stored strata, then re-bases its levels
+- a stored strata that is not a choice draws at the HUD default
+- a bar linked to Player draws in the Player bar's strata
+- the Frame strata row: per unit, Size and position > Layer, the library's tooltip last
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
@@ -699,7 +704,7 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_slashcmds.lua (57)
+### test_slashcmds.lua (58)
 
 - every COMMANDS entry is a {name, description, handler} triple
 - COMMANDS verbs are unique and already lower-case
@@ -757,6 +762,7 @@ Total.
 - degraded: /at help rows are plain, with no color escape
 - degraded: DisabledLine is the live build's line, color escapes intact
 - /at set stores a multi-word string value whole
+- /at set takes a Frame strata choice and refuses Dialog (AT-9)
 - degraded: /at profile prints the library-absent line and switches nothing
 
 ### test_slashgate.lua (10)
@@ -941,11 +947,12 @@ Total.
 - sim start panel: a host start through the session shows the window
 - sim start panel: the scenario picker's selected row stands off the plain rows
 
-### test_sample_names.lua (3)
+### test_sample_names.lua (4)
 
 - sample names: the guard reads the addon's own source and docs
 - sample names: the guard flags a planted name and passes words and the prefixes alone
 - sample names: no sample-name literal outside tests/, libs/ and the frozen bundles
+- sample names: the unlocked preview and the sim draw no real name or realm (LibKa0s#138)
 
 ### test_widgets.lua (46)
 
@@ -1096,7 +1103,7 @@ Total.
 - a class that resolves wins over the skin, alpha kept from the swatch
 - a target swap recolors the target bar
 
-### test_skin_picker.lua (20)
+### test_skin_picker.lua (21)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -1118,6 +1125,7 @@ Total.
 - Skin verb: in combat every call prints the library's gray line and shows nothing
 - Skin verb: refused while the addon is disabled, and no picker shows
 - Skin verb: without the library's picker the verb prints the library-absent line
+- General's Defaults keeps skin.pickerSeen, so the first-run picker does not come back
 
 ### test_skin_picker_preview.lua (16)
 
@@ -1410,7 +1418,7 @@ Total.
 | test_data.lua | 32 |
 | test_display.lua | 64 |
 | test_draghandle.lua | 54 |
-| test_layers.lua | 12 |
+| test_layers.lua | 17 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
@@ -1419,7 +1427,7 @@ Total.
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 23 |
-| test_slashcmds.lua | 57 |
+| test_slashcmds.lua | 58 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
@@ -1427,14 +1435,14 @@ Total.
 | test_sim.lua | 36 |
 | test_sim_strip.lua | 10 |
 | test_sim_start_panel.lua | 7 |
-| test_sample_names.lua | 3 |
+| test_sample_names.lua | 4 |
 | test_widgets.lua | 46 |
 | test_realpages.lua | 13 |
 | test_skinsetup.lua | 17 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_color_ladder.lua | 7 |
-| test_skin_picker.lua | 20 |
+| test_skin_picker.lua | 21 |
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
@@ -1458,4 +1466,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1184** |
+| **Total** | **1192** |

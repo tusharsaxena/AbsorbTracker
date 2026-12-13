@@ -175,6 +175,96 @@ test("ApplyBarLayers survives a level that is not a plain number", function()
   assertTrue(pcall(NS.ApplyBarLayers, NS.bars.player), "ApplyBarLayers raised on a non-number level")
 end)
 
+-- ── the player's strata (AT-9, issue #9; frame-layering-§1) ─────────────────────────────────────
+
+test("STRATA_CHOICES is frame-layering-§1's BACKGROUND to HIGH, and holds the HUD default", function()
+  local want = { "BACKGROUND", "LOW", "MEDIUM", "HIGH" }
+  assertEqual(#LAYERS.STRATA_CHOICES, #want, "the Frame strata row offers four values")
+  local hasHud = false
+  for i, s in ipairs(want) do
+    assertEqual(LAYERS.STRATA_CHOICES[i], s, "choice " .. i)
+    if s == LAYERS.STRATA.HUD then hasHud = true end
+  end
+  assertTrue(hasHud, "the default strata is one of the choices")
+  assertEqual(NS.defaults.profile.units.player.strata, LAYERS.STRATA.HUD, "the shipped default")
+end)
+
+--- Run `body` with `unit`'s stored strata (and link flag) set, put back however it ends.
+local function withStored(unit, strata, mirror, body)
+  local cfg = NS.db.profile.units[unit]
+  local savedStrata, savedMirror = cfg.strata, cfg.mirror
+  cfg.strata = strata
+  if mirror ~= nil then cfg.mirror = mirror end
+  local ok, err = pcall(body)
+  cfg.strata, cfg.mirror = savedStrata, savedMirror
+  if not ok then error(err, 0) end
+end
+
+--- Record what the appearance pass hands `unit`'s bar: each SetFrameStrata, and whether it came
+--- before ApplyBarLayers.
+local function recordPass(unit)
+  local bar, calls = NS.bars[unit], {}
+  local savedSet, savedLayers = rawget(bar, "SetFrameStrata"), NS.ApplyBarLayers
+  rawset(bar, "SetFrameStrata", function(_, s) calls[#calls + 1] = "strata:" .. tostring(s) end)
+  NS.ApplyBarLayers = function(b) if b == bar then calls[#calls + 1] = "layers" end end
+  local ok, err = pcall(NS.UpdateBarAppearance, unit)
+  rawset(bar, "SetFrameStrata", savedSet)
+  NS.ApplyBarLayers = savedLayers
+  if not ok then error(err, 0) end
+  return calls
+end
+
+test("the appearance pass sets the bar's stored strata, then re-bases its levels", function()
+  withStored("target", "HIGH", false, function()
+    local calls = recordPass("target")
+    assertEqual(table.concat(calls, ","), "strata:HIGH,layers",
+      "one SetFrameStrata with the stored pick, before ApplyBarLayers")
+  end)
+  withStored("player", "BACKGROUND", nil, function()
+    assertEqual(table.concat(recordPass("player"), ","), "strata:BACKGROUND,layers")
+  end)
+end)
+
+test("a stored strata that is not a choice draws at the HUD default", function()
+  for _, bad in ipairs({ "DIALOG", "TOOLTIP", "medium", 3 }) do
+    withStored("focus", bad, false, function()
+      assertEqual(NS.GetBarStrata("focus"), LAYERS.STRATA.HUD, tostring(bad))
+      assertEqual(recordPass("focus")[1], "strata:" .. LAYERS.STRATA.HUD, tostring(bad))
+    end)
+  end
+end)
+
+test("a bar linked to Player draws in the Player bar's strata", function()
+  withStored("player", "LOW", nil, function()
+    withStored("target", "HIGH", true, function()
+      assertEqual(NS.GetBarStrata("target"), "LOW", "the link mirrors the strata")
+    end)
+    withStored("target", "HIGH", false, function()
+      assertEqual(NS.GetBarStrata("target"), "HIGH", "unlinked, the bar's own")
+    end)
+  end)
+end)
+
+test("the Frame strata row: per unit, Size and position > Layer, the library's tooltip last", function()
+  local tip = NS.Helpers.StrataTooltip(LAYERS.STRATA_CHOICES)
+  assertTrue(type(tip) == "string" and tip ~= "", "the live library answers the strata tooltip")
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".strata")
+    assertTrue(row ~= nil, unit .. ": a Frame strata row")
+    assertEqual(row.label, "Frame strata")
+    assertEqual(row.group, "Size and position")
+    assertEqual(row.subgroup, "Layer")
+    assertEqual(row.type, "string")
+    assertEqual(row.default, LAYERS.STRATA.HUD)
+    local values = {}
+    for i, v in ipairs(row.values) do values[i] = v.value end
+    assertEqual(table.concat(values, ","), table.concat(LAYERS.STRATA_CHOICES, ","), unit .. " values")
+    local desc = row.tooltip or row.desc
+    assertEqual(desc:sub(-#tip), tip, unit .. ": the library's tooltip closes the row's text")
+    assertTrue(#desc > #tip, unit .. ": with a host sentence before it")
+  end
+end)
+
 -- ── the static half (frame-layering-§5) ──────────────────────────────────────────────────────
 
 local function readFile(path)

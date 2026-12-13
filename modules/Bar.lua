@@ -275,9 +275,11 @@ end
 function NS.CreateBar(unit, globalName)
     local bar = CreateFrame("Frame", globalName, UIParent, "BackdropTemplate")
     bar.unit = unit
-    -- The HUD tier, stated on the root even though UIParent's is the same (frame-layering-§1):
-    -- a decision with a name, not a side effect of the parent. Children inherit it.
-    bar:SetFrameStrata(LAYERS.STRATA.HUD)
+    -- The bar's strata, stated on the root even where UIParent's is the same (frame-layering-§1):
+    -- a decision with a name, not a side effect of the parent. Children inherit it. The profile's
+    -- getter like every build-time look (anti-pattern #107): at file load it answers the default,
+    -- LAYERS.STRATA.HUD, and the appearance pass sets the player's pick (AT-9).
+    bar:SetFrameStrata(NS.GetBarStrata(unit))
     -- The three bars are peers that can overlap. Toplevel, so the one the player grabs comes to
     -- the front WHOLE instead of the two interleaving level by level (frame-layering-§3, peers
     -- stack whole). A locked bar takes no mouse (UpdateBarAppearance), so locked bars never move.

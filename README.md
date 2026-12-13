@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1184%2F1184_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1192%2F1192_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -53,7 +53,8 @@ Setting up takes four steps.
 - Place the bars. Drag a bar or its handle strip where you want it, then type `/at lock`. The
   Appearance page's **Size and position** tab has **X offset** and **Y offset** for pixel moves and
   **Reset unit position** to put the picked bar back in the stack, and `/at resetposition` brings
-  every bar back to the middle if one ends up out of reach. The strip's right end has a `?` for
+  every bar back to the middle if one ends up out of reach. **Frame strata** under it sets the
+  layer a bar draws in, from Background to High, so it can sit over or under other windows. The strip's right end has a `?` for
   help, a gear that opens that bar's settings (right-clicking the strip does the same) and an X
   that turns the bar off.
 - Pick your bars. A new profile shows all three; an older profile keeps Target and Focus as they
