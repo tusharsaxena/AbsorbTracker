@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1222%2F1222_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1235%2F1235_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -66,7 +66,10 @@ Setting up takes four steps.
   The fill, background, border and text can each take a class color, always that bar's own unit's,
   so the Target bar wears your target's class. **Border offset** under Bar's Border moves the
   edge out past the bar or in over it, a pixel at a time, and **Fill direction** under Bar's Fill
-  makes the fill grow from the right edge instead of the left. **Text position** under Text puts
+  makes the fill grow from the right edge instead of the left. **Bar maximum**, also under Fill,
+  sets what a full bar means: your max health (the default), a **Custom value** you type, so a
+  small shield reads as a full bar, or a **Percentage of max health**. Where Retail hides max
+  health, in restricted content, the percentage falls back to max health. **Text position** under Text puts
   the number inside the bar (left, center or right), outside it (left or right of the bar, above or
   below it) or hides it, with X and Y offsets to nudge it. Tick **Link to Player** on Target or Focus to follow
   the Player bar live, or press **Copy from Player** for a one-time copy.

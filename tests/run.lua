@@ -292,6 +292,8 @@ Kit.run{
     "test_border_offset",
     -- AT-4: the Fill direction, its getter, the pass and the placeholder reversing the fill.
     "test_fill_direction",
+    -- AT-15: the Bar maximum, its getters, the paint, the hold, the sim and the rows.
+    "test_bar_max",
     -- AT-2: the Text position and offsets, their getters and the value text's placement.
     "test_text_position",
     "test_helpers",

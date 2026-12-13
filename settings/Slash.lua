@@ -312,15 +312,28 @@ local function parseHold(rest)
     return n, secs
 end
 
---- Paint `n` on every shown bar, against `scale` when given (the sim's: the player's max health,
---- TS-3), else against a 100K floor (the debug hold, which has no health to scale by).
+--- The debug hold's scale for `unit` (AT-15): the bar's own maximum when the player chose one, a
+--- Custom maximum or a Share of max health, so the hold fills as a live paint would. On the
+--- default, max health, the hold keeps its 100K floor: it fakes a value to eyeball the text, and
+--- has no health to scale it by.
+local function holdScale(unit, n)
+    if NS.GetBarMaxMode(unit) == "health" then return math.max(n, 100000) end
+    return NS.ResolveBarMax(unit)
+end
+
+--- Paint `n` on every shown bar, against `scale` when given, else against holdScale (the debug
+--- hold). `n` may be a function of the unit answering the value and its scale: the sim's, which
+--- paints each bar's share of that bar's own maximum (TS-3, AT-15).
 local function paintHold(n, scale)
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars[unit]
         if bar and NS.ShouldShowBar(unit) then
-            bar.valueText:SetText(AbbreviateNumbers(n))
-            bar.statusBar:SetMinMaxValues(0, scale or math.max(n, 100000))
-            bar.statusBar:SetValue(n)
+            local v, s = n, scale
+            if type(n) == "function" then v, s = n(unit) end
+            if s == nil then s = holdScale(unit, v) end
+            bar.valueText:SetText(AbbreviateNumbers(v))
+            bar.statusBar:SetMinMaxValues(0, s)
+            bar.statusBar:SetValue(v)
         end
     end
 end

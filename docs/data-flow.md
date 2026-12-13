@@ -152,7 +152,7 @@ UNIT_ABSORB_AMOUNT_CHANGED           UNIT_MAXHEALTH          PLAYER_TARGET_CHANG
                            │                        called once per unit, looping NS.Units.LIST
         ┌──────────────────┼──────────────────┐
         ▼                  ▼                  ▼
-  UnitGetTotalAbsorbs(unit) UnitHealthMax(unit) statusBar:SetValue
+  UnitGetTotalAbsorbs(unit) NS.ResolveBarMax(unit) statusBar:SetValue
                                               valueText:SetText
                                               (AbbreviateNumbers)
 ```
@@ -255,7 +255,7 @@ A disabled unit is also unregistered from its absorb / max-health events entirel
 |-------|---------|--------------|
 | `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | Publishes `VISIBILITY` + `REPAINT`. Handles zone transitions where the engine may have stale state (and re-evaluates the combat-visibility gate on load/reload). |
 | `UNIT_ABSORB_AMOUNT_CHANGED` (enabled units only — one private `RegisterUnitEvent` frame per unit, C-level filter) | `addon:OnAbsorbChanged` | Debug line (player-only, gated on `NS.State.debug`) then publishes `REPAINT`. |
-| `UNIT_MAXHEALTH` (enabled units only — one private `RegisterUnitEvent` frame per unit, C-level filter) | `addon:OnMaxHealthChanged` | Publishes `REPAINT`. Every bar shows absorb as a fraction of max health, so a max-health change (buffs, stamina, level) must repaint even when the absorb value itself is unchanged. |
+| `UNIT_MAXHEALTH` (enabled units only — one private `RegisterUnitEvent` frame per unit, C-level filter) | `addon:OnMaxHealthChanged` | Publishes `REPAINT`. A bar on its default maximum shows absorb as a fraction of max health (and a Percentage of max health bar as a fraction of a share of it), so a max-health change (buffs, stamina, level) must repaint even when the absorb value itself is unchanged. The one exception (AT-15): when the event's own unit is on a **Custom maximum**, its scale does not move, so the handler publishes nothing. |
 | `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent, registered only while that unit's bar is enabled) | `addon:OnUnitSwap` | Publishes `VISIBILITY` + `REPAINT`. A swap changes both which bars should be visible (step 3 of the ladder, `UnitExists`) and what they should read. |
 | `PLAYER_REGEN_DISABLED` (enter combat) | `addon:OnEnterCombat` | First **stops a running sim** (`NS.Sim:Stop("combat")`, its own line; the session's stop clears the hold and publishes `REPAINT`, TS-1). Then **re-locks** the bars if they are unlocked (`locked` true through `NS.SetByPath`, one chat line, a panel refresh), so the fight starts on live data. Either that OR `VISIBILITY` + `REPAINT`, never both: the `locked` onChange already publishes `APPEARANCE`, whose pass calls `NS.ApplyVisibility` itself, so publishing again would run the ladder over all three bars twice. |
 | `PLAYER_REGEN_ENABLED` (leave combat) | `addon:OnLeaveCombat` | Publishes `VISIBILITY` + `REPAINT` — nothing else. Per options-ui-§2 the settings panel **refuses** to open in combat (the `InCombatLockdown()` check and the gray `STRINGS.COMBAT_REFUSED` notice are `libs/LibKa0s/Options.lua`'s, printed through the descriptor's `print` so the line still carries `[AT]`; reached via `NS.OpenOptionsPanel` in `settings/OptionsSetup.lua`) rather than deferring, so there is no combat-deferred `/at config` for `OnLeaveCombat` to replay. It is the sole handler of `PLAYER_REGEN_ENABLED`, and its only job is re-evaluating the `visibility` gate and repainting. |
@@ -264,7 +264,7 @@ A disabled unit is also unregistered from its absorb / max-health events entirel
 
 The hot path is `NS.RequestRepaint()` (`modules/Timer.lua`), reached via the bus — the `UNIT_*` handlers publish `NS.MSG.REPAINT` and Timer's subscriber funnels it into this coalescing repaint scheduler, not a polling loop. The bus hop is a single synchronous CallbackHandler dispatch to one registered target (no allocation), negligible next to the engine reads below. A burst of `UNIT_ABSORB_AMOUNT_CHANGED` events during combat — from any of the three tracked units — collapses into a single pending one-shot AceTimer (`NS.addon:ScheduleTimer(fn, throttleWindow)`, default 0.1s, range 0.05 – 1s); repeat calls while one is already pending are a no-op. Idle = zero repaints. When it fires, `NS.UpdateAbsorbBar()` runs once per unit in a plain loop over `NS.Units.LIST` (no per-pass closure); per unit:
 
-1. `UnitGetTotalAbsorbs(unit)` + `UnitHealthMax(unit)` — engine reads, microseconds each.
+1. `UnitGetTotalAbsorbs(unit)` + `UnitHealthMax(unit)` — engine reads, microseconds each. The second is read through `NS.ResolveBarMax(unit)` (AT-15), and not at all on a Custom maximum.
 2. `AbbreviateNumbers(value)` — string format. (`NS.Debug` no longer logs per-repaint — `UpdateAbsorbBar` bumps a debug-gated repaint counter via `NS.NoteRepaint()`, coalesced into the one `[Combat]` rollup line at `OnLeaveCombat` — player events only, deliberately, so the printed count matches what it reports; any remaining debug work is gated behind `NS.State.debug`, so it costs nothing when debug is off.)
 3. `statusBar:SetValue` + `valueText:SetText` — both fire on every repaint. Frame updates with unchanged values are cheap (Blizzard-side no-op for matching state), so the addon doesn't try to dedupe in Lua.
 

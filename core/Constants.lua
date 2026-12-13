@@ -87,6 +87,21 @@ C.MINIMAP_PATH = "global.minimap.shown"
 C.MIN_BORDER_OFFSET = -10
 C.MAX_BORDER_OFFSET = 20
 
+-- The bar maximum (AT-15, issue #15): what a full bar means, per unit. `health` scales the fill
+-- against the unit's max health (the default, the scale the bars always drew); `custom` against a
+-- fixed value the player types; `percent` against that share of the unit's max health, falling
+-- back to the max health itself while the client answers it as a secret (Retail restricted
+-- content), since a secret cannot be multiplied. NS.GetBarMaxMode (core/Data.lua) reads anything
+-- else as `health`; NS.ResolveBarMax answers the scale.
+C.BAR_MAX_MODES = { "health", "custom", "percent" }
+-- The Custom maximum row's range and NS.GetBarMaxValue's clamp: at least 1, so 0 never reaches
+-- SetMinMaxValues, and room for a Retail shield or max health in the millions.
+C.MIN_BAR_MAX_VALUE = 1
+C.MAX_BAR_MAX_VALUE = 10000000
+-- The Share of max health row's range, in percent, and NS.GetBarMaxPercent's clamp.
+C.MIN_BAR_MAX_PERCENT = 1
+C.MAX_BAR_MAX_PERCENT = 100
+
 -- The Text position row's choices (AT-2, issue #2): where each bar's absorb value text sits, in the
 -- row's order. INSIDE_CENTER is the default, the place the text always drew. NS.GetTextPosition
 -- (core/Data.lua) reads anything else as INSIDE_CENTER; NS.PlaceValueText (modules/Bar.lua) draws

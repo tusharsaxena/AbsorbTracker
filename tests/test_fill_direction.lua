@@ -105,15 +105,19 @@ test("Fill direction: one dropdown per unit, last on Bar > Fill, two choices", f
     local vals = {}
     for _, v in ipairs(row.values) do vals[#vals + 1] = v.value .. "=" .. v.text end
     assertEqual(table.concat(vals, ","), "LTR=Left to right,RTL=Right to left", unit .. ": the choices")
-    -- options-ui-§16: an extra comes after the composer's mandated rows, so it is the last row
-    -- of the Fill subsection.
-    local last
+    -- options-ui-§16: an extra comes after the composer's mandated rows, so under Fill it follows
+    -- every composed row and leads only the Bar maximum rows (AT-15), the extras declared after it.
+    local p = "units." .. unit .. "."
+    local after = { [p .. "barMaxMode"] = true, [p .. "barMaxValue"] = true, [p .. "barMaxPercent"] = true }
     for _, r in ipairs(NS.Schema) do
       if r.page == row.page and r.group == "Bar" and r.subgroup == "Fill"
-        and r.path:find("^units%." .. unit .. "%.") then
-        if not last or (r.order or 0) >= (last.order or 0) then last = r end
+        and r.path:find("^units%." .. unit .. "%.") and r.path ~= row.path then
+        if after[r.path] then
+          assertTrue((r.order or 0) > (row.order or 0), unit .. ": " .. r.path .. " follows Fill direction")
+        else
+          assertTrue((r.order or 0) < (row.order or 0), unit .. ": " .. r.path .. " precedes Fill direction")
+        end
       end
     end
-    assertEqual(last and last.path, row.path, unit .. ": the last row under Fill")
   end
 end)

@@ -473,6 +473,77 @@ function NS.GetFillDirection(unit)
     return "LTR"
 end
 
+-- ── the bar maximum (AT-15, issue #15) ───────────────────────────────────────────────────────
+
+local BAR_MAX_MODE_SET = {}
+for _, v in ipairs(C.BAR_MAX_MODES) do BAR_MAX_MODE_SET[v] = true end
+
+--- What a full bar means for `unit`: "health" (the default, the scale the bars always drew),
+--- "custom" or "percent". Anything else, a hand-edited or retired value, reads "health", so an
+--- untouched or damaged profile scales as before. Mirrors like every appearance key.
+function NS.GetBarMaxMode(unit)
+    local v = unitSetting(unit, "barMaxMode")
+    if BAR_MAX_MODE_SET[v] then return v end
+    return "health"
+end
+
+--- A stored number clamped to lo .. hi and rounded to a whole number; `fallback` for a non-number.
+local function clampWhole(v, lo, hi, fallback)
+    v = tonumber(v)
+    if not v or v ~= v then return fallback end
+    v = math.floor(v + 0.5)
+    if v > hi then return hi end
+    if v < lo then return lo end
+    return v
+end
+
+--- The Custom maximum, a whole number in C.MIN_BAR_MAX_VALUE .. C.MAX_BAR_MAX_VALUE, so 0 or a
+--- negative never reaches SetMinMaxValues. A non-number reads the shipped default.
+function NS.GetBarMaxValue(unit)
+    return clampWhole(unitSetting(unit, "barMaxValue"), C.MIN_BAR_MAX_VALUE, C.MAX_BAR_MAX_VALUE,
+        NS.unitDefaults.barMaxValue)
+end
+
+--- The Share of max health, whole percent in C.MIN_BAR_MAX_PERCENT .. C.MAX_BAR_MAX_PERCENT. A
+--- non-number reads the shipped default.
+function NS.GetBarMaxPercent(unit)
+    return clampWhole(unitSetting(unit, "barMaxPercent"), C.MIN_BAR_MAX_PERCENT, C.MAX_BAR_MAX_PERCENT,
+        NS.unitDefaults.barMaxPercent)
+end
+
+--- `v` when it is a plain positive number, else nil. The comparison runs under pcall: a secret
+--- raises on it in the client (client-quirks), and the kit's stand-in for one is a table. Nothing
+--- else touches `v`, so a secret is never compared, multiplied or concatenated here.
+function NS.PlainPositive(v)
+    if type(v) ~= "number" then return nil end
+    local ok, positive = pcall(function() return v == v and v > 0 end)
+    if ok and positive then return v end
+    return nil
+end
+
+--- The scale `unit`'s fill is drawn against: the value handed to SetMinMaxValues as its max.
+---
+--- `maxHealth` is the max health to scale by, nil to read UnitHealthMax(unit) (the live paint and
+--- the debug hold); the sim passes the player's, read once at prepare. Custom never reads it. In
+--- health mode, and in percent mode while the max health is not a plain positive number (a secret
+--- in Retail restricted content, the owner's ruling of 2026-12-13), the max health goes back
+--- untouched, so a secret only ever reaches the C side, never a compare or a multiply here.
+function NS.ResolveBarMax(unit, maxHealth)
+    local mode = NS.GetBarMaxMode(unit)
+    if mode == "custom" then return NS.GetBarMaxValue(unit) end
+    if maxHealth == nil then maxHealth = UnitHealthMax(unit) end
+    if maxHealth == nil then maxHealth = 1 end
+    if mode == "percent" then
+        local plain = NS.PlainPositive(maxHealth)
+        if plain then
+            local v = math.floor(plain * NS.GetBarMaxPercent(unit) / 100 + 0.5)
+            if v < 1 then v = 1 end
+            return v
+        end
+    end
+    return maxHealth
+end
+
 -- The Text position choices as a set, for the getter's membership check.
 local TEXT_POSITION_SET = {}
 for _, v in ipairs(C.TEXT_POSITIONS) do TEXT_POSITION_SET[v] = true end

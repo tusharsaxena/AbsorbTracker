@@ -504,11 +504,13 @@ function NS.UpdateAbsorbBar(unit, parentBucket)
     -- (client-quirks-§2, §6): compare with nil until it is probed.
     local totalAbsorb = UnitGetTotalAbsorbs(unit)
     if totalAbsorb == nil then totalAbsorb = 0 end
-    local maxHealth = UnitHealthMax(unit)
-    if maxHealth == nil then maxHealth = 1 end
+    -- The bar maximum (AT-15, issue #15): the unit's max health by default, else the bar's own
+    -- Custom maximum or Share of max health. NS.ResolveBarMax reads UnitHealthMax itself, and not
+    -- at all in custom mode; a secret max health comes back untouched, so it only reaches the C side.
+    local scale = NS.ResolveBarMax(unit)
 
     bar:SetAlpha(NS.GetBarAlpha(unit))
-    bar.statusBar:SetMinMaxValues(0, maxHealth)
+    bar.statusBar:SetMinMaxValues(0, scale)
     bar.statusBar:SetValue(totalAbsorb)
     bar.valueText:SetText(AbbreviateNumbers(totalAbsorb))
 

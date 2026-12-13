@@ -288,9 +288,12 @@ end
 -- The bar shows absorb as a fraction of max health, so a max-health change (buffs, stamina,
 -- level) must repaint too even when the absorb value itself is unchanged. Fires for player,
 -- target, or focus; the repaint stays a single coalesced all-bars pass regardless of which, so
--- (unlike OnAbsorbChanged) there is no per-unit debug rollup here to keep in sync, and the unit
--- argument itself is unused.
-function addon:OnMaxHealthChanged(_)
+-- (unlike OnAbsorbChanged) there is no per-unit debug rollup here to keep in sync.
+--
+-- The one use of the unit (AT-15): a bar on a Custom maximum does not scale by max health, so its
+-- own unit's change has nothing to repaint. The other two modes read the max health and repaint.
+function addon:OnMaxHealthChanged(_, unit)
+    if unit and NS.Units.LABEL[unit] and NS.GetBarMaxMode(unit) == "custom" then return end
     NS.bus:SendMessage(NS.MSG.REPAINT)
 end
 

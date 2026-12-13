@@ -32,6 +32,13 @@ local function appearance()
         -- the bars always drew, or "RTL". NS.GetFillDirection (core/Data.lua) reads anything else
         -- as "LTR".
         fillDirection = "LTR",
+        -- What a full bar means (AT-15, issue #15): "health", the unit's max health, the scale the
+        -- bars always drew; "custom", barMaxValue; or "percent", barMaxPercent of the max health
+        -- (the max health itself while it reads secret). NS.ResolveBarMax (core/Data.lua) answers
+        -- the scale and reads any other mode as "health", so no profile needs a migration.
+        barMaxMode = "health",
+        barMaxValue = 100000,
+        barMaxPercent = 50,
         -- Where the absorb value text sits (AT-2, issue #2): INSIDE_CENTER, the place it always
         -- drew, or one of C.TEXT_POSITIONS; NS.GetTextPosition (core/Data.lua) reads anything else
         -- as INSIDE_CENTER. The two offsets nudge it from there, in pixels, right and up positive.

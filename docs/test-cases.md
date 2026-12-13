@@ -542,6 +542,22 @@ Total.
 - Fill direction: the unlocked placeholder fills the bar's way too
 - Fill direction: one dropdown per unit, last on Bar > Fill, two choices
 
+### test_bar_max.lua (13)
+
+- Bar maximum: the default is max health, so an untouched profile scales as before
+- Bar maximum: the mode getter answers a listed mode and health for anything else
+- Bar maximum: the value and the share are clamped and rounded, a non-number reads the default
+- Bar maximum: custom is the typed value and never reads max health
+- Bar maximum: percent is that share of max health, never below 1
+- Bar maximum: percent falls back to the max health itself while it reads secret
+- Bar maximum: a bar linked to Player uses the Player bar's maximum; the keys mirror and copy
+- Bar maximum: the live paint draws the absorb against the bar's maximum in each mode
+- Bar maximum: a max-health change does not repaint for a bar on a Custom maximum
+- Bar maximum: /at debug hold paints against a chosen maximum, and the 100K floor on max health
+- Bar maximum: the sim's steps are each bar's share of that bar's maximum
+- Bar maximum: a mode dropdown and each value mode's own row, last on Bar > Fill
+- Bar maximum: /at set takes a mode, refuses another, and clamps a value of 0 to 1
+
 ### test_text_position.lua (12)
 
 - Text position: the default is inside, center, where the text always drew, with no offset
@@ -1460,6 +1476,7 @@ Total.
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
 | test_fill_direction.lua | 6 |
+| test_bar_max.lua | 13 |
 | test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
@@ -1508,4 +1525,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1222** |
+| **Total** | **1235** |

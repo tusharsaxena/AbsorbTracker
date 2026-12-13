@@ -10,8 +10,9 @@ Three movable absorb status bars — player, target, and focus — each displayi
 active absorb shields on that unit as one combined value. A new profile shows all three, unlinked
 and stacked at the screen's center (a profile from before ATF-02 keeps target and focus off and
 linked, ladder step v11); either can "mirror" the player's appearance live, or take a one-shot "copy from player"
-snapshot and then diverge. Every bar reads `UnitGetTotalAbsorbs(unit)` against `UnitHealthMax(unit)`
-on every event-driven, throttled repaint, paints a `BackdropTemplate` + `StatusBar` + `FontString`
+snapshot and then diverge. Every bar reads `UnitGetTotalAbsorbs(unit)` against its bar maximum
+(`NS.ResolveBarMax`: `UnitHealthMax(unit)` by default, else a Custom maximum or a Percentage of max
+health, per unit, AT-15) on every event-driven, throttled repaint, paints a `BackdropTemplate` + `StatusBar` + `FontString`
 stack (`AbsorbTrackerFrame` / `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`), and exposes
 every visual knob through both a three-page Blizzard Settings panel — each page a tab strip
 (options-ui-§13), with a chrome block carrying the Unit picker and the mirror controls (options-ui-§14)
@@ -81,7 +82,7 @@ schema row. **Nineteen** rows carry an absolute path, all on General: the six fl
 `sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
 the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **110** are unit-relative (`units.<unit>.<key>`): the three
 `units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 107 (thirty-five keys × three
-units, the thirty-three appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
+units, the thirty-six appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
 declaration order, and 101 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 

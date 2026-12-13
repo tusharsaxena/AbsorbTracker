@@ -27,7 +27,10 @@
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
 --            [Use the skin's texture] [Use the skin's color]
---            [Fill direction]          <- AT-4, the last of BarGroup's `extra`
+--            [Fill direction]          <- AT-4, BarGroup's `extra`
+--            [Bar maximum]            [Custom maximum | Share of max health (%)]
+--                                      <- AT-15, the last of the `extra`; the value row is the
+--                                         mode's own, shown only under it (options-ui-§22)
 --            -- Background --
 --            [Background texture]
 --            [Background color]       [Use class color]
@@ -135,6 +138,59 @@ local FILL_DIRECTION_VALUES = {
     { value = "LTR", text = "Left to right" },
     { value = "RTL", text = "Right to left" },
 }
+
+-- The Bar maximum row's choices (AT-15, issue #15), in C.BAR_MAX_MODES order.
+local BAR_MAX_TEXT = {
+    health = "Max health", custom = "Custom value", percent = "Percentage of max health",
+}
+local BAR_MAX_VALUES = {}
+for i, v in ipairs(NS.Constants.BAR_MAX_MODES) do BAR_MAX_VALUES[i] = { value = v, text = BAR_MAX_TEXT[v] } end
+
+--- The Bar maximum rows (AT-15, issue #15): the mode dropdown, then each value mode's own row,
+--- shown only while the dropdown picks it (options-ui-§22: a mode's rows are hidden, not grayed,
+--- under another mode). Max health has no value row, so under it the dropdown stands alone.
+local function barMaxRows(p, unit)
+    local C = NS.Constants
+    local modePath = p .. "barMaxMode"
+    return {
+        {
+            path       = modePath,
+            unit       = unit,
+            type       = "string",
+            label      = "Bar maximum",
+            desc       = "What a full bar means. Max health fills the bar when the absorb equals "
+                .. "this unit's max health. Custom value fills it at a number you set, so a small "
+                .. "shield can read as a full bar. Percentage of max health fills it at that share "
+                .. "of max health; while the game hides max health (restricted content on Retail), "
+                .. "the bar uses max health. A larger absorb pins the bar full.",
+            default    = unitDefaults.barMaxMode,
+            values     = BAR_MAX_VALUES,
+            startsLine = true,
+        },
+        {
+            path      = p .. "barMaxValue",
+            unit      = unit,
+            type      = "number",
+            label     = "Custom maximum",
+            desc      = "The absorb amount that fills this bar. Type the number in the box for "
+                .. "an exact value.",
+            default   = unitDefaults.barMaxValue,
+            min = C.MIN_BAR_MAX_VALUE, max = C.MAX_BAR_MAX_VALUE, step = 1, fmt = "%d",
+            shownWhen = { path = modePath, equals = "custom" },
+        },
+        {
+            path      = p .. "barMaxPercent",
+            unit      = unit,
+            type      = "number",
+            label     = "Share of max health (%)",
+            desc      = "The share of this unit's max health that fills the bar. While the game "
+                .. "hides max health (restricted content on Retail), the bar uses max health.",
+            default   = unitDefaults.barMaxPercent,
+            min = C.MIN_BAR_MAX_PERCENT, max = C.MAX_BAR_MAX_PERCENT, step = 1, fmt = "%d%%",
+            shownWhen = { path = modePath, equals = "percent" },
+        },
+    }
+end
 
 -- The Text position row's choices (AT-2), in C.TEXT_POSITIONS order, as the player reads them.
 local TEXT_POSITION_TEXT = {
@@ -421,6 +477,25 @@ local function addUnitRows(unit)
     -- ITS TOOLTIP IS OURS (compose minor 10, `tooltips`, ABS-L12). The canonical words describe the
     -- fill's opacity, but modules/Display.lua applies `barAlpha` through SetAlpha on the whole bar
     -- frame -- fill, background, border and text. The label stays canonical.
+    -- The Fill direction (AT-4, issue #4) is the addon's own extra, appended after the
+    -- composer's mandated rows (options-ui-§16: "a fill direction" is named there). It is not
+    -- governed by Use the skin's texture: no skin states a direction. The Bar maximum (AT-15)
+    -- follows it: what a full bar means is part of how the fill reads, so its rows are extras of
+    -- the same block, after Fill direction.
+    local fillExtra = {
+        colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color"),
+        {
+            path    = p .. "fillDirection",
+            unit    = unit,
+            type    = "string",
+            label   = "Fill direction",
+            desc    = "Which edge the absorb fill grows from. Left to right starts at the "
+                .. "bar's left edge; right to left starts at its right edge.",
+            default = unitDefaults.fillDirection,
+            values  = FILL_DIRECTION_VALUES,
+        },
+    }
+    for _, row in ipairs(barMaxRows(p, unit)) do fillExtra[#fillExtra + 1] = row end
     appendBlock(rows, unit, H.BarGroup({
         prefix     = p,
         page       = PAGE,
@@ -429,22 +504,7 @@ local function addUnitRows(unit)
         order      = 100,
         classColor = classColor,
         fromSkin   = true,
-        -- The Fill direction (AT-4, issue #4) is the addon's own extra, appended after the
-        -- composer's mandated rows (options-ui-§16: "a fill direction" is named there). It is not
-        -- governed by Use the skin's texture: no skin states a direction.
-        extra      = {
-            colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color"),
-            {
-                path    = p .. "fillDirection",
-                unit    = unit,
-                type    = "string",
-                label   = "Fill direction",
-                desc    = "Which edge the absorb fill grows from. Left to right starts at the "
-                    .. "bar's left edge; right to left starts at its right edge.",
-                default = unitDefaults.fillDirection,
-                values  = FILL_DIRECTION_VALUES,
-            },
-        },
+        extra      = fillExtra,
         tooltips   = {
             barAlpha = "Opacity of this whole bar (fill, background, border, text). "
                 .. "Multiplied by Master opacity on General > Master controls.",

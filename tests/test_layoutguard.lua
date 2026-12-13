@@ -162,6 +162,17 @@ local PINNED = {
   ["units.player.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
   ["units.target.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
   ["units.focus.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  -- The Bar maximum and its two value rows per unit (AT-15, issue #15), Bar > Fill; health = the
+  -- scale the bars always drew.
+  ["units.player.barMaxMode"] = { type = "string", page = "appearance", default = "health" },
+  ["units.target.barMaxMode"] = { type = "string", page = "appearance", default = "health" },
+  ["units.focus.barMaxMode"] = { type = "string", page = "appearance", default = "health" },
+  ["units.player.barMaxValue"] = { type = "number", page = "appearance", default = 100000, min = 1, max = 10000000, step = 1 },
+  ["units.target.barMaxValue"] = { type = "number", page = "appearance", default = 100000, min = 1, max = 10000000, step = 1 },
+  ["units.focus.barMaxValue"] = { type = "number", page = "appearance", default = 100000, min = 1, max = 10000000, step = 1 },
+  ["units.player.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
+  ["units.target.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
+  ["units.focus.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
 }
 
 local function same(a, b)
@@ -206,6 +217,7 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- six (ATF-03: X and Y offset per unit, each defaulting to its axis of the stacked default
   -- position at the shipped 20 px player bar height), and the Frame strata row per unit (AT-9),
   -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4), and the
-  -- Text position row and its two offsets per unit (AT-2).
-  assertEqual(n, 129, "the schema row count")
+  -- Text position row and its two offsets per unit (AT-2), and the Bar maximum and its two value
+  -- rows per unit (AT-15).
+  assertEqual(n, 138, "the schema row count")
 end)
