@@ -308,6 +308,8 @@ Kit.run{
     "test_profilepanel",
     -- ATF-03: Appearance > Size and position > Position, on the same page.
     "test_positionrows",
+    -- AT-6: a bar attached to another frame, its rows, the pick, the resolve and the drop.
+    "test_attach",
     "test_launcher",
     "test_launcher_skin_entry",
     "test_optionssetup",

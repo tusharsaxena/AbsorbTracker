@@ -168,11 +168,13 @@ local SWAP_BARS = {
     PLAYER_FOCUS_CHANGED  = { "focus", "focusheal" },
 }
 
--- The three always-on, unit-agnostic registrations, as { event, method } pairs.
+-- The four always-on, unit-agnostic registrations, as { event, method } pairs.
 local LIFECYCLE_EVENTS = {
     { "PLAYER_ENTERING_WORLD", "OnEnterWorld" },
     { "PLAYER_REGEN_DISABLED", "OnEnterCombat" },
     { "PLAYER_REGEN_ENABLED",  "OnLeaveCombat" },
+    -- An attached bar's target may load after this addon (AT-6, modules/Attach.lua).
+    { "ADDON_LOADED",          "OnAddonLoaded" },
 }
 
 -- Extracted from OnEnable so the latch's StandUp restores exactly what StandDown tore down
@@ -327,6 +329,8 @@ end
 function addon:OnEnterWorld(_, isLogin, isReload)
     NS.Debug("World", "entering world (%s)",
         isLogin and "login" or isReload and "reload" or "zone change")
+    -- An attached bar whose target loaded, or went, since it was placed (AT-6).
+    NS.Attach.Refresh()
     NS.bus:SendMessage(NS.MSG.VISIBILITY)
     NS.bus:SendMessage(NS.MSG.REPAINT)
 end
@@ -401,7 +405,15 @@ function addon:OnEnterCombat()
     end
 end
 
+--- Another addon loaded: an attached bar's target may be one of its frames (AT-6). Cheap when no
+--- bar is attached (one profile read per bar).
+function addon:OnAddonLoaded()
+    NS.Attach.Refresh()
+end
+
 function addon:OnLeaveCombat()
+    -- A re-resolve combat put off (AT-6).
+    NS.Attach.LeaveCombat()
     NS.bus:SendMessage(NS.MSG.VISIBILITY)
     NS.bus:SendMessage(NS.MSG.REPAINT)
     if NS.State and NS.State.debug then

@@ -52,10 +52,11 @@ end)
 -- (L-new2), options-ui-§16's "One tab per styled surface".
 -- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved to the
 -- other tab.
-test("Size and position runs Size, Position, Layer; Bar runs Fill, Background, Border; each contiguous", function()
+test("Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous", function()
   local want = {
     -- Layer holds the one Frame strata row (AT-9), kept as a subsection by options-ui-§16.
-    ["Size and position"] = { "Size", "Position", "Layer" },
+    -- Attach (AT-6) sits between Position and Layer: the frame a bar sits on and both anchor points.
+    ["Size and position"] = { "Size", "Position", "Attach", "Layer" },
     ["Bar"]               = { "Fill", "Background", "Border" },
   }
   for _, unit in ipairs(NS.Units.LIST) do
@@ -100,12 +101,12 @@ test("the page -> tab -> row-count partition is the designed one", function()
     { page = "general", unit = nil,
       tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Appearance", 9 } } },
     -- Unit is the player's enable (skipRender, drawn in the band, no tab). Size and position is
-    -- Size 2 + Position 2 (ATF-03; settings rework D1) + Layer 1 (AT-9), Bar is Fill 9 + Background 3 + Border 6
+    -- Size 2 + Position 2 (ATF-03; settings rework D1) + Attach 3 (AT-6) + Layer 1 (AT-9), Bar is Fill 9 + Background 3 + Border 6
     -- (item 020; Border offset, AT-3; Fill direction, AT-4; Bar maximum and its two value rows,
     -- AT-15), and Text the font block's six plus one: Fill, Border and Text each end on their
     -- "Use the skin's ..." companion (AT-03), Text then the Text position row and its two offsets (AT-2).
     { page = "appearance", unit = "player",
-      tabs = { { "Unit", 1 }, { "Size and position", 5 }, { "Bar", 21 }, { "Text", 12 } } },
+      tabs = { { "Unit", 1 }, { "Size and position", 8 }, { "Bar", 21 }, { "Text", 12 } } },
   }
   for _, page in ipairs(want) do
     local counts, order, seen = {}, {}, {}
@@ -283,11 +284,13 @@ test("every row's default matches the value in defaults.profile", function()
   --
   -- The Position rows are skipped for a third reason (ATF-03): their default is the bar's stacked
   -- default position, which follows the player bar's height, while defaults.profile's `position`
-  -- is nil, which IS that stacked default. tests/test_positionrows.lua pins the pair.
+  -- is nil, which IS that stacked default. tests/test_positionrows.lua pins the pair. The Attach
+  -- rows (AT-6) are the same table's other leaves, for the same reason: "" (the screen) and CENTER
+  -- are what a nil position means. tests/test_attach.lua pins them.
   local defaults = NS.defaults.profile
   for _, row in ipairs(NS.Schema) do
     local skip = row.sessionOnly or row.path == NS.Constants.MINIMAP_PATH
-      or row.path:match("%.position%.[xy]$") ~= nil
+      or row.path:match("%.position%.[%a]+$") ~= nil
     local want = NS.ResolvePath(defaults, row.path)
     if type(row.default) == "table" and not skip then
       assertEqual(type(want), "table", row.path .. " default should be a table in both places")

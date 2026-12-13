@@ -30,7 +30,7 @@ Total.
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- Size and position runs Size, Position, Layer; Bar runs Fill, Background, Border; each contiguous
+- Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)
@@ -693,6 +693,23 @@ Total.
 - position rows: a write back onto the stacked default clears the position
 - position rows: a drag writes its offsets through the schema seam
 - position rows: Reset unit position writes through the schema seam too
+
+### test_attach.lua (14)
+
+- attach: a name is trimmed, and this addon's own frames and over-long names are refused
+- attach rows: Attach to frame and both anchor points per unit, under Size and position > Attach
+- attach: attaching keeps the bar where it is and anchors it to the frame
+- attach: offsets are in the bar's own units when the two scales differ
+- attach: an unreadable rect keeps the offsets as they were
+- attach: a frame that is not loaded yet leaves the bar on the screen, then Refresh attaches it
+- attach: Refresh in combat waits for the end of combat
+- attach: Attach to frame refuses a write in combat and an own frame
+- attach: an anchor point keeps the frame and the offsets
+- attach: dragging an attached bar measures the drop against its frame
+- attach: Reset unit position detaches the bar
+- attach: Pick a frame runs the library's picker for this addon and stores the pick
+- attach rows: the Size and position tab draws Attach to frame with Pick a frame beside it
+- attach: clearing Attach to frame on a bar on the screen stores nothing
 
 ### test_launcher.lua (34)
 
@@ -1488,6 +1505,7 @@ Total.
 | test_panelmirror.lua | 10 |
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
+| test_attach.lua | 14 |
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 23 |
@@ -1530,4 +1548,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1240** |
+| **Total** | **1254** |

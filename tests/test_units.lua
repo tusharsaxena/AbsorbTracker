@@ -259,9 +259,11 @@ test("every per-unit appearance row is in APPEARANCE_KEYS, and vice versa", func
   --
   -- Both directions, because the reverse is a bug too: a key listed here with no row behind it is a
   -- key CopyFromPlayer copies out of nothing.
-  -- position.x / position.y are the Position block's rows (ATF-03): never mirrored, never copied.
+  -- position.x / position.y are the Position block's rows (ATF-03), and relativeTo, point and
+  -- relPoint the Attach rows (AT-6): never mirrored, never copied.
   local exempt = { enabled = true, mirror = true, position = true,
-                   ["position.x"] = true, ["position.y"] = true }
+                   ["position.x"] = true, ["position.y"] = true, ["position.relativeTo"] = true,
+                   ["position.point"] = true, ["position.relPoint"] = true }
 
   local listed = {}
   for _, key in ipairs(NS.Units.APPEARANCE_KEYS) do

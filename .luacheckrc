@@ -56,6 +56,9 @@ read_globals = {
   -- No C_Timer and no hooksecurefunc: timers go through AceTimer (library-stack-§1), so a raw call
   -- to either lints red here rather than slipping through.
   "DEFAULT_CHAT_FRAME", "StaticPopup_Show", "select",
+  -- The settings window, closed out of combat so a frame pick can reach what is behind it (AT-6,
+  -- modules/Attach.lua, as Aura Master's picker does).
+  "SettingsPanel",
 }
 globals = {
   "AbsorbTrackerDB",     -- the SavedVariables write target

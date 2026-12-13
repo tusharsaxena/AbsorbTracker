@@ -70,6 +70,14 @@ L["Re-enable it with Enable this unit on the Appearance page, or with /at toggle
 L["%s bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."] =
     "%s bar hidden. Re-enable it with Enable this unit on the Appearance page, or with /at toggle %s."
 
+-- A bar attached to another frame (AT-6, modules/Attach.lua): the pick's chat line (`%s` the unit's
+-- label, then the frame's name), the drop the client would not measure, and the combat refusal the
+-- frame picker prints on the error line.
+L["%s bar attached to %s."] = "%s bar attached to %s."
+L["Couldn't measure where the %s bar was dropped, so it stays where it was."] =
+    "Couldn't measure where the %s bar was dropped, so it stays where it was."
+L["Can't attach a bar in combat."] = "Can't attach a bar in combat."
+
 -- The simulation's strip on each bar's top edge while `/at sim` runs (modules/Bar.lua, AD-88-AT).
 L["SIM: a simulated shield, not live data."] = "SIM: a simulated shield, not live data."
 

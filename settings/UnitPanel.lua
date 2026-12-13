@@ -42,6 +42,9 @@ local function clearPosition(unit)
     local rx = NS.FindSchemaRow and NS.FindSchemaRow(base .. "x")
     local ry = NS.FindSchemaRow and NS.FindSchemaRow(base .. "y")
     if not (rx and ry) then return NS.Units.SetPosition(unit, nil) end
+    -- A reset puts the bar back in the stack, so it detaches it too (AT-6), in place and first: the
+    -- rows' set below clears the position only for a bar on the screen.
+    NS.Units.SetRelativeTo(unit, nil)
     NS.Units.SetAnchor(unit, "CENTER", "CENTER")
     NS.ApplyDefault(rx)
     NS.ApplyDefault(ry)
@@ -333,7 +336,8 @@ local function renderUnitPanelBody(ctx, pageKey)
     --    mirrored unit -- the hint that takes their place. See the doc block above for the opts.
     --    The library heals a stale ctx.activeTab to the first tab, and its RenderRows leaves the
     --    skipRender mirror row to the block above.
-    Helpers.RenderTabbedSchema(ctx, pageKey, nil, nil, {
+    -- The pairWith table is the Attach to frame row's Pick a frame button (AT-6, settings/Appearance.lua).
+    Helpers.RenderTabbedSchema(ctx, pageKey, nil, NS.AttachPairWith, {
         untabbedSkipRender = true,
         disabledReplaces   = true,
         disabledFor        = function() return mirrored end,

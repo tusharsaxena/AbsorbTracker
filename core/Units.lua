@@ -221,6 +221,15 @@ function Units.SetAnchor(unit, point, relPoint)
     c.position.point, c.position.relPoint = point, relPoint
 end
 
+--- Set (or with nil clear) the frame `unit`'s position is attached to, in place (AT-6): the reset's
+--- detach (settings/UnitPanel.lua), before it puts the offsets back on the stack. The Attach to
+--- frame row writes through modules/Attach.lua instead, which keeps the bar where it is.
+function Units.SetRelativeTo(unit, name)
+    local c = Units.Config(unit)
+    if not (c and type(c.position) == "table") then return end
+    c.position.relativeTo = name
+end
+
 --- One-shot snapshot: deep-copy the player's twenty-seven appearance keys onto `unit`, then clear
 --- the mirror so the unit becomes independently editable. `position` and `enabled` are
 --- deliberately NOT copied — both stay per-unit by design.

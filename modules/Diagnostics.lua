@@ -150,14 +150,22 @@ local function frameShape(out, unit, bar)
         num(out, bar:GetScale()), num(out, bar:GetWidth()), num(out, bar:GetHeight()))
 end
 
---- One bar frame's anchor: the live point against the stored one, and the default-position flag.
+--- The frame `unit`'s bar is attached to (AT-6): "none", or its name and whether it resolves now.
+local function attachState(unit)
+    local _, name, missing = NS.Attach.AnchorFrame(unit)
+    if not name then return "none" end
+    return ("%s (%s)"):format(name, missing and "not found, on the screen" or "found")
+end
+
+--- One bar frame's anchor: the live point against the stored one, the default-position flag, and
+--- the frame it is attached to.
 local function framePoint(out, unit, bar)
     local point, _, relPoint, x, y = bar:GetPoint()
     local pos = NS.Units.Position(unit)
     local stored = pos and ("%s/%s %s,%s"):format(tostring(pos.point), tostring(pos.relPoint),
         num(out, pos.x), num(out, pos.y)) or "none"
-    out:add("Frame", "%s: live point=%s/%s %s,%s stored=%s default position=%s", unit, point,
-        relPoint, num(out, x), num(out, y), stored, yesno(pos == nil))
+    out:add("Frame", "%s: live point=%s/%s %s,%s stored=%s default position=%s attached=%s", unit,
+        point, relPoint, num(out, x), num(out, y), stored, yesno(pos == nil), attachState(unit))
 end
 
 --- Per bar frame: shape, anchor, and the unlocked drag handle.

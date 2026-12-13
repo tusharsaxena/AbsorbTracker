@@ -86,6 +86,7 @@ OnEnable (PLAYER_LOGIN timing)
     │     NS.SafeRegisterEvent(self, "PLAYER_ENTERING_WORLD", "OnEnterWorld", rejected)
     │     NS.SafeRegisterEvent(self, "PLAYER_REGEN_DISABLED", "OnEnterCombat", rejected)
     │     NS.SafeRegisterEvent(self, "PLAYER_REGEN_ENABLED", "OnLeaveCombat", rejected)
+    │     NS.SafeRegisterEvent(self, "ADDON_LOADED", "OnAddonLoaded", rejected)   -- AT-6
     │
     │     (rejected = NS.State.rejectedEvents; a refused name returns false, is appended
     │      to it once and logged under the Events debug tag — the calls after it still run)
@@ -253,13 +254,14 @@ A disabled unit is also unregistered from its absorb / max-health events entirel
 
 | Event | Handler | What it does |
 |-------|---------|--------------|
-| `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | Publishes `VISIBILITY` + `REPAINT`. Handles zone transitions where the engine may have stale state (and re-evaluates the combat-visibility gate on load/reload). |
+| `ADDON_LOADED` (AT-6) | `addon:OnAddonLoaded` | `NS.Attach.Refresh()`: re-places a bar attached to another frame whose frame has appeared (a unit-frame addon that loads after this one) or gone; one profile read per bar when none is attached; deferred to `PLAYER_REGEN_ENABLED` in combat. |
+| `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | Runs `NS.Attach.Refresh()` (AT-6), then publishes `VISIBILITY` + `REPAINT`. Handles zone transitions where the engine may have stale state (and re-evaluates the combat-visibility gate on load/reload). |
 | `UNIT_ABSORB_AMOUNT_CHANGED` (enabled units only — one private `RegisterUnitEvent` frame per unit, C-level filter) | `addon:OnAbsorbChanged` | Debug line (player-only, gated on `NS.State.debug`) then publishes `REPAINT`. |
 | `UNIT_HEAL_ABSORB_AMOUNT_CHANGED` (enabled heal-absorb bars only — their own frames, on their token, AT-8) | `addon:OnHealAbsorbChanged` | Publishes `REPAINT`, measured in the `absorbEvent` bucket. The player-only debug rollup counts damage absorbs only. |
 | `UNIT_MAXHEALTH` (enabled units only — one private `RegisterUnitEvent` frame per unit, C-level filter) | `addon:OnMaxHealthChanged` | Publishes `REPAINT`. A bar on its default maximum shows absorb as a fraction of max health (and a Percentage of max health bar as a fraction of a share of it), so a max-health change (buffs, stamina, level) must repaint even when the absorb value itself is unchanged. The one exception (AT-15): when the event's own unit is on a **Custom maximum**, its scale does not move, so the handler publishes nothing. |
 | `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent, registered only while that unit's absorb or heal-absorb bar is enabled) | `addon:OnUnitSwap` | Recolors both of that unit's bars, then publishes `VISIBILITY` + `REPAINT`. A swap changes both which bars should be visible (step 3 of the ladder, `UnitExists`) and what they should read. |
 | `PLAYER_REGEN_DISABLED` (enter combat) | `addon:OnEnterCombat` | First **stops a running sim** (`NS.Sim:Stop("combat")`, its own line; the session's stop clears the hold and publishes `REPAINT`, TS-1). Then **re-locks** the bars if they are unlocked (`locked` true through `NS.SetByPath`, one chat line, a panel refresh), so the fight starts on live data. Either that OR `VISIBILITY` + `REPAINT`, never both: the `locked` onChange already publishes `APPEARANCE`, whose pass calls `NS.ApplyVisibility` itself, so publishing again would run the ladder over all three bars twice. |
-| `PLAYER_REGEN_ENABLED` (leave combat) | `addon:OnLeaveCombat` | Publishes `VISIBILITY` + `REPAINT` — nothing else. Per options-ui-§2 the settings panel **refuses** to open in combat (the `InCombatLockdown()` check and the gray `STRINGS.COMBAT_REFUSED` notice are `libs/LibKa0s/Options.lua`'s, printed through the descriptor's `print` so the line still carries `[AT]`; reached via `NS.OpenOptionsPanel` in `settings/OptionsSetup.lua`) rather than deferring, so there is no combat-deferred `/at config` for `OnLeaveCombat` to replay. It is the sole handler of `PLAYER_REGEN_ENABLED`, and its only job is re-evaluating the `visibility` gate and repainting. |
+| `PLAYER_REGEN_ENABLED` (leave combat) | `addon:OnLeaveCombat` | Runs an attached bar's re-resolve combat put off (`NS.Attach.LeaveCombat`, AT-6), then publishes `VISIBILITY` + `REPAINT`. Per options-ui-§2 the settings panel **refuses** to open in combat (the `InCombatLockdown()` check and the gray `STRINGS.COMBAT_REFUSED` notice are `libs/LibKa0s/Options.lua`'s, printed through the descriptor's `print` so the line still carries `[AT]`; reached via `NS.OpenOptionsPanel` in `settings/OptionsSetup.lua`) rather than deferring, so there is no combat-deferred `/at config` for `OnLeaveCombat` to replay. It is the sole handler of `PLAYER_REGEN_ENABLED`, and besides that re-resolve its only job is re-evaluating the `visibility` gate and repainting. |
 
 ## Performance budget
 

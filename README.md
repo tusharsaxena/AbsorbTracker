@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1240%2F1240_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1254%2F1254_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -54,7 +54,11 @@ Setting up takes four steps.
 - Place the bars. Drag a bar or its handle strip where you want it, then type `/at lock`. The
   Appearance page's **Size and position** tab has **X offset** and **Y offset** for pixel moves and
   **Reset unit position** to put the picked bar back in the stack, and `/at resetposition` brings
-  every bar back to the middle if one ends up out of reach. **Frame strata** under it sets the
+  every bar back to the middle if one ends up out of reach. Under **Attach**, type a frame's name
+  in **Attach to frame** or click **Pick a frame** and click it on screen (your player frame, say)
+  to make the bar sit on it and move with it. **Frame anchor point** and **Bar anchor point** say
+  which points meet, and the X and Y offsets then count from that frame. Attaching is refused in
+  combat, and a frame from an addon that has not loaded yet is used once it loads. **Frame strata** under it sets the
   layer a bar draws in, from Background to High, so it can sit over or under other windows. The strip's right end has a `?` for
   help, a gear that opens that bar's settings (right-clicking the strip does the same) and an X
   that turns the bar off.

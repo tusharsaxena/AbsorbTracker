@@ -28,7 +28,17 @@ local Widgets = NS.Widgets
 --- act. The anchor point, which no row addresses, is the drag's own geometry and is set first,
 --- in place (Units.SetAnchor). Without the rows (no LibKa0s: the composer is hollow) the whole
 --- position is stored as before.
+---
+--- ATTACHED (AT-6): a bar attached to another frame keeps its stored points and has its offsets
+--- measured against that frame (NS.Attach.SaveDrop, modules/Attach.lua), because the drop has
+--- re-anchored it to the screen. Its own GetPoint is then never read, so a restricted anchor family
+--- cannot hand this save a secret.
 local function savePosition(bar)
+    if NS.Attach and NS.Attach.Target(bar.unit) then
+        NS.Attach.SaveDrop(bar)
+        if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
+        return
+    end
     local point, _, relPoint, x, y = bar:GetPoint()
     local base = "units." .. bar.unit .. ".position."
     if NS.FindSchemaRow and NS.FindSchemaRow(base .. "x") and NS.FindSchemaRow(base .. "y") then

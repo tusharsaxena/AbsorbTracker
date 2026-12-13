@@ -21,6 +21,9 @@
 --            -- Position --
 --            [X offset]               [Y offset]
 --            [Reset unit position]     <- H.PositionBlock's resetText
+--            -- Attach --
+--            [Attach to frame]        [Pick a frame]   <- AT-6; the button is the row's pairWith
+--            [Frame anchor point]     [Bar anchor point]
 --            -- Layer --
 --            [Frame strata]            <- AT-9, the one row of its subsection (options-ui-§16)
 --     Bar    -- Fill --
@@ -309,7 +312,8 @@ end
 --
 -- THE ROWS ARE THE BAR'S POSITION TABLE, NOT TWO LEAVES OF IT. A drag stores
 -- `units.<unit>.position = { point, relPoint, x, y }` (modules/Bar.lua), and nil means the stacked
--- default (modules/Display.lua NS.DefaultPosition). Two plain number leaves would read 0 for a bar
+-- default (modules/Display.lua NS.DefaultPosition), plus `relativeTo` while the bar is attached to
+-- another frame (AT-6, the Attach rows below). Two plain number leaves would read 0 for a bar
 -- that has never moved and store `{ x = 40 }` with no anchor on the first write. So each row keeps
 -- its path, for `/at get` and `/at set`, and carries its own get and set: get answers the stored
 -- offset or the stacked default's, set writes the whole table, keeping the anchor and the other
@@ -318,7 +322,8 @@ end
 --
 -- THE DEFAULT IS THE STACK. Each row's `default` is its axis of the bar's stacked default, read
 -- when asked (the step follows the player bar's height), and a write that lands the bar exactly
--- there, on the screen's center, clears the position instead of storing it: so a reset leaves the
+-- there, on the screen's center, clears the position instead of storing it (never for an attached
+-- bar, whose offsets are relative to its frame): so a reset leaves the
 -- bar following the stack, as a bar never moved does. The page's Defaults and the block's Reset
 -- position clear the whole position themselves as well (settings/UnitPanel.lua). `alwaysPerUnit`,
 -- because a position is never part of the link to the player (core/Units.lua).
@@ -332,6 +337,28 @@ local function currentPosition(unit)
     return NS.DefaultPosition(unit)
 end
 
+--- Store `unit`'s position, keeping the frame it is attached to. A bar on the screen at its stacked
+--- default (the screen's center, the stack's offsets) stores none, so it follows the stack.
+local function storePosition(unit, point, relPoint, x, y)
+    local attached = NS.Attach.Target(unit)
+    if not attached and point == "CENTER" and relPoint == "CENTER" then
+        local _, _, sx, sy = NS.DefaultPosition(unit)
+        if x == sx and y == sy then
+            NS.Units.SetPosition(unit, nil)
+            return
+        end
+    end
+    NS.Units.SetPosition(unit, { point = point, relPoint = relPoint, x = x, y = y, relativeTo = attached })
+end
+
+--- A position row's onChange: one move per act. Inside a bracket (a drop, a reset, the Defaults
+--- walk) the act's owner re-anchors once at its end, or a drop that is already in place needs none.
+local function positionChanged()
+    local S = NS.SchemaRuntime
+    if S and S.InBulk and S.InBulk() then return end
+    NS.bus:SendMessage(NS.MSG.POSITION)
+end
+
 --- The two rows of `unit`'s Position block, and the hook that draws its Reset unit position button.
 local function positionBlock(unit, p)
     local rows, hook = H.PositionBlock({
@@ -342,9 +369,11 @@ local function positionBlock(unit, p)
         keys     = { x = "position.x", y = "position.y" },
         tooltips = {
             x = "How far this bar sits right of its anchor, in pixels (left is negative). The anchor "
-                .. "is the screen's center until the bar is dragged. Dragging the bar sets it too.",
+                .. "is the screen's center until the bar is dragged, or the frame it is attached to "
+                .. "(Attach, below). Dragging the bar sets it too.",
             y = "How far this bar sits above its anchor, in pixels (below is negative). The anchor "
-                .. "is the screen's center until the bar is dragged. Dragging the bar sets it too.",
+                .. "is the screen's center until the bar is dragged, or the frame it is attached to "
+                .. "(Attach, below). Dragging the bar sets it too.",
         },
         onReset      = function() NS.Helpers.ResetUnitPosition(unit) end,
         -- The picker's noun with no article (options-ui-§21, Acts on an instance), so it does not
@@ -353,7 +382,7 @@ local function positionBlock(unit, p)
         -- Master controls' resetPositionTooltip uses too (amendment 3).
         resetText    = "Reset unit position",
         resetTooltip = "Put this bar back in the default stack: the Player bar at the screen's "
-            .. "center, Target above it, Focus above that.",
+            .. "center, Target above it, Focus above that. An attached bar is detached.",
     })
     local function stacked(axis)
         local _, _, x, y = NS.DefaultPosition(unit)
@@ -376,22 +405,115 @@ local function positionBlock(unit, p)
         row.set = function(value)
             local point, relPoint, x, y = currentPosition(unit)
             if axis == "x" then x = value else y = value end
-            if point == "CENTER" and relPoint == "CENTER" and x == stacked("x") and y == stacked("y") then
-                NS.Units.SetPosition(unit, nil)
-                return
-            end
-            NS.Units.SetPosition(unit, { point = point, relPoint = relPoint, x = x, y = y })
+            storePosition(unit, point, relPoint, x, y)
         end
-        -- One move per act: inside a bracket (a drop, a reset, the Defaults walk) the act's owner
-        -- re-anchors once at its end, or a drop that is already in place needs none.
-        row.onChange = function()
-            local S = NS.SchemaRuntime
-            if S and S.InBulk and S.InBulk() then return end
-            NS.bus:SendMessage(NS.MSG.POSITION)
-        end
+        row.onChange = positionChanged
     end
     return rows, hook
 end
+
+-- ── Size and position > Attach (AT-6, issue #6) ─────────────────────────────────
+--
+-- The owner's ruling: a bar can sit on another frame (a unit frame, say), picked with LibKa0s'
+-- frame picker, with both anchor points and the offsets above. The rows are the position table's
+-- other three leaves, carried like X and Y: each keeps its path for `/at get` and `/at set` and has
+-- its own get and set, so a bar that has never moved reads its stacked default.
+--
+--   * Attach to frame (`position.relativeTo`): a frame's global name, empty for the screen. Its set
+--     is modules/Attach.lua's SetTarget, which keeps the bar where it is on the screen by working
+--     the offsets out again against the new anchor. Refused in combat, and refused for this
+--     addon's own frames (so two bars cannot attach to each other). "Pick a frame" sits beside it
+--     (the flow engine's pairWith seam, settings/UnitPanel.lua) and runs the library's picker.
+--   * Frame anchor point (`position.relPoint`) and Bar anchor point (`position.point`): the nine
+--     points (LibKa0s ANCHOR_POINTS, labeled by ANCHOR_POINT_LABELS). A change keeps the offsets, so
+--     the bar moves to the new point. Live for a bar on the screen too, whose anchor they always
+--     were: there a drag picks them as it always did.
+--
+-- Orders 70+, after Position's 50 and 60 and before Layer's 80. `alwaysPerUnit`: never part of the link.
+
+local POINT_LABELS = NS.Widgets.ANCHOR_POINT_LABELS or {}
+local POINT_VALUES = {}
+for i, point in ipairs(NS.Attach.POINTS) do
+    POINT_VALUES[i] = { value = point, text = POINT_LABELS[point] or point }
+end
+
+--- One of the two anchor-point rows: `key` is "relPoint" (the frame's) or "point" (the bar's).
+local function anchorPointRow(unit, p, key, order, label, desc)
+    return {
+        path = p .. "position." .. key, page = PAGE, unit = unit, alwaysPerUnit = true,
+        group = "Size and position", subgroup = "Attach", order = order,
+        type = "string", label = label, desc = desc, default = "CENTER", values = POINT_VALUES,
+        startsLine = key == "relPoint" or nil,
+        validate = function(v)
+            if NS.Attach.IsPoint(v) then return true end
+            return false, "Use one of the nine points, such as TOPLEFT or CENTER."
+        end,
+        get = function()
+            local point, relPoint = currentPosition(unit)
+            if key == "point" then return point end
+            return relPoint
+        end,
+        set = function(v)
+            local point, relPoint, x, y = currentPosition(unit)
+            if key == "point" then point = v else relPoint = v end
+            storePosition(unit, point, relPoint, x, y)
+        end,
+        onChange = positionChanged,
+    }
+end
+
+--- The Attach subsection's three rows for `unit`.
+local function attachRows(unit, p)
+    return {
+        {
+            path = p .. "position.relativeTo", page = PAGE, unit = unit, alwaysPerUnit = true,
+            group = "Size and position", subgroup = "Attach", order = 70, startsLine = true,
+            type = "string", widget = "EditBox", dialogControl = "EditBox",
+            maxLetters = NS.Attach.MAX_NAME, default = "",
+            label = "Attach to frame",
+            desc = "The name of the frame this bar sits on, such as PlayerFrame, or use Pick a frame "
+                .. "beside it. Empty puts the bar back on the screen. The bar stays where it is, and "
+                .. "the offsets above become relative to the frame. A frame that is not loaded yet "
+                .. "is used once it loads; until then the bar sits on the screen. /fstack shows "
+                .. "frame names. Not in combat.",
+            validate = function(v)
+                if InCombatLockdown() then return false, "Can't attach a bar in combat." end
+                return NS.Attach.ValidName(v)
+            end,
+            get = function() return NS.Attach.Target(unit) or "" end,
+            set = function(v) NS.Attach.SetTarget(unit, v) end,
+            -- The rebased offsets reach the X and Y sliders through the write's own panel refresh.
+            onChange = positionChanged,
+        },
+        anchorPointRow(unit, p, "relPoint", 71, "Frame anchor point",
+            "The point of the frame this bar is attached to (the screen, when it is not) that the "
+                .. "bar is anchored to. The offsets above are measured from it."),
+        anchorPointRow(unit, p, "point", 72, "Bar anchor point",
+            "The point of this bar that sits on the frame anchor point, moved by the offsets "
+                .. "above. Dragging a bar that is not attached sets both points too."),
+    }
+end
+
+--- "Pick a frame", as Attach to frame's right half (the flow engine's pairWith seam,
+--- options-ui-§6). A cell-filling button, so it takes the library's inset width.
+local function pickButton(unit)
+    return function(_, line)
+        local btn = NS.AceGUI:Create("Button")
+        if NS.SkinPaintAce then NS.SkinPaintAce(btn) end
+        btn:SetText("Pick a frame")
+        btn:SetRelativeWidth(H.BUTTON_PAIR_REL or 0.5)
+        btn:SetCallback("OnClick", function() NS.Attach.Pick(unit) end)
+        H.AttachTooltip(btn, "Pick a frame",
+            "Close the settings, then left-click any named frame on screen to attach this bar to "
+                .. "it. Right-click or Escape cancels. Not in combat.")
+        line:AddChild(btn)
+        return btn
+    end
+end
+
+-- The page's paired widgets, keyed by row path: settings/UnitPanel.lua hands them to
+-- RenderTabbedSchema, which draws the one for the picked unit's row.
+NS.AttachPairWith = {}
 
 -- Each unit's Reset unit position hook, keyed by unit: settings/UnitPanel.lua hands the picked unit's
 -- to RenderTabbedSchema's `afterSubgroup`, so the button resets the bar the page is editing.
@@ -444,6 +566,8 @@ local function addUnitRows(unit)
     local posRows, posHook = positionBlock(unit, p)
     for _, row in ipairs(posRows) do rows[#rows + 1] = row end
     NS.PositionResetHooks[unit] = posHook
+    for _, row in ipairs(attachRows(unit, p)) do rows[#rows + 1] = row end
+    NS.AttachPairWith[p .. "position.relativeTo"] = pickButton(unit)
 
     -- ── Size and position > Layer (AT-9, issue #9) ───────────────────────────
     --
@@ -452,7 +576,7 @@ local function addUnitRows(unit)
     -- before it. On a Size and position tab it sits under Layer, which stays even with this one
     -- row (the standing exception to options-ui-§7's one-row merge). There is no Frame level row:
     -- the bars are toplevel peers, so their order inside a strata is the last one grabbed.
-    -- Orders 80+, after Position's 50 and its two rows, so the three subsections stay runs.
+    -- Orders 80+, after Position's 50-60 and Attach's 70-72, so the four subsections stay runs.
     local strataTip = H.StrataTooltip and H.StrataTooltip(STRATA_CHOICES) or ""
     rows[#rows + 1] = {
         path     = p .. "strata",

@@ -174,7 +174,7 @@ local masterRows, masterTail = H.MasterControls({
     -- they go. The unit names are the band picker's labels, the same casing as the per-unit reset's
     -- tooltip on Appearance > Size and position (settings rework 2026-12-09, amendment 3).
     resetPositionTooltip = "Move every bar back into the default stack: the Player bar at the "
-        .. "screen's center, Target above it, Focus above that.",
+        .. "screen's center, Target above it, Focus above that. Attached bars are detached.",
     -- options-ui-§12's global reset, through the confirmation the act has always carried.
     onResetAll       = function()
         if resetAllRefused() then return end

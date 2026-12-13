@@ -184,6 +184,12 @@ function NS.DefaultPosition(unit)
 end
 
 -- Restore a bar's position from the saved profile (or its stacked default if unset).
+--
+-- ATTACHED (AT-6): a stored `relativeTo` names the frame the bar sits on (modules/Attach.lua). It is
+-- resolved here, every time, so a target that loaded late is picked up; while it does not resolve,
+-- or the client refuses the anchor (SetPoint raises on a frame that accepts anchors only from its
+-- own kind), the bar sits on the screen at the same offsets. bar.__anchorFrame records which, for
+-- the re-resolve (NS.Attach.Refresh) and a drop (NS.Attach.SaveDrop).
 function NS.RestoreBarPosition(unit)
     unit = unit or "player"
     local bar = NS.bars[unit]
@@ -191,13 +197,23 @@ function NS.RestoreBarPosition(unit)
     local pos = NS.Units.Position(unit)
     bar:ClearAllPoints()
     if pos then
-        bar:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+        local anchor, name, missing = NS.Attach.AnchorFrame(unit)
+        if anchor ~= UIParent and not pcall(bar.SetPoint, bar, pos.point, anchor, pos.relPoint, pos.x, pos.y) then
+            bar:ClearAllPoints()
+            anchor, missing = UIParent, true
+        end
+        if anchor == UIParent then
+            bar:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+        end
+        bar.__anchorFrame = anchor
+        NS.Attach.NoteResolve(unit, name, missing)
     else
         -- NS.DefaultPosition returns (point, relPoint, x, y) with no relative FRAME — UIParent is
         -- supplied here, same as the saved-position branch above, since every default anchor is
         -- relative to the screen.
         local point, relPoint, x, y = NS.DefaultPosition(unit)
         bar:SetPoint(point, UIParent, relPoint, x, y)
+        bar.__anchorFrame = UIParent
     end
     -- A move fires no script: the handle and its sim strip decide their side again (modules/Bar.lua,
     -- PS-AT). A profile change and a position reset come through here (the POSITION bus).

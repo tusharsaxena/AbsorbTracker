@@ -85,9 +85,9 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
 schema row. **Nineteen** rows carry an absolute path, all on General: the six flat globals
 (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`), the simulator's
 `sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
-the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **238** are unit-relative (`units.<unit>.<key>`): the six
-`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 232 (thirty-eight rows × six
-units, the thirty-six appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in
+the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **256** are unit-relative (`units.<unit>.<key>`): the six
+`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 250 (forty-one rows × six
+units, the thirty-six appearance keys, the Position block's `position.x` / `position.y` and the Attach block's `position.relativeTo` / `position.relPoint` / `position.point` (AT-6), and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in
 declaration order, and 212 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
@@ -224,7 +224,9 @@ AceAddon lifecycle in `core/AbsorbTracker.lua`:
   absorb event, on its token (AT-8). `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent →
   `OnUnitSwap`) are gated the same way, on while either of that unit's two bars is enabled.
 - **AceEvent, unconditional:** `PLAYER_ENTERING_WORLD` (`OnEnterWorld`), `PLAYER_REGEN_DISABLED`
-  (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
+  (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars), `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`, which
+  also runs an attached bar's re-resolve combat put off) and `ADDON_LOADED` (`OnAddonLoaded`, AT-6: an attached bar's target
+  may belong to an addon that loads later; `NS.Attach.Refresh` re-places it, and `OnEnterWorld` runs the same).
 - **Every registration is pcalled** (events-frames-taint-§1). All seven call sites go through
   `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` (`LibKa0s-Core-1.0`), so a refused name costs
   only itself and lands in `NS.State.rejectedEvents`.
@@ -269,6 +271,14 @@ standard wrote the carve-out.
   `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame` and the three heal-absorb frames) are plain (non-secure) frames, so
   `NS.ApplyVisibility` calling `bar:Show()` / `bar:Hide()` on combat or target/focus transitions
   carries no protected-frame restriction.
+- **A bar attached to another frame (AT-6, `modules/Attach.lua`).** Anchoring a plain frame TO a
+  protected one (a unit frame) is allowed and does not protect the bar, so its Show/Hide stays free.
+  The re-anchor is still kept out of combat: an attach or detach is refused (the row's `validate`,
+  and the library's picker will not start), and a re-resolve that finds work mid-fight waits for
+  `PLAYER_REGEN_ENABLED`. On Retail a frame in a secure or secret-aspect anchor family can answer its
+  rect as secrets, so every geometry read is pcall'd and checked readable, and an unreadable read
+  keeps the stored offsets; an attached bar's drop reads no `GetPoint` of its own. A `SetPoint` the
+  client refuses falls back to the screen at the same offsets.
 - **`SetBackdrop(nil)` before `SetBackdrop(info)`.** WoW's backdrop API is a no-op when the table
   identity is unchanged even if its fields changed; `UpdateBarAppearance` clears first.
 - **Secret values.** `UnitGetTotalAbsorbs` may return a "secret" value — it is passed straight to

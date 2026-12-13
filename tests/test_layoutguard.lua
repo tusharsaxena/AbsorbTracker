@@ -173,6 +173,17 @@ local PINNED = {
   ["units.player.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
   ["units.target.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
   ["units.focus.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
+  -- The Attach rows per unit (AT-6, issue #6), Size and position > Attach: "" = on the screen, and
+  -- both anchor points at the center, which is what a bar with no stored position uses.
+  ["units.player.position.relativeTo"] = { type = "string", page = "appearance", default = "" },
+  ["units.target.position.relativeTo"] = { type = "string", page = "appearance", default = "" },
+  ["units.focus.position.relativeTo"] = { type = "string", page = "appearance", default = "" },
+  ["units.player.position.relPoint"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.target.position.relPoint"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.focus.position.relPoint"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.player.position.point"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.target.position.point"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.focus.position.point"] = { type = "string", page = "appearance", default = "CENTER" },
 }
 
 -- The heal-absorb bars (AT-8, issue #8) pin every row their absorb peer pins (player -> playerheal,
@@ -247,5 +258,6 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4), and the
   -- Text position row and its two offsets per unit (AT-2), and the Bar maximum and its two value
   -- rows per unit (AT-15). Then the heal-absorb bars' (AT-8): the absorb rows three times over.
-  assertEqual(n, 257, "the schema row count")
+  -- Then the three Attach rows per bar (AT-6), eighteen.
+  assertEqual(n, 275, "the schema row count")
 end)

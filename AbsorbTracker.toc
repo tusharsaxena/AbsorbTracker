@@ -81,6 +81,7 @@ defaults\Profile.lua
 # what they publish to each other (NS.bars, NS.ForEachUnit, NS.RequestRepaint) is resolved at call time.
 modules\Bar.lua
 modules\Display.lua
+modules\Attach.lua
 modules\Timer.lua
 # The absorb fight simulator (SG-AT-1), on LibKa0s-Sim-1.0. Publishes NS.Sim, NS.SimStop and NS.IsSimRunning, read at call time by
 # modules/Display.lua, core/LauncherSetup.lua and settings/Slash.lua; NS.PaintHold is read at call time too.
