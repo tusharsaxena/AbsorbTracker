@@ -410,6 +410,7 @@ Older bundles and plans under `docs/` that still name the file are frozen histor
 | `launcher.md` | The minimap button and broker row: the one object, the two buttons, the options menu and its disabled state, the status tooltip, the visibility row, the icon |
 | `recorded-decisions.md` | Retired register rows, recorded choices that are not deviations, and the LibKa0s adoption record |
 | `skins.md` | The skin this addon wears: the seam, the repaint flow, the HUD bars' companions, the first-run picker and notice, what is not skinned, and the degraded facade |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
