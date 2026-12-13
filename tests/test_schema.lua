@@ -883,9 +883,12 @@ test("item 020: the Appearance and Master controls words", function()
   end
   -- ABS-L-new3: the canonical lockIsPreview sentence, then the combat note, which is true here:
   -- the `locked` onChange refuses an unlock in combat and core/AbsorbTracker.lua re-locks on entry.
+  -- The sentence is OptionsComposeMaster minor 3's (LibKa0s v1.132.0, LibKa0s#135), which added
+  -- "or your own content" for hosts whose unlocked view is the player's own.
   assertEqual(row("locked").tooltip, "Stop the frame being dragged. While it is unlocked the "
-    .. "display shows placeholder content, so it can be seen and placed; this is the addon's test "
-    .. "mode. Unlocking is refused in combat, and entering combat locks the bars again.")
+    .. "display shows placeholder content, or your own content, so it can be seen and placed; this "
+    .. "is the addon's test mode. Unlocking is refused in combat, and entering combat locks the bars "
+    .. "again.")
 end)
 
 test("the mirror row exists for target and focus but not the player", function()

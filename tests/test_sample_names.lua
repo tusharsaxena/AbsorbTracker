@@ -95,3 +95,61 @@ test("sample names: no sample-name literal outside tests/, libs/ and the frozen 
   assertEqual(#bad, 0, "take named sample people from LibKa0s-Sim-1.0 (Sample, SampleCrowd): "
     .. table.concat(bad, ", "))
 end)
+
+-- LibKa0s#138 (v1.132.0, kit revision 75): test and sim modes stage screenshots, so neither may put
+-- the player's real name or realm on screen. Absorb Tracker never reads one (no UnitName("player"),
+-- UnitFullName, GetRealmName or CharacterKey outside libs/), and its strips name the unit's kind
+-- (Player, Target, Focus), so there is no stand-in to draw. This case holds it there: the unlocked
+-- preview and a whole simulated fight run under the kit's sentinel identity, and no string the bars,
+-- their strips or the chat were handed carries it. Library-drawn text (the step window, the perf
+-- context line) is the library's own to guard.
+-- red under: any test- or sim-mode label that draws the player's name or realm.
+test("sample names: the unlocked preview and the sim draw no real name or realm (LibKa0s#138)", function()
+  local NS, M = T.NS, T.mocks
+  local savedLocked = NS.GetSetting("locked")
+  local function drain()
+    for _ = 1, 60 do
+      M.__now = M.__now + 3
+      if M.__fireTimers() == 0 then return end
+    end
+  end
+  -- The check sees these frames: a name planted on a bar built before the guard is a leak.
+  local probe = T.guardRealName(M, { chat = false })
+  local fs = NS.bars.player.valueText
+  local was = fs.GetText and fs:GetText()
+  probe:watch(fs)
+  fs:SetText((M.UnitName("player")))
+  local planted = #probe:leaks()
+  probe:restore()
+  fs:SetText(was or "")
+  assertEqual(planted, 1, "a planted real name on a bar is caught")
+
+  T.assertNoRealName(M, function(guard)
+    for _, unit in ipairs(NS.Units.LIST) do
+      local bar = NS.bars[unit]
+      guard:watch(bar)
+      if bar.valueText then guard:watch(bar.valueText) end
+      if bar.handle then guard:watch(bar.handle) end
+      if bar.simStrip then guard:watch(bar.simStrip) end
+    end
+    NS.SetByPath("locked", false)
+    NS.SetByPath("locked", true)
+    -- The mock fires every queued timer whatever its delay, so the session's 6 h hold expiry is
+    -- dropped at the start, as tests/test_sim.lua does, to let the steps play out.
+    local addon = NS.addon
+    local real = addon.ScheduleTimer
+    addon.ScheduleTimer = function(self, fn, delay, ...)
+      if delay and delay >= 3600 then return {} end
+      return real(self, fn, delay, ...)
+    end
+    local ok, err = pcall(NS.Slash.OnSlash, NS.Slash, "sim start fight")
+    addon.ScheduleTimer = real
+    assertTrue(ok, tostring(err))
+    drain()
+    NS.Slash:OnSlash("sim stop")
+  end)
+  if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+  NS.ClearPreview()
+  drain()
+  NS.SetByPath("locked", savedLocked)
+end)
