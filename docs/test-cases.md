@@ -1096,7 +1096,7 @@ Total.
 - a class that resolves wins over the skin, alpha kept from the swatch
 - a target swap recolors the target bar
 
-### test_skin_picker.lua (19)
+### test_skin_picker.lua (20)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -1111,6 +1111,7 @@ Total.
 - Skin picker: the stand-down takes the picker down, unseen
 - Skin picker: a pick previews, unsaved; Apply saves it and marks the picker seen
 - Skin picker: the close control puts the old skin back, saves nothing, and marks it seen
+- Skin picker: a new profile closed with no choice keeps the client's default skin, worn and stored
 - Skin picker: the gear saves the pick and opens General on its Skin tab
 - Skin verb: the row sits right after config, with the library's help words
 - Skin verb: /at skin shows the picker on a profile that has closed it
@@ -1433,7 +1434,7 @@ Total.
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_color_ladder.lua | 7 |
-| test_skin_picker.lua | 19 |
+| test_skin_picker.lua | 20 |
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
@@ -1457,4 +1458,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1183** |
+| **Total** | **1184** |
