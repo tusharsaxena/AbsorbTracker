@@ -35,6 +35,7 @@
 --            [Border style]           [Border thickness (px)]
 --            [Border color]           [Use class color]
 --            [Use the skin's border]  [Use the skin's color]
+--            [Border offset (px)]      <- AT-3, the last of BorderGroup's `extra`
 --     Text   [Font]                   [Font size]
 --            [Font color]             [Use class color]
 --            [Font flags]             [Font shadow]
@@ -462,7 +463,24 @@ local function addUnitRows(unit)
         order      = 300,
         classColor = classColor,
         fromSkin   = "bar",
-        extra      = { colorFromSkin(p .. "borderColorFromSkin", unit, "Use the skin's color", "Border color") },
+        -- The Border offset (AT-3, issue #3) is the addon's own extra, which the composer appends
+        -- after its mandated rows (options-ui-§16: "a border offset goes in spec.extra"). It is not
+        -- governed by Use the skin's border: no skin states an offset, so it is the player's always.
+        extra      = {
+            colorFromSkin(p .. "borderColorFromSkin", unit, "Use the skin's color", "Border color"),
+            {
+                path    = p .. "borderOffset",
+                unit    = unit,
+                type    = "number",
+                label   = "Border offset (px)",
+                desc    = "How far the border sits from the bar's edge, in pixels. Positive pushes "
+                    .. "it outward, past the bar; negative pulls it inward, over the bar. 0 draws it "
+                    .. "on the edge.",
+                default = unitDefaults.borderOffset,
+                min = NS.Constants.MIN_BORDER_OFFSET, max = NS.Constants.MAX_BORDER_OFFSET,
+                step = 1, fmt = "%d px",
+            },
+        },
         keys       = { borderStyle = "border" },
         tooltips   = {
             borderSize = "Border edge width, in pixels. While Use the skin's border is on, a skin "

@@ -521,6 +521,18 @@ Total.
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
+### test_border_offset.lua (9)
+
+- Border offset: the default is 0, the bar's own edge, and the range is named
+- Border offset: the getter clamps, rounds and refuses a non-number
+- Border offset: inward, it never crosses the bar's middle on a short bar
+- Border offset: a bar linked to Player draws at the Player bar's offset
+- Border offset: the border is the bar's rect grown by the offset on every side
+- Border offset: the clamp rect grows with an outward border, and only outward
+- Border offset: the drag handle measures the border only while it sits outside the bar
+- Border offset: the appearance pass places the border
+- Border offset: one row per unit, last on Bar > Border, the named range
+
 ### test_helpers.lua (44)
 
 - CreatePanel returns a ctx wired to a panel, a body and an empty refresher list
@@ -704,7 +716,7 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_slashcmds.lua (58)
+### test_slashcmds.lua (59)
 
 - every COMMANDS entry is a {name, description, handler} triple
 - COMMANDS verbs are unique and already lower-case
@@ -763,6 +775,7 @@ Total.
 - degraded: DisabledLine is the live build's line, color escapes intact
 - /at set stores a multi-word string value whole
 - /at set takes a Frame strata choice and refuses Dialog (AT-9)
+- /at set takes a Border offset inside its range and clamps one outside it (AT-3)
 - degraded: /at profile prints the library-absent line and switches nothing
 
 ### test_slashgate.lua (10)
@@ -1419,6 +1432,7 @@ Total.
 | test_display.lua | 64 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 17 |
+| test_border_offset.lua | 9 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
@@ -1427,7 +1441,7 @@ Total.
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 23 |
-| test_slashcmds.lua | 58 |
+| test_slashcmds.lua | 59 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
@@ -1466,4 +1480,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1192** |
+| **Total** | **1202** |

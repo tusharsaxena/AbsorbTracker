@@ -143,6 +143,10 @@ local PINNED = {
   ["units.player.strata"] = { type = "string", page = "appearance", default = "MEDIUM" },
   ["units.target.strata"] = { type = "string", page = "appearance", default = "MEDIUM" },
   ["units.focus.strata"] = { type = "string", page = "appearance", default = "MEDIUM" },
+  -- The Border offset row per unit (AT-3, issue #3), Bar > Border, 0 = the bar's own edge.
+  ["units.player.borderOffset"] = { type = "number", page = "appearance", default = 0, min = -10, max = 20, step = 1 },
+  ["units.target.borderOffset"] = { type = "number", page = "appearance", default = 0, min = -10, max = 20, step = 1 },
+  ["units.focus.borderOffset"] = { type = "number", page = "appearance", default = 0, min = -10, max = 20, step = 1 },
 }
 
 local function same(a, b)
@@ -185,6 +189,7 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- 70 from the layout pass, plus the Skin tab's eight (AT-01, skin.outline with LibKa0s v1.82.0)
   -- and the nine skin companions (AT-03), and the Sim mode box (R6-SIM), and the Position block's
   -- six (ATF-03: X and Y offset per unit, each defaulting to its axis of the stacked default
-  -- position at the shipped 20 px player bar height), and the Frame strata row per unit (AT-9).
-  assertEqual(n, 114, "the schema row count")
+  -- position at the shipped 20 px player bar height), and the Frame strata row per unit (AT-9),
+  -- and the Border offset row per unit (AT-3).
+  assertEqual(n, 117, "the schema row count")
 end)

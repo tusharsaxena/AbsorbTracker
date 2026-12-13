@@ -442,6 +442,29 @@ function NS.GetBarStrata(unit)
     return C.LAYERS.STRATA.HUD
 end
 
+--- The border's offset from the bar's edge, in whole pixels (AT-3, issue #3): positive pushes the
+--- border outward past the bar, negative pulls it inward over the bar, 0 (the default) is the edge
+--- it always drew on. Mirrors like every appearance key (core/Units.lua).
+---
+--- Clamped to the row's C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET and rounded, so a hand-edited or
+--- CLI value never reaches SetPoint unchecked; a non-number reads 0. Inward it also stops one pixel
+--- short of the bar's middle, so on a bar shorter or narrower than twice the offset the border's
+--- two corners never cross (an inverted rect draws nothing, or garbage).
+function NS.GetBorderOffset(unit)
+    local v = tonumber(unitSetting(unit, "borderOffset"))
+    if not v or v ~= v then return 0 end
+    v = math.floor(v + 0.5)
+    if v > C.MAX_BORDER_OFFSET then v = C.MAX_BORDER_OFFSET end
+    if v < C.MIN_BORDER_OFFSET then v = C.MIN_BORDER_OFFSET end
+    if v < 0 then
+        local w = tonumber(unitSetting(unit, "barWidth")) or NS.unitDefaults.barWidth
+        local h = tonumber(unitSetting(unit, "barHeight")) or NS.unitDefaults.barHeight
+        local floorIn = -(math.floor(math.min(w, h) / 2) - 1)
+        if v < floorIn then v = math.min(0, floorIn) end
+    end
+    return v
+end
+
 -- ── the coalescing window ────────────────────────────────────────────────────────────────────
 
 --- The repaint throttle, clamped to the row's own 0.05 .. 1 (the `throttleWindow` row in

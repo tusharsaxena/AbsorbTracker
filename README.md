@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1192%2F1192_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1202%2F1202_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -64,7 +64,8 @@ Setting up takes four steps.
 - Style the bars. The Unit picker also chooses the bar you're editing, with three tabs under it:
   **Size and position**, **Bar** for the fill, background and border, and **Text** for the number.
   The fill, background, border and text can each take a class color, always that bar's own unit's,
-  so the Target bar wears your target's class. Tick **Link to Player** on Target or Focus to follow
+  so the Target bar wears your target's class. **Border offset** under Bar's Border moves the
+  edge out past the bar or in over it, a pixel at a time. Tick **Link to Player** on Target or Focus to follow
   the Player bar live, or press **Copy from Player** for a one-time copy.
 - Decide when the bars show. On General → Master controls, **General visibility** picks always,
   only in combat, only out of combat or never for all three bars, next to **Master scale** and

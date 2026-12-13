@@ -16,7 +16,7 @@ NS.Units = Units
 Units.LIST  = { "player", "target", "focus" }
 Units.LABEL = { player = "Player", target = "Target", focus = "Focus" }
 
--- The twenty-eight appearance keys, in profile order. Mirror resolution and CopyFromPlayer both walk
+-- The twenty-nine appearance keys, in profile order. Mirror resolution and CopyFromPlayer both walk
 -- this list, so adding a per-unit setting means adding its key here as well as to the defaults.
 --
 -- The v3 migration (core/Database.lua) walks it too, to lift the pre-v3 FLAT keys onto the player
@@ -33,6 +33,8 @@ Units.APPEARANCE_KEYS = {
     "fontShadowFromSkin",
     -- The bar's frame strata (AT-9): part of the look, so a linked bar draws in the Player bar's.
     "strata",
+    -- The border's offset from the bar's edge (AT-3): part of the look, mirrored and copied too.
+    "borderOffset",
 }
 
 -- The three "Use the skin's ..." companions among them (LibKa0s OptionsCompose `fromSkin`), each

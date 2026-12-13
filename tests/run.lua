@@ -288,6 +288,8 @@ Kit.run{
     "test_draghandle",
     -- frame-layering: where each bar frame sits, read through the kit's opt-in layer recorder.
     "test_layers",
+    -- AT-3: the Border offset, its getter, the border's placement and the handle's extent.
+    "test_border_offset",
     "test_helpers",
     -- Peeled out of test_helpers near the layout-§1 cap (R-14). Straight after it: its first case
     -- asserts the Appearance page has not rendered yet, so nothing earlier may fire that OnShow.

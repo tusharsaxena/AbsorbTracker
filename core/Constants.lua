@@ -79,6 +79,14 @@ C.BRAND = "Ka0s Absorb Tracker"
 -- hidden with no SavedVariables migration.
 C.MINIMAP_PATH = "global.minimap.shown"
 
+-- The Border offset row's range (AT-3, issue #3): how far a bar's border sits from the bar's edge,
+-- in pixels, positive outward and negative inward. The row's min and max, and NS.GetBorderOffset's
+-- clamp (core/Data.lua), so a hand-edited or CLI value outside it never reaches SetPoint. Inward
+-- stops at 10, Bar height's minimum; NS.GetBorderOffset also keeps an inward border from crossing
+-- over itself on a bar shorter or narrower than twice the offset.
+C.MIN_BORDER_OFFSET = -10
+C.MAX_BORDER_OFFSET = 20
+
 -- ---------------------------------------------------------------------------
 -- Frame layering (frame-layering-§1..§6, standard v2.88.0)
 -- ---------------------------------------------------------------------------

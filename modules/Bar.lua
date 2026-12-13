@@ -71,10 +71,11 @@ end
 ---
 --- WHAT IT SAYS IS OURS; the chrome, the label layout, the drag scripts, the tooltips' drawing, the
 --- width arithmetic AND THE PLACEMENT are the widget's. The place spec (PS-AT, LibKa0s#120,
---- WidgetsDragHandle minor 18) hands it `place = { extent = bar }`: centered on the bar's top edge at
---- the widget's own gap, as wide as the bar (or its own natural width over a narrower one), and
---- flipped under the bar, with its docked sim strip, while the stack would leave the top of the
---- screen. No `grow` (a bar does not grow, so the side is the top), and no `onDrop` or `snap`:
+--- WidgetsDragHandle minor 18) hands it `place = { extent = <the bar's outer frame> }`: centered on
+--- the top edge of the bar, or of its border while a Border offset pushes that outward (AT-3; see
+--- NS.BarOuterFrame), at the widget's own gap, as wide as that frame (or its own natural width
+--- over a narrower one), and flipped under the bar, with its docked sim strip, while the stack
+--- would leave the top of the screen. No `grow` (a bar does not grow, so the side is the top), and no `onDrop` or `snap`:
 --- savePosition, below, stays the one save. The library places it on its show and hide and on the
 --- bar's size change; every move the host makes calls NS.PlaceBarHandle. Born hidden;
 --- NS.UpdateBarAppearance (modules/Display.lua) shows it while the bars are unlocked.
@@ -186,8 +187,9 @@ local function buildHandle(bar, unit, globalName)
         -- The move affordance must stay visible when the bar is faded to 0% (Bar opacity times
         -- Master alpha): an invisible strip that still takes the click is anti-pattern #101.
         ignoreParentAlpha = true,
-        -- The placement and the width (PS-AT): the library's, measured on the bar itself.
-        place = { extent = bar },
+        -- The placement and the width (PS-AT): the library's, measured on the bar's outer frame,
+        -- read on every placement (AT-3): the bar, or its border while that sits outside it.
+        place = { extent = function() return NS.BarOuterFrame(bar) end },
     })
     return handle
 end
@@ -234,6 +236,36 @@ function NS.ShowSimStrips(on)
             -- been fitted, and the strip takes the handle's width.
             if on then NS.PlaceBarHandle(bar) end
         end
+    end
+end
+
+--- The outermost frame of `bar`'s visible block (AT-3, issue #3): its border while a positive
+--- Border offset draws that outside the bar, the bar itself otherwise (an inward border is inside
+--- it). The drag handle's place spec measures it, so the strip sits clear of an outward border and
+--- as wide as it, instead of over its top edge.
+function NS.BarOuterFrame(bar)
+    if bar.border and NS.GetBorderOffset(bar.unit) > 0 then return bar.border end
+    return bar
+end
+
+--- Put `bar`'s border frame at its unit's Border offset (AT-3, issue #3): the bar's own rect grown
+--- by the offset on every side, so positive draws the edge outside the bar and negative inside it,
+--- over the fill. 0 is the bar's own rect, where the border always drew. The fill's 3 px inset and
+--- the background's inset are the bar's and do not move with it.
+---
+--- The clamp rect grows by an outward offset too, so SetClampedToScreen keeps the whole border on
+--- screen, not only the bar inside it. Called at creation and by every appearance pass.
+function NS.PlaceBarBorder(bar)
+    local border = bar and bar.border
+    if not border then return end
+    local o = NS.GetBorderOffset(bar.unit)
+    border:ClearAllPoints()
+    border:SetPoint("TOPLEFT", bar, "TOPLEFT", -o, o)
+    border:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", o, -o)
+    if o > 0 then
+        bar:SetClampRectInsets(-o, o, o, -o)
+    else
+        bar:SetClampRectInsets(0, 0, 0, 0)
     end
 end
 
@@ -322,9 +354,9 @@ function NS.CreateBar(unit, globalName)
     bar.statusBar = statusBar
 
     -- The border: the backdrop EDGE alone, on its own frame over the whole bar, above the fill.
-    -- Mouse-off, so a drag on the bar's body still reaches the bar.
+    -- Mouse-off, so a drag on the bar's body still reaches the bar. Its rect is the bar's grown by
+    -- the unit's Border offset (AT-3), placed by NS.PlaceBarBorder below once it is bar.border.
     local border = CreateFrame("Frame", nil, bar, "BackdropTemplate")
-    border:SetAllPoints(bar)
     border:EnableMouse(false)
     bar.borderInfo = {
         edgeFile = NS.GetBorder(unit),
@@ -334,6 +366,9 @@ function NS.CreateBar(unit, globalName)
     border:SetBackdrop(bar.borderInfo)
     border:SetBackdropBorderColor(NS.GetBorderColor(unit))
     bar.border = border
+    -- The profile's getter like every build-time look (anti-pattern #107): at file load it answers
+    -- the default, 0, the bar's own rect; the appearance pass places the player's offset.
+    NS.PlaceBarBorder(bar)
 
     -- The text overlay: a mouse-off frame over the whole bar, above the border, that hosts the
     -- absorb value text, so neither the fill nor a thick border can draw over the number.

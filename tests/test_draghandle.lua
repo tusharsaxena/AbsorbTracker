@@ -178,7 +178,10 @@ end
 test("every handle hands its placement to the widget's place spec, measured on its bar (PS-AT)", function()
   local spec, bar = specFor("player")
   assertTrue(type(spec.place) == "table", "a place spec")
-  assertEqual(spec.place.extent, bar, "measured on the bar itself")
+  -- AT-3: the extent is read on every placement, the bar's outer frame (the bar itself at the
+  -- default Border offset of 0; its border while a positive offset draws that outside the bar).
+  assertEqual(type(spec.place.extent), "function", "the extent is read on every placement")
+  assertEqual(spec.place.extent(), bar, "measured on the bar itself at the default offset")
   assertNil(spec.place.grow, "no growth: the side is the top")
   assertNil(spec.place.side)
   assertNil(spec.place.onDrop, "savePosition stays the one save")

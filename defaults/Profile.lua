@@ -24,6 +24,10 @@ local function appearance()
         -- border follows the skin (NS.GetBorderSize).
         border = "None",
         borderSize = 12,
+        -- The border's offset from the bar's edge, in pixels (AT-3, issue #3): 0, the edge the
+        -- border always drew on, so an untouched bar looks as before. Positive is outward;
+        -- NS.GetBorderOffset (core/Data.lua) clamps it to C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET.
+        borderOffset = 0,
         -- The three "Use the skin's ..." companions (the composers' `fromSkin`, LibKa0s
         -- OptionsCompose minor 12), default ON so a new or reset profile follows the skin the way
         -- an adopted one does after the v6 reset (core/Database.lua). Each governs a media pick:

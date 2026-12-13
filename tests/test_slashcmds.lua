@@ -775,6 +775,24 @@ test("/at set takes a Frame strata choice and refuses Dialog (AT-9)", function()
   assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
 end)
 
+test("/at set takes a Border offset inside its range and clamps one outside it (AT-3)", function()
+  -- The Border offset row declares C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET, so the CLI stores a
+  -- value inside it, a negative one included, and clamps one past the end to the end (the
+  -- library's number rows clamp to the declared range rather than refuse).
+  -- red under: the row losing its min/max, which would let `/at set` store 99.
+  local path = "units.focus.borderOffset"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " -3")
+  assertEqual(NS.GetSetting(path), -3)
+  local out = slash("set " .. path .. " 99")
+  assertEqual(NS.GetSetting(path), NS.Constants.MAX_BORDER_OFFSET, "99 was clamped: " .. joined(out))
+  slash("set " .. path .. " -99")
+  assertEqual(NS.GetSetting(path), NS.Constants.MIN_BORDER_OFFSET, "-99 was clamped")
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+end)
+
 test("degraded: /at profile prints the library-absent line and switches nothing", function()
   -- Spec S3 step 5: the stub's CliProfile and ProfileSwitch take route (b). A fake store with a
   -- SetProfile spy stands in for AceDB, so the sub-tree's own AceDB guard passes and the stub is
