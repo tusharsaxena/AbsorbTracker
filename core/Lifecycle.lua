@@ -35,9 +35,9 @@ local addonName, NS = ...
 -- UNIT_ABSORB_AMOUNT_CHANGED, still builds the argument frame, still enters Lua. So every
 -- registration this addon owns is actually UNREGISTERED:
 --
---   * the three per-unit RegisterUnitEvent frames (core/AbsorbTracker.lua)
---   * the five AceEvent registrations on the addon object — the three lifecycle events and the
---     two swap events
+--   * the six per-unit RegisterUnitEvent frames, one per bar (core/AbsorbTracker.lua)
+--   * the six AceEvent registrations on the addon object — the four lifecycle events (ADDON_LOADED
+--     since AT-6) and the two swap events
 --   * every RegisterMessage on the internal bus (the LibKa0s-Bus-1.0 record core/Bus.lua keeps)
 --
 -- and every timer is canceled: the coalescing repaint (modules/Timer.lua) and the `/at debug hold`
@@ -133,7 +133,7 @@ local function StandUp()
     if addon then
         if addon.RegisterLifecycleEvents then addon:RegisterLifecycleEvents() end
         -- Reads the enabled set as it stands, which is what makes this a rebuild rather than a
-        -- restore: the two swap events and the three per-unit frames follow the current profile.
+        -- restore: the two swap events and the six per-unit frames follow the current profile.
         if addon.SyncUnitEventFrames then addon:SyncUnitEventFrames() end
     end
 

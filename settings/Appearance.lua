@@ -578,6 +578,8 @@ local function addUnitRows(unit)
     -- the bars are toplevel peers, so their order inside a strata is the last one grabbed.
     -- Orders 80+, after Position's 50-60 and Attach's 70-72, so the four subsections stay runs.
     local strataTip = H.StrataTooltip and H.StrataTooltip(STRATA_CHOICES) or ""
+    -- The link's own source (AT-8): a heal-absorb bar links to Player heal absorb, not to Player.
+    local strataSource = NS.Units.LABEL[NS.Units.LinkSource(unit) or unit] or "Player"
     rows[#rows + 1] = {
         path     = p .. "strata",
         page     = PAGE,
@@ -587,7 +589,8 @@ local function addUnitRows(unit)
         order    = 80,
         type    = "string",
         label   = "Frame strata",
-        desc    = "Each bar has its own; a bar linked to Player uses the Player bar's."
+        desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's."):format(
+            strataSource, strataSource)
             .. (strataTip ~= "" and (" " .. strataTip) or ""),
         default = unitDefaults.strata,
         values  = STRATA_VALUES,

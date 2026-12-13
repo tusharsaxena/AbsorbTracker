@@ -475,7 +475,7 @@ end
 --
 -- WHAT *DISABLED* MEANS HERE (slash-commands-§7). NS.SyncEnabledHold moves the `disabled` hold on
 -- the one stand-down latch (core/Lifecycle.lua). On the edge the latch runs StandDown, which
--- unregisters the three per-unit event frames, the five AceEvent registrations and the internal
+-- unregisters the six per-unit event frames, the six AceEvent registrations and the internal
 -- bus, so the addon stops watching rather than merely stops drawing. What StandDown leaves alone
 -- is SETUP, not a feature: the dispatcher (registered unconditionally in OnInitialize), the
 -- COMMANDS table and the settings registration. That is what keeps the pair from being one-way --

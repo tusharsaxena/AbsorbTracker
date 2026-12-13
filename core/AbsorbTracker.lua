@@ -76,7 +76,7 @@ function addon:OnEnable()
     -- an addon that is off after it -- inert, not merely invisible.
     --
     -- One read of the store, through the one seam (core/Lifecycle.lua). If it takes the `disabled`
-    -- hold, StandDown runs here and the block below is skipped: registering five events and three
+    -- hold, StandDown runs here and the block below is skipped: registering six events and six
     -- unit frames only to tear them down in the same turn is work a disabled addon should never do,
     -- and the day one of them is missed from the teardown it would be a survivor with a login-time
     -- head start.

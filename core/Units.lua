@@ -54,7 +54,7 @@ Units.LINK_SOURCE = {
 -- skin and its fallback (core/Database.lua) leave these alone.
 Units.OWN_COLOR_KEYS = { healAbsorb = { barColorFromSkin = true } }
 
--- The thirty-six appearance keys, in profile order. Mirror resolution and CopyFromPlayer both walk
+-- The appearance keys, in profile order. Mirror resolution and CopyFromPlayer both walk
 -- this list, so adding a per-unit setting means adding its key here as well as to the defaults.
 --
 -- The v3 migration (core/Database.lua) walks it too, to lift the pre-v3 FLAT keys onto the player
@@ -190,7 +190,7 @@ function Units.SourceUnit(unit)
     return Units.IsMirrored(unit) and Units.LinkSource(unit) or unit
 end
 
---- Mirror-resolved appearance read. THE read path for all twenty-seven appearance keys.
+--- Mirror-resolved appearance read. THE read path for every appearance key.
 function Units.Get(unit, key)
     local src = Units.SourceUnit(unit)
     local c = Units.Config(src)
@@ -230,13 +230,13 @@ function Units.SetRelativeTo(unit, name)
     c.position.relativeTo = name
 end
 
---- One-shot snapshot: deep-copy the player's twenty-seven appearance keys onto `unit`, then clear
+--- One-shot snapshot: deep-copy the link source's appearance keys (every one) onto `unit`, then clear
 --- the mirror so the unit becomes independently editable. `position` and `enabled` are
 --- deliberately NOT copied — both stay per-unit by design.
 ---
 --- Through NS.SetByPath, one call per key, rather than `dst[key] = …` onto the config table, so
 --- each row's onChange fires. It is a BULK COPY, so debug-logging-§10 logs it as one line, not
---- twenty-eight: the writes run inside NS.Bulk.Run (settings/Schema.lua), which mutes the per-row line
+--- one per key: the writes run inside NS.Bulk.Run (settings/Schema.lua), which mutes the per-row line
 --- and emits `[Set] copy player→<unit>: N rows`, N being the keys whose stored value changed.
 ---
 --- `deepcopy` has NOT become optional. SetByPath stores the value it is handed, so passing
@@ -245,7 +245,7 @@ end
 ---
 --- The mirror clear goes LAST, deliberately. Every write fires its row's onChange, and the
 --- appearance rows declare none, so each falls through to the schema's default APPEARANCE
---- broadcast. Clearing the flag first would publish twenty-seven restyles of an already-unlinked unit
+--- broadcast. Clearing the flag first would publish one restyle per key of an already-unlinked unit
 --- reading a half-copied config; clearing it last makes the final broadcast the one that shows the
 --- finished snapshot. Nothing flickers either way — the values being written are the player's,
 --- which is what a mirrored unit was already drawing.

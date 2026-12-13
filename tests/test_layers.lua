@@ -262,6 +262,11 @@ test("the Frame strata row: per unit, Size and position > Layer, the library's t
     local desc = row.tooltip or row.desc
     assertEqual(desc:sub(-#tip), tip, unit .. ": the library's tooltip closes the row's text")
     assertTrue(#desc > #tip, unit .. ": with a host sentence before it")
+    -- The host sentence names the bar's own link source (AT-REV): Player heal absorb for the
+    -- heal-absorb bars, never Player.
+    local source = NS.Units.LABEL[NS.Units.LinkSource(unit) or unit]
+    assertTrue(desc:find("linked to " .. source .. " uses the " .. source .. " bar's", 1, true) ~= nil,
+      unit .. ": the host sentence names " .. source)
   end
 end)
 
