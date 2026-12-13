@@ -445,3 +445,17 @@ test("Skin verb: without the library's picker the verb prints the library-absent
   O.SkinVerb = real
   if not ok then error(err, 0) end
 end))
+
+test("General's Defaults keeps skin.pickerSeen, so the first-run picker does not come back", clean(function()
+  -- LibKa0s#135, AbsorbTracker S-1. red under: skin.pickerSeen out of resetExempt
+  -- (settings/Schema.lua). The page's Defaults walks every General row, this one included, and
+  -- put it back to false, so the picker showed again at the next login or profile event.
+  quietly(function() NS.SetByPath(PATH, true) end)
+  spying(function(calls)
+    quietly(function() O.RestoreDefaults("general", {}) end)
+    assertEqual(seen(), true, "the press leaves the picker marked seen")
+    NS.OnProfileChanged()
+    mocks.__fireTimers()
+    assertEqual(#calls, 0, "no picker after the press")
+  end)
+end))

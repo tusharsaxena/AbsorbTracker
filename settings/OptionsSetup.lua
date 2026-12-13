@@ -62,9 +62,11 @@ local PARENT_TITLE = NS.Constants.BRAND
 -- `skin.fullSkinReset` sits beside it for the same button: it is on the General page, and a Defaults
 -- press putting it back to false would run the v8 step again over companions the player turned off
 -- (core/Database.lua). A profile reset does clear it, which is harmless: the step then runs against
--- defaults.
+-- defaults. `skin.pickerSeen` joins them for the same button (LibKa0s#135, AbsorbTracker S-1): a
+-- Defaults press putting it back to false brought the first-run skin picker back at the next login.
 local function survivesEveryReset(row)
     return row.path == NS.Constants.MINIMAP_PATH or row.path == "skin.fullSkinReset"
+        or row.path == "skin.pickerSeen"
 end
 
 local function vetoedFromResetAll(row)

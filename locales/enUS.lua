@@ -23,7 +23,8 @@ NS.L = setmetatable(NS.L or {}, { __index = function(_, k) return k end })
 -- one sentence with one placeholder, the full verb, which settings/Slash.lua's library-absent
 -- stub prints for each schema verb it cannot run. (The minimap tooltip's left-click hint left
 -- with LibKa0s-Launcher minor 4, whose hints and menu are the library's own strings.) So are the
--- `diagnostics` and `profile` rows of `/at help` and the diagnostics chat line. Every key below is
+-- `diagnostics`, `profile`, `sim` and `skin` rows of `/at help`, the diagnostics chat line, the sim
+-- strip's line on each bar and the perf-hold refusal (NS.RefusalLine). Every key below is
 -- read by one of those -- enUS.lua carries no key nothing reads (localization-§3)
 -- -- and the English-only register row is otherwise unchanged: the rest of the addon's strings are
 -- still hardcoded, and a future pass wraps them here without touching call sites.
@@ -88,6 +89,10 @@ L["%s: %d lines written to the debug console. Use Copy to share it."] =
 -- one description for the verb (LibKa0s-Slash minor 17).
 L["List profiles, or switch to one: profile <name>"] =
     "List profiles, or switch to one: profile <name>"
+
+-- The `sim` row's help in `/at help` and on the About page (settings/Slash.lua).
+L["Play a made-up absorb fight on the bars with a step window \226\128\148 try `/at sim`"] =
+    "Play a made-up absorb fight on the bars with a step window \226\128\148 try `/at sim`"
 
 -- The reserved `skin` row's help in `/at help` and on the About page (settings/Slash.lua): LibKa0s's
 -- SKIN_PICKER_STRINGS.VERB_HELP, one wording for every host (LibKa0s v1.82.0).

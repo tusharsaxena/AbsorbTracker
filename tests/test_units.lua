@@ -132,7 +132,7 @@ end)
 test("CopyFromPlayer writes every key through the settings seam", function()
   -- ABSORBTRACKER-R-02. The cases above assert the VALUES land, and they passed while
   -- CopyFromPlayer assigned `dst[key]` directly, round the seam that fires each row's onChange.
-  -- Twenty-three writes: the twenty-two appearance keys and the mirror clear, which goes last.
+  -- One write per appearance key (#APPEARANCE_KEYS) and the mirror clear, which goes last.
   -- red under: putting the direct `dst[key] = deepcopy(src[key])` writes back in core/Units.lua.
   withUnits(function()
     NS.db.profile.units.focus.mirror = true
@@ -152,8 +152,8 @@ end)
 test("CopyFromPlayer logs one [Set] copy line with its row count, and no per-row line", function()
   -- debug-logging-§10 (standard v2.44.0): a bulk copy through the settings helper is ONE
   -- `[Set] <act> <scope>: N rows` line, and N is the rows the act actually wrote. This FLIPS the
-  -- case it replaces, "the log sees all twenty": the twenty writes still go through the seam (the
-  -- case above), but the log names the act, not each row. N counts only the keys whose stored
+  -- case it replaces, which logged every row: every appearance key's write still goes through the
+  -- seam (the case above), but the log names the act, not each row. N counts only the keys whose stored
   -- value the copy changed, so two player keys are moved off the focus unit's first.
   -- red under: CopyFromPlayer writing outside the NS.Bulk bracket, so each row logs `path = value`.
   withUnits(function()
@@ -172,7 +172,7 @@ test("CopyFromPlayer logs one [Set] copy line with its row count, and no per-row
       if line:find("[Set]", 1, true) then sets[#sets + 1] = line end
     end
     assertEqual(#sets, 1, "exactly one [Set] line: " .. table.concat(sets, " | "))
-    -- barWidth, fontSize and the mirror clear: the other seventeen keys already matched.
+    -- barWidth, fontSize and the mirror clear: every other key already matched.
     local want = "[Set] copy player\226\134\146focus: 3 rows"
     assertTrue(sets[1]:find(want, 1, true) ~= nil, "want '" .. want .. "', got " .. sets[1])
     assertEqual(NS.db.profile.units.focus.mirror, false, "the copy still unlinked the unit")

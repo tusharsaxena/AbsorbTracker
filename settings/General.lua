@@ -481,8 +481,10 @@ NS.RegisterSchemaRows({
       desc = "Where the skin outlines this addon's text: all of it, its HUD text only, or nowhere.",
       onChange = function(v) NS.ApplySkinOutline(v) end },
     -- The first-run skin picker's memory: set when the picker closes, so it shows once per
-    -- profile. Drawn by nothing; a reset puts it back to false. A declared no-op, so a write does
-    -- not fall through to the APPEARANCE broadcast a row with no onChange earns.
+    -- profile. Drawn by nothing. A General Defaults press leaves it alone (`resetExempt`,
+    -- settings/Schema.lua), or the picker would come back at the next login; a profile reset puts it
+    -- back to false. A declared no-op, so a write does not fall through to the APPEARANCE broadcast
+    -- a row with no onChange earns.
     { path = "skin.pickerSeen", page = "general", group = SKIN_GROUP, order = 70, skipRender = true,
       type = "bool", default = skinDefaults.pickerSeen, label = "Skin picker seen",
       desc = "Whether the first-run skin picker was closed on this profile.",
