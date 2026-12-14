@@ -1,0 +1,6 @@
+Independent review of M6 (RV133-AT 281391f) for AbsorbTracker. Verdict: PASS after one fix.
+Payload: libs/LibKa0s and tests/_kit match git archive v1.133.0 exactly, except the prune the declaration drives (undeclared icons, and every sound pack because there is no sounds line). Declaration: 15 names, with expand and minimise added. DebugLogWindow 5 to 6, kit rev 75 unchanged, and no consumer pins to move.
+Rulings: no adoption. The bars are HUDs with no title band (carved out), the copy window falls under D7, and the console carries the library mark (D9). docs/recorded-decisions.md has the carve-out line. The fold lasts only for the session (no SavedVariables, so no migration), and it works in combat because the console has no secure children.
+Finding (fixed in 5031d81 AT-M6REV): the rewritten DIAG-2 said four marks and left out the settings gear the console has drawn since v1.105.0. The real order is copy, clear, minimize, settings, close. The sign-off note also placed the mark between clear and close.
+Upstream: LibKa0s v1.133.0 docs/releasing.md's library-drawn icons table does not list expand or minimise for the console (confirmed, open).
+Gate at 5031d81: Retail 1254 passed / 0 failed / 1 skipped (1255); Forever 1254/0/1 (1255); luacheck 0/0 in 100 files; eol test passes.
