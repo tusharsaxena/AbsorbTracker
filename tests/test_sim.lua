@@ -767,3 +767,15 @@ test("sim: healabsorb refuses while every heal-absorb bar is off, and starts onc
   NS.Sim:HidePanel()
   if not ok then error(err, 0) end
 end)
+
+-- TS-8 (docs/test-sim/2026-12-14): preview-mode's Coverage asks a setting whose state only a
+-- scenario draws to name that scenario. The heal-absorb bars ship off and only `healabsorb` draws
+-- one without a live heal absorb, so each bar's Enable tooltip names it.
+-- red under: an Enable tooltip on a heal-absorb bar that names no scenario.
+test("sim: each heal-absorb bar's Enable tooltip names /at sim start healabsorb", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
+    local names = row.desc:find("/at sim start healabsorb", 1, true) ~= nil
+    assertEqual(names, NS.Units.Kind(unit) == "healAbsorb", unit .. ": " .. row.desc)
+  end
+end)

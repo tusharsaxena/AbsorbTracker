@@ -7,7 +7,10 @@ local addonName, NS = ...
 -- the sim fills as live does (absorb over the bar's maximum, TS-3) on either client's numbers. A step
 -- carries two tracks, one per bar kind (TS-1, docs/test-sim/2026-12-14): `shield` for the absorb bars
 -- and `heal` for the heal-absorb bars, which live read a quantity independent of the shield, so each
--- bar plays its own kind's track. The shield stories hold the heal track at 0. The
+-- bar plays its own kind's track. The shield stories (`fight`, `drain`, `refresh`) hold the heal
+-- track at 0, and `healabsorb` (TS-2) plays a heal absorb with the shield track at 0; it refuses
+-- while every heal-absorb bar is off (TS-3), and its labels follow Player heal absorb's Bar maximum
+-- (TS-9). The
 -- maximum is the player's max health by default, else the bar's Custom maximum or its Share of max
 -- health (AT-15), resolved by NS.ResolveBarMax against the health read at prepare. The bars are
 -- held (NS.HoldPreview) for the whole session, which is what keeps live repaints off them. The one

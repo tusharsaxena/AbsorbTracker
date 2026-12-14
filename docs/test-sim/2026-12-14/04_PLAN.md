@@ -58,6 +58,8 @@ row names its own subject.
 | TS-4 | P2 | Done | `8f15962` |
 | TS-5 | P2 | Done | `16f1c44` |
 | TS-6 | P3 | Done (a pin: green on arrival, seen red under a planted compare on the read in `core/Units.lua`, reverted) | `938fa78` |
-| TS-7 | P3 | Done (a smoke row only: an in-game overlap no headless case can see) | `TS-7:` (this commit) |
-| TS-8 | P3 | Not started | |
+| TS-7 | P3 | Done (a smoke row only: an in-game overlap no headless case can see) | `0a9a250` |
+| TS-8 | P3 | Done (`docs/testing.md` unchanged: it carries no per-suite rows and quotes no count; `docs/debug.md` lists no scenarios; `docs/ARCHITECTURE.md`'s Documentation map already registers `docs/test-sim/`) | `TS-8:` (this commit) |
 | TS-9 | P3 | Done | `195934a` |
+
+Gate at the end of the run: 1262 passed, 0 failed, 1 skipped (1263) on Retail and on Forever; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 100 files. The README badge and `docs/test-cases.md` read 1262.

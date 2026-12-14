@@ -381,7 +381,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (65)
+### test_display.lua (67)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -448,6 +448,8 @@ Total.
 - the absorb and max-health reads compare with nil, never truth-test
 - a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched
 - a secret absorb and a secret max health both reach the widgets untouched
+- the unlocked placeholder on a heal-absorb bar reads Heal absorb, and Absorb on an absorb bar
+- a secret heal absorb and a secret max health reach a heal-absorb bar's widgets untouched
 
 ### test_draghandle.lua (54)
 
@@ -547,7 +549,7 @@ Total.
 - Fill direction: the unlocked placeholder fills the bar's way too
 - Fill direction: one dropdown per unit, last on Bar > Fill, two choices
 
-### test_bar_max.lua (13)
+### test_bar_max.lua (14)
 
 - Bar maximum: the default is max health, so an untouched profile scales as before
 - Bar maximum: the mode getter answers a listed mode and health for anything else
@@ -562,6 +564,7 @@ Total.
 - Bar maximum: the sim's steps are each bar's share of that bar's maximum
 - Bar maximum: a mode dropdown and each value mode's own row, last on Bar > Fill
 - Bar maximum: /at set takes a mode, refuses another, and clamps a value of 0 to 1
+- Bar maximum: the healabsorb steps are each heal-absorb bar's share of its own maximum, worded by Player heal absorb's mode
 
 ### test_text_position.lua (12)
 
@@ -962,11 +965,11 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (36)
+### test_sim.lua (40)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
-- sim: three scenarios, each a list of shield steps with a wait
+- sim: four scenarios, each a list of shield or heal-absorb steps with a wait
 - sim: the step delay setting paces every step (SG-AT-1)
 - sim: with no valid setting a step's wait is the gap to the next, the last waits the default
 - sim: a bad word prints the usage and holds nothing
@@ -1000,8 +1003,12 @@ Total.
 - sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit
 - sim: each step fills the bar as live would: value over the player's max health, full past it
 - sim: step labels name a share of health, never a number
+- sim: a heal-absorb bar paints its own kind's track, never the shield
+- sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the shield bars at 0
+- sim: healabsorb refuses while every heal-absorb bar is off, and starts once one is on
+- sim: each heal-absorb bar's Enable tooltip names /at sim start healabsorb
 
-### test_sim_strip.lua (10)
+### test_sim_strip.lua (11)
 
 - sim strip: every bar carries its own cyan strip, docked by the library, born hidden
 - sim strip: docked on its own bar's drag handle (dock = "anchor", PS-AT)
@@ -1013,6 +1020,7 @@ Total.
 - sim strip: a sim shows it on every bar and every stop hides it
 - sim strip: moving a bar places its handle and strip again
 - sim strip: a build with no LibKa0s draws no strip and the sim still answers
+- sim strip: each heal-absorb bar's strip names a heal absorb, each absorb bar's a shield
 
 ### test_sim_start_panel.lua (7)
 
@@ -1493,12 +1501,12 @@ Total.
 | test_visibility.lua | 27 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 65 |
+| test_display.lua | 67 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
 | test_fill_direction.lua | 6 |
-| test_bar_max.lua | 13 |
+| test_bar_max.lua | 14 |
 | test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
@@ -1514,8 +1522,8 @@ Total.
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 36 |
-| test_sim_strip.lua | 10 |
+| test_sim.lua | 40 |
+| test_sim_strip.lua | 11 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
 | test_widgets.lua | 46 |
@@ -1548,4 +1556,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1254** |
+| **Total** | **1262** |

@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1254%2F1254_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1262%2F1262_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -18,7 +18,8 @@ There are three bars, Player, Target and Focus, and each can be switched off on 
 more, off until you turn them on, track heal absorbs on the same units. Put each
 bar anywhere on screen and restyle it down to the texture, border and font, or link it to the
 Player bar and let it follow along. The bars wear the same skins as the other Ka0s addons, and a
-built-in sim plays a made-up fight on them so you can see how they behave before you pull.
+built-in sim plays a made-up fight, or a heal absorb, on them so you can see how they behave
+before you pull.
 
 Supports Retail and WoW Forever.
 
@@ -99,10 +100,12 @@ on WoW Forever.
 To see how a real number looks, `/at debug hold 50000` puts a 50K absorb on every visible bar for
 five seconds (add a second number for anywhere from half a second to a minute). To watch a whole
 fight, type `/at sim` or tick **Sim mode** next to **Lock frame** on General → Master controls. A
-step window opens beside the bar: pick a scenario (a full fight, one shield draining, or a bigger
-shield landing and breaking) and start it. Every bar you have turned on shows, even with nothing
-targeted or the bars set to show only in combat, and plays a made-up shield sized against your own
-health under a cyan **SIM** strip. Click a step to jump to it, and set the pace with **Simulation
+step window opens beside the bar: pick a scenario (a full fight, one shield draining, a bigger
+shield landing and breaking, or `healabsorb`, a heal absorb stacking up and being healed away) and
+start it. Every bar you have turned on shows, even with nothing targeted or the bars set to show
+only in combat, and plays a made-up shield, or on a heal-absorb bar a made-up heal absorb, sized
+against your own health under a cyan **SIM** strip. `healabsorb` needs a heal-absorb bar turned on
+first. Click a step to jump to it, and set the pace with **Simulation
 step delay** on General → Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode**
 gives the bars back to your real shields, and nothing is saved. The sim won't start in combat,
 inside an instance or in a group, and it stops if a fight starts.
