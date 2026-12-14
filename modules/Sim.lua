@@ -148,16 +148,32 @@ end
 --- a group, each one plain line, read at call time (ABT-2). An unlocked display is not refused:
 --- unlocking is this addon's test mode (lockIsPreview), and under preview-mode's unlock-is-preview
 --- Exception a session MAY start and keep running while the bars are unlocked (v2.129.0, gap G-48).
-function Host.Refusal()
+--- Last, the bars: every scenario needs one enabled bar, and `healabsorb` one enabled heal-absorb
+--- bar (TS-3, docs/test-sim/2026-12-14), a per-scenario prerequisite the Sim document's H5 allows.
+--- The heal-absorb bars ship off and a mode never overrides Enable, so without it the scenario
+--- would play to bars that never show.
+function Host.Refusal(opts)
     local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
     if held then return held end
     if UnitAffectingCombat("player") then return "A simulation cannot start in combat." end
     if IsInInstance() then return "A simulation cannot start in an instance." end
     if IsInGroup() then return "A simulation cannot start in a group." end
-    for _, unit in ipairs(NS.Units.LIST) do
-        if NS.Units.IsEnabled(unit) then return nil end
-    end
+    local s = Host.SCENARIO_STEPS[opts and opts.scenario]
+    if s and s.lead == "heal" and not Host.AnyKindEnabled("healAbsorb") then return Host.HEAL_REFUSAL end
+    if Host.AnyKindEnabled() then return nil end
     return "Every bar is disabled; run /at toggle to turn them on before the sim"
+end
+
+-- `healabsorb`'s refusal while every heal-absorb bar is off (TS-3): one line naming the way on.
+Host.HEAL_REFUSAL = "Turn on a heal-absorb bar first: /at toggle playerheal, "
+    .. "or Appearance > Player heal absorb > Enable this unit."
+
+--- Whether any bar is enabled, or any bar of `kind` ("absorb" or "healAbsorb") when one is given.
+function Host.AnyKindEnabled(kind)
+    for _, unit in ipairs(NS.Units.LIST) do
+        if (kind == nil or NS.Units.Kind(unit) == kind) and NS.Units.IsEnabled(unit) then return true end
+    end
+    return false
 end
 
 --- The bar the step window docks beside: the first one on screen, else it floats.
@@ -259,7 +275,7 @@ if Lib then
         scenarios = Host.SCENARIOS,
         prepare = function(...) return Host.Prepare(...) end,
         play = function(step) return Host.Play(step) end,
-        refusal = function() return Host.Refusal() end,
+        refusal = function(opts) return Host.Refusal(opts) end,
         stepDelay = function(step) return Host.DelayAfter(step) end,
         stopText = {
             preview = "Simulation stopped: the bars were released.",

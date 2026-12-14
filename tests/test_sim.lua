@@ -735,3 +735,35 @@ test("sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the
   reset()
   if not ok then error(err, 0) end
 end)
+
+-- TS-3 (docs/test-sim/2026-12-14): the heal-absorb bars ship off and a mode never overrides Enable,
+-- so `healabsorb` on a default profile would play to nothing. It refuses with one line instead (a
+-- per-scenario prerequisite, the Sim document's H5); the other scenarios keep the any-bar rule.
+-- red under: Host.Refusal ignoring opts.scenario.
+test("sim: healabsorb refuses while every heal-absorb bar is off, and starts once one is on", function()
+  local saved = {}
+  for _, unit in ipairs(NS.Units.LIST) do saved[unit] = NS.db.profile.units[unit].enabled end
+  local ok, err = pcall(function()
+    for _, unit in ipairs({ "playerheal", "targetheal", "focusheal" }) do
+      NS.db.profile.units[unit].enabled = false
+    end
+    reset()
+    NS.Sim:HidePanel()
+    local out = slash("sim start healabsorb")
+    assertFalse(NS.Sim:IsActive(), "no session")
+    assertFalse(NS.IsSimMode(), "the Sim mode box stays unticked")
+    assertEqual(NS.testHoldUntil, nil, "no hold")
+    assertTrue(out:find(NS.SimHost.HEAL_REFUSAL, 1, true) ~= nil, out)
+    assertTrue(NS.SimHost.HEAL_REFUSAL:find("/at toggle playerheal", 1, true) ~= nil, "it names the way on")
+    start("fight")
+    assertTrue(NS.Sim:IsActive(), "fight still plays with the heal-absorb bars off")
+    reset()
+    NS.db.profile.units.playerheal.enabled = true
+    start("healabsorb")
+    assertTrue(NS.Sim:IsActive(), "healabsorb plays once a heal-absorb bar is on")
+  end)
+  for _, unit in ipairs(NS.Units.LIST) do NS.db.profile.units[unit].enabled = saved[unit] end
+  reset()
+  NS.Sim:HidePanel()
+  if not ok then error(err, 0) end
+end)
