@@ -62,9 +62,11 @@ local PARENT_TITLE = NS.Constants.BRAND
 -- `skin.fullSkinReset` sits beside it for the same button: it is on the General page, and a Defaults
 -- press putting it back to false would run the v8 step again over companions the player turned off
 -- (core/Database.lua). A profile reset does clear it, which is harmless: the step then runs against
--- defaults.
+-- defaults. `skin.pickerSeen` joins them for the same button (LibKa0s#135, AbsorbTracker S-1): a
+-- Defaults press putting it back to false brought the first-run skin picker back at the next login.
 local function survivesEveryReset(row)
     return row.path == NS.Constants.MINIMAP_PATH or row.path == "skin.fullSkinReset"
+        or row.path == "skin.pickerSeen"
 end
 
 local function vetoedFromResetAll(row)
@@ -331,9 +333,10 @@ if not lib then
     -- LibKa0s v1.77.0's four instance members (OptionsKeybinds minor 2's KeybindingsTab, KeybindRows
     -- and KEYBINDS_UNCHANGED; OptionsCompose minor 8's StrataTooltip). The library's "What a
     -- consumer owes" puts all four on every Options stub, windowed or not. This addon ships no key
-    -- binding and draws no strata row, so nothing reaches them; each answers inert: no tab, no
-    -- rows (the library's own degraded answer), and an empty sentence rather than a host copy of
-    -- the library's text.
+    -- binding, so nothing reaches the first three. StrataTooltip IS reached, at file load, by the
+    -- Frame strata row (settings/Appearance.lua, AT-9): it answers an empty sentence rather than
+    -- a host copy of the library's text, and the row keeps only its own host sentence. Each
+    -- answers inert: no tab, no rows (the library's own degraded answer), no text.
     Helpers.KeybindingsTab     = function() return nil end
     Helpers.KeybindRows        = function() return nil end
     Helpers.KEYBINDS_UNCHANGED = ""

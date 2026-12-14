@@ -509,12 +509,20 @@ test("perf: the schema with LibKa0s absent is the full one minus the composed ro
   -- hand-written, so they move both counts.
   -- The Sim mode box (R6-SIM) is a composed Master controls row: FULL and that GAP entry move.
   -- The Position block (ATF-03, H.PositionBlock) is two composed rows per unit on Size and
-  -- position (settings rework 2026-12-09, D1).
-  local FULL, DEGRADED = 111, 25
-  -- Bar: BarGroup 18 + ColorPair 9 + BorderGroup 18, the Fill, Background and Border
+  -- position (settings rework 2026-12-09, D1). The Frame strata row (AT-9) is hand-written, one
+  -- per unit on Size and position > Layer, so it moves both counts. The Border offset row (AT-3)
+  -- is a BorderGroup `extra`, composed, so it moves FULL and the Bar GAP entry. The Fill direction
+  -- row (AT-4) is a BarGroup `extra`, composed too, so it moves the same two. The Text position
+  -- row and its two offsets (AT-2) are FontGroup `extra`s, so they move FULL and the Text GAP entry.
+  -- The Bar maximum and its two value rows (AT-15) are BarGroup `extra`s: FULL and the Bar GAP.
+  -- The three heal-absorb bars (AT-8) double every per-unit count: six units where there were three.
+  -- The three Attach rows (AT-6) are hand-written, three per unit on Size and position > Attach,
+  -- so they move both counts.
+  local FULL, DEGRADED = 275, 63
+  -- Bar: BarGroup 10 + ColorPair 3 + BorderGroup 7 per unit, the Fill, Background and Border
   -- subsections; each composer's fromSkin companion (AT-03) and each color's or shadow's extra
-  -- (FS-AT-FLIP) is one composed row per unit. Size and position: PositionBlock 6.
-  local GAP = { ["Master controls"] = 8, ["Size and position"] = 6, Bar = 45, Text = 27 }
+  -- (FS-AT-FLIP) is one composed row per unit. Size and position: PositionBlock 2 per unit.
+  local GAP = { ["Master controls"] = 8, ["Size and position"] = 12, Bar = 120, Text = 72 }
   assertEqual(#NS.Schema, FULL, "the full schema's row count")
   assertEqual(#NS2.Schema, DEGRADED,
     "the degraded schema's row count: a page file that aborts at load takes its rows with it")

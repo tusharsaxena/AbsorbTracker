@@ -24,6 +24,27 @@ local function appearance()
         -- border follows the skin (NS.GetBorderSize).
         border = "None",
         borderSize = 12,
+        -- The border's offset from the bar's edge, in pixels (AT-3, issue #3): 0, the edge the
+        -- border always drew on, so an untouched bar looks as before. Positive is outward;
+        -- NS.GetBorderOffset (core/Data.lua) clamps it to C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET.
+        borderOffset = 0,
+        -- Which edge the absorb fill grows from (AT-4, issue #4): "LTR", left to right, the fill
+        -- the bars always drew, or "RTL". NS.GetFillDirection (core/Data.lua) reads anything else
+        -- as "LTR".
+        fillDirection = "LTR",
+        -- What a full bar means (AT-15, issue #15): "health", the unit's max health, the scale the
+        -- bars always drew; "custom", barMaxValue; or "percent", barMaxPercent of the max health
+        -- (the max health itself while it reads secret). NS.ResolveBarMax (core/Data.lua) answers
+        -- the scale and reads any other mode as "health", so no profile needs a migration.
+        barMaxMode = "health",
+        barMaxValue = 100000,
+        barMaxPercent = 50,
+        -- Where the absorb value text sits (AT-2, issue #2): INSIDE_CENTER, the place it always
+        -- drew, or one of C.TEXT_POSITIONS; NS.GetTextPosition (core/Data.lua) reads anything else
+        -- as INSIDE_CENTER. The two offsets nudge it from there, in pixels, right and up positive.
+        textPosition = "INSIDE_CENTER",
+        textOffsetX = 0,
+        textOffsetY = 0,
         -- The three "Use the skin's ..." companions (the composers' `fromSkin`, LibKa0s
         -- OptionsCompose minor 12), default ON so a new or reset profile follows the skin the way
         -- an adopted one does after the v6 reset (core/Database.lua). Each governs a media pick:
@@ -69,6 +90,10 @@ local function appearance()
         useClassColorBg = false,
         useClassColorBorder = false,
         useClassColorText = false,
+        -- The bar's frame strata (AT-9, issue #9; frame-layering-§1): the HUD tier the bars always
+        -- drew in, so an install that never opens Size and position > Layer draws exactly as before.
+        -- One of LAYERS.STRATA_CHOICES; NS.GetBarStrata answers this for anything else stored.
+        strata = NS.Constants.LAYERS.STRATA.HUD,
         position = nil,
     }
 end
@@ -77,6 +102,17 @@ local function unit(enabled, mirror)
     local t = appearance()
     t.enabled = enabled
     t.mirror = mirror
+    return t
+end
+
+-- A heal-absorb bar (AT-8, issue #8): off, so an existing profile and a new one draw what they
+-- drew, and unlinked like its absorb peer. Its fill is its own, a dark red-purple that cannot be
+-- read as an absorb bar's blue, so its color companion starts OFF: every skin has one fill color,
+-- the absorb bars' (core/Units.lua OWN_COLOR_KEYS keeps the step onto the skin off it).
+local function healUnit(mirror)
+    local t = unit(false, mirror)
+    t.barColor = { r = 0.6, g = 0.1, b = 0.45, a = 0.8 }
+    t.barColorFromSkin = false
     return t
 end
 
@@ -154,6 +190,10 @@ NS.defaults.profile = {
         player = unit(true, nil),
         target = unit(true, false),
         focus  = unit(true, false),
+        -- The heal-absorb peers (AT-8): off by default, the player's the link source of the other two.
+        playerheal = healUnit(nil),
+        targetheal = healUnit(false),
+        focusheal  = healUnit(false),
     },
 }
 

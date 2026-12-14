@@ -103,6 +103,8 @@ function NS.PaintPlaceholder(unit)
     -- appearance pass now ask NS.GetBarAlpha, so the placeholder, a live repaint and a restyle
     -- cannot disagree about how solid the bar is.
     bar:SetAlpha(NS.GetBarAlpha(unit))
+    -- The bar's Fill direction (AT-4), so the placeholder grows from the edge a live fill would.
+    bar.statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     bar.statusBar:SetMinMaxValues(0, 1)
     bar.statusBar:SetValue(PLACEHOLDER_FRACTION)
     bar.valueText:SetText(PLACEHOLDER_TEXT)
@@ -167,16 +169,27 @@ end
 --- room plus a gap apart, so a newly-enabled bar lands somewhere visible and non-overlapping
 --- instead of on top of the player's -- and, unlocked, clear of the strips over the bar below it,
 --- the sim strip included.
+--- The heal-absorb bars (AT-8) stack DOWNWARD from it the same way, Player heal absorb first, so
+--- the absorb bars keep the places they always had.
+local HEAL_STACK = { playerheal = -1, targetheal = -2, focusheal = -3 }
 function NS.DefaultPosition(unit)
-    local index = 0
-    for i, u in ipairs(NS.Units.LIST) do
-        if u == unit then index = i - 1 break end
+    local index = HEAL_STACK[unit] or 0
+    if not HEAL_STACK[unit] then
+        for i, u in ipairs(NS.Units.LIST) do
+            if u == unit then index = i - 1 break end
+        end
     end
     local step = NS.Units.Get("player", "barHeight") + HANDLE_ROOM + SIM_STRIP_ROOM + STACK_GAP
     return "CENTER", "CENTER", 0, index * step
 end
 
 -- Restore a bar's position from the saved profile (or its stacked default if unset).
+--
+-- ATTACHED (AT-6): a stored `relativeTo` names the frame the bar sits on (modules/Attach.lua). It is
+-- resolved here, every time, so a target that loaded late is picked up; while it does not resolve,
+-- or the client refuses the anchor (SetPoint raises on a frame that accepts anchors only from its
+-- own kind), the bar sits on the screen at the same offsets. bar.__anchorFrame records which, for
+-- the re-resolve (NS.Attach.Refresh) and a drop (NS.Attach.SaveDrop).
 function NS.RestoreBarPosition(unit)
     unit = unit or "player"
     local bar = NS.bars[unit]
@@ -184,13 +197,23 @@ function NS.RestoreBarPosition(unit)
     local pos = NS.Units.Position(unit)
     bar:ClearAllPoints()
     if pos then
-        bar:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+        local anchor, name, missing = NS.Attach.AnchorFrame(unit)
+        if anchor ~= UIParent and not pcall(bar.SetPoint, bar, pos.point, anchor, pos.relPoint, pos.x, pos.y) then
+            bar:ClearAllPoints()
+            anchor, missing = UIParent, true
+        end
+        if anchor == UIParent then
+            bar:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+        end
+        bar.__anchorFrame = anchor
+        NS.Attach.NoteResolve(unit, name, missing)
     else
         -- NS.DefaultPosition returns (point, relPoint, x, y) with no relative FRAME — UIParent is
         -- supplied here, same as the saved-position branch above, since every default anchor is
         -- relative to the screen.
         local point, relPoint, x, y = NS.DefaultPosition(unit)
         bar:SetPoint(point, UIParent, relPoint, x, y)
+        bar.__anchorFrame = UIParent
     end
     -- A move fires no script: the handle and its sim strip decide their side again (modules/Bar.lua,
     -- PS-AT). A profile change and a position reset come through here (the POSITION bus).
@@ -215,6 +238,9 @@ function NS.UpdateBarAppearance(unit)
     bar:SetSize(NS.Units.Get(unit, "barWidth"), NS.Units.Get(unit, "barHeight"))
     statusBar:SetStatusBarTexture(NS.GetBarTexture(unit))
     statusBar:SetStatusBarColor(NS.GetBarColor(unit))
+    -- The Fill direction (AT-4, issue #4): right to left reverses the fill, so the absorb grows
+    -- from the bar's right edge. Every pass, so a change, a link or a profile switch lands live.
+    statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     -- The skin's gloss (cause A3). It belongs to the skin's texture, so a player's own stays plain.
     NS.Skin.BarGloss(statusBar, NS.Units.Get(unit, "barTextureFromSkin") == true)
 
@@ -242,6 +268,12 @@ function NS.UpdateBarAppearance(unit)
     border:SetBackdrop(nil)
     border:SetBackdrop(borderInfo)
     border:SetBackdropBorderColor(NS.GetBorderColor(unit))
+    -- The border's rect, the bar's grown by the unit's Border offset (AT-3, issue #3), and the
+    -- clamp rect with it. Before the drag handle is placed below, which measures the outer frame.
+    NS.PlaceBarBorder(bar)
+    -- The value text at the unit's Text position and offsets (AT-2, issue #2). After the border,
+    -- because a position outside the bar measures the outer frame (NS.BarOuterFrame).
+    NS.PlaceValueText(bar)
 
     -- The size scales with the skin while the bar uses the skin's face, From skin flags follow the
     -- Skin tab's Font outline (core/Data.lua, LibKa0s v1.82.0), and the shadow is the sixth row of
@@ -263,6 +295,11 @@ function NS.UpdateBarAppearance(unit)
     -- because it IS a setting: a restyle has to re-apply it, or a change would not land until the
     -- next /reload. It scales the whole frame, so the drag handle and the value text ride with it.
     bar:SetScale(NS.GetMasterScale())
+
+    -- The player's strata for this bar (AT-9; frame-layering-§1), set on the root, which every
+    -- child inherits. Every level below is relative to the root, so the strata goes first and the
+    -- levels are re-based after it.
+    bar:SetFrameStrata(NS.GetBarStrata(unit))
 
     -- Re-assert every child's level over the bar's current one: the bar is toplevel, so a click
     -- raises it and moves its level (frame-layering-§3, re-assert what moves).
@@ -373,7 +410,8 @@ function NS.ShouldShowBar(unit)
     if not NS.GetSetting("locked") then return true end
     if NS.SimShowsBars and NS.SimShowsBars() then return true end
     if not visibilityAllows() then return false end
-    if unit ~= "player" and not UnitExists(unit) then return false end
+    local token = NS.Units.Token(unit)
+    if token ~= "player" and not UnitExists(token) then return false end
     return true
 end
 
@@ -391,7 +429,8 @@ local function visibilityReason(unit)
     if not visibilityAllows() then
         return "visibility=" .. NS.SafeToString(NS.GetSetting("visibility"))
     end
-    if unit ~= "player" and not UnitExists(unit) then return "no unit" end
+    local token = NS.Units.Token(unit)
+    if token ~= "player" and not UnitExists(token) then return "no unit" end
     return "always"
 end
 
@@ -486,13 +525,17 @@ function NS.UpdateAbsorbBar(unit, parentBucket)
 
     -- Both reads are secret in combat, and a truth test on one (`x or 0`) is contested
     -- (client-quirks-§2, §6): compare with nil until it is probed.
-    local totalAbsorb = UnitGetTotalAbsorbs(unit)
+    -- The bar's own kind (AT-8): UnitGetTotalAbsorbs, or UnitGetTotalHealAbsorbs on a heal-absorb
+    -- bar, on its client unit (NS.Units.Amount). The same pass-through-only discipline either way.
+    local totalAbsorb = NS.Units.Amount(unit)
     if totalAbsorb == nil then totalAbsorb = 0 end
-    local maxHealth = UnitHealthMax(unit)
-    if maxHealth == nil then maxHealth = 1 end
+    -- The bar maximum (AT-15, issue #15): the unit's max health by default, else the bar's own
+    -- Custom maximum or Share of max health. NS.ResolveBarMax reads UnitHealthMax itself, and not
+    -- at all in custom mode; a secret max health comes back untouched, so it only reaches the C side.
+    local scale = NS.ResolveBarMax(unit)
 
     bar:SetAlpha(NS.GetBarAlpha(unit))
-    bar.statusBar:SetMinMaxValues(0, maxHealth)
+    bar.statusBar:SetMinMaxValues(0, scale)
     bar.statusBar:SetValue(totalAbsorb)
     bar.valueText:SetText(AbbreviateNumbers(totalAbsorb))
 

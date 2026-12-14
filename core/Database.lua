@@ -232,7 +232,10 @@ function NS.ResetProfileToSkin(p)
     for _, unit in ipairs(NS.Units.LIST) do
         local c = units[unit]
         if type(c) == "table" then
-            for _, key in ipairs(NS.Units.SKIN_COMPANION_KEYS) do c[key] = true end
+            for _, key in ipairs(NS.Units.SKIN_COMPANION_KEYS) do
+                -- A heal-absorb bar keeps its own fill color (AT-8, core/Units.lua OWN_COLOR_KEYS).
+                if not NS.Units.KeepsOwn(unit, key) then c[key] = true end
+            end
             c.fontFlags = "@skin"
         end
     end

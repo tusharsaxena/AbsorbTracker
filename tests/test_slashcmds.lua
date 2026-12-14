@@ -759,6 +759,80 @@ test("/at set stores a multi-word string value whole", function()
   assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
 end)
 
+test("/at set takes a Frame strata choice and refuses Dialog (AT-9)", function()
+  -- The Frame strata row declares BACKGROUND to HIGH (frame-layering-§1), so the CLI stores a
+  -- choice and refuses anything above it, naming the four it takes.
+  -- red under: the row losing its `values`, which would let `/at set` store DIALOG.
+  local path = "units.target.strata"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " LOW")
+  assertEqual(NS.GetSetting(path), "LOW")
+  local out = slash("set " .. path .. " DIALOG")
+  assertEqual(NS.GetSetting(path), "LOW", "DIALOG was refused: " .. joined(out))
+  assertTrue(contains(out, "BACKGROUND, LOW, MEDIUM, HIGH"), "the refusal names the choices: " .. joined(out))
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+end)
+
+test("/at set takes a Fill direction choice and refuses another (AT-4)", function()
+  -- The Fill direction row declares LTR and RTL, so the CLI stores either and refuses anything
+  -- else, naming the two it takes. The write goes through NS.SetByPath like every row's.
+  -- red under: the row losing its `values`, which would let `/at set` store LEFT.
+  local path = "units.focus.fillDirection"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " RTL")
+  assertEqual(NS.GetSetting(path), "RTL")
+  local out = slash("set " .. path .. " LEFT")
+  assertEqual(NS.GetSetting(path), "RTL", "LEFT was refused: " .. joined(out))
+  assertTrue(contains(out, "LTR, RTL"), "the refusal names the choices: " .. joined(out))
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+end)
+
+test("/at set takes a Text position choice and refuses another, and clamps a Text offset (AT-2)", function()
+  -- The Text position row declares C.TEXT_POSITIONS, so the CLI stores one and refuses anything
+  -- else; the offset rows declare C.MIN_TEXT_OFFSET .. C.MAX_TEXT_OFFSET and clamp past it.
+  -- red under: the position row losing its `values`, which would let `/at set` store LEFT.
+  local path = "units.focus.textPosition"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " OUTSIDE_RIGHT")
+  assertEqual(NS.GetSetting(path), "OUTSIDE_RIGHT")
+  local out = slash("set " .. path .. " LEFT")
+  assertEqual(NS.GetSetting(path), "OUTSIDE_RIGHT", "LEFT was refused: " .. joined(out))
+  assertTrue(contains(out, "INSIDE_CENTER"), "the refusal names the choices: " .. joined(out))
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+  local off = "units.focus.textOffsetY"
+  slash("set " .. off .. " -7")
+  assertEqual(NS.GetSetting(off), -7)
+  slash("set " .. off .. " 999")
+  assertEqual(NS.GetSetting(off), NS.Constants.MAX_TEXT_OFFSET, "999 was clamped")
+  slash("reset " .. off)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(off), 0, "the reset put 0 back")
+end)
+
+test("/at set takes a Border offset inside its range and clamps one outside it (AT-3)", function()
+  -- The Border offset row declares C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET, so the CLI stores a
+  -- value inside it, a negative one included, and clamps one past the end to the end (the
+  -- library's number rows clamp to the declared range rather than refuse).
+  -- red under: the row losing its min/max, which would let `/at set` store 99.
+  local path = "units.focus.borderOffset"
+  local before = NS.GetSetting(path)
+  slash("set " .. path .. " -3")
+  assertEqual(NS.GetSetting(path), -3)
+  local out = slash("set " .. path .. " 99")
+  assertEqual(NS.GetSetting(path), NS.Constants.MAX_BORDER_OFFSET, "99 was clamped: " .. joined(out))
+  slash("set " .. path .. " -99")
+  assertEqual(NS.GetSetting(path), NS.Constants.MIN_BORDER_OFFSET, "-99 was clamped")
+  slash("reset " .. path)
+  T.mocks.__fireTimers()
+  assertEqual(NS.GetSetting(path), before, "the reset put the shipped value back")
+end)
+
 test("degraded: /at profile prints the library-absent line and switches nothing", function()
   -- Spec S3 step 5: the stub's CliProfile and ProfileSwitch take route (b). A fake store with a
   -- SetProfile spy stands in for AceDB, so the sub-tree's own AceDB guard passes and the stub is

@@ -115,7 +115,10 @@ end)
 
 test("every bar owns a drag handle: a named Button parented to the bar", function()
   local names = { player = "AbsorbTrackerFrame", target = "AbsorbTrackerTargetFrame",
-                  focus = "AbsorbTrackerFocusFrame" }
+                  focus = "AbsorbTrackerFocusFrame",
+                  -- The heal-absorb bars (AT-8).
+                  playerheal = "AbsorbTrackerPlayerHealFrame", targetheal = "AbsorbTrackerTargetHealFrame",
+                  focusheal = "AbsorbTrackerFocusHealFrame" }
   for _, unit in ipairs(NS.Units.LIST) do
     local handle = NS.bars[unit].handle
     assertTrue(handle ~= nil, unit .. " bar has no handle")
@@ -178,7 +181,10 @@ end
 test("every handle hands its placement to the widget's place spec, measured on its bar (PS-AT)", function()
   local spec, bar = specFor("player")
   assertTrue(type(spec.place) == "table", "a place spec")
-  assertEqual(spec.place.extent, bar, "measured on the bar itself")
+  -- AT-3: the extent is read on every placement, the bar's outer frame (the bar itself at the
+  -- default Border offset of 0; its border while a positive offset draws that outside the bar).
+  assertEqual(type(spec.place.extent), "function", "the extent is read on every placement")
+  assertEqual(spec.place.extent(), bar, "measured on the bar itself at the default offset")
   assertNil(spec.place.grow, "no growth: the side is the top")
   assertNil(spec.place.side)
   assertNil(spec.place.onDrop, "savePosition stays the one save")
@@ -233,7 +239,8 @@ test("the default stack keeps every unflipped handle and its shown sim strip cle
   local h = NS.Units.Get("player", "barHeight")
   local SH = Widgets.TEST_STRIP.HEIGHT
   local prevReach
-  for _, unit in ipairs(NS.Units.LIST) do
+  -- Bottom to top: the heal-absorb bars (AT-8) stack downward from the Player bar.
+  for _, unit in ipairs({ "focusheal", "targetheal", "playerheal", "player", "target", "focus" }) do
     local bar = NS.bars[unit]
     local _, _, _, y = NS.DefaultPosition(unit)
     local bottom = 540 + y - h / 2

@@ -37,8 +37,12 @@ local D = NS.Diagnostics
 local ALWAYS = { "enabled", "visibility", "alpha", "scale", "locked", "throttleWindow",
     "global.minimap.shown" }
 
--- The two events each per-unit frame registers (core/AbsorbTracker.lua's SyncUnitEventFrames).
-local UNIT_EVENTS = { "UNIT_ABSORB_AMOUNT_CHANGED", "UNIT_MAXHEALTH" }
+-- The two events each per-unit frame registers (core/AbsorbTracker.lua's SyncUnitEventFrames): its
+-- kind's amount event (AT-8: the heal-absorb bars' is UNIT_HEAL_ABSORB_AMOUNT_CHANGED) and the
+-- max-health one.
+local function unitEvents(unit)
+    return { NS.Units.AMOUNT_EVENT[NS.Units.Kind(unit)], "UNIT_MAXHEALTH" }
+end
 
 -- The libraries this addon reads through LibStub, whose absence degrades a feature rather than
 -- raising. Listed so the report can say which one a broken install is missing.
@@ -128,11 +132,12 @@ end
 local function unitsSection(out)
     local Units = NS.Units
     for _, unit in ipairs(Units.LIST) do
-        local ok, exists = pcall(UnitExists, unit)
+        local ok, exists = pcall(UnitExists, Units.Token(unit))
         local existsText = "unreadable"
         if ok then existsText = exists and "true" or "false" end
-        out:add("Unit", "%s: enabled=%s mirror=%s source=%s exists=%s", unit,
-            Units.IsEnabled(unit), Units.IsMirrored(unit), Units.SourceUnit(unit), existsText)
+        out:add("Unit", "%s: enabled=%s mirror=%s source=%s exists=%s kind=%s token=%s", unit,
+            Units.IsEnabled(unit), Units.IsMirrored(unit), Units.SourceUnit(unit), existsText,
+            Units.Kind(unit), Units.Token(unit))
         out:add("Unit", "%s: should show=%s reason=%s last applied=%s", unit,
             NS.ShouldShowBar(unit), NS.VisibilityReason(unit), NS.LastAppliedVisibility(unit))
     end
@@ -145,14 +150,22 @@ local function frameShape(out, unit, bar)
         num(out, bar:GetScale()), num(out, bar:GetWidth()), num(out, bar:GetHeight()))
 end
 
---- One bar frame's anchor: the live point against the stored one, and the default-position flag.
+--- The frame `unit`'s bar is attached to (AT-6): "none", or its name and whether it resolves now.
+local function attachState(unit)
+    local _, name, missing = NS.Attach.AnchorFrame(unit)
+    if not name then return "none" end
+    return ("%s (%s)"):format(name, missing and "not found, on the screen" or "found")
+end
+
+--- One bar frame's anchor: the live point against the stored one, the default-position flag, and
+--- the frame it is attached to.
 local function framePoint(out, unit, bar)
     local point, _, relPoint, x, y = bar:GetPoint()
     local pos = NS.Units.Position(unit)
     local stored = pos and ("%s/%s %s,%s"):format(tostring(pos.point), tostring(pos.relPoint),
         num(out, pos.x), num(out, pos.y)) or "none"
-    out:add("Frame", "%s: live point=%s/%s %s,%s stored=%s default position=%s", unit, point,
-        relPoint, num(out, x), num(out, y), stored, yesno(pos == nil))
+    out:add("Frame", "%s: live point=%s/%s %s,%s stored=%s default position=%s attached=%s", unit,
+        point, relPoint, num(out, x), num(out, y), stored, yesno(pos == nil), attachState(unit))
 end
 
 --- Per bar frame: shape, anchor, and the unlocked drag handle.
@@ -211,7 +224,7 @@ end
 local function colorsSection(out)
     local get = NS.Units.Get
     for _, unit in ipairs(NS.Units.LIST) do
-        local ok, _, token = pcall(UnitClass, unit)
+        local ok, _, token = pcall(UnitClass, NS.Units.Token(unit))
         out:add("Color", "%s: class=%s useClassColor bar=%s bg=%s border=%s text=%s", unit,
             ok and token or "unreadable", get(unit, "useClassColorBar"),
             get(unit, "useClassColorBg"), get(unit, "useClassColorBorder"),
@@ -222,12 +235,14 @@ local function colorsSection(out)
     end
 end
 
---- Per unit: the absorb and max-health readout, gated by IsConcatSafe. No `or 0`, no compare, no
---- AbbreviateNumbers: a secret is passed nowhere but IsConcatSafe.
+--- Per unit: the amount and max-health readout, gated by IsConcatSafe. No `or 0`, no compare, no
+--- AbbreviateNumbers: a secret is passed nowhere but IsConcatSafe. The amount is the bar's own kind
+--- (AT-8): `absorb=` on an absorb bar, `heal absorb=` on a heal-absorb bar.
 local function absorbSection(out)
     for _, unit in ipairs(NS.Units.LIST) do
-        out:add("Absorb", "%s: absorb=%s max health=%s", unit,
-            secretSafe(UnitGetTotalAbsorbs(unit)), secretSafe(UnitHealthMax(unit)))
+        out:add("Absorb", "%s: %s=%s max health=%s", unit,
+            NS.Units.Kind(unit) == "healAbsorb" and "heal absorb" or "absorb",
+            secretSafe(NS.Units.Amount(unit)), secretSafe(UnitHealthMax(NS.Units.Token(unit))))
     end
 end
 
@@ -251,7 +266,7 @@ local function unitFrameEvents(out, unit, frames)
     local f = frames and frames[unit]
     if not f then return out:add("Events", "%s frame: not built", unit) end
     local parts = {}
-    for i, event in ipairs(UNIT_EVENTS) do
+    for i, event in ipairs(unitEvents(unit)) do
         parts[i] = event .. "=" .. yesno(f:IsEventRegistered(event))
     end
     out:add("Events", "%s frame: %s", unit, table.concat(parts, " "))

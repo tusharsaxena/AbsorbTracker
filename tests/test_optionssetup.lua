@@ -527,8 +527,9 @@ test("both reset-position buttons name the default stack with the picker's label
   local all = findButton(general.scroll, "Reset position")
   assertTrue(all ~= nil, "Master controls draws Reset position")
   local allLines = hoverLines(all)
+  -- Both say a reset detaches an attached bar (AT-6): it puts the bar back on the screen's stack.
   assertEqual(allLines[#allLines], "Move every bar back into the default stack: the Player bar "
-    .. "at the screen's center, Target above it, Focus above that.")
+    .. "at the screen's center, Target above it, Focus above that. Attached bars are detached.")
 
   local appearance = Helpers.__panelFor("appearance")
   appearance.unit, appearance.activeTab = "player", "Size and position"
@@ -540,7 +541,7 @@ test("both reset-position buttons name the default stack with the picker's label
   assertTrue(one ~= nil, "Size and position draws Reset unit position")
   local oneLines = hoverLines(one)
   assertEqual(oneLines[#oneLines], "Put this bar back in the default stack: the Player bar at "
-    .. "the screen's center, Target above it, Focus above that.")
+    .. "the screen's center, Target above it, Focus above that. An attached bar is detached.")
   appearance.activeTab = nil
   Helpers.RenderUnitPanel(appearance, "appearance")
 end)

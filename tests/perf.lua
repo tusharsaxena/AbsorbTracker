@@ -226,15 +226,16 @@ assert_(absorbEvent.bytesPerIter < 64,
     :format(absorbEvent.bytesPerIter))
 NS.CancelPendingRepaint()
 
--- 3. The bar-level work alone: NS.UpdateAbsorbBar over all three bars, driven by a test closure. It
+-- 3. The bar-level work alone: NS.UpdateAbsorbBar over all six bars (the three heal-absorb bars,
+--    AT-8, enabled above with the rest), driven by a test closure. It
 --    is NOT the shipped pass (3b is) -- it isolates the per-bar paint from the scheduler's own
 --    bracket and fan-out, so a change in either one shows up as a gap between the two rows.
 local paintBars = measure("paintBars", BURST, function()
   NS.ForEachUnit(function(unit) NS.UpdateAbsorbBar(unit) end)
 end)
 assert_(paintBars.apiPerIter > 0, "paintBars made no API calls — the counting layer is not attached")
-assert_(paintBars.apiPerIter == 12,
-  ("paintBars makes %.1f API calls/pass, expected 12 (4 per bar x 3 bars)")
+assert_(paintBars.apiPerIter == 24,
+  ("paintBars makes %.1f API calls/pass, expected 24 (4 per bar x 6 bars)")
     :format(paintBars.apiPerIter))
 
 -- 3b. The SHIPPED coalesced pass: modules/Timer.lua's doRepaint, reached through its test seam
@@ -244,8 +245,8 @@ assert_(paintBars.apiPerIter == 12,
 local repaintPass = measure("repaintPass", BURST, function()
   NS.Timer.__doRepaint()
 end)
-assert_(repaintPass.apiPerIter == 12,
-  ("repaintPass makes %.1f API calls/pass, expected 12 (4 per bar x 3 bars)")
+assert_(repaintPass.apiPerIter == 24,
+  ("repaintPass makes %.1f API calls/pass, expected 24 (4 per bar x 6 bars)")
     :format(repaintPass.apiPerIter))
 
 -- 4. A full restyle. Heaviest known path: four SetBackdrop calls and the LibSharedMedia fetches per
@@ -284,8 +285,34 @@ assert_(repaintPass.apiPerIter == 12,
 --   ceiling    175 = 151.3 + 24 (the Forever figure, the higher one).
 --   margin     unchanged: 24 < 64, the cost of one empty table per pass.
 --
+-- RE-PINNED 2026-12-14 (AT-2, the 2026-12-13 issue batch). Four per-bar settings each added calls
+-- to the pass, measured commit by commit (each tree run in isolation, 200 passes):
+--
+--   measured   126 calls; 180.2 bytes/pass Retail, 181.3 Forever, two runs each, identical.
+--   real rise  +36 calls, all placement the new settings require, x 3 bars: AT-9's SetFrameStrata
+--              (90 -> 93), AT-3's PlaceBarBorder, ClearAllPoints + two SetPoint + SetClampRectInsets
+--              (-> 105), AT-4's SetReverseFill (-> 108), AT-2's PlaceValueText, the overlay's
+--              SetShown, ClearAllPoints, two SetPoint, SetJustifyH, SetWordWrap (-> 126). The bytes
+--              rose 150.9 -> 180.2 with them, and none of it is per pass: at 20000 passes the
+--              figure is 49.2 before AT-2 and 49.3 after, the ForEachUnit closure as before, so
+--              the rise is the counting wrapper's one-off memo of each new method, amortized.
+--   ceiling    205 = 181.3 + 24 (the Forever figure, the higher one).
+--   margin     unchanged: 24 < 64, the cost of one empty table per pass.
+--
+-- RE-PINNED 2026-12-14 (AT-8, the 2026-12-13 issue batch). The three heal-absorb bars are three
+-- more bars, and this runner enables every bar (the worst case above), so the pass walks six:
+--
+--   measured   252 calls; 293.1 bytes/pass Retail, 294.2 Forever, at 200 passes.
+--   real rise  exactly x2 calls, 126 per three bars, the same per-bar work and nothing else. The
+--              bytes rose 181.3 -> 294.2, and none of it is per pass: at 20000 passes the figure is
+--              50.5 (49.3 before), the ForEachUnit closure as before, so the rise is the counting
+--              wrapper's one-off memo of three more bars' methods, amortized. A default profile
+--              ships the heal-absorb bars off, and an off bar early-outs before any of this.
+--   ceiling    318 = 294.2 + 24 (the Forever figure, the higher one).
+--   margin     unchanged: 24 < 64, the cost of one empty table per pass.
+--
 -- Raise it only by filling in those lines again -- a rise IS the finding.
-local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 90, 175
+local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 252, 318
 local appearancePass = measure("appearancePass", 200, function()
   NS.ForEachUnit(function(unit) NS.UpdateBarAppearance(unit) end)
 end)

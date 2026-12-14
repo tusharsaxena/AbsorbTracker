@@ -76,7 +76,7 @@ function addon:OnEnable()
     -- an addon that is off after it -- inert, not merely invisible.
     --
     -- One read of the store, through the one seam (core/Lifecycle.lua). If it takes the `disabled`
-    -- hold, StandDown runs here and the block below is skipped: registering five events and three
+    -- hold, StandDown runs here and the block below is skipped: registering six events and six
     -- unit frames only to tear them down in the same turn is work a disabled addon should never do,
     -- and the day one of them is missed from the teardown it would be a survivor with a login-time
     -- head start.
@@ -162,11 +162,19 @@ local function safeRegisterUnit(frame, event, unit)
     return noteRejected(NS.SafeRegisterUnitEvent(frame, event, NS.State.rejectedEvents, unit), event)
 end
 
--- The three always-on, unit-agnostic registrations, as { event, method } pairs.
+-- The bars each swap event re-reads (AT-8: a unit's heal-absorb bar swaps with its absorb bar).
+local SWAP_BARS = {
+    PLAYER_TARGET_CHANGED = { "target", "targetheal" },
+    PLAYER_FOCUS_CHANGED  = { "focus", "focusheal" },
+}
+
+-- The four always-on, unit-agnostic registrations, as { event, method } pairs.
 local LIFECYCLE_EVENTS = {
     { "PLAYER_ENTERING_WORLD", "OnEnterWorld" },
     { "PLAYER_REGEN_DISABLED", "OnEnterCombat" },
     { "PLAYER_REGEN_ENABLED",  "OnLeaveCombat" },
+    -- An attached bar's target may load after this addon (AT-6, modules/Attach.lua).
+    { "ADDON_LOADED",          "OnAddonLoaded" },
 }
 
 -- Extracted from OnEnable so the latch's StandUp restores exactly what StandDown tore down
@@ -196,18 +204,25 @@ end
 function addon:SyncUnitEventFrames()
     local frames = self.__unitEventFrames
     if not frames then
-        local function onEvent(_, event, unit)
-            if event == "UNIT_ABSORB_AMOUNT_CHANGED" then
-                self:OnAbsorbChanged(event, unit)
-            elseif event == "UNIT_MAXHEALTH" then
-                self:OnMaxHealthChanged(event, unit)
+        -- One closure per frame, so each knows its BAR (AT-8): two bars share a token (player and
+        -- playerheal both read "player"), and the max-health handler asks the bar's own maximum.
+        -- The absorb handler still takes the token, which its player-only debug rollup reads.
+        local function onEventFor(bar)
+            return function(_, event, unit)
+                if event == "UNIT_ABSORB_AMOUNT_CHANGED" then
+                    self:OnAbsorbChanged(event, unit)
+                elseif event == "UNIT_HEAL_ABSORB_AMOUNT_CHANGED" then
+                    self:OnHealAbsorbChanged(event, unit)
+                elseif event == "UNIT_MAXHEALTH" then
+                    self:OnMaxHealthChanged(event, bar)
+                end
             end
         end
 
         frames = {}
         for _, unit in ipairs(NS.Units.LIST) do
             local f = CreateFrame("Frame")
-            f:SetScript("OnEvent", onEvent)
+            f:SetScript("OnEvent", onEventFor(unit))
             frames[unit] = f
         end
         self.__unitEventFrames = frames
@@ -217,27 +232,31 @@ function addon:SyncUnitEventFrames()
         local f = frames[unit]
         if NS.Units.IsEnabled(unit) then
             -- RegisterUnitEvent replaces any prior registration for the same event on this frame,
-            -- so re-registering an already-registered unit is a harmless no-op.
-            safeRegisterUnit(f, "UNIT_ABSORB_AMOUNT_CHANGED", unit)
-            safeRegisterUnit(f, "UNIT_MAXHEALTH", unit)
+            -- so re-registering an already-registered unit is a harmless no-op. The bar's own
+            -- kind's event (AT-8): a heal-absorb bar listens for UNIT_HEAL_ABSORB_AMOUNT_CHANGED.
+            local token = NS.Units.Token(unit)
+            safeRegisterUnit(f, NS.Units.AMOUNT_EVENT[NS.Units.Kind(unit)], token)
+            safeRegisterUnit(f, "UNIT_MAXHEALTH", token)
         else
             f:UnregisterAllEvents()
         end
     end
 
-    -- The swap events only matter while that unit's bar is enabled: they exist to re-evaluate the
-    -- UnitExists step of the visibility ladder and repaint the new unit's absorb. With the bar off
-    -- there is nothing to re-evaluate, and PLAYER_TARGET_CHANGED in particular fires constantly in
-    -- ordinary play. AceEvent's Unregister is safe to call when not registered.
-    if NS.Units.IsEnabled("target") then
-        safeRegister(self, "PLAYER_TARGET_CHANGED", "OnUnitSwap")
-    else
-        self:UnregisterEvent("PLAYER_TARGET_CHANGED")
-    end
-    if NS.Units.IsEnabled("focus") then
-        safeRegister(self, "PLAYER_FOCUS_CHANGED", "OnUnitSwap")
-    else
-        self:UnregisterEvent("PLAYER_FOCUS_CHANGED")
+    -- The swap events only matter while a bar on that unit is enabled (its absorb or its heal-absorb
+    -- bar): they exist to re-evaluate the UnitExists step of the visibility ladder and repaint the
+    -- new unit's amount. With both bars off there is nothing to re-evaluate, and
+    -- PLAYER_TARGET_CHANGED in particular fires constantly in ordinary play. AceEvent's Unregister
+    -- is safe to call when not registered.
+    for event, bars in pairs(SWAP_BARS) do
+        local any = false
+        for _, bar in ipairs(bars) do
+            if NS.Units.IsEnabled(bar) then any = true break end
+        end
+        if any then
+            safeRegister(self, event, "OnUnitSwap")
+        else
+            self:UnregisterEvent(event)
+        end
     end
 end
 
@@ -285,12 +304,23 @@ function addon:OnAbsorbChanged(_, unit)
     if t0 then Perf.Note("absorbEvent", debugprofilestop() - t0) end
 end
 
+-- A heal-absorb amount moved (AT-8): the same coalesced repaint, measured in the same bucket. The
+-- debug rollup above stays the player's absorb events only, so nothing here counts toward it.
+function addon:OnHealAbsorbChanged()
+    local t0 = Perf.on and debugprofilestop()
+    NS.bus:SendMessage(NS.MSG.REPAINT)
+    if t0 then Perf.Note("absorbEvent", debugprofilestop() - t0) end
+end
+
 -- The bar shows absorb as a fraction of max health, so a max-health change (buffs, stamina,
 -- level) must repaint too even when the absorb value itself is unchanged. Fires for player,
 -- target, or focus; the repaint stays a single coalesced all-bars pass regardless of which, so
--- (unlike OnAbsorbChanged) there is no per-unit debug rollup here to keep in sync, and the unit
--- argument itself is unused.
-function addon:OnMaxHealthChanged(_)
+-- (unlike OnAbsorbChanged) there is no per-unit debug rollup here to keep in sync.
+--
+-- The one use of the unit (AT-15): a bar on a Custom maximum does not scale by max health, so its
+-- own unit's change has nothing to repaint. The other two modes read the max health and repaint.
+function addon:OnMaxHealthChanged(_, unit)
+    if unit and NS.Units.LABEL[unit] and NS.GetBarMaxMode(unit) == "custom" then return end
     NS.bus:SendMessage(NS.MSG.REPAINT)
 end
 
@@ -299,6 +329,8 @@ end
 function addon:OnEnterWorld(_, isLogin, isReload)
     NS.Debug("World", "entering world (%s)",
         isLogin and "login" or isReload and "reload" or "zone change")
+    -- An attached bar whose target loaded, or went, since it was placed (AT-6).
+    NS.Attach.Refresh()
     NS.bus:SendMessage(NS.MSG.VISIBILITY)
     NS.bus:SendMessage(NS.MSG.REPAINT)
 end
@@ -307,11 +339,11 @@ end
 -- should read, so re-evaluate visibility and repaint together — the same pair every other
 -- transition handler in this file sends.
 -- The swapped unit's colors repaint too (FB-AT-01): a class color resolves to the new occupant.
-local SWAP_UNIT = { PLAYER_TARGET_CHANGED = "target", PLAYER_FOCUS_CHANGED = "focus" }
-
 function addon:OnUnitSwap(event)
-    local unit = SWAP_UNIT[event]
-    if unit and NS.ApplyBarColors then NS.ApplyBarColors(unit) end
+    local bars = SWAP_BARS[event]
+    if bars and NS.ApplyBarColors then
+        for _, bar in ipairs(bars) do NS.ApplyBarColors(bar) end
+    end
     NS.bus:SendMessage(NS.MSG.VISIBILITY)
     NS.bus:SendMessage(NS.MSG.REPAINT)
 end
@@ -373,7 +405,15 @@ function addon:OnEnterCombat()
     end
 end
 
+--- Another addon loaded: an attached bar's target may be one of its frames (AT-6). Cheap when no
+--- bar is attached (one profile read per bar).
+function addon:OnAddonLoaded()
+    NS.Attach.Refresh()
+end
+
 function addon:OnLeaveCombat()
+    -- A re-resolve combat put off (AT-6).
+    NS.Attach.LeaveCombat()
     NS.bus:SendMessage(NS.MSG.VISIBILITY)
     NS.bus:SendMessage(NS.MSG.REPAINT)
     if NS.State and NS.State.debug then

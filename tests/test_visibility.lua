@@ -180,15 +180,44 @@ local function tokensFor(unit, event)
 end
 
 test("SyncUnitEventFrames registers each enabled unit on its own frame, one token each", function()
-  withEnabled({ player = true, target = true, focus = true }, function()
+  local all = {}
+  for _, unit in ipairs(NS.Units.LIST) do all[unit] = true end
+  withEnabled(all, function()
     for _, unit in ipairs(NS.Units.LIST) do
-      for _, event in ipairs({ "UNIT_ABSORB_AMOUNT_CHANGED", "UNIT_MAXHEALTH" }) do
+      -- The bar's own kind's amount event (AT-8): a heal-absorb bar's is the heal-absorb one, on its
+      -- client unit's token.
+      local amount = NS.Units.AMOUNT_EVENT[NS.Units.Kind(unit)]
+      local token = NS.Units.Token(unit)
+      for _, event in ipairs({ amount, "UNIT_MAXHEALTH" }) do
         local tokens = tokensFor(unit, event)
         assertTrue(tokens ~= nil, unit .. " is enabled but not registered for " .. event)
         assertEqual(#tokens, 1, unit .. "'s frame registers exactly one unit token for " .. event)
-        assertEqual(tokens[1], unit, unit .. "'s frame must filter on " .. unit .. " alone")
+        assertEqual(tokens[1], token, unit .. "'s frame must filter on " .. token .. " alone")
       end
     end
+    assertEqual(tokensFor("playerheal", "UNIT_ABSORB_AMOUNT_CHANGED"), nil,
+      "a heal-absorb bar does not listen for damage absorbs")
+    assertEqual(tokensFor("player", "UNIT_HEAL_ABSORB_AMOUNT_CHANGED"), nil,
+      "an absorb bar does not listen for heal absorbs")
+  end)
+end)
+
+-- AT-8: a heal-absorb bar alone is reason enough to watch its unit's swaps, and its amount event
+-- and its own max health each publish a repaint.
+test("AT-8: a heal-absorb bar alone registers its unit's swap event, and its events repaint", function()
+  withEnabled({ player = true, targetheal = true }, function()
+    assertTrue(NS.addon.__events.PLAYER_TARGET_CHANGED ~= nil, "the Target heal absorb bar watches target swaps")
+    assertEqual(NS.addon.__events.PLAYER_FOCUS_CHANGED, nil, "no focus bar of either kind")
+    local sent, orig = {}, NS.bus.SendMessage
+    NS.bus.SendMessage = function(b, msg, ...) sent[#sent + 1] = msg; return orig(b, msg, ...) end
+    local ok, err = pcall(function()
+      NS.addon.__unitEventFrames.targetheal:GetScript("OnEvent")(nil, "UNIT_HEAL_ABSORB_AMOUNT_CHANGED", "target")
+    end)
+    NS.bus.SendMessage = orig
+    NS.CancelPendingRepaint()
+    for i = #T.mocks.__timers, 1, -1 do T.mocks.__timers[i] = nil end
+    if not ok then error(err) end
+    assertEqual(sent[1], NS.MSG.REPAINT, "a heal-absorb change publishes REPAINT")
   end)
 end)
 
@@ -267,11 +296,11 @@ test("OnEnterCombat applies visibility and requests a repaint", function()
   local origApply = NS.ApplyVisibility
   NS.ApplyVisibility = function() applied = applied + 1 end
   NS.addon:OnEnterCombat()
-  -- Task 4: the VISIBILITY message fans out over all three tracked units (NS.ForEachUnit), so
-  -- one combat transition now re-evaluates the gate once per bar, not once total.
-  assertEqual(applied, 3, "visibility is re-evaluated for player, target, and focus")
-  assertEqual(#mocks.__timers, 1)   -- a repaint was requested
   NS.ApplyVisibility = origApply
+  -- Task 4: the VISIBILITY message fans out over every tracked unit (NS.ForEachUnit), so one
+  -- combat transition re-evaluates the gate once per bar, the heal-absorb bars (AT-8) included.
+  assertEqual(applied, #NS.Units.LIST, "visibility is re-evaluated for every bar")
+  assertEqual(#mocks.__timers, 1)   -- a repaint was requested
   mocks.__fireTimers()
 end)
 
@@ -282,10 +311,10 @@ test("OnLeaveCombat applies visibility and requests a repaint", function()
   local origApply = NS.ApplyVisibility
   NS.ApplyVisibility = function() applied = applied + 1 end
   NS.addon:OnLeaveCombat()
-  -- Task 4: same three-bar fan-out as OnEnterCombat above.
-  assertEqual(applied, 3, "visibility is re-evaluated for player, target, and focus")
-  assertEqual(#mocks.__timers, 1)   -- a repaint was requested
   NS.ApplyVisibility = origApply
+  -- Task 4: same every-bar fan-out as OnEnterCombat above.
+  assertEqual(applied, #NS.Units.LIST, "visibility is re-evaluated for every bar")
+  assertEqual(#mocks.__timers, 1)   -- a repaint was requested
   mocks.__fireTimers()
 end)
 

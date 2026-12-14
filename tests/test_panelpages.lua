@@ -87,8 +87,11 @@ test("the Unit picker is in the page's chrome block, and is the page's only pick
   local dd = ctx.__bannerWidget
   assertTrue(dd ~= nil, "no Unit banner was rendered")
   assertEqual(dd.labelText, "Unit")
-  assertEqual(#dd.order, 3)
+  -- Six units since the heal-absorb bars (AT-8), each named by its label.
+  assertEqual(#dd.order, 6)
   assertEqual(dd.order[1], "player")
+  assertEqual(dd.order[4], "playerheal")
+  assertEqual(dd.list.playerheal, "Player heal absorb")
   assertEqual(dd.value, "player")
   assertEqual(findWidget(ctx.scroll, isUnitDropdown), nil,
     "the scroll must carry no second copy of the picker")
@@ -574,6 +577,10 @@ test("the four band controls sit on one row, at the same x for every unit", func
     player = { "Unit", "Enable this unit" },
     target = { "Unit", "Enable this unit", "Link to Player", "Copy from Player" },
     focus  = { "Unit", "Enable this unit", "Link to Player", "Copy from Player" },
+    -- The heal-absorb bars (AT-8) link to and copy from the Player heal absorb bar.
+    playerheal = { "Unit", "Enable this unit" },
+    targetheal = { "Unit", "Enable this unit", "Link to Player heal absorb", "Copy from Player heal absorb" },
+    focusheal  = { "Unit", "Enable this unit", "Link to Player heal absorb", "Copy from Player heal absorb" },
   }
   for _, unit in ipairs(NS.Units.LIST) do
     renderRecordingAnchors(ctx, unit)

@@ -30,7 +30,7 @@ Total.
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous
+- Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)
@@ -144,15 +144,18 @@ Total.
 - profile defaults: every stored profile keeps its look, inactive ones included
 - profile defaults: a bar the player turned on or unlinked stays that way
 - profile defaults: the kept values survive AceDB's strip at the next switch
-- profile defaults: a fresh install gets three enabled, unlinked bars
+- profile defaults: a fresh install gets three enabled, unlinked bars and three off heal-absorb bars
 - profile defaults: a profile made after the upgrade gets three enabled, unlinked bars
 - profile defaults: a reset profile starts from the new defaults
 - profile defaults: a pre-v3 profile restored after the upgrade starts with target and focus off
-- profile defaults: a new profile's three bars stack one above another with no overlap
+- profile defaults: a new profile's six bars stack from the center with no overlap
 
-### test_units.lua (17)
+### test_units.lua (20)
 
-- LIST is player, target, focus in render order
+- LIST is player, target, focus, then their heal-absorb bars, in render order
+- AT-8: each heal-absorb bar reads its unit's token, its own kind and links to Player heal absorb
+- AT-8: a linked heal-absorb bar takes Player heal absorb's look, never the Player bar's
+- AT-8: Amount reads UnitGetTotalHealAbsorbs on a heal-absorb bar and UnitGetTotalAbsorbs on an absorb bar
 - Get reads the unit's own value when it is not mirrored
 - Get resolves to the player's value when the unit is mirrored
 - player is never mirrored even if a mirror key is force-written
@@ -298,7 +301,7 @@ Total.
 - every perf step label the library renders is prose, not its own STRINGS key
 - Perf: the descriptor hands the library the FOLDER name, not just the frame name
 
-### test_visibility.lua (26)
+### test_visibility.lua (27)
 
 - ShouldShowBar: a disabled unit wins even in combat
 - ShouldShowBar: default (enabled, visibility=always) is shown
@@ -310,6 +313,7 @@ Total.
 - ShouldShowBar: the addon-wide enable gates every unit, whatever the per-unit flag says
 - ShouldShowBar: combat-only shows when lockdown lags actual combat
 - SyncUnitEventFrames registers each enabled unit on its own frame, one token each
+- AT-8: a heal-absorb bar alone registers its unit's swap event, and its events repaint
 - a disabled unit is registered for nothing at all
 - enabling a unit registers it and disabling it again unregisters
 - the target/focus swap events are registered only while that bar is enabled
@@ -377,7 +381,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (64)
+### test_display.lua (65)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -439,7 +443,8 @@ Total.
 - a mirrored unit paints with the player's size
 - the player bar defaults to dead center
 - target and focus default stacked above the player bar
-- ForEachUnit walks all three units in order
+- ForEachUnit walks all six units in order
+- AT-8: a heal-absorb bar paints the heal absorb of its unit, never the damage absorb
 - the absorb and max-health reads compare with nil, never truth-test
 - a nil read paints 0 of 1, and a secret absorb reaches the status bar untouched
 - a secret absorb and a secret max health both reach the widgets untouched
@@ -501,7 +506,7 @@ Total.
 - degraded: NS.Widgets is the stub, whose DragHandle draws nothing and whose strip takes no room
 - an appearance pass over a bar with no handle raises nothing
 
-### test_layers.lua (12)
+### test_layers.lua (17)
 
 - LAYERS names the HUD strata and an ordered level ladder
 - a bar root states its HUD strata, is toplevel and is clamped
@@ -513,8 +518,65 @@ Total.
 - NS.ApplyBarLayers re-bases every child over the bar's current level
 - the appearance pass re-asserts the bar's layers
 - ApplyBarLayers survives a level that is not a plain number
+- STRATA_CHOICES is frame-layering-§1's BACKGROUND to HIGH, and holds the HUD default
+- the appearance pass sets the bar's stored strata, then re-bases its levels
+- a stored strata that is not a choice draws at the HUD default
+- a bar linked to Player draws in the Player bar's strata
+- the Frame strata row: per unit, Size and position > Layer, the library's tooltip last
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
+
+### test_border_offset.lua (9)
+
+- Border offset: the default is 0, the bar's own edge, and the range is named
+- Border offset: the getter clamps, rounds and refuses a non-number
+- Border offset: inward, it never crosses the bar's middle on a short bar
+- Border offset: a bar linked to Player draws at the Player bar's offset
+- Border offset: the border is the bar's rect grown by the offset on every side
+- Border offset: the clamp rect grows with an outward border, and only outward
+- Border offset: the drag handle measures the border only while it sits outside the bar
+- Border offset: the appearance pass places the border
+- Border offset: one row per unit, last on Bar > Border, the named range
+
+### test_fill_direction.lua (6)
+
+- Fill direction: the default is left to right, the fill the bars always drew
+- Fill direction: the getter answers RTL only for RTL, LTR for anything else
+- Fill direction: a bar linked to Player fills the Player bar's way
+- Fill direction: the appearance pass reverses the fill for RTL and only for RTL
+- Fill direction: the unlocked placeholder fills the bar's way too
+- Fill direction: one dropdown per unit, last on Bar > Fill, two choices
+
+### test_bar_max.lua (13)
+
+- Bar maximum: the default is max health, so an untouched profile scales as before
+- Bar maximum: the mode getter answers a listed mode and health for anything else
+- Bar maximum: the value and the share are clamped and rounded, a non-number reads the default
+- Bar maximum: custom is the typed value and never reads max health
+- Bar maximum: percent is that share of max health, never below 1
+- Bar maximum: percent falls back to the max health itself while it reads secret
+- Bar maximum: a bar linked to Player uses the Player bar's maximum; the keys mirror and copy
+- Bar maximum: the live paint draws the absorb against the bar's maximum in each mode
+- Bar maximum: a max-health change does not repaint for a bar on a Custom maximum
+- Bar maximum: /at debug hold paints against a chosen maximum, and the 100K floor on max health
+- Bar maximum: the sim's steps are each bar's share of that bar's maximum
+- Bar maximum: a mode dropdown and each value mode's own row, last on Bar > Fill
+- Bar maximum: /at set takes a mode, refuses another, and clamps a value of 0 to 1
+
+### test_text_position.lua (12)
+
+- Text position: the default is inside, center, where the text always drew, with no offset
+- Text position: the getter answers a listed choice and INSIDE_CENTER for anything else
+- Text position: the offsets are clamped, rounded and a non-number reads 0
+- Text position: a bar linked to Player places its text the Player bar's way
+- Text position: inside, the text spans the bar and is justified, so a wider face never clips (SF-AT-1)
+- Text position: left or right outside, a sized box off the bar's side, justified toward it
+- Text position: above and below span the outer frame, clear of its edge
+- Text position: outside text clears an outward border (AT-3), inside text keeps the bar
+- Text position: Hidden hides the overlay and leaves the text's anchors alone
+- Text position: the appearance pass places the text
+- Text position: three rows per unit, last on Text, after the font block
+- Text position: the offset rows gray only while the position is Hidden
 
 ### test_helpers.lua (44)
 
@@ -632,6 +694,23 @@ Total.
 - position rows: a drag writes its offsets through the schema seam
 - position rows: Reset unit position writes through the schema seam too
 
+### test_attach.lua (14)
+
+- attach: a name is trimmed, and this addon's own frames and over-long names are refused
+- attach rows: Attach to frame and both anchor points per unit, under Size and position > Attach
+- attach: attaching keeps the bar where it is and anchors it to the frame
+- attach: offsets are in the bar's own units when the two scales differ
+- attach: an unreadable rect keeps the offsets as they were
+- attach: a frame that is not loaded yet leaves the bar on the screen, then Refresh attaches it
+- attach: Refresh in combat waits for the end of combat
+- attach: Attach to frame refuses a write in combat and an own frame
+- attach: an anchor point keeps the frame and the offsets
+- attach: dragging an attached bar measures the drop against its frame
+- attach: Reset unit position detaches the bar
+- attach: Pick a frame runs the library's picker for this addon and stores the pick
+- attach rows: the Size and position tab draws Attach to frame with Pick a frame beside it
+- attach: clearing Attach to frame on a bar on the screen stores nothing
+
 ### test_launcher.lua (34)
 
 - launcher: Register builds ONE broker object and hands that same object to LibDBIcon
@@ -699,7 +778,7 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_slashcmds.lua (57)
+### test_slashcmds.lua (61)
 
 - every COMMANDS entry is a {name, description, handler} triple
 - COMMANDS verbs are unique and already lower-case
@@ -757,6 +836,10 @@ Total.
 - degraded: /at help rows are plain, with no color escape
 - degraded: DisabledLine is the live build's line, color escapes intact
 - /at set stores a multi-word string value whole
+- /at set takes a Frame strata choice and refuses Dialog (AT-9)
+- /at set takes a Fill direction choice and refuses another (AT-4)
+- /at set takes a Text position choice and refuses another, and clamps a Text offset (AT-2)
+- /at set takes a Border offset inside its range and clamps one outside it (AT-3)
 - degraded: /at profile prints the library-absent line and switches nothing
 
 ### test_slashgate.lua (10)
@@ -941,11 +1024,12 @@ Total.
 - sim start panel: a host start through the session shows the window
 - sim start panel: the scenario picker's selected row stands off the plain rows
 
-### test_sample_names.lua (3)
+### test_sample_names.lua (4)
 
 - sample names: the guard reads the addon's own source and docs
 - sample names: the guard flags a planted name and passes words and the prefixes alone
 - sample names: no sample-name literal outside tests/, libs/ and the frozen bundles
+- sample names: the unlocked preview and the sim draw no real name or realm (LibKa0s#138)
 
 ### test_widgets.lua (46)
 
@@ -1096,7 +1180,7 @@ Total.
 - a class that resolves wins over the skin, alpha kept from the swatch
 - a target swap recolors the target bar
 
-### test_skin_picker.lua (20)
+### test_skin_picker.lua (21)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -1118,6 +1202,7 @@ Total.
 - Skin verb: in combat every call prints the library's gray line and shows nothing
 - Skin verb: refused while the addon is disabled, and no picker shows
 - Skin verb: without the library's picker the verb prints the library-absent line
+- General's Defaults keeps skin.pickerSeen, so the first-run picker does not come back
 
 ### test_skin_picker_preview.lua (16)
 
@@ -1397,7 +1482,7 @@ Total.
 | test_layoutguard.lua | 1 |
 | test_database.lua | 40 |
 | test_profiledefaults.lua | 9 |
-| test_units.lua | 17 |
+| test_units.lua | 20 |
 | test_envsetup.lua | 7 |
 | test_coresetup.lua | 8 |
 | test_mediasetup.lua | 10 |
@@ -1405,21 +1490,26 @@ Total.
 | test_slash.lua | 22 |
 | test_timer.lua | 13 |
 | test_perf.lua | 33 |
-| test_visibility.lua | 26 |
+| test_visibility.lua | 27 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 64 |
+| test_display.lua | 65 |
 | test_draghandle.lua | 54 |
-| test_layers.lua | 12 |
+| test_layers.lua | 17 |
+| test_border_offset.lua | 9 |
+| test_fill_direction.lua | 6 |
+| test_bar_max.lua | 13 |
+| test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
 | test_panelmirror.lua | 10 |
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
+| test_attach.lua | 14 |
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 23 |
-| test_slashcmds.lua | 57 |
+| test_slashcmds.lua | 61 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
@@ -1427,14 +1517,14 @@ Total.
 | test_sim.lua | 36 |
 | test_sim_strip.lua | 10 |
 | test_sim_start_panel.lua | 7 |
-| test_sample_names.lua | 3 |
+| test_sample_names.lua | 4 |
 | test_widgets.lua | 46 |
 | test_realpages.lua | 13 |
 | test_skinsetup.lua | 17 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
 | test_color_ladder.lua | 7 |
-| test_skin_picker.lua | 20 |
+| test_skin_picker.lua | 21 |
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
@@ -1458,4 +1548,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1184** |
+| **Total** | **1254** |

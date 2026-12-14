@@ -396,9 +396,11 @@ local S = SchemaLib:New({
     -- The same renderer `/at get` echoes with (LibKa0s-Slash-1.0), so the two never disagree.
     format = function(row, v) return NS.FormatSchemaValue(row, v) end,
     print = chatPrint,
-    -- The minimap row, and the v8 step's record: General's Defaults walks every row on its page, and
-    -- a record put back to false would run the step again over companions the player turned off.
-    resetExempt = { [MINIMAP_PATH] = true, ["skin.fullSkinReset"] = true },
+    -- The minimap row, the v8 step's record and the first-run picker's memory: General's Defaults
+    -- walks every row on its page. The step's record put back to false would run the step again over
+    -- companions the player turned off, and `skin.pickerSeen` put back would show the first-run skin
+    -- picker again at the next login (LibKa0s#135, AbsorbTracker S-1).
+    resetExempt = { [MINIMAP_PATH] = true, ["skin.fullSkinReset"] = true, ["skin.pickerSeen"] = true },
 })
 NS.SchemaRuntime = S
 

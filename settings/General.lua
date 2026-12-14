@@ -174,7 +174,7 @@ local masterRows, masterTail = H.MasterControls({
     -- they go. The unit names are the band picker's labels, the same casing as the per-unit reset's
     -- tooltip on Appearance > Size and position (settings rework 2026-12-09, amendment 3).
     resetPositionTooltip = "Move every bar back into the default stack: the Player bar at the "
-        .. "screen's center, Target above it, Focus above that.",
+        .. "screen's center, Target above it, Focus above that. Attached bars are detached.",
     -- options-ui-§12's global reset, through the confirmation the act has always carried.
     onResetAll       = function()
         if resetAllRefused() then return end
@@ -331,6 +331,13 @@ local ENABLE_DESC = {
     player = "Show the Player bar and track absorbs on yourself.",
     target = "Show the Target bar and track absorbs on your target. It appears only while you have a target.",
     focus  = "Show the Focus bar and track absorbs on your focus. It appears only while you have a focus.",
+    -- The heal-absorb peers (AT-8): what they track is the heal absorb, the damage absorb's opposite.
+    playerheal = "Show the Player heal absorb bar: healing absorbs on yourself (effects that soak up "
+        .. "the healing you receive).",
+    targetheal = "Show the Target heal absorb bar: healing absorbs on your target. It appears only "
+        .. "while you have a target.",
+    focusheal  = "Show the Focus heal absorb bar: healing absorbs on your focus. It appears only "
+        .. "while you have a focus.",
 }
 --
 -- These are the per-BAR visibility switch, a different setting from the Master controls tab's
@@ -481,8 +488,10 @@ NS.RegisterSchemaRows({
       desc = "Where the skin outlines this addon's text: all of it, its HUD text only, or nowhere.",
       onChange = function(v) NS.ApplySkinOutline(v) end },
     -- The first-run skin picker's memory: set when the picker closes, so it shows once per
-    -- profile. Drawn by nothing; a reset puts it back to false. A declared no-op, so a write does
-    -- not fall through to the APPEARANCE broadcast a row with no onChange earns.
+    -- profile. Drawn by nothing. A General Defaults press leaves it alone (`resetExempt`,
+    -- settings/Schema.lua), or the picker would come back at the next login; a profile reset puts it
+    -- back to false. A declared no-op, so a write does not fall through to the APPEARANCE broadcast
+    -- a row with no onChange earns.
     { path = "skin.pickerSeen", page = "general", group = SKIN_GROUP, order = 70, skipRender = true,
       type = "bool", default = skinDefaults.pickerSeen, label = "Skin picker seen",
       desc = "Whether the first-run skin picker was closed on this profile.",

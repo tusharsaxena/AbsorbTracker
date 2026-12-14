@@ -87,11 +87,16 @@ test closure, not the bars. The dormant arm is held under `PROBE_OFF_BYTES_CEILI
 measurement plus 24 bytes of headroom, less than the 64 bytes one empty table costs).
 `tests/perf.lua` records how that ceiling was derived.
 
-`appearancePass` asserts 90 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (175: the
-151.3 bytes it measured on the Forever kit profile on 2026-12-10, plus 24; Retail measured 150.2). The
+`appearancePass` asserts 126 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (205: the
+181.3 bytes it measured on the Forever kit profile on 2026-12-14, plus 24; Retail measured 180.2). The
 count was 81 until its 2026-11-01 re-derivation (FS-AT-FIX): `S.BarGloss` and `S.HudFont` each ask
 their target's `GetObjectType` first, 2 calls × 3 bars. It went from 87 to 90 on 2026-12-10 (S-8),
-when the counting layer started wrapping the strip's gear mark.
+when the counting layer started wrapping the strip's gear mark, and from 90 to 126 on 2026-12-14
+(AT-2), as the 2026-12-13 issue batch's four per-bar settings each placed something per bar: Frame
+strata (AT-9, +3), Border offset (AT-3, +12), Fill direction (AT-4, +3) and Text position (AT-2, +18).
+The bytes rose with the calls and none of it is per pass: at 20000 passes the figure stayed at 49.3,
+so the rise is the counting wrapper's one-off memo of each new method. `tests/perf.lua` records the
+derivation.
 
 **The 2026-12-10 re-pin (S-8).** The ceiling had been 442 since 2026-10-31, while the pass measured
 about 146 from early November (LibKa0s DragHandle minor 9 dropped the table per `ApplyLevel`). At run

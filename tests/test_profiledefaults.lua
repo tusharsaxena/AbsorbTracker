@@ -38,10 +38,12 @@ local function assertLegacy(units, unit, why)
   assertEqual(units[unit].mirror, true, why .. ": " .. unit .. " stays linked to the player")
 end
 
+-- The three absorb bars on, the three heal-absorb bars (AT-8) off; none linked.
 local function assertFresh(units, why)
   for _, unit in ipairs(NS.Units.LIST) do
-    assertEqual(units[unit].enabled, true, why .. ": " .. unit .. " is on")
-    if unit ~= "player" then
+    local heal = NS.Units.Kind(unit) == "healAbsorb"
+    assertEqual(units[unit].enabled, not heal, why .. ": " .. unit .. (heal and " is off" or " is on"))
+    if not NS.Units.IsSource(unit) then
       assertEqual(units[unit].mirror, false, why .. ": " .. unit .. " is not linked")
     end
   end
@@ -107,7 +109,7 @@ test("profile defaults: the kept values survive AceDB's strip at the next switch
   end)
 end)
 
-test("profile defaults: a fresh install gets three enabled, unlinked bars", function()
+test("profile defaults: a fresh install gets three enabled, unlinked bars and three off heal-absorb bars", function()
   withDB(nil, function(db)
     assertFresh(db.profile.units, "a fresh install")
     assertEqual(db.global.schemaVersion, 11)
@@ -156,11 +158,13 @@ end)
 
 -- The stacked default (modules/Display.lua NS.DefaultPosition) on a new profile: player at the
 -- screen's center, target above it, focus above that, at the default sizes and with no overlap.
-test("profile defaults: a new profile's three bars stack one above another with no overlap", function()
+-- The heal-absorb bars (AT-8) stack downward from the player's the same way.
+test("profile defaults: a new profile's six bars stack from the center with no overlap", function()
   withDB(nil, function(db)
     local u = db.profile.units
+    local order = { "focusheal", "targetheal", "playerheal", "player", "target", "focus" }
     local prevTop
-    for i, unit in ipairs(NS.Units.LIST) do
+    for i, unit in ipairs(order) do
       assertEqual(u[unit].position, nil, unit .. " has no stored position")
       local point, relPoint, x, y = NS.DefaultPosition(unit)
       assertEqual(point, "CENTER", unit .. " anchors at its center")

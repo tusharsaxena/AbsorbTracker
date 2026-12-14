@@ -57,7 +57,9 @@ end
 -- subordinate to the gold key / white value of the Ka0s scheme (slash-commands-§5).
 local function MirrorNote(row)
     if row and row.unit and not row.alwaysPerUnit and NS.Units.IsMirrored(row.unit) then
-        return "  |cff808080(mirrored \226\128\148 the bar shows Player's appearance)|r"
+        -- The bar's own link source (AT-8): a heal-absorb bar shows Player heal absorb's.
+        return ("  |cff808080(mirrored \226\128\148 the bar shows %s's appearance)|r"):format(
+            NS.Units.LABEL[NS.Units.LinkSource(row.unit)] or "Player")
     end
     return ""
 end
@@ -113,7 +115,7 @@ NS.COMMANDS = {
             NS.SetByPath("locked", false)
             echoStored("locked")
         end},
-    {"toggle",        "Toggle bars on or off \226\128\148 `/at toggle [player|target|focus]`",
+    {"toggle",        "Toggle bars on or off \226\128\148 `/at toggle [unit]`, the unit one of player, target, focus, playerheal, targetheal, focusheal",
         function(rest) runToggle(rest) end},
     {"debug",         "Toggle the debug console \226\128\148 `on`/`off` logging, `diagnostics`, `events`, `hold <value> [secs]`",
         function(rest) runDebug(rest) end},
@@ -312,15 +314,28 @@ local function parseHold(rest)
     return n, secs
 end
 
---- Paint `n` on every shown bar, against `scale` when given (the sim's: the player's max health,
---- TS-3), else against a 100K floor (the debug hold, which has no health to scale by).
+--- The debug hold's scale for `unit` (AT-15): the bar's own maximum when the player chose one, a
+--- Custom maximum or a Share of max health, so the hold fills as a live paint would. On the
+--- default, max health, the hold keeps its 100K floor: it fakes a value to eyeball the text, and
+--- has no health to scale it by.
+local function holdScale(unit, n)
+    if NS.GetBarMaxMode(unit) == "health" then return math.max(n, 100000) end
+    return NS.ResolveBarMax(unit)
+end
+
+--- Paint `n` on every shown bar, against `scale` when given, else against holdScale (the debug
+--- hold). `n` may be a function of the unit answering the value and its scale: the sim's, which
+--- paints each bar's share of that bar's own maximum (TS-3, AT-15).
 local function paintHold(n, scale)
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars[unit]
         if bar and NS.ShouldShowBar(unit) then
-            bar.valueText:SetText(AbbreviateNumbers(n))
-            bar.statusBar:SetMinMaxValues(0, scale or math.max(n, 100000))
-            bar.statusBar:SetValue(n)
+            local v, s = n, scale
+            if type(n) == "function" then v, s = n(unit) end
+            if s == nil then s = holdScale(unit, v) end
+            bar.valueText:SetText(AbbreviateNumbers(v))
+            bar.statusBar:SetMinMaxValues(0, s)
+            bar.statusBar:SetValue(v)
         end
     end
 end
@@ -460,7 +475,7 @@ end
 --
 -- WHAT *DISABLED* MEANS HERE (slash-commands-§7). NS.SyncEnabledHold moves the `disabled` hold on
 -- the one stand-down latch (core/Lifecycle.lua). On the edge the latch runs StandDown, which
--- unregisters the three per-unit event frames, the five AceEvent registrations and the internal
+-- unregisters the six per-unit event frames, the six AceEvent registrations and the internal
 -- bus, so the addon stops watching rather than merely stops drawing. What StandDown leaves alone
 -- is SETUP, not a feature: the dispatcher (registered unconditionally in OnInitialize), the
 -- COMMANDS table and the settings registration. That is what keeps the pair from being one-way --

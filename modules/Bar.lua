@@ -28,7 +28,17 @@ local Widgets = NS.Widgets
 --- act. The anchor point, which no row addresses, is the drag's own geometry and is set first,
 --- in place (Units.SetAnchor). Without the rows (no LibKa0s: the composer is hollow) the whole
 --- position is stored as before.
+---
+--- ATTACHED (AT-6): a bar attached to another frame keeps its stored points and has its offsets
+--- measured against that frame (NS.Attach.SaveDrop, modules/Attach.lua), because the drop has
+--- re-anchored it to the screen. Its own GetPoint is then never read, so a restricted anchor family
+--- cannot hand this save a secret.
 local function savePosition(bar)
+    if NS.Attach and NS.Attach.Target(bar.unit) then
+        NS.Attach.SaveDrop(bar)
+        if NS.RefreshOptionsValues then NS.RefreshOptionsValues() end
+        return
+    end
     local point, _, relPoint, x, y = bar:GetPoint()
     local base = "units." .. bar.unit .. ".position."
     if NS.FindSchemaRow and NS.FindSchemaRow(base .. "x") and NS.FindSchemaRow(base .. "y") then
@@ -71,10 +81,11 @@ end
 ---
 --- WHAT IT SAYS IS OURS; the chrome, the label layout, the drag scripts, the tooltips' drawing, the
 --- width arithmetic AND THE PLACEMENT are the widget's. The place spec (PS-AT, LibKa0s#120,
---- WidgetsDragHandle minor 18) hands it `place = { extent = bar }`: centered on the bar's top edge at
---- the widget's own gap, as wide as the bar (or its own natural width over a narrower one), and
---- flipped under the bar, with its docked sim strip, while the stack would leave the top of the
---- screen. No `grow` (a bar does not grow, so the side is the top), and no `onDrop` or `snap`:
+--- WidgetsDragHandle minor 18) hands it `place = { extent = <the bar's outer frame> }`: centered on
+--- the top edge of the bar, or of its border while a Border offset pushes that outward (AT-3; see
+--- NS.BarOuterFrame), at the widget's own gap, as wide as that frame (or its own natural width
+--- over a narrower one), and flipped under the bar, with its docked sim strip, while the stack
+--- would leave the top of the screen. No `grow` (a bar does not grow, so the side is the top), and no `onDrop` or `snap`:
 --- savePosition, below, stays the one save. The library places it on its show and hide and on the
 --- bar's size change; every move the host makes calls NS.PlaceBarHandle. Born hidden;
 --- NS.UpdateBarAppearance (modules/Display.lua) shows it while the bars are unlocked.
@@ -186,8 +197,9 @@ local function buildHandle(bar, unit, globalName)
         -- The move affordance must stay visible when the bar is faded to 0% (Bar opacity times
         -- Master alpha): an invisible strip that still takes the click is anti-pattern #101.
         ignoreParentAlpha = true,
-        -- The placement and the width (PS-AT): the library's, measured on the bar itself.
-        place = { extent = bar },
+        -- The placement and the width (PS-AT): the library's, measured on the bar's outer frame,
+        -- read on every placement (AT-3): the bar, or its border while that sits outside it.
+        place = { extent = function() return NS.BarOuterFrame(bar) end },
     })
     return handle
 end
@@ -237,6 +249,90 @@ function NS.ShowSimStrips(on)
     end
 end
 
+--- The outermost frame of `bar`'s visible block (AT-3, issue #3): its border while a positive
+--- Border offset draws that outside the bar, the bar itself otherwise (an inward border is inside
+--- it). The drag handle's place spec measures it, so the strip sits clear of an outward border and
+--- as wide as it, instead of over its top edge.
+function NS.BarOuterFrame(bar)
+    if bar.border and NS.GetBorderOffset(bar.unit) > 0 then return bar.border end
+    return bar
+end
+
+--- Put `bar`'s border frame at its unit's Border offset (AT-3, issue #3): the bar's own rect grown
+--- by the offset on every side, so positive draws the edge outside the bar and negative inside it,
+--- over the fill. 0 is the bar's own rect, where the border always drew. The fill's 3 px inset and
+--- the background's inset are the bar's and do not move with it.
+---
+--- The clamp rect grows by an outward offset too, so SetClampedToScreen keeps the whole border on
+--- screen, not only the bar inside it. Called at creation and by every appearance pass.
+function NS.PlaceBarBorder(bar)
+    local border = bar and bar.border
+    if not border then return end
+    local o = NS.GetBorderOffset(bar.unit)
+    border:ClearAllPoints()
+    border:SetPoint("TOPLEFT", bar, "TOPLEFT", -o, o)
+    border:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", o, -o)
+    if o > 0 then
+        bar:SetClampRectInsets(-o, o, o, -o)
+    else
+        bar:SetClampRectInsets(0, 0, 0, 0)
+    end
+end
+
+--- Put `bar`'s absorb value text at its unit's Text position and offsets (AT-2, issue #2). Called at
+--- creation and by every appearance pass, after NS.PlaceBarBorder, since the outside positions
+--- measure NS.BarOuterFrame.
+---
+--- INSIDE the text keeps the span-and-justify shape SF-AT-1 settled on: anchored LEFT and RIGHT to
+--- the bar, so its width is the bar's and never the width it measured under the previous face, and
+--- justified left, center or right inside that span (left and right sit C.TEXT_INSIDE_PAD in from
+--- the edge). ABOVE and BELOW span the outer frame's width the same way, centered, just clear of its
+--- top or bottom edge. OUTSIDE_LEFT and OUTSIDE_RIGHT have no span to take, so the text is a SIZED
+--- box (C.TEXT_OUTSIDE_WIDTH) anchored C.TEXT_OUTSIDE_GAP off the outer frame's side and justified
+--- toward the bar: sized for the same SF-AT-1 reason. Never wrapped. The offsets move every anchor.
+---
+--- HIDDEN hides the overlay that hosts the text, never the text itself (the overlay holds nothing
+--- else), so a paint that sets the text cannot bring it back.
+function NS.PlaceValueText(bar)
+    local valueText = bar and bar.valueText
+    if not valueText then return end
+    local unit = bar.unit
+    local pos = NS.GetTextPosition(unit)
+    local overlay = bar.overlay
+    if overlay then overlay:SetShown(pos ~= "HIDDEN") end
+    if pos == "HIDDEN" then return end
+    local ox, oy = NS.GetTextOffset(unit)
+    local pad, gap = C.TEXT_INSIDE_PAD, C.TEXT_OUTSIDE_GAP
+    valueText:ClearAllPoints()
+    if pos == "OUTSIDE_LEFT" then
+        valueText:SetPoint("RIGHT", NS.BarOuterFrame(bar), "LEFT", ox - gap, oy)
+        valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
+        valueText:SetJustifyH("RIGHT")
+    elseif pos == "OUTSIDE_RIGHT" then
+        valueText:SetPoint("LEFT", NS.BarOuterFrame(bar), "RIGHT", ox + gap, oy)
+        valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
+        valueText:SetJustifyH("LEFT")
+    elseif pos == "ABOVE" then
+        local outer = NS.BarOuterFrame(bar)
+        valueText:SetPoint("BOTTOMLEFT", outer, "TOPLEFT", ox, oy + gap)
+        valueText:SetPoint("BOTTOMRIGHT", outer, "TOPRIGHT", ox, oy + gap)
+        valueText:SetJustifyH("CENTER")
+    elseif pos == "BELOW" then
+        local outer = NS.BarOuterFrame(bar)
+        valueText:SetPoint("TOPLEFT", outer, "BOTTOMLEFT", ox, oy - gap)
+        valueText:SetPoint("TOPRIGHT", outer, "BOTTOMRIGHT", ox, oy - gap)
+        valueText:SetJustifyH("CENTER")
+    else
+        -- INSIDE_LEFT, INSIDE_CENTER (the default, the place the text always drew) or INSIDE_RIGHT.
+        local left = pos == "INSIDE_LEFT" and pad or 0
+        local right = pos == "INSIDE_RIGHT" and pad or 0
+        valueText:SetPoint("LEFT", bar, "LEFT", ox + left, oy)
+        valueText:SetPoint("RIGHT", bar, "RIGHT", ox - right, oy)
+        valueText:SetJustifyH(pos == "INSIDE_LEFT" and "LEFT" or pos == "INSIDE_RIGHT" and "RIGHT" or "CENTER")
+    end
+    valueText:SetWordWrap(false)
+end
+
 --- After the host moves `bar` (a drop, a restored position, an appearance pass): place its drag
 --- handle and docked sim strip again, while either shows (a hidden handle places itself on its next
 --- show, and a hidden strip on its own). Without `place.onDrop` the library re-places only on the
@@ -275,9 +371,11 @@ end
 function NS.CreateBar(unit, globalName)
     local bar = CreateFrame("Frame", globalName, UIParent, "BackdropTemplate")
     bar.unit = unit
-    -- The HUD tier, stated on the root even though UIParent's is the same (frame-layering-§1):
-    -- a decision with a name, not a side effect of the parent. Children inherit it.
-    bar:SetFrameStrata(LAYERS.STRATA.HUD)
+    -- The bar's strata, stated on the root even where UIParent's is the same (frame-layering-§1):
+    -- a decision with a name, not a side effect of the parent. Children inherit it. The profile's
+    -- getter like every build-time look (anti-pattern #107): at file load it answers the default,
+    -- LAYERS.STRATA.HUD, and the appearance pass sets the player's pick (AT-9).
+    bar:SetFrameStrata(NS.GetBarStrata(unit))
     -- The three bars are peers that can overlap. Toplevel, so the one the player grabs comes to
     -- the front WHOLE instead of the two interleaving level by level (frame-layering-§3, peers
     -- stack whole). A locked bar takes no mouse (UpdateBarAppearance), so locked bars never move.
@@ -317,12 +415,15 @@ function NS.CreateBar(unit, globalName)
     statusBar:SetMinMaxValues(0, 100)
     statusBar:SetValue(100)
     statusBar:SetStatusBarColor(NS.GetBarColor(unit))
+    -- The unit's Fill direction (AT-4): right to left reverses the fill. The appearance pass and
+    -- the placeholder paint (modules/Display.lua) set it again, so a change lands live.
+    statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     bar.statusBar = statusBar
 
     -- The border: the backdrop EDGE alone, on its own frame over the whole bar, above the fill.
-    -- Mouse-off, so a drag on the bar's body still reaches the bar.
+    -- Mouse-off, so a drag on the bar's body still reaches the bar. Its rect is the bar's grown by
+    -- the unit's Border offset (AT-3), placed by NS.PlaceBarBorder below once it is bar.border.
     local border = CreateFrame("Frame", nil, bar, "BackdropTemplate")
-    border:SetAllPoints(bar)
     border:EnableMouse(false)
     bar.borderInfo = {
         edgeFile = NS.GetBorder(unit),
@@ -332,6 +433,9 @@ function NS.CreateBar(unit, globalName)
     border:SetBackdrop(bar.borderInfo)
     border:SetBackdropBorderColor(NS.GetBorderColor(unit))
     bar.border = border
+    -- The profile's getter like every build-time look (anti-pattern #107): at file load it answers
+    -- the default, 0, the bar's own rect; the appearance pass places the player's offset.
+    NS.PlaceBarBorder(bar)
 
     -- The text overlay: a mouse-off frame over the whole bar, above the border, that hosts the
     -- absorb value text, so neither the fill nor a thick border can draw over the number.
@@ -347,14 +451,12 @@ function NS.CreateBar(unit, globalName)
     local S = NS.Skin
     valueText:SetFont(NS.GetFont(unit), S.HudFontSize(unitDefaults.fontSize, unitDefaults.fontFromSkin),
         S.FontFlags(unitDefaults.fontFlags))
-    -- Spans the bar rather than keeping the width of its own text: an unsized FontString holds the
-    -- width it measured under the previous face, so a wider skin face (High Contrast) clipped
-    -- "Absorb" to "Absor" (SF-AT-1). Centered inside the span, never wrapped.
-    valueText:SetPoint("LEFT", bar, "LEFT", 0, 0)
-    valueText:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
-    valueText:SetJustifyH("CENTER")
-    valueText:SetWordWrap(false)
+    -- Placed at the unit's Text position (AT-2) by NS.PlaceValueText, which the appearance pass
+    -- calls again so a change lands live. Every inside position spans the bar rather than keeping
+    -- the width of its own text: an unsized FontString holds the width it measured under the
+    -- previous face, so a wider skin face (High Contrast) clipped "Absorb" to "Absor" (SF-AT-1).
     bar.valueText = valueText
+    NS.PlaceValueText(bar)
 
     -- The unlocked drag handle above the bar, naming its unit. Nil on a build without
     -- LibKa0s-Widgets-1.0; see buildHandle.
@@ -382,4 +484,8 @@ NS.bars = {
     player = NS.CreateBar("player", "AbsorbTrackerFrame"),
     target = NS.CreateBar("target", "AbsorbTrackerTargetFrame"),
     focus  = NS.CreateBar("focus",  "AbsorbTrackerFocusFrame"),
+    -- The heal-absorb peers (AT-8): built like the rest, hidden until enabled.
+    playerheal = NS.CreateBar("playerheal", "AbsorbTrackerPlayerHealFrame"),
+    targetheal = NS.CreateBar("targetheal", "AbsorbTrackerTargetHealFrame"),
+    focusheal  = NS.CreateBar("focusheal",  "AbsorbTrackerFocusHealFrame"),
 }

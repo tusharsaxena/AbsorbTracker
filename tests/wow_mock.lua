@@ -19,6 +19,9 @@ return function()
   -- target/focus independently of the player.
   M.__absorbs = {}
   M.UnitGetTotalAbsorbs = function(unit) return M.__absorbs[unit] or 0 end
+  -- The heal absorb (AT-8), read by the three heal-absorb bars on the same unit tokens.
+  M.__healAbsorbs = {}
+  M.UnitGetTotalHealAbsorbs = function(unit) return M.__healAbsorbs[unit] or 0 end
   M.__maxHealth = {}
   M.UnitHealthMax = function(unit) return M.__maxHealth[unit] or 100 end
 

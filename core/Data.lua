@@ -345,8 +345,10 @@ end
 --- that resolves, else the skin's while the companion is on, else the stored swatch. An unresolved
 --- class (no target, an NPC) follows the skin; until FB-AT-01 it skipped it for the swatch.
 local function follow(unit, swatch, classToggle, companion, read, token)
+    -- The class is the bar's CLIENT unit's (AT-8): a heal-absorb bar's key is not a unit token.
+    local classOf = NS.Units.Token(unit)
     local r, g, b, a = NS.FollowColor(unitSetting(unit, swatch), unitSetting(unit, classToggle) == true,
-        unit, unitSetting(unit, companion) == true, skinReader(read), token, previewStandIn(unit))
+        classOf, unitSetting(unit, companion) == true, skinReader(read), token, previewStandIn(classOf))
     return r, g, b, a
 end
 
@@ -360,7 +362,7 @@ function NS.GetBgColor(unit)
     unit = unit or "player"
     local stored = unitSetting(unit, "bgColor")
     if unitSetting(unit, "useClassColorBg") == true then
-        local cc = GetBgClassColor(classUnit(unit))
+        local cc = GetBgClassColor(classUnit(NS.Units.Token(unit)))
         if cc then return cc.r, cc.g, cc.b, type(stored) == "table" and stored.a or 1 end
     end
     local read = unitSetting(unit, "bgColorFromSkin") == true and skinReader("Color")
@@ -429,6 +431,148 @@ function NS.GetBarAlpha(unit)
     if v < 0 then return 0 end
     if v > 1 then return 1 end
     return v
+end
+
+--- The bar's frame strata (AT-9, issue #9; frame-layering-§1): the stored `strata` when it is one
+--- of LAYERS.STRATA_CHOICES, else LAYERS.STRATA.HUD, so a hand-edited or retired value never
+--- reaches SetFrameStrata. Mirrors like every appearance key (core/Units.lua).
+function NS.GetBarStrata(unit)
+    local v = unitSetting(unit, "strata")
+    for _, s in ipairs(C.LAYERS.STRATA_CHOICES) do
+        if v == s then return v end
+    end
+    return C.LAYERS.STRATA.HUD
+end
+
+--- The border's offset from the bar's edge, in whole pixels (AT-3, issue #3): positive pushes the
+--- border outward past the bar, negative pulls it inward over the bar, 0 (the default) is the edge
+--- it always drew on. Mirrors like every appearance key (core/Units.lua).
+---
+--- Clamped to the row's C.MIN_BORDER_OFFSET .. C.MAX_BORDER_OFFSET and rounded, so a hand-edited or
+--- CLI value never reaches SetPoint unchecked; a non-number reads 0. Inward it also stops one pixel
+--- short of the bar's middle, so on a bar shorter or narrower than twice the offset the border's
+--- two corners never cross (an inverted rect draws nothing, or garbage).
+function NS.GetBorderOffset(unit)
+    local v = tonumber(unitSetting(unit, "borderOffset"))
+    if not v or v ~= v then return 0 end
+    v = math.floor(v + 0.5)
+    if v > C.MAX_BORDER_OFFSET then v = C.MAX_BORDER_OFFSET end
+    if v < C.MIN_BORDER_OFFSET then v = C.MIN_BORDER_OFFSET end
+    if v < 0 then
+        local w = tonumber(unitSetting(unit, "barWidth")) or NS.unitDefaults.barWidth
+        local h = tonumber(unitSetting(unit, "barHeight")) or NS.unitDefaults.barHeight
+        local floorIn = -(math.floor(math.min(w, h) / 2) - 1)
+        if v < floorIn then v = math.min(0, floorIn) end
+    end
+    return v
+end
+
+--- Which edge the absorb fill grows from (AT-4, issue #4): "RTL" when the stored value is exactly
+--- that, else "LTR", the fill the bars always drew, so a hand-edited or retired value never reaches
+--- SetReverseFill as anything but left to right. Mirrors like every appearance key (core/Units.lua).
+function NS.GetFillDirection(unit)
+    if unitSetting(unit, "fillDirection") == "RTL" then return "RTL" end
+    return "LTR"
+end
+
+-- ── the bar maximum (AT-15, issue #15) ───────────────────────────────────────────────────────
+
+local BAR_MAX_MODE_SET = {}
+for _, v in ipairs(C.BAR_MAX_MODES) do BAR_MAX_MODE_SET[v] = true end
+
+--- What a full bar means for `unit`: "health" (the default, the scale the bars always drew),
+--- "custom" or "percent". Anything else, a hand-edited or retired value, reads "health", so an
+--- untouched or damaged profile scales as before. Mirrors like every appearance key.
+function NS.GetBarMaxMode(unit)
+    local v = unitSetting(unit, "barMaxMode")
+    if BAR_MAX_MODE_SET[v] then return v end
+    return "health"
+end
+
+--- A stored number clamped to lo .. hi and rounded to a whole number; `fallback` for a non-number.
+local function clampWhole(v, lo, hi, fallback)
+    v = tonumber(v)
+    if not v or v ~= v then return fallback end
+    v = math.floor(v + 0.5)
+    if v > hi then return hi end
+    if v < lo then return lo end
+    return v
+end
+
+--- The Custom maximum, a whole number in C.MIN_BAR_MAX_VALUE .. C.MAX_BAR_MAX_VALUE, so 0 or a
+--- negative never reaches SetMinMaxValues. A non-number reads the shipped default.
+function NS.GetBarMaxValue(unit)
+    return clampWhole(unitSetting(unit, "barMaxValue"), C.MIN_BAR_MAX_VALUE, C.MAX_BAR_MAX_VALUE,
+        NS.unitDefaults.barMaxValue)
+end
+
+--- The Share of max health, whole percent in C.MIN_BAR_MAX_PERCENT .. C.MAX_BAR_MAX_PERCENT. A
+--- non-number reads the shipped default.
+function NS.GetBarMaxPercent(unit)
+    return clampWhole(unitSetting(unit, "barMaxPercent"), C.MIN_BAR_MAX_PERCENT, C.MAX_BAR_MAX_PERCENT,
+        NS.unitDefaults.barMaxPercent)
+end
+
+--- `v` when it is a plain positive number, else nil. The comparison runs under pcall: a secret
+--- raises on it in the client (client-quirks), and the kit's stand-in for one is a table. Nothing
+--- else touches `v`, so a secret is never compared, multiplied or concatenated here.
+function NS.PlainPositive(v)
+    if type(v) ~= "number" then return nil end
+    local ok, positive = pcall(function() return v == v and v > 0 end)
+    if ok and positive then return v end
+    return nil
+end
+
+--- The scale `unit`'s fill is drawn against: the value handed to SetMinMaxValues as its max.
+---
+--- `maxHealth` is the max health to scale by, nil to read UnitHealthMax(unit) (the live paint and
+--- the debug hold); the sim passes the player's, read once at prepare. Custom never reads it. In
+--- health mode, and in percent mode while the max health is not a plain positive number (a secret
+--- in Retail restricted content, the owner's ruling of 2026-12-13), the max health goes back
+--- untouched, so a secret only ever reaches the C side, never a compare or a multiply here.
+function NS.ResolveBarMax(unit, maxHealth)
+    local mode = NS.GetBarMaxMode(unit)
+    if mode == "custom" then return NS.GetBarMaxValue(unit) end
+    if maxHealth == nil then maxHealth = UnitHealthMax(NS.Units.Token(unit)) end
+    if maxHealth == nil then maxHealth = 1 end
+    if mode == "percent" then
+        local plain = NS.PlainPositive(maxHealth)
+        if plain then
+            local v = math.floor(plain * NS.GetBarMaxPercent(unit) / 100 + 0.5)
+            if v < 1 then v = 1 end
+            return v
+        end
+    end
+    return maxHealth
+end
+
+-- The Text position choices as a set, for the getter's membership check.
+local TEXT_POSITION_SET = {}
+for _, v in ipairs(C.TEXT_POSITIONS) do TEXT_POSITION_SET[v] = true end
+
+--- Where the bar's absorb value text sits (AT-2, issue #2): one of C.TEXT_POSITIONS, else
+--- "INSIDE_CENTER", the place the text always drew, so a hand-edited or retired value never reaches
+--- NS.PlaceValueText. Mirrors like every appearance key (core/Units.lua).
+function NS.GetTextPosition(unit)
+    local v = unitSetting(unit, "textPosition")
+    if TEXT_POSITION_SET[v] then return v end
+    return "INSIDE_CENTER"
+end
+
+local function textOffsetAxis(unit, key)
+    local v = tonumber(unitSetting(unit, key))
+    if not v or v ~= v then return 0 end
+    v = math.floor(v + 0.5)
+    if v > C.MAX_TEXT_OFFSET then return C.MAX_TEXT_OFFSET end
+    if v < C.MIN_TEXT_OFFSET then return C.MIN_TEXT_OFFSET end
+    return v
+end
+
+--- The value text's nudge from its position, x then y, in whole pixels (AT-2): right and up are
+--- positive. Each axis is clamped to the rows' C.MIN_TEXT_OFFSET .. C.MAX_TEXT_OFFSET and rounded;
+--- a non-number reads 0.
+function NS.GetTextOffset(unit)
+    return textOffsetAxis(unit, "textOffsetX"), textOffsetAxis(unit, "textOffsetY")
 end
 
 -- ── the coalescing window ────────────────────────────────────────────────────────────────────

@@ -3,8 +3,10 @@ local addonName, NS = ...
 -- the same shape as MultiMeters' and KickCD's `/<slash> sim`).
 --
 -- THE WORLD. A made-up shield is painted onto the real bars: each timeline step is one shield, a
--- fraction of the player's max health, handed to NS.PaintHold with that health as the bar's scale, so
--- the sim fills as live does (absorb over max health, TS-3) on either client's numbers. The bars are
+-- fraction of each bar's maximum, handed to NS.PaintHold with that maximum as the bar's scale, so
+-- the sim fills as live does (absorb over the bar's maximum, TS-3) on either client's numbers. The
+-- maximum is the player's max health by default, else the bar's Custom maximum or its Share of max
+-- health (AT-15), resolved by NS.ResolveBarMax against the health read at prepare. The bars are
 -- held (NS.HoldPreview) for the whole session, which is what keeps live repaints off them. The one
 -- client read is UnitHealthMax("player"), once at prepare (out of combat, by the refusal); it is a
 -- read, not a call the sim replaces, so the seam wraps nothing (an empty compat table). Nothing is
@@ -53,6 +55,18 @@ for key, s in pairs(Host.SCENARIO_STEPS) do
     Host.SCENARIO_FRACTIONS[key] = list
 end
 
+-- A step's label names what its share is of (AT-15): the player's health while the Player bar
+-- scales by it, else the bar's maximum, which a Custom maximum or a Share of max health has moved.
+local STEP_LABEL = {
+    health = "Shield at %d%% of your health",
+    bar    = "Shield at %d%% of the bar's maximum",
+}
+
+--- "health" while the Player bar's maximum is its max health, else "bar".
+function Host.ShareOf()
+    return NS.GetBarMaxMode("player") == "health" and "health" or "bar"
+end
+
 --- The steps of scenario `key`: fresh tables each call (the library previews while idle).
 local function timeline(def, opts)
     local key = opts and opts.scenario or def and def.key or "fight"
@@ -65,7 +79,7 @@ local function timeline(def, opts)
         steps[#steps + 1] = {
             kind = "shield", fraction = fraction, wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
             label = fraction == 0 and "Shield breaks"
-                or ("Shield at %d%% of your health"):format(math.floor(fraction * 100 + 0.5)),
+                or (STEP_LABEL[Host.ShareOf()]):format(math.floor(fraction * 100 + 0.5)),
         }
     end
     return steps
@@ -121,18 +135,10 @@ function Host.PanelAnchor()
     return nil
 end
 
---- `v` when it is a plain positive number, else nil. The comparison runs under pcall: a secret
---- raises on it in the client (client-quirks), and the kit's simulator is a table, not a number.
-local function plainScale(v)
-    if type(v) ~= "number" then return nil end
-    local ok, positive = pcall(function() return v == v and v > 0 end)
-    if ok and positive then return v end
-    return nil
-end
-
---- The bar's scale for this session: the player's max health, read once (TS-3).
+--- The session's max health: the player's, read once (TS-3), when it is a plain positive number
+--- (NS.PlainPositive, core/Data.lua), else the fallback. Each bar's scale is resolved from it.
 function Host.ReadScale()
-    return plainScale(UnitHealthMax("player")) or Host.FALLBACK_SCALE
+    return NS.PlainPositive(UnitHealthMax("player")) or Host.FALLBACK_SCALE
 end
 
 --- The descriptor's prepare: hold the bars for the session. The step window is the library's to
@@ -151,10 +157,15 @@ function Host.Prepare(_, _, _, ready)
     ready()
 end
 
---- One step is one shield on the bars: its fraction of the session's scale, painted against that scale.
+--- One step is one shield on the bars: on each bar, its fraction of that bar's maximum (AT-15),
+--- painted against that maximum. The maximum resolves from the session's max health, so a bar on
+--- the default reads exactly as before and a bar on a Custom maximum reads the share of its value.
 function Host.Play(step)
-    local scale = Host.scale or Host.ReadScale()
-    NS.PaintHold(math.floor(step.fraction * scale + 0.5), scale)
+    local health = Host.scale or Host.ReadScale()
+    NS.PaintHold(function(unit)
+        local scale = NS.ResolveBarMax(unit, health)
+        return math.floor(step.fraction * scale + 0.5), scale
+    end)
     return step.label
 end
 

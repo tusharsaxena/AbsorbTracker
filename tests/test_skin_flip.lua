@@ -67,8 +67,10 @@ test("every unit's color and shadow companions are bool rows defaulting on, in b
       local row = NS.FindSchemaRow("units." .. unit .. "." .. key)
       assertTrue(row ~= nil, "no row units." .. unit .. "." .. key)
       assertEqual(row.type, "bool", key)
-      assertEqual(row.default, true, key .. " defaults on on the row")
-      assertEqual(NS.defaults.profile.units[unit][key], true, key .. " defaults on in AceDB")
+      -- Except a heal-absorb bar's fill color (AT-8): its own red-purple, off the skin.
+      local want = not NS.Units.KeepsOwn(unit, key)
+      assertEqual(row.default, want, unit .. "." .. key .. " default on the row")
+      assertEqual(NS.defaults.profile.units[unit][key], want, unit .. "." .. key .. " default in AceDB")
       assertTrue(type(row.desc) == "string" and row.desc:find("not read while this is on", 1, true) ~= nil,
         key .. "'s tooltip says the row it governs is not read")
       if groups[key] then assertEqual(row.subgroup, groups[key], key) end

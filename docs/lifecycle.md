@@ -64,8 +64,8 @@ one was written.
 ## What stands down
 
 - **Every AceEvent registration on the addon object** — `PLAYER_ENTERING_WORLD`, the combat pair,
-  and the two swap events — actually `UnregisterEvent`ed.
-- **All three per-unit `RegisterUnitEvent` frames**, `UnregisterAllEvents`'d.
+  `ADDON_LOADED` (AT-6) and the two swap events — actually `UnregisterEvent`ed.
+- **All six per-unit `RegisterUnitEvent` frames** (one per bar, the heal-absorb bars included), `UnregisterAllEvents`'d.
 - **Every bus subscription.** A `RegisterMessage` is a registration like any other. The subscribing
   modules hold their targets as file-locals, so the record lives with the factory that made them:
   every `NS.NewBusTarget()` target is tracked by `LibKa0s-Bus-1.0`, `StandDown` calls

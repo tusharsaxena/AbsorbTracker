@@ -7,12 +7,18 @@ alongside this file in `docs/`.
 ## Overview
 
 Three movable absorb status bars — player, target, and focus — each displaying the total of all
-active absorb shields on that unit as one combined value. A new profile shows all three, unlinked
+active absorb shields on that unit as one combined value, and three heal-absorb peers (AT-8:
+`playerheal`, `targetheal`, `focusheal`, off by default) displaying `UnitGetTotalHealAbsorbs` on the
+same units. A bar key is not a client unit: `core/Units.lua` maps each to its token (`Units.Token`)
+and its kind (`Units.Kind`), every client call goes through the token, and `Units.Amount` is the one
+read of either kind. A new profile shows all three, unlinked
 and stacked at the screen's center (a profile from before ATF-02 keeps target and focus off and
 linked, ladder step v11); either can "mirror" the player's appearance live, or take a one-shot "copy from player"
-snapshot and then diverge. Every bar reads `UnitGetTotalAbsorbs(unit)` against `UnitHealthMax(unit)`
-on every event-driven, throttled repaint, paints a `BackdropTemplate` + `StatusBar` + `FontString`
-stack (`AbsorbTrackerFrame` / `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`), and exposes
+snapshot and then diverge. Every bar reads `UnitGetTotalAbsorbs(unit)` against its bar maximum
+(`NS.ResolveBarMax`: `UnitHealthMax(unit)` by default, else a Custom maximum or a Percentage of max
+health, per unit, AT-15) on every event-driven, throttled repaint, paints a `BackdropTemplate` + `StatusBar` + `FontString`
+stack (`AbsorbTrackerFrame` / `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`, and
+`AbsorbTracker{Player,Target,Focus}HealFrame` for the heal-absorb bars), and exposes
 every visual knob through both a three-page Blizzard Settings panel — each page a tab strip
 (options-ui-§13), with a chrome block carrying the Unit picker and the mirror controls (options-ui-§14)
 above the Appearance page's — and the `/at`
@@ -73,16 +79,16 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
 
 ## Settings Schema
 
-`NS.Schema` is a flat array of **111 rows**; each `settings/<page>.lua` calls
+`NS.Schema` is a flat array of **129 rows**; each `settings/<page>.lua` calls
 `NS.RegisterSchemaRows({...})` at file load, and the same array drives the panel widgets
 (`LibKa0s-Options-1.0`) and the `/at list|get|set|reset|resetall` CLI, so adding an option is one
 schema row. **Nineteen** rows carry an absolute path, all on General: the six flat globals
 (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`), the simulator's
 `sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
-the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **92** are unit-relative (`units.<unit>.<key>`): the three
-`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 89 (twenty-nine keys × three
-units, the twenty-seven appearance keys and the Position block's `position.x` / `position.y`, and a `mirror` row for target and focus). A row's `group` is its **tab** (options-ui-§13), in
-declaration order, and 86 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
+the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **256** are unit-relative (`units.<unit>.<key>`): the six
+`units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 250 (forty-one rows × six
+units, the thirty-six appearance keys, the Position block's `position.x` / `position.y` and the Attach block's `position.relativeTo` / `position.relPoint` / `position.point` (AT-6), and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in
+declaration order, and 212 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
 The runtime is **`LibKa0s-Schema-1.0`**, instanced in `settings/Schema.lua` as `NS.SchemaRuntime`.
@@ -214,10 +220,13 @@ AceAddon lifecycle in `core/AbsorbTracker.lua`:
   it: the first-run skin picker, which shows nothing while the latch is down.
 - **`UNIT_ABSORB_AMOUNT_CHANGED` / `UNIT_MAXHEALTH`** ride one private `RegisterUnitEvent` frame per
   unit (`addon:SyncUnitEventFrames`, re-run on `UNITS`), registered only while that unit's bar is
-  enabled. `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent → `OnUnitSwap`) are gated the
-  same way.
+  enabled. A heal-absorb bar's frame registers `UNIT_HEAL_ABSORB_AMOUNT_CHANGED` in place of the
+  absorb event, on its token (AT-8). `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` (AceEvent →
+  `OnUnitSwap`) are gated the same way, on while either of that unit's two bars is enabled.
 - **AceEvent, unconditional:** `PLAYER_ENTERING_WORLD` (`OnEnterWorld`), `PLAYER_REGEN_DISABLED`
-  (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars) and `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`).
+  (`OnEnterCombat`, which stops a running sim, then re-locks unlocked bars), `PLAYER_REGEN_ENABLED` (`OnLeaveCombat`, which
+  also runs an attached bar's re-resolve combat put off) and `ADDON_LOADED` (`OnAddonLoaded`, AT-6: an attached bar's target
+  may belong to an addon that loads later; `NS.Attach.Refresh` re-places it, and `OnEnterWorld` runs the same).
 - **Every registration is pcalled** (events-frames-taint-§1). All seven call sites go through
   `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` (`LibKa0s-Core-1.0`), so a refused name costs
   only itself and lands in `NS.State.rejectedEvents`.
@@ -258,10 +267,18 @@ standard wrote the carve-out.
   category-switch is protected"*), then a return, never touching the protected call. It does **not** defer-and-replay on
   `PLAYER_REGEN_ENABLED`; the user re-runs `/at config` after combat. The gate lives inside the
   open function, so every caller (slash verb, `/run`, internal) is refused.
-- **Bar visibility Show/Hide is taint-free.** All three bar frames (`AbsorbTrackerFrame` /
-  `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame`) are plain (non-secure) frames, so
+- **Bar visibility Show/Hide is taint-free.** All six bar frames (`AbsorbTrackerFrame` /
+  `AbsorbTrackerTargetFrame` / `AbsorbTrackerFocusFrame` and the three heal-absorb frames) are plain (non-secure) frames, so
   `NS.ApplyVisibility` calling `bar:Show()` / `bar:Hide()` on combat or target/focus transitions
   carries no protected-frame restriction.
+- **A bar attached to another frame (AT-6, `modules/Attach.lua`).** Anchoring a plain frame TO a
+  protected one (a unit frame) is allowed and does not protect the bar, so its Show/Hide stays free.
+  The re-anchor is still kept out of combat: an attach or detach is refused (the row's `validate`,
+  and the library's picker will not start), and a re-resolve that finds work mid-fight waits for
+  `PLAYER_REGEN_ENABLED`. On Retail a frame in a secure or secret-aspect anchor family can answer its
+  rect as secrets, so every geometry read is pcall'd and checked readable, and an unreadable read
+  keeps the stored offsets; an attached bar's drop reads no `GetPoint` of its own. A `SetPoint` the
+  client refuses falls back to the screen at the same offsets.
 - **`SetBackdrop(nil)` before `SetBackdrop(info)`.** WoW's backdrop API is a no-op when the table
   identity is unchanged even if its fields changed; `UpdateBarAppearance` clears first.
 - **Secret values.** `UnitGetTotalAbsorbs` may return a "secret" value — it is passed straight to
@@ -273,11 +290,15 @@ The whole stack is the header comment on `NS.Constants.LAYERS` in `core/Constant
 (frame-layering-§5); every strata and level this addon writes reads that table, and nothing here
 copies its numbers. The tiers, lowest first:
 
-- **HUD** — the three bars, `MEDIUM`, stated on each root, toplevel (peers that overlap stack
+- **HUD** — the three bars, `MEDIUM` by default, stated on each root, toplevel (peers that overlap stack
   whole) and clamped. Inside a bar: the backdrop background on the root, then the fill, the border
   frame, the text overlay frame, and the unlocked drag strip on top, which also ignores the bar's
   alpha. `NS.ApplyBarLayers` (`modules/Bar.lua`) sets those offsets and the appearance pass
-  re-asserts them.
+  re-asserts them. Each bar's strata is the player's to pick (AT-9, issue #9; frame-layering-§1):
+  `units.<unit>.strata`, one of `LAYERS.STRATA_CHOICES` (`BACKGROUND` to `HIGH`), on Appearance >
+  *Size and position* > *Layer* > **Frame strata**, mirrored by **Link to Player**.
+  `NS.GetBarStrata` (`core/Data.lua`) answers `STRATA.HUD` for anything else stored, and the
+  appearance pass sets the root's strata before it re-bases the levels.
 - **Library and Blizzard tiers the addon relies on** — the minimap button (LibDBIcon), the Settings
   panel (`HIGH`), the debug console, the perf panel and the first-run skin picker (`DIALOG`,
   toplevel, beside the Reset-all StaticPopup), the console's copy window (`FULLSCREEN`), the color picker
@@ -329,7 +350,8 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 - **English only** — a ratified decision, not an unfinished job. The `NS.L` seam is exported and
   routes only the drag handle's strings; the row, and why it is compliant, is `localization-§1` in
   [Documented deviations](#documented-deviations) below, its single home.
-- **Three bars — player, target, focus.** Group / raid / arena / boss units are out of scope
+- **Three units — player, target, focus**, each with an absorb bar and a heal-absorb bar (AT-8).
+  Group / raid / arena / boss units are out of scope
   ([scope.md](./scope.md)).
 - **With LibKa0s missing, a disable leaves the bus subscriptions live.** `core/Bus.lua`'s
   untracked-target stub (`options-ui-§1`) still gives every receiver a private target, but it
@@ -424,7 +446,7 @@ accepted rather than re-filing it.
 |---|---|---|---|---|
 | `architecture-§5` (one setting write outside the seam) | The skin picker's preview (`previewFor`'s `move` in `core/SkinSetup.lua`) restores the stored `locked` row with a raw table write, `db.sv.profiles[<home>].locked = lock`, when the picker closes after a profile switch: the restore belongs to the profile the picker opened on, which is no longer the active one. Every other `locked` write, the same preview's included while its profile stays active, goes through `NS.SetByPath` (by way of the `/at lock` and `/at unlock` handlers) | `NS.SetByPath` is `LibKa0s-Schema-1.0`'s `S.Set`, and its root is this addon's `resolveRoot`, which answers the **active** profile (or the global store). The seam's `instanceId` routing could be taught a profile name, but the write would still run the row's reaction and announce: `NS.MasterReactions.locked` reads the active profile's lock, clears the live preview hold and repaints the bars on screen, which belong to the new profile, its in-combat unlock refusal would re-lock the active profile, and the `[Set]` line names no profile. A restore into an inactive profile has to move its stored value and nothing else, which no seam call can do. `tests/test_skin_picker_preview.lua` (*a profile switch puts back the lock of the profile the picker opened on*) pins that the old profile is restored and the active one untouched. Audit `AT-96` in `docs/audits/2026-12-08/` (ABT-11) | 2026-12-08 | LibKa0s-Schema-1.0 gaining a write that addresses a named non-current profile without running the active profile's reactions; the restore then moves onto it |
 | `events-frames-taint-§8` (SHOULD half) | 16 chat lines in `settings/Slash.lua` pre-format their arguments (`settings/Schema.lua`, the row's other file, has none left; re-measured 2026-12-08, ABT-15, with the grep `docs/audits/2026-09-23/03_EVIDENCE.md` records under `AT-78`, after `SP-AT-02` moved the profile switch's two lines into LibKa0s-Slash) — `print(("%s bar %s"):format(...))`, `print("Deleted profile '" .. name .. "'")` — instead of handing the parts to the shared printer as `print("fmt", a, b)` | **Re-graded, not deferred.** §8's pre-formatting MUST is now **scoped** to call sites whose arguments can reach a value read from one of the named combat-protected APIs (`UnitGetTotalAbsorbs`, `UnitHealth`/`UnitHealthMax`, threat, aura amounts); outside that trigger set it is a **SHOULD NOT**, because the risk is drift, not secrets. Every one of the 16 sites formats only values this addon owns — a version string, a unit label, a profile name, a user-typed hold value, a schema path — so none is in the trigger set and none can be handed a secret. The two sites that DO read `UnitGetTotalAbsorbs` (`core/AbsorbTracker.lua`, `traceAbsorb` and `addon:OnLeaveCombat`) already pass their arguments to the sink unformatted and guard with `NS.IsConcatSafe`; the seam's own guarantee (library stringifier, `table.concat`-based probe) is untouched and unconditional. Filed as `AT-35` in `docs/audits/2026-08-05/` against the pre-scoping text | 2026-08-05 | Any of these lines gaining an argument that is, or derives from, a return value of one of §8's named APIs — that site converts as a MUST — or §8's trigger set growing to cover one of them |
-| `localization-§1` | This addon ships **English only**: the `NS.L` seam is exported and `locales/enUS.lua` ships, but user-facing strings are hardcoded English rather than routed through `NS.L`, except these, which are routed and whose keys are the only ones `enUS.lua` lists: the unlocked drag handle's (`modules/Bar.lua`: the three unit labels, its four tooltips' strings and its close mark's chat line); the library-absent line (`L["%s is unavailable: the LibKa0s library did not load."]`, keyed by its English text per localization-§2, printed by `settings/Slash.lua`'s library-absent stub for each schema verb, slash-commands-§1, and by `core/DebugLogSetup.lua`'s stub for `/at diagnostics`); the diagnostics report's two (debug-logging-§14: the `diagnostics` row's help text in `settings/Slash.lua`'s `COMMANDS`, and the report's one chat line, which `core/DebugLogSetup.lua` hands LibKa0s-DebugLog as its `DIAG_WRITTEN` string); the report pointer every other report prints (debug-logging-§15, `L["%s: %d lines written to the debug console. Use Copy to share it."]`, handed over as `REPORT_WRITTEN` and printed by `/at profile list`); and the `profile` row's help text (`settings/Slash.lua`'s `COMMANDS`, `L["List profiles, or switch to one: profile <name>"]`, the collection's one description for the verb, LibKa0s-Slash minor 17). The disabled-verb refusal that used to be routed left the addon at LibKa0s v1.42.0, because `slash-commands-§7` makes that line the collection's wording rather than the addon's and `lib.L` does not reach it, and its key went with it — `enUS.lua` carries no key nothing reads, which `localization-§3` requires rather than merely permits | A deliberate decision, not a backlog item. `localization-§3` names this one of the routing SHOULD's **two terminal compliant states** — English-only, recorded — so this row IS the compliant end state and an audit records it as accepted rather than re-filing the SHOULD. Both localization MUSTs are met unconditionally: the seam is exported and `enUS.lua` ships, carrying no dead keys. Filed as `AT-30` in `docs/audits/2026-08-05/`; deferred twice before as [PLAN-02](https://github.com/tusharsaxena/AbsorbTracker/issues/24), closed here | 2026-08-05 | The first non-English locale file added to `locales/` |
+| `localization-§1` | This addon ships **English only**: the `NS.L` seam is exported and `locales/enUS.lua` ships, but user-facing strings are hardcoded English rather than routed through `NS.L`, except these, which are routed and whose keys are the only ones `enUS.lua` lists: the unlocked drag handle's (`modules/Bar.lua`: the three unit labels, its four tooltips' strings and its close mark's chat line); the library-absent line (`L["%s is unavailable: the LibKa0s library did not load."]`, keyed by its English text per localization-§2, printed by `settings/Slash.lua`'s library-absent stub for each schema verb, slash-commands-§1, and by `core/DebugLogSetup.lua`'s stub for `/at diagnostics`); the diagnostics report's two (debug-logging-§14: the `diagnostics` row's help text in `settings/Slash.lua`'s `COMMANDS`, and the report's one chat line, which `core/DebugLogSetup.lua` hands LibKa0s-DebugLog as its `DIAG_WRITTEN` string); the report pointer every other report prints (debug-logging-§15, `L["%s: %d lines written to the debug console. Use Copy to share it."]`, handed over as `REPORT_WRITTEN` and printed by `/at profile list`); the `profile` row's help text (`settings/Slash.lua`'s `COMMANDS`, `L["List profiles, or switch to one: profile <name>"]`, the collection's one description for the verb, LibKa0s-Slash minor 17); the `sim` row's help text (`settings/Slash.lua`'s `COMMANDS`, ``L["Play a made-up absorb fight on the bars with a step window — try `/at sim`"]``); the `skin` row's help text (`settings/Slash.lua`'s `COMMANDS`, `L["Choose a skin: open the skin picker"]`, LibKa0s's `SKIN_PICKER_STRINGS.VERB_HELP`); the sim strip's line on each bar (`modules/Bar.lua`, `L["SIM: a simulated shield, not live data."]`); and the perf-hold refusal (`core/Lifecycle.lua`'s `NS.RefusalLine`, `L["Not available during a performance capture."]`, slash-commands-§7). The disabled-verb refusal that used to be routed left the addon at LibKa0s v1.42.0, because `slash-commands-§7` makes that line the collection's wording rather than the addon's and `lib.L` does not reach it, and its key went with it — `enUS.lua` carries no key nothing reads, which `localization-§3` requires rather than merely permits | A deliberate decision, not a backlog item. `localization-§3` names this one of the routing SHOULD's **two terminal compliant states** — English-only, recorded — so this row IS the compliant end state and an audit records it as accepted rather than re-filing the SHOULD. Both localization MUSTs are met unconditionally: the seam is exported and `enUS.lua` ships, carrying no dead keys. Filed as `AT-30` in `docs/audits/2026-08-05/`; deferred twice before as [PLAN-02](https://github.com/tusharsaxena/AbsorbTracker/issues/24), closed here | 2026-08-05 | The first non-English locale file added to `locales/` |
 
 The four rows retired on 2026-08-05 and the `savedvariables-§1` per-profile-stamp row retired on
 2026-10-07, each when the standard changed under it, the `options-ui-§13` one-line Behavior tab row

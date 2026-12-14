@@ -79,6 +79,49 @@ C.BRAND = "Ka0s Absorb Tracker"
 -- hidden with no SavedVariables migration.
 C.MINIMAP_PATH = "global.minimap.shown"
 
+-- The Border offset row's range (AT-3, issue #3): how far a bar's border sits from the bar's edge,
+-- in pixels, positive outward and negative inward. The row's min and max, and NS.GetBorderOffset's
+-- clamp (core/Data.lua), so a hand-edited or CLI value outside it never reaches SetPoint. Inward
+-- stops at 10, Bar height's minimum; NS.GetBorderOffset also keeps an inward border from crossing
+-- over itself on a bar shorter or narrower than twice the offset.
+C.MIN_BORDER_OFFSET = -10
+C.MAX_BORDER_OFFSET = 20
+
+-- The bar maximum (AT-15, issue #15): what a full bar means, per unit. `health` scales the fill
+-- against the unit's max health (the default, the scale the bars always drew); `custom` against a
+-- fixed value the player types; `percent` against that share of the unit's max health, falling
+-- back to the max health itself while the client answers it as a secret (Retail restricted
+-- content), since a secret cannot be multiplied. NS.GetBarMaxMode (core/Data.lua) reads anything
+-- else as `health`; NS.ResolveBarMax answers the scale.
+C.BAR_MAX_MODES = { "health", "custom", "percent" }
+-- The Custom maximum row's range and NS.GetBarMaxValue's clamp: at least 1, so 0 never reaches
+-- SetMinMaxValues, and room for a Retail shield or max health in the millions.
+C.MIN_BAR_MAX_VALUE = 1
+C.MAX_BAR_MAX_VALUE = 10000000
+-- The Share of max health row's range, in percent, and NS.GetBarMaxPercent's clamp.
+C.MIN_BAR_MAX_PERCENT = 1
+C.MAX_BAR_MAX_PERCENT = 100
+
+-- The Text position row's choices (AT-2, issue #2): where each bar's absorb value text sits, in the
+-- row's order. INSIDE_CENTER is the default, the place the text always drew. NS.GetTextPosition
+-- (core/Data.lua) reads anything else as INSIDE_CENTER; NS.PlaceValueText (modules/Bar.lua) draws
+-- each one.
+C.TEXT_POSITIONS = {
+    "INSIDE_LEFT", "INSIDE_CENTER", "INSIDE_RIGHT",
+    "OUTSIDE_LEFT", "OUTSIDE_RIGHT", "ABOVE", "BELOW", "HIDDEN",
+}
+-- The X and Y offset rows' range, in pixels, and NS.GetTextOffset's clamp.
+C.MIN_TEXT_OFFSET = -100
+C.MAX_TEXT_OFFSET = 100
+-- How far inside-left and inside-right text sits in from the bar's edge, so it clears the edge.
+C.TEXT_INSIDE_PAD = 4
+-- The gap between the bar's outer edge and text placed outside it (left, right, above, below).
+C.TEXT_OUTSIDE_GAP = 2
+-- The width of the box text placed left or right of the bar is drawn in, justified toward the bar.
+-- A SIZED box, wider than any abbreviated amount at the largest font, because an unsized
+-- FontString keeps the width it measured under the previous face and clips a wider one (SF-AT-1).
+C.TEXT_OUTSIDE_WIDTH = 200
+
 -- ---------------------------------------------------------------------------
 -- Frame layering (frame-layering-§1..§6, standard v2.88.0)
 -- ---------------------------------------------------------------------------
@@ -93,10 +136,16 @@ C.MINIMAP_PATH = "global.minimap.shown"
 -- rest are the library's, Blizzard's or a third party's, listed so a new frame is placed around
 -- known neighbors rather than on top of whatever its parent happened to have.
 --
---   HUD      MEDIUM, explicit on each bar root, toplevel, clamped. The three bars
+--   HUD      MEDIUM by default, explicit on each bar root, toplevel, clamped. The three bars
 --            (modules/Bar.lua) are peers that can overlap, so each is toplevel: the one grabbed
---            comes to the front whole (frame-layering-§3, peers stack whole). Inside one bar,
---            from its own level L (the element ladder, §3):
+--            comes to the front whole (frame-layering-§3, peers stack whole). The strata is the
+--            player's to pick per bar (AT-9, issue #9; frame-layering-§1, player-chosen strata):
+--            `units.<unit>.strata`, one of STRATA_CHOICES (BACKGROUND to HIGH), the Appearance
+--            page's Size and position > Layer > Frame strata. STRATA.HUD is its default and the
+--            build-time value; NS.GetBarStrata (core/Data.lua) answers it for anything stored that
+--            is not a choice, and the appearance pass sets the root's strata and then re-bases the
+--            levels below, which are relative to it. Inside one bar, from its own level L (the
+--            element ladder, §3):
 --              L + 0        the bar root: the backdrop BACKGROUND only (bgFile, insets)
 --              L + FILL     the StatusBar fill
 --              L + BORDER   `bar.border`, the backdrop EDGE, a mouse-off frame ABOVE the fill so
@@ -120,6 +169,9 @@ C.LAYERS = {
     STRATA = {
         HUD = "MEDIUM",
     },
+    -- The values the Frame strata row offers, lowest first: frame-layering-§1's set for a new row.
+    -- Dialog and above would cover the Settings window, confirmation dialogs and the debug console.
+    STRATA_CHOICES = { "BACKGROUND", "LOW", "MEDIUM", "HIGH" },
     LEVEL = {
         FILL    = 1,
         BORDER  = 2,

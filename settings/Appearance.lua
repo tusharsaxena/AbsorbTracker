@@ -21,10 +21,19 @@
 --            -- Position --
 --            [X offset]               [Y offset]
 --            [Reset unit position]     <- H.PositionBlock's resetText
+--            -- Attach --
+--            [Attach to frame]        [Pick a frame]   <- AT-6; the button is the row's pairWith
+--            [Frame anchor point]     [Bar anchor point]
+--            -- Layer --
+--            [Frame strata]            <- AT-9, the one row of its subsection (options-ui-§16)
 --     Bar    -- Fill --
 --            [Bar texture]            [Bar opacity]
 --            [Bar color]              [Use class color]
 --            [Use the skin's texture] [Use the skin's color]
+--            [Fill direction]          <- AT-4, BarGroup's `extra`
+--            [Bar maximum]            [Custom maximum | Share of max health (%)]
+--                                      <- AT-15, the last of the `extra`; the value row is the
+--                                         mode's own, shown only under it (options-ui-§22)
 --            -- Background --
 --            [Background texture]
 --            [Background color]       [Use class color]
@@ -33,11 +42,14 @@
 --            [Border style]           [Border thickness (px)]
 --            [Border color]           [Use class color]
 --            [Use the skin's border]  [Use the skin's color]
+--            [Border offset (px)]      <- AT-3, the last of BorderGroup's `extra`
 --     Text   [Font]                   [Font size]
 --            [Font color]             [Use class color]
 --            [Font flags]             [Font shadow]
 --            [Use the skin's font]    [Use the skin's color]
 --            [Use the skin's shadow]
+--            [Text position]           <- AT-2, the addon's extras after the font block
+--            [Text X offset (px)]     [Text Y offset (px)]
 --
 -- FOLLOWING THE SKIN (skinning-§6). Each composer takes `fromSkin = true` and appends its
 -- "Use the skin's ..." companion on a line of its own, default ON (defaults/Profile.lua). While a
@@ -118,6 +130,100 @@ local H = NS.Helpers
 
 local PAGE = "appearance"
 
+-- The Frame strata row's choices (AT-9): LAYERS.STRATA_CHOICES, lowest first, each with its label.
+local STRATA_CHOICES = NS.Constants.LAYERS.STRATA_CHOICES
+local STRATA_TEXT = { BACKGROUND = "Background", LOW = "Low", MEDIUM = "Medium", HIGH = "High" }
+local STRATA_VALUES = {}
+for i, s in ipairs(STRATA_CHOICES) do STRATA_VALUES[i] = { value = s, text = STRATA_TEXT[s] } end
+
+-- The Fill direction row's choices (AT-4): where the fill starts, as the player sees it.
+local FILL_DIRECTION_VALUES = {
+    { value = "LTR", text = "Left to right" },
+    { value = "RTL", text = "Right to left" },
+}
+
+-- The Bar maximum row's choices (AT-15, issue #15), in C.BAR_MAX_MODES order.
+local BAR_MAX_TEXT = {
+    health = "Max health", custom = "Custom value", percent = "Percentage of max health",
+}
+local BAR_MAX_VALUES = {}
+for i, v in ipairs(NS.Constants.BAR_MAX_MODES) do BAR_MAX_VALUES[i] = { value = v, text = BAR_MAX_TEXT[v] } end
+
+--- The Bar maximum rows (AT-15, issue #15): the mode dropdown, then each value mode's own row,
+--- shown only while the dropdown picks it (options-ui-§22: a mode's rows are hidden, not grayed,
+--- under another mode). Max health has no value row, so under it the dropdown stands alone.
+local function barMaxRows(p, unit)
+    local C = NS.Constants
+    local modePath = p .. "barMaxMode"
+    return {
+        {
+            path       = modePath,
+            unit       = unit,
+            type       = "string",
+            label      = "Bar maximum",
+            desc       = "What a full bar means. Max health fills the bar when the absorb equals "
+                .. "this unit's max health. Custom value fills it at a number you set, so a small "
+                .. "shield can read as a full bar. Percentage of max health fills it at that share "
+                .. "of max health; while the game hides max health (restricted content on Retail), "
+                .. "the bar uses max health. A larger absorb pins the bar full.",
+            default    = unitDefaults.barMaxMode,
+            values     = BAR_MAX_VALUES,
+            startsLine = true,
+        },
+        {
+            path      = p .. "barMaxValue",
+            unit      = unit,
+            type      = "number",
+            label     = "Custom maximum",
+            desc      = "The absorb amount that fills this bar. Type the number in the box for "
+                .. "an exact value.",
+            default   = unitDefaults.barMaxValue,
+            min = C.MIN_BAR_MAX_VALUE, max = C.MAX_BAR_MAX_VALUE, step = 1, fmt = "%d",
+            shownWhen = { path = modePath, equals = "custom" },
+        },
+        {
+            path      = p .. "barMaxPercent",
+            unit      = unit,
+            type      = "number",
+            label     = "Share of max health (%)",
+            desc      = "The share of this unit's max health that fills the bar. While the game "
+                .. "hides max health (restricted content on Retail), the bar uses max health.",
+            default   = unitDefaults.barMaxPercent,
+            min = C.MIN_BAR_MAX_PERCENT, max = C.MAX_BAR_MAX_PERCENT, step = 1, fmt = "%d%%",
+            shownWhen = { path = modePath, equals = "percent" },
+        },
+    }
+end
+
+-- The Text position row's choices (AT-2), in C.TEXT_POSITIONS order, as the player reads them.
+local TEXT_POSITION_TEXT = {
+    INSIDE_LEFT = "Inside, left", INSIDE_CENTER = "Inside, center", INSIDE_RIGHT = "Inside, right",
+    OUTSIDE_LEFT = "Outside, left", OUTSIDE_RIGHT = "Outside, right",
+    ABOVE = "Above the bar", BELOW = "Below the bar", HIDDEN = "Hidden",
+}
+local TEXT_POSITION_VALUES = {}
+for i, v in ipairs(NS.Constants.TEXT_POSITIONS) do
+    TEXT_POSITION_VALUES[i] = { value = v, text = TEXT_POSITION_TEXT[v] }
+end
+
+--- One of the value text's two offset rows (AT-2): whole pixels in the C.MIN_TEXT_OFFSET ..
+--- C.MAX_TEXT_OFFSET range, the first of the pair opening its line. Grayed while Text position is
+--- Hidden, the one choice that draws no text to move (options-ui-§22: disabledIf, not hidden).
+local function textOffsetRow(p, unit, key, label, desc)
+    return {
+        path       = p .. key,
+        unit       = unit,
+        type       = "number",
+        label      = label,
+        desc       = desc .. " Not read while Text position is Hidden.",
+        default    = unitDefaults[key],
+        min = NS.Constants.MIN_TEXT_OFFSET, max = NS.Constants.MAX_TEXT_OFFSET,
+        step = 1, fmt = "%d px",
+        startsLine = key == "textOffsetX" or nil,
+        disabledIf = function() return NS.GetTextPosition(unit) == "HIDDEN" end,
+    }
+end
+
 -- The page's ctx, kept by `build` below, so NS.OpenUnitSettings can pick the unit it shows. Nil on
 -- a build with no Settings API or no Options library, where `build` never runs.
 local pageCtx
@@ -188,9 +294,10 @@ local function followsSkin(row, companion, token)
 end
 
 --- The companion of the swatch or the shadow row named `governs`, for a block's `extra`.
-local function colorFromSkin(path, unitName, label, governs)
+local function colorFromSkin(path, unitName, label, governs, default)
+    if default == nil then default = true end
     return {
-        path = path, unit = unitName, type = "bool", label = label, default = true,
+        path = path, unit = unitName, type = "bool", label = label, default = default,
         desc = "Draw this in the skin's look. " .. governs .. " is not read while this is on.",
     }
 end
@@ -205,7 +312,8 @@ end
 --
 -- THE ROWS ARE THE BAR'S POSITION TABLE, NOT TWO LEAVES OF IT. A drag stores
 -- `units.<unit>.position = { point, relPoint, x, y }` (modules/Bar.lua), and nil means the stacked
--- default (modules/Display.lua NS.DefaultPosition). Two plain number leaves would read 0 for a bar
+-- default (modules/Display.lua NS.DefaultPosition), plus `relativeTo` while the bar is attached to
+-- another frame (AT-6, the Attach rows below). Two plain number leaves would read 0 for a bar
 -- that has never moved and store `{ x = 40 }` with no anchor on the first write. So each row keeps
 -- its path, for `/at get` and `/at set`, and carries its own get and set: get answers the stored
 -- offset or the stacked default's, set writes the whole table, keeping the anchor and the other
@@ -214,7 +322,8 @@ end
 --
 -- THE DEFAULT IS THE STACK. Each row's `default` is its axis of the bar's stacked default, read
 -- when asked (the step follows the player bar's height), and a write that lands the bar exactly
--- there, on the screen's center, clears the position instead of storing it: so a reset leaves the
+-- there, on the screen's center, clears the position instead of storing it (never for an attached
+-- bar, whose offsets are relative to its frame): so a reset leaves the
 -- bar following the stack, as a bar never moved does. The page's Defaults and the block's Reset
 -- position clear the whole position themselves as well (settings/UnitPanel.lua). `alwaysPerUnit`,
 -- because a position is never part of the link to the player (core/Units.lua).
@@ -228,6 +337,28 @@ local function currentPosition(unit)
     return NS.DefaultPosition(unit)
 end
 
+--- Store `unit`'s position, keeping the frame it is attached to. A bar on the screen at its stacked
+--- default (the screen's center, the stack's offsets) stores none, so it follows the stack.
+local function storePosition(unit, point, relPoint, x, y)
+    local attached = NS.Attach.Target(unit)
+    if not attached and point == "CENTER" and relPoint == "CENTER" then
+        local _, _, sx, sy = NS.DefaultPosition(unit)
+        if x == sx and y == sy then
+            NS.Units.SetPosition(unit, nil)
+            return
+        end
+    end
+    NS.Units.SetPosition(unit, { point = point, relPoint = relPoint, x = x, y = y, relativeTo = attached })
+end
+
+--- A position row's onChange: one move per act. Inside a bracket (a drop, a reset, the Defaults
+--- walk) the act's owner re-anchors once at its end, or a drop that is already in place needs none.
+local function positionChanged()
+    local S = NS.SchemaRuntime
+    if S and S.InBulk and S.InBulk() then return end
+    NS.bus:SendMessage(NS.MSG.POSITION)
+end
+
 --- The two rows of `unit`'s Position block, and the hook that draws its Reset unit position button.
 local function positionBlock(unit, p)
     local rows, hook = H.PositionBlock({
@@ -238,9 +369,11 @@ local function positionBlock(unit, p)
         keys     = { x = "position.x", y = "position.y" },
         tooltips = {
             x = "How far this bar sits right of its anchor, in pixels (left is negative). The anchor "
-                .. "is the screen's center until the bar is dragged. Dragging the bar sets it too.",
+                .. "is the screen's center until the bar is dragged, or the frame it is attached to "
+                .. "(Attach, below). Dragging the bar sets it too.",
             y = "How far this bar sits above its anchor, in pixels (below is negative). The anchor "
-                .. "is the screen's center until the bar is dragged. Dragging the bar sets it too.",
+                .. "is the screen's center until the bar is dragged, or the frame it is attached to "
+                .. "(Attach, below). Dragging the bar sets it too.",
         },
         onReset      = function() NS.Helpers.ResetUnitPosition(unit) end,
         -- The picker's noun with no article (options-ui-§21, Acts on an instance), so it does not
@@ -249,7 +382,7 @@ local function positionBlock(unit, p)
         -- Master controls' resetPositionTooltip uses too (amendment 3).
         resetText    = "Reset unit position",
         resetTooltip = "Put this bar back in the default stack: the Player bar at the screen's "
-            .. "center, Target above it, Focus above that.",
+            .. "center, Target above it, Focus above that. An attached bar is detached.",
     })
     local function stacked(axis)
         local _, _, x, y = NS.DefaultPosition(unit)
@@ -272,22 +405,115 @@ local function positionBlock(unit, p)
         row.set = function(value)
             local point, relPoint, x, y = currentPosition(unit)
             if axis == "x" then x = value else y = value end
-            if point == "CENTER" and relPoint == "CENTER" and x == stacked("x") and y == stacked("y") then
-                NS.Units.SetPosition(unit, nil)
-                return
-            end
-            NS.Units.SetPosition(unit, { point = point, relPoint = relPoint, x = x, y = y })
+            storePosition(unit, point, relPoint, x, y)
         end
-        -- One move per act: inside a bracket (a drop, a reset, the Defaults walk) the act's owner
-        -- re-anchors once at its end, or a drop that is already in place needs none.
-        row.onChange = function()
-            local S = NS.SchemaRuntime
-            if S and S.InBulk and S.InBulk() then return end
-            NS.bus:SendMessage(NS.MSG.POSITION)
-        end
+        row.onChange = positionChanged
     end
     return rows, hook
 end
+
+-- ── Size and position > Attach (AT-6, issue #6) ─────────────────────────────────
+--
+-- The owner's ruling: a bar can sit on another frame (a unit frame, say), picked with LibKa0s'
+-- frame picker, with both anchor points and the offsets above. The rows are the position table's
+-- other three leaves, carried like X and Y: each keeps its path for `/at get` and `/at set` and has
+-- its own get and set, so a bar that has never moved reads its stacked default.
+--
+--   * Attach to frame (`position.relativeTo`): a frame's global name, empty for the screen. Its set
+--     is modules/Attach.lua's SetTarget, which keeps the bar where it is on the screen by working
+--     the offsets out again against the new anchor. Refused in combat, and refused for this
+--     addon's own frames (so two bars cannot attach to each other). "Pick a frame" sits beside it
+--     (the flow engine's pairWith seam, settings/UnitPanel.lua) and runs the library's picker.
+--   * Frame anchor point (`position.relPoint`) and Bar anchor point (`position.point`): the nine
+--     points (LibKa0s ANCHOR_POINTS, labeled by ANCHOR_POINT_LABELS). A change keeps the offsets, so
+--     the bar moves to the new point. Live for a bar on the screen too, whose anchor they always
+--     were: there a drag picks them as it always did.
+--
+-- Orders 70+, after Position's 50 and 60 and before Layer's 80. `alwaysPerUnit`: never part of the link.
+
+local POINT_LABELS = NS.Widgets.ANCHOR_POINT_LABELS or {}
+local POINT_VALUES = {}
+for i, point in ipairs(NS.Attach.POINTS) do
+    POINT_VALUES[i] = { value = point, text = POINT_LABELS[point] or point }
+end
+
+--- One of the two anchor-point rows: `key` is "relPoint" (the frame's) or "point" (the bar's).
+local function anchorPointRow(unit, p, key, order, label, desc)
+    return {
+        path = p .. "position." .. key, page = PAGE, unit = unit, alwaysPerUnit = true,
+        group = "Size and position", subgroup = "Attach", order = order,
+        type = "string", label = label, desc = desc, default = "CENTER", values = POINT_VALUES,
+        startsLine = key == "relPoint" or nil,
+        validate = function(v)
+            if NS.Attach.IsPoint(v) then return true end
+            return false, "Use one of the nine points, such as TOPLEFT or CENTER."
+        end,
+        get = function()
+            local point, relPoint = currentPosition(unit)
+            if key == "point" then return point end
+            return relPoint
+        end,
+        set = function(v)
+            local point, relPoint, x, y = currentPosition(unit)
+            if key == "point" then point = v else relPoint = v end
+            storePosition(unit, point, relPoint, x, y)
+        end,
+        onChange = positionChanged,
+    }
+end
+
+--- The Attach subsection's three rows for `unit`.
+local function attachRows(unit, p)
+    return {
+        {
+            path = p .. "position.relativeTo", page = PAGE, unit = unit, alwaysPerUnit = true,
+            group = "Size and position", subgroup = "Attach", order = 70, startsLine = true,
+            type = "string", widget = "EditBox", dialogControl = "EditBox",
+            maxLetters = NS.Attach.MAX_NAME, default = "",
+            label = "Attach to frame",
+            desc = "The name of the frame this bar sits on, such as PlayerFrame, or use Pick a frame "
+                .. "beside it. Empty puts the bar back on the screen. The bar stays where it is, and "
+                .. "the offsets above become relative to the frame. A frame that is not loaded yet "
+                .. "is used once it loads; until then the bar sits on the screen. /fstack shows "
+                .. "frame names. Not in combat.",
+            validate = function(v)
+                if InCombatLockdown() then return false, "Can't attach a bar in combat." end
+                return NS.Attach.ValidName(v)
+            end,
+            get = function() return NS.Attach.Target(unit) or "" end,
+            set = function(v) NS.Attach.SetTarget(unit, v) end,
+            -- The rebased offsets reach the X and Y sliders through the write's own panel refresh.
+            onChange = positionChanged,
+        },
+        anchorPointRow(unit, p, "relPoint", 71, "Frame anchor point",
+            "The point of the frame this bar is attached to (the screen, when it is not) that the "
+                .. "bar is anchored to. The offsets above are measured from it."),
+        anchorPointRow(unit, p, "point", 72, "Bar anchor point",
+            "The point of this bar that sits on the frame anchor point, moved by the offsets "
+                .. "above. Dragging a bar that is not attached sets both points too."),
+    }
+end
+
+--- "Pick a frame", as Attach to frame's right half (the flow engine's pairWith seam,
+--- options-ui-§6). A cell-filling button, so it takes the library's inset width.
+local function pickButton(unit)
+    return function(_, line)
+        local btn = NS.AceGUI:Create("Button")
+        if NS.SkinPaintAce then NS.SkinPaintAce(btn) end
+        btn:SetText("Pick a frame")
+        btn:SetRelativeWidth(H.BUTTON_PAIR_REL or 0.5)
+        btn:SetCallback("OnClick", function() NS.Attach.Pick(unit) end)
+        H.AttachTooltip(btn, "Pick a frame",
+            "Close the settings, then left-click any named frame on screen to attach this bar to "
+                .. "it. Right-click or Escape cancels. Not in combat.")
+        line:AddChild(btn)
+        return btn
+    end
+end
+
+-- The page's paired widgets, keyed by row path: settings/UnitPanel.lua hands them to
+-- RenderTabbedSchema, which draws the one for the picked unit's row.
+NS.AttachPairWith = {}
 
 -- Each unit's Reset unit position hook, keyed by unit: settings/UnitPanel.lua hands the picked unit's
 -- to RenderTabbedSchema's `afterSubgroup`, so the button resets the bar the page is editing.
@@ -295,6 +521,9 @@ NS.PositionResetHooks = {}
 
 local function addUnitRows(unit)
     local p = "units." .. unit .. "."
+    -- The unit's own shipped defaults, for the two a heal-absorb bar ships differently (AT-8): its
+    -- fill color and that color's skin companion, off. Every other default is every unit's.
+    local own = NS.defaults.profile.units[unit] or unitDefaults
     local classColor = classColorFor(unit)
 
     -- ── Size and position > Size ──────────────────────────────────────────────
@@ -337,6 +566,35 @@ local function addUnitRows(unit)
     local posRows, posHook = positionBlock(unit, p)
     for _, row in ipairs(posRows) do rows[#rows + 1] = row end
     NS.PositionResetHooks[unit] = posHook
+    for _, row in ipairs(attachRows(unit, p)) do rows[#rows + 1] = row end
+    NS.AttachPairWith[p .. "position.relativeTo"] = pickButton(unit)
+
+    -- ── Size and position > Layer (AT-9, issue #9) ───────────────────────────
+    --
+    -- options-ui-§16's strata row: labeled Frame strata, frame-layering-§1's BACKGROUND to HIGH,
+    -- and the library's one strata tooltip over the row's own values, with only a host sentence
+    -- before it. On a Size and position tab it sits under Layer, which stays even with this one
+    -- row (the standing exception to options-ui-§7's one-row merge). There is no Frame level row:
+    -- the bars are toplevel peers, so their order inside a strata is the last one grabbed.
+    -- Orders 80+, after Position's 50-60 and Attach's 70-72, so the four subsections stay runs.
+    local strataTip = H.StrataTooltip and H.StrataTooltip(STRATA_CHOICES) or ""
+    -- The link's own source (AT-8): a heal-absorb bar links to Player heal absorb, not to Player.
+    local strataSource = NS.Units.LABEL[NS.Units.LinkSource(unit) or unit] or "Player"
+    rows[#rows + 1] = {
+        path     = p .. "strata",
+        page     = PAGE,
+        unit     = unit,
+        group    = "Size and position",
+        subgroup = "Layer",
+        order    = 80,
+        type    = "string",
+        label   = "Frame strata",
+        desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's."):format(
+            strataSource, strataSource)
+            .. (strataTip ~= "" and (" " .. strataTip) or ""),
+        default = unitDefaults.strata,
+        values  = STRATA_VALUES,
+    }
 
     -- ── Bar > Fill ────────────────────────────────────────────────────────────
     --
@@ -350,6 +608,26 @@ local function addUnitRows(unit)
     -- ITS TOOLTIP IS OURS (compose minor 10, `tooltips`, ABS-L12). The canonical words describe the
     -- fill's opacity, but modules/Display.lua applies `barAlpha` through SetAlpha on the whole bar
     -- frame -- fill, background, border and text. The label stays canonical.
+    -- The Fill direction (AT-4, issue #4) is the addon's own extra, appended after the
+    -- composer's mandated rows (options-ui-§16: "a fill direction" is named there). It is not
+    -- governed by Use the skin's texture: no skin states a direction. The Bar maximum (AT-15)
+    -- follows it: what a full bar means is part of how the fill reads, so its rows are extras of
+    -- the same block, after Fill direction.
+    local fillExtra = {
+        colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color",
+            own.barColorFromSkin),
+        {
+            path    = p .. "fillDirection",
+            unit    = unit,
+            type    = "string",
+            label   = "Fill direction",
+            desc    = "Which edge the absorb fill grows from. Left to right starts at the "
+                .. "bar's left edge; right to left starts at its right edge.",
+            default = unitDefaults.fillDirection,
+            values  = FILL_DIRECTION_VALUES,
+        },
+    }
+    for _, row in ipairs(barMaxRows(p, unit)) do fillExtra[#fillExtra + 1] = row end
     appendBlock(rows, unit, H.BarGroup({
         prefix     = p,
         page       = PAGE,
@@ -358,7 +636,7 @@ local function addUnitRows(unit)
         order      = 100,
         classColor = classColor,
         fromSkin   = true,
-        extra      = { colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color") },
+        extra      = fillExtra,
         tooltips   = {
             barAlpha = "Opacity of this whole bar (fill, background, border, text). "
                 .. "Multiplied by Master opacity on General > Master controls.",
@@ -367,7 +645,7 @@ local function addUnitRows(unit)
         },
         defaults   = {
             barAlpha           = unitDefaults.barAlpha,
-            barColor           = unitDefaults.barColor,
+            barColor           = own.barColor,
             useClassColorBar   = unitDefaults.useClassColorBar,
             barTextureFromSkin = unitDefaults.barTextureFromSkin,
         },
@@ -430,7 +708,24 @@ local function addUnitRows(unit)
         order      = 300,
         classColor = classColor,
         fromSkin   = "bar",
-        extra      = { colorFromSkin(p .. "borderColorFromSkin", unit, "Use the skin's color", "Border color") },
+        -- The Border offset (AT-3, issue #3) is the addon's own extra, which the composer appends
+        -- after its mandated rows (options-ui-§16: "a border offset goes in spec.extra"). It is not
+        -- governed by Use the skin's border: no skin states an offset, so it is the player's always.
+        extra      = {
+            colorFromSkin(p .. "borderColorFromSkin", unit, "Use the skin's color", "Border color"),
+            {
+                path    = p .. "borderOffset",
+                unit    = unit,
+                type    = "number",
+                label   = "Border offset (px)",
+                desc    = "How far the border sits from the bar's edge, in pixels. Positive pushes "
+                    .. "it outward, past the bar; negative pulls it inward, over the bar. 0 draws it "
+                    .. "on the edge.",
+                default = unitDefaults.borderOffset,
+                min = NS.Constants.MIN_BORDER_OFFSET, max = NS.Constants.MAX_BORDER_OFFSET,
+                step = 1, fmt = "%d px",
+            },
+        },
         keys       = { borderStyle = "border" },
         tooltips   = {
             borderSize = "Border edge width, in pixels. While Use the skin's border is on, a skin "
@@ -465,6 +760,24 @@ local function addUnitRows(unit)
         extra      = {
             colorFromSkin(p .. "fontColorFromSkin", unit, "Use the skin's color", "Font color"),
             colorFromSkin(p .. "fontShadowFromSkin", unit, "Use the skin's shadow", "Font shadow"),
+            -- Where the text sits, and its nudge (AT-2, issue #2): the addon's own extras, after
+            -- the font block and its companions (options-ui-§16: "More rows MAY follow, after the
+            -- block"). Each opens its line, so the position reads alone and the offsets pair.
+            {
+                path       = p .. "textPosition",
+                unit       = unit,
+                type       = "string",
+                label      = "Text position",
+                desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
+                    .. "outside it (left or right of the bar, or above or below it), or hidden.",
+                default    = unitDefaults.textPosition,
+                values     = TEXT_POSITION_VALUES,
+                startsLine = true,
+            },
+            textOffsetRow(p, unit, "textOffsetX", "Text X offset (px)",
+                "How far the absorb amount moves right of its Text position, in pixels (left is negative)."),
+            textOffsetRow(p, unit, "textOffsetY", "Text Y offset (px)",
+                "How far the absorb amount moves up from its Text position, in pixels (down is negative)."),
         },
         keys       = { useClassColorFont = "useClassColorText" },
         defaults   = {
@@ -488,7 +801,10 @@ local function addUnitRows(unit)
     -- RenderTabbedSchema `untabbedSkipRender` (OptionsTabs minor 8), which keeps an all-skipRender
     -- group off the strip. Naming the subject and drawing no
     -- tab for it is the honest pair — the alternative was a whole tab holding one invisible row.
-    if unit ~= "player" then
+    -- A heal-absorb bar links to its own kind's source, the Player heal absorb bar (AT-8).
+    local source = NS.Units.LinkSource(unit)
+    if source then
+        local sourceLabel = NS.Units.LABEL[source]
         rows[#rows + 1] = {
             path       = p .. "mirror",
             page       = PAGE,
@@ -498,8 +814,9 @@ local function addUnitRows(unit)
             group      = "Link",
             order      = 20,
             type       = "bool",
-            label      = "Link to Player",
-            desc       = "Use the Player bar's look for this bar (all appearance settings). Position and enable stay this bar's own.",
+            label      = "Link to " .. sourceLabel,
+            desc       = "Use the " .. sourceLabel .. " bar's look for this bar (all appearance settings). "
+                .. "Position and enable stay this bar's own.",
             -- Off the shipped defaults: unlinked for a new profile since ATF-02.
             default    = NS.defaults.profile.units[unit].mirror,
         }

@@ -46,15 +46,17 @@ end)
 -- The two styled tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
 -- XC-19). Contiguity is the half that matters: SchemaForPage sorts a group's rows by `order`, so a
 -- subsection whose orders overlap another's interleaves with it and the flow engine prints its
--- heading twice. Size and position runs Size then Position (options-ui-§16's "Size and position";
+-- heading twice. Size and position runs Size, Position, then Layer (options-ui-§16's "Size and position";
 -- Position straight under Size, as the owner's ATF-03 ask of 2026-11-23 put it; settings rework
 -- 2026-12-09, D1). Bar runs the composed bar block as Fill, then Background (L04) and Border
 -- (L-new2), options-ui-§16's "One tab per styled surface".
 -- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved to the
 -- other tab.
-test("Size and position runs Size, Position; Bar runs Fill, Background, Border; each contiguous", function()
+test("Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous", function()
   local want = {
-    ["Size and position"] = { "Size", "Position" },
+    -- Layer holds the one Frame strata row (AT-9), kept as a subsection by options-ui-§16.
+    -- Attach (AT-6) sits between Position and Layer: the frame a bar sits on and both anchor points.
+    ["Size and position"] = { "Size", "Position", "Attach", "Layer" },
     ["Bar"]               = { "Fill", "Background", "Border" },
   }
   for _, unit in ipairs(NS.Units.LIST) do
@@ -99,11 +101,12 @@ test("the page -> tab -> row-count partition is the designed one", function()
     { page = "general", unit = nil,
       tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Appearance", 9 } } },
     -- Unit is the player's enable (skipRender, drawn in the band, no tab). Size and position is
-    -- Size 2 + Position 2 (ATF-03; settings rework D1), Bar is Fill 5 + Background 3 + Border 5
-    -- (item 020), and Text the font block's six plus one: Fill, Border and Text each end on their
-    -- "Use the skin's ..." companion (AT-03).
+    -- Size 2 + Position 2 (ATF-03; settings rework D1) + Attach 3 (AT-6) + Layer 1 (AT-9), Bar is Fill 9 + Background 3 + Border 6
+    -- (item 020; Border offset, AT-3; Fill direction, AT-4; Bar maximum and its two value rows,
+    -- AT-15), and Text the font block's six plus one: Fill, Border and Text each end on their
+    -- "Use the skin's ..." companion (AT-03), Text then the Text position row and its two offsets (AT-2).
     { page = "appearance", unit = "player",
-      tabs = { { "Unit", 1 }, { "Size and position", 4 }, { "Bar", 16 }, { "Text", 9 } } },
+      tabs = { { "Unit", 1 }, { "Size and position", 8 }, { "Bar", 21 }, { "Text", 12 } } },
   }
   for _, page in ipairs(want) do
     local counts, order, seen = {}, {}, {}
@@ -281,11 +284,13 @@ test("every row's default matches the value in defaults.profile", function()
   --
   -- The Position rows are skipped for a third reason (ATF-03): their default is the bar's stacked
   -- default position, which follows the player bar's height, while defaults.profile's `position`
-  -- is nil, which IS that stacked default. tests/test_positionrows.lua pins the pair.
+  -- is nil, which IS that stacked default. tests/test_positionrows.lua pins the pair. The Attach
+  -- rows (AT-6) are the same table's other leaves, for the same reason: "" (the screen) and CENTER
+  -- are what a nil position means. tests/test_attach.lua pins them.
   local defaults = NS.defaults.profile
   for _, row in ipairs(NS.Schema) do
     local skip = row.sessionOnly or row.path == NS.Constants.MINIMAP_PATH
-      or row.path:match("%.position%.[xy]$") ~= nil
+      or row.path:match("%.position%.[%a]+$") ~= nil
     local want = NS.ResolvePath(defaults, row.path)
     if type(row.default) == "table" and not skip then
       assertEqual(type(want), "table", row.path .. " default should be a table in both places")
@@ -875,17 +880,23 @@ test("item 020: the Appearance and Master controls words", function()
     assertEqual(row(p .. "barAlpha").label, "Bar opacity", "the composed label stays canonical")
     assertEqual(row(p .. "barAlpha").tooltip, "Opacity of this whole bar (fill, background, border, "
       .. "text). Multiplied by Master opacity on General > Master controls.")
-    if unit ~= "player" then
-      assertEqual(row(p .. "mirror").label, "Link to Player")
-      assertEqual(row(p .. "mirror").desc, "Use the Player bar's look for this bar (all appearance "
+    -- A heal-absorb bar links to the Player heal absorb bar (AT-8).
+    local source = NS.Units.LinkSource(unit)
+    if source then
+      local name = NS.Units.LABEL[source]
+      assertEqual(row(p .. "mirror").label, "Link to " .. name)
+      assertEqual(row(p .. "mirror").desc, "Use the " .. name .. " bar's look for this bar (all appearance "
         .. "settings). Position and enable stay this bar's own.")
     end
   end
   -- ABS-L-new3: the canonical lockIsPreview sentence, then the combat note, which is true here:
   -- the `locked` onChange refuses an unlock in combat and core/AbsorbTracker.lua re-locks on entry.
+  -- The sentence is OptionsComposeMaster minor 3's (LibKa0s v1.132.0, LibKa0s#135), which added
+  -- "or your own content" for hosts whose unlocked view is the player's own.
   assertEqual(row("locked").tooltip, "Stop the frame being dragged. While it is unlocked the "
-    .. "display shows placeholder content, so it can be seen and placed; this is the addon's test "
-    .. "mode. Unlocking is refused in combat, and entering combat locks the bars again.")
+    .. "display shows placeholder content, or your own content, so it can be seen and placed; this "
+    .. "is the addon's test mode. Unlocking is refused in combat, and entering combat locks the bars "
+    .. "again.")
 end)
 
 test("the mirror row exists for target and focus but not the player", function()

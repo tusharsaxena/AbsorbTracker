@@ -288,6 +288,14 @@ Kit.run{
     "test_draghandle",
     -- frame-layering: where each bar frame sits, read through the kit's opt-in layer recorder.
     "test_layers",
+    -- AT-3: the Border offset, its getter, the border's placement and the handle's extent.
+    "test_border_offset",
+    -- AT-4: the Fill direction, its getter, the pass and the placeholder reversing the fill.
+    "test_fill_direction",
+    -- AT-15: the Bar maximum, its getters, the paint, the hold, the sim and the rows.
+    "test_bar_max",
+    -- AT-2: the Text position and offsets, their getters and the value text's placement.
+    "test_text_position",
     "test_helpers",
     -- Peeled out of test_helpers near the layout-§1 cap (R-14). Straight after it: its first case
     -- asserts the Appearance page has not rendered yet, so nothing earlier may fire that OnShow.
@@ -300,6 +308,8 @@ Kit.run{
     "test_profilepanel",
     -- ATF-03: Appearance > Size and position > Position, on the same page.
     "test_positionrows",
+    -- AT-6: a bar attached to another frame, its rows, the pick, the resolve and the drop.
+    "test_attach",
     "test_launcher",
     "test_launcher_skin_entry",
     "test_optionssetup",

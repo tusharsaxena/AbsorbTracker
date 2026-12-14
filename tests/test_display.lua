@@ -997,11 +997,38 @@ test("target and focus default stacked above the player bar", function()
   assertEqual(fy, 136, "two of each")
 end)
 
-test("ForEachUnit walks all three units in order", function()
+test("ForEachUnit walks all six units in order", function()
   local seen = {}
   NS.ForEachUnit(function(unit) seen[#seen + 1] = unit end)
-  assertEqual(#seen, 3)
-  assertEqual(seen[1], "player"); assertEqual(seen[2], "target"); assertEqual(seen[3], "focus")
+  assertEqual(table.concat(seen, ","), "player,target,focus,playerheal,targetheal,focusheal")
+end)
+
+-- AT-8 (issue #8): a heal-absorb bar paints UnitGetTotalHealAbsorbs on its client unit, against
+-- that unit's max health, and its show ladder asks UnitExists of the token, not the bar key.
+test("AT-8: a heal-absorb bar paints the heal absorb of its unit, never the damage absorb", function()
+  local m = T.mocks
+  local u = NS.db.profile.units.targetheal
+  local saved = { enabled = u.enabled, locked = NS.GetSetting("locked"), exists = m.UnitExists }
+  u.enabled = true
+  T.rawSet("locked", true)
+  m.__absorbs.target, m.__healAbsorbs.target, m.__maxHealth.target = 5000, 7300, 20000
+  local asked
+  m.UnitExists = function(unit) asked = unit; return unit == "target" end
+  local ok, err = pcall(function()
+    assertTrue(NS.ShouldShowBar("targetheal"), "shown while the target exists")
+    assertEqual(asked, "target", "the ladder asks the client unit, not the bar key")
+    local sb = NS.bars.targetheal.statusBar
+    local ranges, restoreRanges = spy(sb, "SetMinMaxValues")
+    local values = record(sb, "SetValue", function() NS.UpdateAbsorbBar("targetheal") end)
+    restoreRanges()
+    assertEqual(values[#values][1], 7300, "the heal absorb is painted")
+    assertEqual(ranges[#ranges][2], 20000, "against the target's max health")
+  end)
+  u.enabled = saved.enabled
+  T.rawSet("locked", saved.locked)
+  m.UnitExists = saved.exists
+  m.__absorbs.target, m.__healAbsorbs.target, m.__maxHealth.target = nil, nil, nil
+  if not ok then error(err) end
 end)
 
 -- ── the absorb and max-health reads (client-quirks-§2, ABT-3) ─────────────────────────────────

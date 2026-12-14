@@ -42,6 +42,9 @@ local function clearPosition(unit)
     local rx = NS.FindSchemaRow and NS.FindSchemaRow(base .. "x")
     local ry = NS.FindSchemaRow and NS.FindSchemaRow(base .. "y")
     if not (rx and ry) then return NS.Units.SetPosition(unit, nil) end
+    -- A reset puts the bar back in the stack, so it detaches it too (AT-6), in place and first: the
+    -- rows' set below clears the position only for a bar on the screen.
+    NS.Units.SetRelativeTo(unit, nil)
     NS.Units.SetAnchor(unit, "CENTER", "CENTER")
     NS.ApplyDefault(rx)
     NS.ApplyDefault(ry)
@@ -247,10 +250,12 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
 
     -- The player IS the link source, so it gets the picker and its enable box and nothing else:
     -- cells 3 and 4 stay empty, and the band keeps the height it has for target and focus.
-    if ctx.unit == "player" then return nil, en end
+    -- A heal-absorb bar's source is the Player heal absorb bar (AT-8), named in both controls.
+    if NS.Units.IsSource(ctx.unit) then return nil, en end
+    local sourceLabel = NS.Units.LABEL[NS.Units.LinkSource(ctx.unit)]
 
     local linkRow   = NS.FindSchemaRow and NS.FindSchemaRow("units." .. ctx.unit .. ".mirror")
-    local linkLabel = linkRow and linkRow.label or "Link to Player"
+    local linkLabel = linkRow and linkRow.label or ("Link to " .. sourceLabel)
     local cb = acquire(AceGUI, "CheckBox")
     cb:SetLabel(linkLabel)
     cb:SetValue(mirrored)
@@ -262,7 +267,8 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
     addCell(ctx, group, cb)
 
     local btn = acquire(AceGUI, "Button")
-    btn:SetText("Copy from Player")
+    local copyLabel = "Copy from " .. sourceLabel
+    btn:SetText(copyLabel)
     btn:SetCallback("OnClick", function()
         -- No APPEARANCE publish of our own any more. CopyFromPlayer writes through NS.SetByPath,
         -- and the schema's default onChange broadcasts APPEARANCE per row, so a publish here was a
@@ -270,8 +276,8 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
         NS.Units.CopyFromPlayer(ctx.unit)
         Helpers.RenderUnitPanel(ctx, pageKey)
     end)
-    Helpers.AttachTooltip(btn, "Copy from Player",
-        "Copy the Player bar's look once, then unlink so you can edit it.")
+    Helpers.AttachTooltip(btn, copyLabel,
+        "Copy the " .. sourceLabel .. " bar's look once, then unlink so you can edit it.")
     addCell(ctx, group, btn)
 
     return cb, en
@@ -282,6 +288,13 @@ end
 local function positionHook(ctx, group)
     local hook = NS.PositionResetHooks and NS.PositionResetHooks[ctx.unit]
     if hook then return hook(ctx, group) end
+end
+
+--- The hint a linked unit's tabs show, naming its own link source (AT-8: Player heal absorb for a
+--- heal-absorb bar).
+local function linkedNotice(unit)
+    local source = NS.Units.LABEL[NS.Units.LinkSource(unit) or "player"] or "Player"
+    return ("Linked to %s. Untick Link to %s above to give this unit its own look."):format(source, source)
 end
 
 local function renderUnitPanelBody(ctx, pageKey)
@@ -323,12 +336,13 @@ local function renderUnitPanelBody(ctx, pageKey)
     --    mirrored unit -- the hint that takes their place. See the doc block above for the opts.
     --    The library heals a stale ctx.activeTab to the first tab, and its RenderRows leaves the
     --    skipRender mirror row to the block above.
-    Helpers.RenderTabbedSchema(ctx, pageKey, nil, nil, {
+    -- The pairWith table is the Attach to frame row's Pick a frame button (AT-6, settings/Appearance.lua).
+    Helpers.RenderTabbedSchema(ctx, pageKey, nil, NS.AttachPairWith, {
         untabbedSkipRender = true,
         disabledReplaces   = true,
         disabledFor        = function() return mirrored end,
         -- Says which control undoes it and where it is (ABS-L10, XC-15).
-        disabledNotice     = "Linked to Player. Untick Link to Player above to give this unit its own look.",
+        disabledNotice     = linkedNotice(ctx.unit),
         rerender           = function(c) Helpers.RenderUnitPanel(c, pageKey) end,
         -- The picked unit's Reset unit position button, under its Position block (ATF-03).
         afterSubgroup      = { Position = positionHook },

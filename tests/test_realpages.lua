@@ -261,12 +261,26 @@ end)
 -- disabledReplaces and rerender (GitHub issue #32), and these cases stayed green, untouched,
 -- across that adoption: they are what the page draws, whoever composes it.
 
+-- Whether a row's `shownWhen` (options-ui-§22, the single-selector form) hides it under the
+-- stored selection: the Bar maximum's value rows (issue #15) are drawn only under their mode.
+local function hiddenNow(row)
+  local w = row.shownWhen
+  if not w then return false end
+  local v = NS.GetSetting(w.path)
+  if type(w.equals) == "table" then
+    for _, e in ipairs(w.equals) do if e == v then return false end end
+    return true
+  end
+  return v ~= w.equals
+end
+
 -- The group order the schema declares for a unit, read straight off the rows: the strip's
--- expected keys. `skipRender` rows name a subject and draw no tab.
+-- expected keys. `skipRender` rows name a subject and draw no tab; a row its selector hides
+-- right now is not drawn either, so it is not expected on screen.
 local function appearanceGroups(unit)
   local order, labels = {}, {}
   for _, row in ipairs(NS.SchemaForPage("appearance", unit)) do
-    if row.group and not row.skipRender then
+    if row.group and not row.skipRender and not hiddenNow(row) then
       if not labels[row.group] then
         labels[row.group] = {}
         order[#order + 1] = row.group

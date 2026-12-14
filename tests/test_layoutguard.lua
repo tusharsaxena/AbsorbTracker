@@ -139,7 +139,80 @@ local PINNED = {
   ["units.target.useClassColorBorder"] = { type = "bool", page = "appearance", default = false },
   ["units.target.useClassColorText"] = { type = "bool", page = "appearance", default = false },
   ["visibility"] = { type = "string", page = "general", default = "always" },
+  -- The Frame strata row per unit (AT-9, issue #9), Size and position > Layer, default the HUD tier.
+  ["units.player.strata"] = { type = "string", page = "appearance", default = "MEDIUM" },
+  ["units.target.strata"] = { type = "string", page = "appearance", default = "MEDIUM" },
+  ["units.focus.strata"] = { type = "string", page = "appearance", default = "MEDIUM" },
+  -- The Border offset row per unit (AT-3, issue #3), Bar > Border, 0 = the bar's own edge.
+  ["units.player.borderOffset"] = { type = "number", page = "appearance", default = 0, min = -10, max = 20, step = 1 },
+  ["units.target.borderOffset"] = { type = "number", page = "appearance", default = 0, min = -10, max = 20, step = 1 },
+  ["units.focus.borderOffset"] = { type = "number", page = "appearance", default = 0, min = -10, max = 20, step = 1 },
+  -- The Fill direction row per unit (AT-4, issue #4), Bar > Fill, LTR = the fill the bars always drew.
+  ["units.player.fillDirection"] = { type = "string", page = "appearance", default = "LTR" },
+  ["units.target.fillDirection"] = { type = "string", page = "appearance", default = "LTR" },
+  ["units.focus.fillDirection"] = { type = "string", page = "appearance", default = "LTR" },
+  -- The Text position row and its two offsets per unit (AT-2, issue #2), Text, INSIDE_CENTER = where
+  -- the text always drew.
+  ["units.player.textPosition"] = { type = "string", page = "appearance", default = "INSIDE_CENTER" },
+  ["units.target.textPosition"] = { type = "string", page = "appearance", default = "INSIDE_CENTER" },
+  ["units.focus.textPosition"] = { type = "string", page = "appearance", default = "INSIDE_CENTER" },
+  ["units.player.textOffsetX"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.target.textOffsetX"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.focus.textOffsetX"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.player.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.target.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  ["units.focus.textOffsetY"] = { type = "number", page = "appearance", default = 0, min = -100, max = 100, step = 1 },
+  -- The Bar maximum and its two value rows per unit (AT-15, issue #15), Bar > Fill; health = the
+  -- scale the bars always drew.
+  ["units.player.barMaxMode"] = { type = "string", page = "appearance", default = "health" },
+  ["units.target.barMaxMode"] = { type = "string", page = "appearance", default = "health" },
+  ["units.focus.barMaxMode"] = { type = "string", page = "appearance", default = "health" },
+  ["units.player.barMaxValue"] = { type = "number", page = "appearance", default = 100000, min = 1, max = 10000000, step = 1 },
+  ["units.target.barMaxValue"] = { type = "number", page = "appearance", default = 100000, min = 1, max = 10000000, step = 1 },
+  ["units.focus.barMaxValue"] = { type = "number", page = "appearance", default = 100000, min = 1, max = 10000000, step = 1 },
+  ["units.player.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
+  ["units.target.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
+  ["units.focus.barMaxPercent"] = { type = "number", page = "appearance", default = 50, min = 1, max = 100, step = 1 },
+  -- The Attach rows per unit (AT-6, issue #6), Size and position > Attach: "" = on the screen, and
+  -- both anchor points at the center, which is what a bar with no stored position uses.
+  ["units.player.position.relativeTo"] = { type = "string", page = "appearance", default = "" },
+  ["units.target.position.relativeTo"] = { type = "string", page = "appearance", default = "" },
+  ["units.focus.position.relativeTo"] = { type = "string", page = "appearance", default = "" },
+  ["units.player.position.relPoint"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.target.position.relPoint"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.focus.position.relPoint"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.player.position.point"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.target.position.point"] = { type = "string", page = "appearance", default = "CENTER" },
+  ["units.focus.position.point"] = { type = "string", page = "appearance", default = "CENTER" },
 }
+
+-- The heal-absorb bars (AT-8, issue #8) pin every row their absorb peer pins (player -> playerheal,
+-- target -> targetheal, focus -> focusheal), with the defaults below in place of the peer's: off, a
+-- red-purple fill whose skin companion starts off, and the stack downward from the Player bar.
+local HEAL_PEERS = { playerheal = "player", targetheal = "target", focusheal = "focus" }
+local HEAL_DEFAULTS = {
+  enabled = false,
+  barColor = { r = 0.6, g = 0.1, b = 0.45, a = 0.8 },
+  barColorFromSkin = false,
+}
+local HEAL_Y = { playerheal = -68, targetheal = -136, focusheal = -204 }
+do
+  local added = {}
+  for heal, peer in pairs(HEAL_PEERS) do
+    local prefix = "units." .. peer .. "."
+    for path, want in pairs(PINNED) do
+      if path:sub(1, #prefix) == prefix then
+        local key = path:sub(#prefix + 1)
+        local copy = {}
+        for k, v in pairs(want) do copy[k] = v end
+        if HEAL_DEFAULTS[key] ~= nil then copy.default = HEAL_DEFAULTS[key] end
+        if key == "position.y" then copy.default = HEAL_Y[heal] end
+        added["units." .. heal .. "." .. key] = copy
+      end
+    end
+  end
+  for path, want in pairs(added) do PINNED[path] = want end
+end
 
 local function same(a, b)
   if type(a) ~= type(b) then return false end
@@ -181,6 +254,10 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- 70 from the layout pass, plus the Skin tab's eight (AT-01, skin.outline with LibKa0s v1.82.0)
   -- and the nine skin companions (AT-03), and the Sim mode box (R6-SIM), and the Position block's
   -- six (ATF-03: X and Y offset per unit, each defaulting to its axis of the stacked default
-  -- position at the shipped 20 px player bar height).
-  assertEqual(n, 111, "the schema row count")
+  -- position at the shipped 20 px player bar height), and the Frame strata row per unit (AT-9),
+  -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4), and the
+  -- Text position row and its two offsets per unit (AT-2), and the Bar maximum and its two value
+  -- rows per unit (AT-15). Then the heal-absorb bars' (AT-8): the absorb rows three times over.
+  -- Then the three Attach rows per bar (AT-6), eighteen.
+  assertEqual(n, 275, "the schema row count")
 end)

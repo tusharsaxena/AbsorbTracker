@@ -129,6 +129,8 @@ test("diagnostics: the report carries every DX-AT section, and none of them fail
   for _, unit in ipairs(NS.Units.LIST) do
     for _, pattern in ipairs(PER_UNIT) do
       local needle = pattern:format(unit)
+      -- A heal-absorb bar (AT-8) reads out its own kind's amount.
+      if NS.Units.Kind(unit) == "healAbsorb" then needle = needle:gsub(": absorb=", ": heal absorb=") end
       assertTrue(find(lines, needle) ~= nil, "missing `" .. needle .. "` in:\n  " .. joined(lines))
     end
   end
