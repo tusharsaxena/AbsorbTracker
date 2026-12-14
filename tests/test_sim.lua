@@ -646,3 +646,47 @@ test("sim: step labels name a share of health, never a number", function()
     end
   end
 end)
+
+-- Turn every bar on (the heal-absorb bars ship off), run `body`, then put each `enabled` back.
+local function withAllBars(body)
+  local saved = {}
+  for _, unit in ipairs(NS.Units.LIST) do
+    saved[unit] = NS.db.profile.units[unit].enabled
+    NS.db.profile.units[unit].enabled = true
+  end
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  local ok, err = pcall(body)
+  for _, unit in ipairs(NS.Units.LIST) do NS.db.profile.units[unit].enabled = saved[unit] end
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  if not ok then error(err, 0) end
+end
+
+-- TS-1 (docs/test-sim/2026-12-14): a heal-absorb bar plays its own kind's track. Live, it reads
+-- UnitGetTotalHealAbsorbs, a quantity independent of the shield (core/Units.lua), so under `fight` it
+-- reads 0 while the absorb bars play the shield, as live does with no heal absorb up.
+-- red under: Host.Play painting step.fraction on every bar.
+test("sim: a heal-absorb bar paints its own kind's track, never the shield", function()
+  local saved = M.__maxHealth.player
+  local recs = {}
+  local ok, err = pcall(function()
+    withAllBars(function()
+      reset()
+      M.__maxHealth.player = 200000
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit] = paintRecorder(NS.bars[unit]) end
+      slash("sim start fight")
+      local fractions = NS.SimHost.SCENARIO_FRACTIONS.fight
+      for i = 1, #fractions do
+        for _, unit in ipairs(NS.Units.LIST) do recs[unit].value = nil end
+        slash("sim step")
+        for _, unit in ipairs(NS.Units.LIST) do
+          local want = NS.Units.Kind(unit) == "healAbsorb" and 0 or math.floor(fractions[i] * 200000 + 0.5)
+          assertEqual(recs[unit].value, want, "step " .. i .. ": " .. unit)
+        end
+      end
+    end)
+  end)
+  for _, rec in pairs(recs) do rec.restore() end
+  M.__maxHealth.player = saved
+  reset()
+  if not ok then error(err, 0) end
+end)

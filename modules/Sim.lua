@@ -4,7 +4,10 @@ local addonName, NS = ...
 --
 -- THE WORLD. A made-up shield is painted onto the real bars: each timeline step is one shield, a
 -- fraction of each bar's maximum, handed to NS.PaintHold with that maximum as the bar's scale, so
--- the sim fills as live does (absorb over the bar's maximum, TS-3) on either client's numbers. The
+-- the sim fills as live does (absorb over the bar's maximum, TS-3) on either client's numbers. A step
+-- carries two tracks, one per bar kind (TS-1, docs/test-sim/2026-12-14): `shield` for the absorb bars
+-- and `heal` for the heal-absorb bars, which live read a quantity independent of the shield, so each
+-- bar plays its own kind's track. The shield stories hold the heal track at 0. The
 -- maximum is the player's max health by default, else the bar's Custom maximum or its Share of max
 -- health (AT-15), resolved by NS.ResolveBarMax against the health read at prepare. The bars are
 -- held (NS.HoldPreview) for the whole session, which is what keeps live repaints off them. The one
@@ -28,10 +31,11 @@ local Host = NS.SimHost
 Host.HOLD_SECONDS = 6 * 3600
 Host.DEFAULT_WAIT = 1.5
 
--- The shield steps, { seconds after the start, shield as a fraction of the player's max health }.
+-- The shield steps, { seconds after the start, shield as a fraction of the bar's maximum }.
 -- `fight` is the whole story; `drain` and `refresh` are its two halves, each played alone. The 1.25
 -- step is a shield larger than your health: the bar reads full and the text shows the number, as a
--- live over-max shield does (TS-3).
+-- live over-max shield does (TS-3). A shield story's heal track is 0 throughout (TS-1): a
+-- heal-absorb bar reads 0 while the shield plays, as live with no heal absorb up.
 local FIGHT = {
     { 0, 0.6 }, { 1.5, 0.48 }, { 3, 0.36 }, { 4.5, 0.22 }, { 6, 0.1 },
     { 7, 1.25 }, { 9, 0.8 }, { 11, 0.45 }, { 13, 0.15 }, { 14.5, 0 },
@@ -76,8 +80,11 @@ local function timeline(def, opts)
         local at, fraction = FIGHT[i][1], FIGHT[i][2]
         local nextAt = FIGHT[i + 1] and i < s.to and FIGHT[i + 1][1] or nil
         -- The label names the share, never a number, so the idle window's list reads no client value.
+        -- `fraction` is the story's own track, the one the label words; `shield` and `heal` are what
+        -- each kind of bar paints (TS-1).
         steps[#steps + 1] = {
-            kind = "shield", fraction = fraction, wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
+            kind = "shield", fraction = fraction, shield = fraction, heal = 0,
+            wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
             label = fraction == 0 and "Shield breaks"
                 or (STEP_LABEL[Host.ShareOf()]):format(math.floor(fraction * 100 + 0.5)),
         }
@@ -157,14 +164,22 @@ function Host.Prepare(_, _, _, ready)
     ready()
 end
 
---- One step is one shield on the bars: on each bar, its fraction of that bar's maximum (AT-15),
---- painted against that maximum. The maximum resolves from the session's max health, so a bar on
---- the default reads exactly as before and a bar on a Custom maximum reads the share of its value.
+--- The fraction of `step` that `unit`'s bar paints: its own kind's track (TS-1), the heal track
+--- on a heal-absorb bar and the shield track on an absorb bar.
+function Host.TrackFor(step, unit)
+    if NS.Units.Kind(unit) == "healAbsorb" then return step.heal or 0 end
+    return step.shield or step.fraction or 0
+end
+
+--- One step is one shield on the bars: on each bar, its own kind's fraction of that bar's maximum
+--- (AT-15, TS-1), painted against that maximum. The maximum resolves from the session's max health,
+--- so a bar on the default reads exactly as before and a bar on a Custom maximum reads the share of
+--- its value.
 function Host.Play(step)
     local health = Host.scale or Host.ReadScale()
     NS.PaintHold(function(unit)
         local scale = NS.ResolveBarMax(unit, health)
-        return math.floor(step.fraction * scale + 0.5), scale
+        return math.floor(Host.TrackFor(step, unit) * scale + 0.5), scale
     end)
     return step.label
 end
