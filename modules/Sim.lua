@@ -91,9 +91,14 @@ local STEP_LABEL = {
 local END_LABEL = { shield = "Shield breaks", heal = "Heal absorb cleared" }
 local STEP_KIND = { shield = "shield", heal = "healAbsorb" }
 
---- "health" while the Player bar's maximum is its max health, else "bar".
-function Host.ShareOf()
-    return NS.GetBarMaxMode("player") == "health" and "health" or "bar"
+-- The bar whose Bar maximum words each lead track's labels: the Player bar for a shield story, and
+-- Player heal absorb for a heal-absorb story (TS-9, docs/test-sim/2026-12-14).
+local LABEL_SOURCE = { shield = "player", heal = "playerheal" }
+
+--- "health" while `unit`'s bar (the Player bar by default) has its max health as its maximum, else
+--- "bar".
+function Host.ShareOf(unit)
+    return NS.GetBarMaxMode(unit or "player") == "health" and "health" or "bar"
 end
 
 --- The steps of scenario `key`: fresh tables each call (the library previews while idle).
@@ -113,7 +118,7 @@ local function timeline(def, opts)
             shield = lead == "shield" and fraction or 0, heal = lead == "heal" and fraction or 0,
             wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
             label = fraction == 0 and END_LABEL[lead]
-                or (STEP_LABEL[lead][Host.ShareOf()]):format(math.floor(fraction * 100 + 0.5)),
+                or (STEP_LABEL[lead][Host.ShareOf(LABEL_SOURCE[lead])]):format(math.floor(fraction * 100 + 0.5)),
         }
     end
     return steps

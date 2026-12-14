@@ -57,7 +57,7 @@ row names its own subject.
 | TS-3 | P2 | Done | `06993ce` |
 | TS-4 | P2 | Done | `8f15962` |
 | TS-5 | P2 | Done | `16f1c44` |
-| TS-6 | P3 | Done (a pin: green on arrival, seen red under a planted compare on the read in `core/Units.lua`, reverted) | `TS-6:` (this commit) |
+| TS-6 | P3 | Done (a pin: green on arrival, seen red under a planted compare on the read in `core/Units.lua`, reverted) | `938fa78` |
 | TS-7 | P3 | Not started | |
 | TS-8 | P3 | Not started | |
-| TS-9 | P3 | Not started | |
+| TS-9 | P3 | Done | `TS-9:` (this commit) |
