@@ -1,0 +1,8 @@
+TS-REV (AbsorbTracker, independent review of master..dab6f7f): PASS
+- Sim data reaches the live render path: Host.Play -> NS.PaintHold (settings/Slash.lua paintHold) writes statusBar/valueText per bar via Host.TrackFor; placeholder text via NS.PaintPlaceholder. Not bus/SV.
+- Library passes opts to refusal (LibKa0s Sim.lua startRefusal seam:Live(d.refusal, opts)), so the healabsorb refusal (TS-3) is live.
+- Sim strip picks its text by bar kind at build (bar.unit set before buildSimStrip); shown on every enabled bar; AT has no minimize/fold layouts (N1 carve-out).
+- Deterministic static step tables; no sample names, no spell ids (amount-only story), no one-client data.
+- Mutations (TrackFor, heal refusal, placeholder kind) each turn the new cases red.
+- Gate: retail 1262/0/1skip, forever 1262/0/1skip, luacheck 0/0; no libs/ or tests/_kit/ edits; smoke rows blank; test-cases counts (+8 -> 1262) match.
+- nit (pre-existing): docs/test-cases.md is 1559 lines (1551 on master); the 1500 cap is a code-file cap, not touched here.
