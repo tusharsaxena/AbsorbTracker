@@ -72,14 +72,14 @@ test("sim: the library session is bound and the seam wraps nothing", function()
   assertEqual(#NS.SimSeam:Unwrapped(), 0, "nothing escaped the seam")
 end)
 
-test("sim: three scenarios, each a list of shield steps with a wait", function()
+test("sim: four scenarios, each a list of shield or heal-absorb steps with a wait", function()
   local sc = NS.SimHost.SCENARIOS
-  assertEqual(#sc.names, 3)
+  assertEqual(table.concat(sc.names, ","), "fight,drain,refresh,healabsorb")
   for _, name in ipairs(sc.names) do
     local steps = sc.defs[name].timeline(sc.defs[name], { scenario = name })
     assertTrue(#steps >= 5, name)
     for _, s in ipairs(steps) do
-      assertEqual(s.kind, "shield")
+      assertEqual(s.kind, name == "healabsorb" and "healAbsorb" or "shield", name)
       assertTrue(type(s.fraction) == "number" and type(s.wait) == "number", name)
     end
   end
@@ -637,12 +637,20 @@ test("sim: each step fills the bar as live would: value over the player's max he
   if not ok then error(err, 0) end
 end)
 
--- TS-3: the step labels name fractions, so the idle window's step list reads no client value.
+-- TS-3: the step labels name fractions, so the idle window's step list reads no client value. Each
+-- story words its own kind (TS-2, docs/test-sim/2026-12-14).
 test("sim: step labels name a share of health, never a number", function()
   local sc = NS.SimHost.SCENARIOS
   for _, name in ipairs(sc.names) do
-    for _, s in ipairs(sc.defs[name].timeline(sc.defs[name], { scenario = name })) do
-      assertTrue(s.label == "Shield breaks" or s.label:find("%% of your health") ~= nil, name .. ": " .. s.label)
+    local noun, last = "Shield", "Shield breaks"
+    if name == "healabsorb" then noun, last = "Heal absorb", "Heal absorb cleared" end
+    local steps = sc.defs[name].timeline(sc.defs[name], { scenario = name })
+    for _, s in ipairs(steps) do
+      if s.fraction == 0 then
+        assertEqual(s.label, last, name .. ": the end step")
+      else
+        assertTrue(s.label:find("^" .. noun .. " at %d+%% of your health$") ~= nil, name .. ": " .. s.label)
+      end
     end
   end
 end)
@@ -683,6 +691,43 @@ test("sim: a heal-absorb bar paints its own kind's track, never the shield", fun
           assertEqual(recs[unit].value, want, "step " .. i .. ": " .. unit)
         end
       end
+    end)
+  end)
+  for _, rec in pairs(recs) do rec.restore() end
+  M.__maxHealth.player = saved
+  reset()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-2 (docs/test-sim/2026-12-14): a fourth scenario plays a heal absorb (E8) and a full heal-absorb
+-- bar (H4): it lands, stacks past max health, then is healed away, on the heal-absorb bars only.
+-- red under: no healabsorb scenario (Start answers unknown, so no bar moves).
+test("sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the shield bars at 0", function()
+  local saved = M.__maxHealth.player
+  local recs = {}
+  local ok, err = pcall(function()
+    withAllBars(function()
+      reset()
+      M.__maxHealth.player = 200000
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit] = paintRecorder(NS.bars[unit]) end
+      slash("sim start healabsorb")
+      assertTrue(NS.Sim:IsActive(), "healabsorb started")
+      local fractions = NS.SimHost.SCENARIO_FRACTIONS.healabsorb
+      assertEqual(table.concat(fractions, ","), "0.25,0.5,0.75,1.2,0.6,0.2,0", "the heal track")
+      local sawOver = false
+      for i = 1, #fractions do
+        for _, unit in ipairs(NS.Units.LIST) do recs[unit].value, recs[unit].hi = nil, nil end
+        slash("sim step")
+        for _, unit in ipairs(NS.Units.LIST) do
+          local heal = NS.Units.Kind(unit) == "healAbsorb"
+          local want = heal and math.floor(fractions[i] * 200000 + 0.5) or 0
+          assertEqual(recs[unit].value, want, "step " .. i .. ": " .. unit)
+          assertEqual(recs[unit].hi, 200000, "step " .. i .. ": " .. unit .. " against its maximum")
+          if heal and recs[unit].value > recs[unit].hi then sawOver = true end
+        end
+      end
+      assertTrue(sawOver, "one step goes past the bar's maximum, so the bar reads full")
+      assertEqual(recs.playerheal.value, 0, "the last step clears the heal absorb")
     end)
   end)
   for _, rec in pairs(recs) do rec.restore() end

@@ -41,30 +41,55 @@ local FIGHT = {
     { 7, 1.25 }, { 9, 0.8 }, { 11, 0.45 }, { 13, 0.15 }, { 14.5, 0 },
 }
 
+-- The heal-absorb steps (TS-2, docs/test-sim/2026-12-14), { seconds after the start, heal absorb as a
+-- fraction of the bar's maximum }, on `fight`'s 1.5 s rhythm: a heal absorb landing, stacking past
+-- your health (1.2: the bar reads full and the text shows the number, told apart from `fight`'s 1.25
+-- in a screenshot), then healed away. The shield track is 0 throughout. No spell is named: the
+-- story is the amount, so no id can be wrong on either client.
+local HEAL = {
+    { 0, 0.25 }, { 1.5, 0.5 }, { 3, 0.75 }, { 4.5, 1.2 }, { 6, 0.6 }, { 7.5, 0.2 }, { 9, 0 },
+}
+
 -- The bar's scale when the player's max health is not a plain positive number: `/at debug hold`'s
 -- own 100K floor (settings/Slash.lua). Out of combat the read is plain, so this is a guard, not a path.
 Host.FALLBACK_SCALE = 100000
+-- Each scenario: its rows, the slice it plays, the track its rows feed (`lead`, the kind of bar the
+-- story is about; the other track is 0) and its label.
 Host.SCENARIO_STEPS = {
-    fight   = { from = 1, to = #FIGHT, label = "A full fight: a shield drains, is refreshed, then breaks" },
-    drain   = { from = 1, to = 5, label = "One shield draining away" },
-    refresh = { from = 6, to = #FIGHT, label = "A bigger shield landing, then breaking" },
+    fight      = { rows = FIGHT, lead = "shield", from = 1, to = #FIGHT,
+                   label = "A full fight: a shield drains, is refreshed, then breaks" },
+    drain      = { rows = FIGHT, lead = "shield", from = 1, to = 5, label = "One shield draining away" },
+    refresh    = { rows = FIGHT, lead = "shield", from = 6, to = #FIGHT,
+                   label = "A bigger shield landing, then breaking" },
+    healabsorb = { rows = HEAL, lead = "heal", from = 1, to = #HEAL,
+                   label = "A heal absorb landing, stacking, then healed away" },
 }
-Host.SCENARIOS = Host.SCENARIOS or { names = { "fight", "drain", "refresh" }, defs = {} }
+Host.SCENARIOS = Host.SCENARIOS or { names = { "fight", "drain", "refresh", "healabsorb" }, defs = {} }
 
--- Each scenario's fractions in step order, for the suite and the smoke rows to read rather than copy.
+-- Each scenario's fractions in step order, its lead track, for the suite and the smoke rows to read
+-- rather than copy.
 Host.SCENARIO_FRACTIONS = {}
 for key, s in pairs(Host.SCENARIO_STEPS) do
     local list = {}
-    for i = s.from, s.to do list[#list + 1] = FIGHT[i][2] end
+    for i = s.from, s.to do list[#list + 1] = s.rows[i][2] end
     Host.SCENARIO_FRACTIONS[key] = list
 end
 
 -- A step's label names what its share is of (AT-15): the player's health while the Player bar
 -- scales by it, else the bar's maximum, which a Custom maximum or a Share of max health has moved.
+-- Each lead track words its own story; its last step names the end (`END_LABEL`).
 local STEP_LABEL = {
-    health = "Shield at %d%% of your health",
-    bar    = "Shield at %d%% of the bar's maximum",
+    shield = {
+        health = "Shield at %d%% of your health",
+        bar    = "Shield at %d%% of the bar's maximum",
+    },
+    heal = {
+        health = "Heal absorb at %d%% of your health",
+        bar    = "Heal absorb at %d%% of the bar's maximum",
+    },
 }
+local END_LABEL = { shield = "Shield breaks", heal = "Heal absorb cleared" }
+local STEP_KIND = { shield = "shield", heal = "healAbsorb" }
 
 --- "health" while the Player bar's maximum is its max health, else "bar".
 function Host.ShareOf()
@@ -75,18 +100,20 @@ end
 local function timeline(def, opts)
     local key = opts and opts.scenario or def and def.key or "fight"
     local s = Host.SCENARIO_STEPS[key] or Host.SCENARIO_STEPS.fight
+    local rows, lead = s.rows, s.lead
     local steps = {}
     for i = s.from, s.to do
-        local at, fraction = FIGHT[i][1], FIGHT[i][2]
-        local nextAt = FIGHT[i + 1] and i < s.to and FIGHT[i + 1][1] or nil
+        local at, fraction = rows[i][1], rows[i][2]
+        local nextAt = rows[i + 1] and i < s.to and rows[i + 1][1] or nil
         -- The label names the share, never a number, so the idle window's list reads no client value.
         -- `fraction` is the story's own track, the one the label words; `shield` and `heal` are what
-        -- each kind of bar paints (TS-1).
+        -- each kind of bar paints (TS-1), the lead's track and 0.
         steps[#steps + 1] = {
-            kind = "shield", fraction = fraction, shield = fraction, heal = 0,
+            kind = STEP_KIND[lead], lead = lead, fraction = fraction,
+            shield = lead == "shield" and fraction or 0, heal = lead == "heal" and fraction or 0,
             wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
-            label = fraction == 0 and "Shield breaks"
-                or (STEP_LABEL[Host.ShareOf()]):format(math.floor(fraction * 100 + 0.5)),
+            label = fraction == 0 and END_LABEL[lead]
+                or (STEP_LABEL[lead][Host.ShareOf()]):format(math.floor(fraction * 100 + 0.5)),
         }
     end
     return steps
