@@ -54,8 +54,8 @@ row names its own subject.
 |---|---|---|---|
 | TS-1 | P1 | Done | `6251a2f` |
 | TS-2 | P2 | Done | `de78d9e` |
-| TS-3 | P2 | Done | `TS-3:` (this commit) |
-| TS-4 | P2 | Not started | |
+| TS-3 | P2 | Done | `06993ce` |
+| TS-4 | P2 | Done | `TS-4:` (this commit) |
 | TS-5 | P2 | Not started | |
 | TS-6 | P3 | Not started | |
 | TS-7 | P3 | Not started | |
