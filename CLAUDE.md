@@ -44,5 +44,5 @@ addon serves Retail and WoW Forever, so the suite runs under both kit profiles, 
 auto-stage/commit/push and never bump the version without an explicit instruction — see
 `docs/testing.md`.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.132.0 (MIT).
-LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, ph:question, reset, settings, volume-high.
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.133.0 (MIT).
+LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, ph:question, reset, settings, volume-high.

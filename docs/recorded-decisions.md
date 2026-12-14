@@ -139,6 +139,7 @@ they exist is not obvious from the code.
   records why the descriptor carries no `decorate` hook. The old `NS.MakeCloseButton` seam came out
   at `f445da8`; the only surviving name is the degraded stub's field in `core/DebugLogSetup.lua`.
   Re-check if the addon ever grows a window of its own.
+  The minimize rule (standalone-windows, standard v2.132.0) has nothing to adopt here either: the three bars are HUDs with no title band and the copy window is a copy box, both carved out (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, D7), and the debug console carries the library's own mark from LibKa0s v1.133.0 (D9).
 
 - **Bootstrap spelling and file headers (`documentation-§9`).** Twenty authored files open
   `local _, NS = ...` (the ten that read the folder name bind `addonName`, see
