@@ -58,6 +58,6 @@ row names its own subject.
 | TS-4 | P2 | Done | `8f15962` |
 | TS-5 | P2 | Done | `16f1c44` |
 | TS-6 | P3 | Done (a pin: green on arrival, seen red under a planted compare on the read in `core/Units.lua`, reverted) | `938fa78` |
-| TS-7 | P3 | Not started | |
+| TS-7 | P3 | Done (a smoke row only: an in-game overlap no headless case can see) | `TS-7:` (this commit) |
 | TS-8 | P3 | Not started | |
-| TS-9 | P3 | Done | `TS-9:` (this commit) |
+| TS-9 | P3 | Done | `195934a` |
