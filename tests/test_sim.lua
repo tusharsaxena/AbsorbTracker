@@ -566,7 +566,7 @@ test("sim: a locked sim shows every enabled bar, whatever the visibility mode or
         -- Only the enabled bars: the heal-absorb bars (AT-8) ship off, and stay hidden below.
         if NS.Units.IsEnabled(unit) then
           assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
-          assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= "Absorb",
+          assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= NS.PlaceholderText(unit),
             mode .. ": " .. unit .. " carries a step, not the placeholder")
         else
           assertFalse(bar:IsShown(), mode .. ": the disabled " .. unit .. " stays hidden under the sim")

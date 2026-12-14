@@ -1122,3 +1122,24 @@ test("a secret absorb and a secret max health both reach the widgets untouched",
   NS.testHoldUntil = savedHold
   if not ok then error(err, 0) end
 end)
+
+-- TS-5 (docs/test-sim/2026-12-14): the unlocked placeholder names each bar's kind, so an unlocked
+-- heal-absorb bar beside the Player bar reads as itself (preview-mode's Exception lets the
+-- placeholder give each instance its own state). The fill stays three-fifths.
+-- red under: one placeholder text for every kind.
+test("the unlocked placeholder on a heal-absorb bar reads Heal absorb, and Absorb on an absorb bar", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local bar = NS.bars[unit]
+    local texts
+    local values = record(bar.statusBar, "SetValue", function()
+      texts = record(bar.valueText, "SetText", function() NS.PaintPlaceholder(unit) end)
+    end)
+    local want = NS.Units.Kind(unit) == "healAbsorb" and "Heal absorb" or "Absorb"
+    assertEqual(texts[#texts][1], want, unit)
+    assertEqual(values[#values][1], 0.6, unit .. ": three-fifths full")
+  end
+  for _, unit in ipairs(NS.Units.LIST) do
+    local want = NS.Units.Kind(unit) == "healAbsorb" and "Heal absorb" or "Absorb"
+    assertEqual(NS.PlaceholderText(unit), want, unit .. ": the one answer the sim's cases read")
+  end
+end)

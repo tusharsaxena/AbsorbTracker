@@ -63,8 +63,16 @@ end
 -- Deliberately not 1.0: a full bar is indistinguishable from a real full-strength absorb, and the
 -- placeholder must never be mistaken for data. The scale it paints against is 0..1 rather than the
 -- unit's max health, so the fraction IS the fill and no health read is needed.
+-- PLACEHOLDER_TEXT names each bar's kind (TS-5, docs/test-sim/2026-12-14), so an unlocked heal-absorb
+-- bar beside the Player bar reads as itself; preview-mode's Exception lets the placeholder give each
+-- instance its own state. Hardcoded English under the localization-§1 row, as the bar labels are.
 local PLACEHOLDER_FRACTION = 0.6
-local PLACEHOLDER_TEXT     = "Absorb"
+local PLACEHOLDER_TEXT     = { absorb = "Absorb", healAbsorb = "Heal absorb" }
+
+--- The placeholder's word for `unit`'s bar: its kind's, else the absorb bar's.
+function NS.PlaceholderText(unit)
+    return PLACEHOLDER_TEXT[NS.Units.Kind(unit)] or PLACEHOLDER_TEXT.absorb
+end
 
 -- The armed `/at debug hold` expiry timer, or nil. The hold used to be a bare future timestamp that
 -- nothing ever revisited: a five-second hold was announced, and the fake value then sat on the
@@ -107,7 +115,7 @@ function NS.PaintPlaceholder(unit)
     bar.statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     bar.statusBar:SetMinMaxValues(0, 1)
     bar.statusBar:SetValue(PLACEHOLDER_FRACTION)
-    bar.valueText:SetText(PLACEHOLDER_TEXT)
+    bar.valueText:SetText(NS.PlaceholderText(unit))
     return true
 end
 
