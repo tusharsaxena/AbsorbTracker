@@ -224,7 +224,7 @@ end)
 
 test("fade: each bar's resting alpha is its opacity setting", function()
   -- The bar's Opacity times Master opacity (NS.GetBarAlpha) is what a fade-in ends at, read at
-  -- every fade, so a change to either setting is honoured by the next show.
+  -- every fade, so a change to either setting is honored by the next show.
   -- red under: a fader with no `alpha` spec (it rests at 1).
   for _, unit in ipairs(NS.Units.LIST) do
     local fd = W.FaderOf(NS.bars[unit])
