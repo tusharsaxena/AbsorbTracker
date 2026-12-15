@@ -25,6 +25,8 @@ local _, NS = ...
 --     builds, so it does not carry them.
 --   * TEST_STRIP — a table whose HEIGHT is 0, for the same reason: modules/Display.lua adds it into
 --     SIM_STRIP_ROOM (the docked sim strip's room in the default stack), so the stub keeps none.
+--   * The fade's four (FF-2, modules/Bar.lua and modules/Display.lua): FadeSetShown shows or hides
+--     at once, Fader and FaderOf answer nil (no fader on a bar), RegisterFade does nothing.
 --   * The frame picker's four (AT-6, modules/Attach.lua): FramePick answers false, so "Pick a frame"
 --     starts nothing; ResolveFrame answers nil, so an attached bar sits on the screen at its
 --     offsets; ANCHOR_POINTS and ANCHOR_POINT_LABELS carry the nine points, so the anchor-point rows
@@ -49,6 +51,12 @@ NS.Widgets = {
     -- modules/Display.lua adds HEIGHT into SIM_STRIP_ROOM: no sim strip, no room kept for one.
     TEST_STRIP  = { HEIGHT = 0 },
     FramePick   = function() return false end,
+    -- The fade's four (LibKa0s v1.134.0, WidgetsFade; FF-2): no library, no fader, so a bar shows
+    -- and hides at once, no fader is attached or found, and the config has nowhere to go.
+    FadeSetShown = function(frame, on) frame:SetShown(on and true or false) end,
+    Fader        = function() return nil end,
+    FaderOf      = function() return nil end,
+    RegisterFade = function() end,
     ResolveFrame = function() return nil end,
     ANCHOR_POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT",
         "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" },

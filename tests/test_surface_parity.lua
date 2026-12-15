@@ -366,10 +366,14 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- stored name with ResolveFrame and checks a point against ANCHOR_POINTS; settings/Appearance.lua
   -- labels the anchor-point dropdowns with ANCHOR_POINT_LABELS.
   -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE or TEST_STRIP.
-  local reached = { "ANCHOR_POINTS", "ANCHOR_POINT_LABELS", "DragHandle", "DRAG_HANDLE", "FramePick",
-    "ResolveFrame", "TEST_STRIP", "TestStrip" }
+  -- FF-2 added the fade's four: modules/Bar.lua attaches each bar's Fader, modules/Display.lua
+  -- registers the config (RegisterFade), routes the show and hide (FadeSetShown) and asks for a
+  -- running fade before a paint sets the alpha (FaderOf).
+  local reached = { "ANCHOR_POINTS", "ANCHOR_POINT_LABELS", "DragHandle", "DRAG_HANDLE", "FadeSetShown",
+    "Fader", "FaderOf", "FramePick", "RegisterFade", "ResolveFrame", "TEST_STRIP", "TestStrip" }
   local derived = reachedMembers("Widgets")
-  local want = "ANCHOR_POINTS,ANCHOR_POINT_LABELS,DRAG_HANDLE,DragHandle,FramePick,ResolveFrame,TEST_STRIP,TestStrip"
+  local want = "ANCHOR_POINTS,ANCHOR_POINT_LABELS,DRAG_HANDLE,DragHandle,FadeSetShown,Fader,FaderOf,"
+    .. "FramePick,RegisterFade,ResolveFrame,TEST_STRIP,TestStrip"
   assertTrue(table.concat(derived, ",") == want,
     "the host reaches exactly " .. want .. " of the Widgets major, derived: "
     .. table.concat(derived, ","))

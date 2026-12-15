@@ -182,14 +182,16 @@ test("the General page draws its groups as a tab strip, Master controls first, S
   assertTrue(ctx ~= nil, "the General page rendered")
 
   local tabs = tabButtons(ctx)
-  -- Master controls, Behavior and the library's Skin tab (AT-01), which takes the "Appearance"
-  -- group's place and lands last on a page with no Keybindings tab (skinning-§3).
-  assertEqual(#tabs, 3, "two groups and the Skin tab, three tabs")
+  -- Master controls, Behavior, Window (the fade, FF-2) and the library's Skin tab (AT-01), which
+  -- takes the "Appearance" group's place and lands last on a page with no Keybindings tab
+  -- (skinning-§3).
+  assertEqual(#tabs, 4, "three groups and the Skin tab, four tabs")
   assertEqual(ctx.activeTab, "Master controls",
     "options-ui-§15: the General page opens on Master controls, and it is the FIRST tab")
   assertFalse(tabs[1].__enabled, "the first tab is the selected one")
   assertTrue(tabs[2].__enabled, "and the second is clickable")
-  assertTrue(tabs[3].__enabled, "and the third, the Skin tab")
+  assertTrue(tabs[3].__enabled, "and the third, the Window tab")
+  assertTrue(tabs[4].__enabled, "and the fourth, the Skin tab")
   -- Only that the band is reserved. The strip is library-drawn (O.TabStrip, reached here through
   -- O.RenderTabbedSchema), so the wrap-invariance pin -- the reserved band and every row's y offset
   -- identical for every tab selection of a wrapped strip -- is LibKa0s's own suite's and is not
@@ -212,6 +214,31 @@ test("the General page draws its groups as a tab strip, Master controls first, S
   for _, child in ipairs(ctx.scroll.children) do
     assertTrue(child.type ~= "Heading", "a tabbed page draws no section headings")
   end
+end)
+
+test("clicking Window draws the fade's three rows (FF-2)", function()
+  -- red under: General registering no FadeRows, or registering them before Behavior.
+  local panel = T.mocks.__subcategories["General"]
+  panel:__fire("OnShow")
+  local ctx = renderedCtx("general")
+  tabButtons(ctx)[3]:__fire("OnClick")
+  local ok, err = pcall(function()
+    assertEqual(ctx.activeTab, "Window")
+    local labels = {}
+    local function walk(w)
+      for _, child in ipairs(w.children or {}) do
+        if child.labelText then labels[child.labelText] = true end
+        walk(child)
+      end
+    end
+    walk(ctx.scroll)
+    assertTrue(labels["Fade windows and displays"], "the fade switch is on screen")
+    assertTrue(labels["Fade-in duration (s)"], "the fade-in slider is on screen")
+    assertTrue(labels["Fade-out duration (s)"], "the fade-out slider is on screen")
+    assertTrue(not labels["Update throttle (seconds)"], "and Behavior's row is not")
+  end)
+  tabButtons(ctx)[1]:__fire("OnClick")
+  if not ok then error(err, 0) end
 end)
 
 test("clicking Behavior swaps the rows and leaves the button pair on Master controls", function()

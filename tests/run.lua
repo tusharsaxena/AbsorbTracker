@@ -282,6 +282,8 @@ Kit.run{
     "test_timer",
     "test_perf",
     "test_visibility",
+    -- FF-2: the fade (LibKa0s#98): the Window tab, the config getter, the bars through the fader.
+    "test_fade",
     "test_bus",
     "test_data",
     "test_display",
