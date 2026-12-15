@@ -332,12 +332,14 @@ local ENABLE_DESC = {
     target = "Show the Target bar and track absorbs on your target. It appears only while you have a target.",
     focus  = "Show the Focus bar and track absorbs on your focus. It appears only while you have a focus.",
     -- The heal-absorb peers (AT-8): what they track is the heal absorb, the damage absorb's opposite.
+    -- Each names the scenario that draws it (preview-mode's Coverage, TS-8 of docs/test-sim/2026-12-14):
+    -- no live state is needed to see one, and the bars ship off.
     playerheal = "Show the Player heal absorb bar: healing absorbs on yourself (effects that soak up "
-        .. "the healing you receive).",
+        .. "the healing you receive). Watch one with /at sim start healabsorb.",
     targetheal = "Show the Target heal absorb bar: healing absorbs on your target. It appears only "
-        .. "while you have a target.",
+        .. "while you have a target. Watch one with /at sim start healabsorb.",
     focusheal  = "Show the Focus heal absorb bar: healing absorbs on your focus. It appears only "
-        .. "while you have a focus.",
+        .. "while you have a focus. Watch one with /at sim start healabsorb.",
 }
 --
 -- These are the per-BAR visibility switch, a different setting from the Master controls tab's

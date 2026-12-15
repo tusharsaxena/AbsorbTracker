@@ -246,3 +246,32 @@ test("sim strip: a build with no LibKa0s draws no strip and the sim still answer
   NS2.ShowSimStrips(true)
   NS2.ShowSimStrips(false)
 end)
+
+-- TS-4 (docs/test-sim/2026-12-14): a heal-absorb bar under the sim draws a simulated heal absorb
+-- (TS-1, TS-2), so its marker names that, not a shield. Both lines are routed through NS.L.
+-- red under: one strip text for every kind.
+
+-- TS-4 (docs/test-sim/2026-12-14): a heal-absorb bar under the sim draws a simulated heal absorb
+-- (TS-1, TS-2), so its marker names that, not a shield. Both lines are routed through NS.L. The kit's
+-- strip keeps no readable text, so the case records what NS.CreateBar hands TestStrip for a probe
+-- bar of each unit.
+-- red under: one strip text for every kind.
+local probes = 0
+test("sim strip: each heal-absorb bar's strip names a heal absorb, each absorb bar's a shield", function()
+  local W = NS.Widgets
+  local real = W.TestStrip
+  local handed
+  W.TestStrip = function(parent, opts) handed = opts.text return real(parent, opts) end
+  local ok, err = pcall(function()
+    for _, unit in ipairs(NS.Units.LIST) do
+      handed = nil
+      probes = probes + 1
+      NS.CreateBar(unit, "AbsorbTrackerStripTextProbe" .. probes)
+      local want = NS.Units.Kind(unit) == "healAbsorb" and NS.L["SIM: a simulated heal absorb, not live data."]
+        or NS.L["SIM: a simulated shield, not live data."]
+      assertEqual(handed, want, unit)
+    end
+  end)
+  W.TestStrip = real
+  if not ok then error(err, 0) end
+end)

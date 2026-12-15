@@ -315,3 +315,36 @@ test("Bar maximum: /at set takes a mode, refuses another, and clamps a value of 
   assertEqual(NS.GetSetting(p .. "barMaxMode"), before[1])
   assertEqual(NS.GetSetting(p .. "barMaxValue"), before[2])
 end)
+
+-- TS-9 (docs/test-sim/2026-12-14): a heal-absorb bar paints its share of its own maximum, and the
+-- `healabsorb` labels are worded by Player heal absorb's mode, not the Player bar's.
+-- red under: ShareOf reading the Player bar.
+test("Bar maximum: the healabsorb steps are each heal-absorb bar's share of its own maximum, worded by Player heal absorb's mode", function()
+  local saved = M.__maxHealth.player
+  local rec = paintRecorder(NS.bars.playerheal)
+  local ok, err = pcall(function()
+    M.__maxHealth.player = 250000
+    withStored("player", { barMaxMode = "health" }, nil, function()
+      withStored("playerheal", { enabled = true, barMaxMode = "custom", barMaxValue = 50000 }, nil, function()
+        settle()
+        local sc = NS.SimHost.SCENARIOS
+        local steps = sc.defs.healabsorb.timeline(sc.defs.healabsorb, { scenario = "healabsorb" })
+        assertTrue(steps[1].label:find("of the bar's maximum", 1, true) ~= nil,
+          "the label names the bar's maximum: " .. steps[1].label)
+        local shield = sc.defs.fight.timeline(sc.defs.fight, { scenario = "fight" })
+        assertTrue(shield[1].label:find("of your health", 1, true) ~= nil,
+          "the shield story still reads the Player bar's mode: " .. shield[1].label)
+        slash("sim start healabsorb")
+        slash("sim step")
+        local f = NS.SimHost.SCENARIO_FRACTIONS.healabsorb[1]
+        assertEqual(rec.hi, 50000, "the step's scale is Player heal absorb's Custom maximum")
+        assertEqual(rec.value, math.floor(f * 50000 + 0.5), "the step's value is its share of it")
+        settle()
+      end)
+    end)
+  end)
+  rec.restore()
+  M.__maxHealth.player = saved
+  settle()
+  if not ok then error(err, 0) end
+end)

@@ -222,10 +222,14 @@ end
 -- (NS.PlaceBarHandle), because a move fires no script. The step panel stays on screen as well. This
 -- addon has no test mode (the unlocked view is its preview), so there is no amber strip; the bars
 -- carry no header, so there is no mode word to drop. Nil on a build without the Widgets major.
+-- The line names what the bar draws under the sim: a heal-absorb bar plays its own heal-absorb track
+-- (TS-1, TS-4 of docs/test-sim/2026-12-14), so its strip names a heal absorb, not a shield.
 local function buildSimStrip(bar)
     if not bar.handle then return nil end
+    local text = NS.Units.Kind(bar.unit) == "healAbsorb" and L["SIM: a simulated heal absorb, not live data."]
+        or L["SIM: a simulated shield, not live data."]
     return Widgets.TestStrip(bar, {
-        text   = L["SIM: a simulated shield, not live data."],
+        text   = text,
         icon   = NS.Icon and NS.Icon("info") or nil,
         kind   = "sim",
         owner  = addonName,

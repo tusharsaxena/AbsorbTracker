@@ -66,13 +66,24 @@ end)
 
 test("sim start panel: /at sim start <scenario> shows the window", function()
   -- red under: LibKa0s before v1.113.0 with no prepare-time show (the owner's /lh sim start loot).
-  for _, name in ipairs(NS.SimHost.SCENARIOS.names) do
+  -- `healabsorb` needs a heal-absorb bar on (TS-3, docs/test-sim/2026-12-14), and they ship off.
+  local cfg = NS.db.profile.units.playerheal
+  local savedHeal = cfg.enabled
+  cfg.enabled = true
+  local ok, err = pcall(function()
+    for _, name in ipairs(NS.SimHost.SCENARIOS.names) do
+      reset()
+      slash("sim start " .. name)
+      assertTrue(NS.Sim:IsActive(), name .. " started")
+      assertTrue(NS.Sim:IsPanelShown(), name .. ": the step window opened")
+    end
+    -- Leave the picker on the first scenario, not the last one started, for the next case's Start.
     reset()
-    slash("sim start " .. name)
-    assertTrue(NS.Sim:IsActive(), name .. " started")
-    assertTrue(NS.Sim:IsPanelShown(), name .. ": the step window opened")
-  end
+    slash("sim start " .. NS.SimHost.SCENARIOS.names[1])
+  end)
+  cfg.enabled = savedHeal
   reset()
+  if not ok then error(err, 0) end
 end)
 
 test("sim start panel: the window's picker Start and its Restart show the window", function()

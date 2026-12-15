@@ -4,7 +4,13 @@ local addonName, NS = ...
 --
 -- THE WORLD. A made-up shield is painted onto the real bars: each timeline step is one shield, a
 -- fraction of each bar's maximum, handed to NS.PaintHold with that maximum as the bar's scale, so
--- the sim fills as live does (absorb over the bar's maximum, TS-3) on either client's numbers. The
+-- the sim fills as live does (absorb over the bar's maximum, TS-3) on either client's numbers. A step
+-- carries two tracks, one per bar kind (TS-1, docs/test-sim/2026-12-14): `shield` for the absorb bars
+-- and `heal` for the heal-absorb bars, which live read a quantity independent of the shield, so each
+-- bar plays its own kind's track. The shield stories (`fight`, `drain`, `refresh`) hold the heal
+-- track at 0, and `healabsorb` (TS-2) plays a heal absorb with the shield track at 0; it refuses
+-- while every heal-absorb bar is off (TS-3), and its labels follow Player heal absorb's Bar maximum
+-- (TS-9). The
 -- maximum is the player's max health by default, else the bar's Custom maximum or its Share of max
 -- health (AT-15), resolved by NS.ResolveBarMax against the health read at prepare. The bars are
 -- held (NS.HoldPreview) for the whole session, which is what keeps live repaints off them. The one
@@ -28,58 +34,94 @@ local Host = NS.SimHost
 Host.HOLD_SECONDS = 6 * 3600
 Host.DEFAULT_WAIT = 1.5
 
--- The shield steps, { seconds after the start, shield as a fraction of the player's max health }.
+-- The shield steps, { seconds after the start, shield as a fraction of the bar's maximum }.
 -- `fight` is the whole story; `drain` and `refresh` are its two halves, each played alone. The 1.25
 -- step is a shield larger than your health: the bar reads full and the text shows the number, as a
--- live over-max shield does (TS-3).
+-- live over-max shield does (TS-3). A shield story's heal track is 0 throughout (TS-1): a
+-- heal-absorb bar reads 0 while the shield plays, as live with no heal absorb up.
 local FIGHT = {
     { 0, 0.6 }, { 1.5, 0.48 }, { 3, 0.36 }, { 4.5, 0.22 }, { 6, 0.1 },
     { 7, 1.25 }, { 9, 0.8 }, { 11, 0.45 }, { 13, 0.15 }, { 14.5, 0 },
 }
 
+-- The heal-absorb steps (TS-2, docs/test-sim/2026-12-14), { seconds after the start, heal absorb as a
+-- fraction of the bar's maximum }, on `fight`'s 1.5 s rhythm: a heal absorb landing, stacking past
+-- your health (1.2: the bar reads full and the text shows the number, told apart from `fight`'s 1.25
+-- in a screenshot), then healed away. The shield track is 0 throughout. No spell is named: the
+-- story is the amount, so no id can be wrong on either client.
+local HEAL = {
+    { 0, 0.25 }, { 1.5, 0.5 }, { 3, 0.75 }, { 4.5, 1.2 }, { 6, 0.6 }, { 7.5, 0.2 }, { 9, 0 },
+}
+
 -- The bar's scale when the player's max health is not a plain positive number: `/at debug hold`'s
 -- own 100K floor (settings/Slash.lua). Out of combat the read is plain, so this is a guard, not a path.
 Host.FALLBACK_SCALE = 100000
+-- Each scenario: its rows, the slice it plays, the track its rows feed (`lead`, the kind of bar the
+-- story is about; the other track is 0) and its label.
 Host.SCENARIO_STEPS = {
-    fight   = { from = 1, to = #FIGHT, label = "A full fight: a shield drains, is refreshed, then breaks" },
-    drain   = { from = 1, to = 5, label = "One shield draining away" },
-    refresh = { from = 6, to = #FIGHT, label = "A bigger shield landing, then breaking" },
+    fight      = { rows = FIGHT, lead = "shield", from = 1, to = #FIGHT,
+                   label = "A full fight: a shield drains, is refreshed, then breaks" },
+    drain      = { rows = FIGHT, lead = "shield", from = 1, to = 5, label = "One shield draining away" },
+    refresh    = { rows = FIGHT, lead = "shield", from = 6, to = #FIGHT,
+                   label = "A bigger shield landing, then breaking" },
+    healabsorb = { rows = HEAL, lead = "heal", from = 1, to = #HEAL,
+                   label = "A heal absorb landing, stacking, then healed away" },
 }
-Host.SCENARIOS = Host.SCENARIOS or { names = { "fight", "drain", "refresh" }, defs = {} }
+Host.SCENARIOS = Host.SCENARIOS or { names = { "fight", "drain", "refresh", "healabsorb" }, defs = {} }
 
--- Each scenario's fractions in step order, for the suite and the smoke rows to read rather than copy.
+-- Each scenario's fractions in step order, its lead track, for the suite and the smoke rows to read
+-- rather than copy.
 Host.SCENARIO_FRACTIONS = {}
 for key, s in pairs(Host.SCENARIO_STEPS) do
     local list = {}
-    for i = s.from, s.to do list[#list + 1] = FIGHT[i][2] end
+    for i = s.from, s.to do list[#list + 1] = s.rows[i][2] end
     Host.SCENARIO_FRACTIONS[key] = list
 end
 
 -- A step's label names what its share is of (AT-15): the player's health while the Player bar
 -- scales by it, else the bar's maximum, which a Custom maximum or a Share of max health has moved.
+-- Each lead track words its own story; its last step names the end (`END_LABEL`).
 local STEP_LABEL = {
-    health = "Shield at %d%% of your health",
-    bar    = "Shield at %d%% of the bar's maximum",
+    shield = {
+        health = "Shield at %d%% of your health",
+        bar    = "Shield at %d%% of the bar's maximum",
+    },
+    heal = {
+        health = "Heal absorb at %d%% of your health",
+        bar    = "Heal absorb at %d%% of the bar's maximum",
+    },
 }
+local END_LABEL = { shield = "Shield breaks", heal = "Heal absorb cleared" }
+local STEP_KIND = { shield = "shield", heal = "healAbsorb" }
 
---- "health" while the Player bar's maximum is its max health, else "bar".
-function Host.ShareOf()
-    return NS.GetBarMaxMode("player") == "health" and "health" or "bar"
+-- The bar whose Bar maximum words each lead track's labels: the Player bar for a shield story, and
+-- Player heal absorb for a heal-absorb story (TS-9, docs/test-sim/2026-12-14).
+local LABEL_SOURCE = { shield = "player", heal = "playerheal" }
+
+--- "health" while `unit`'s bar (the Player bar by default) has its max health as its maximum, else
+--- "bar".
+function Host.ShareOf(unit)
+    return NS.GetBarMaxMode(unit or "player") == "health" and "health" or "bar"
 end
 
 --- The steps of scenario `key`: fresh tables each call (the library previews while idle).
 local function timeline(def, opts)
     local key = opts and opts.scenario or def and def.key or "fight"
     local s = Host.SCENARIO_STEPS[key] or Host.SCENARIO_STEPS.fight
+    local rows, lead = s.rows, s.lead
     local steps = {}
     for i = s.from, s.to do
-        local at, fraction = FIGHT[i][1], FIGHT[i][2]
-        local nextAt = FIGHT[i + 1] and i < s.to and FIGHT[i + 1][1] or nil
+        local at, fraction = rows[i][1], rows[i][2]
+        local nextAt = rows[i + 1] and i < s.to and rows[i + 1][1] or nil
         -- The label names the share, never a number, so the idle window's list reads no client value.
+        -- `fraction` is the story's own track, the one the label words; `shield` and `heal` are what
+        -- each kind of bar paints (TS-1), the lead's track and 0.
         steps[#steps + 1] = {
-            kind = "shield", fraction = fraction, wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
-            label = fraction == 0 and "Shield breaks"
-                or (STEP_LABEL[Host.ShareOf()]):format(math.floor(fraction * 100 + 0.5)),
+            kind = STEP_KIND[lead], lead = lead, fraction = fraction,
+            shield = lead == "shield" and fraction or 0, heal = lead == "heal" and fraction or 0,
+            wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
+            label = fraction == 0 and END_LABEL[lead]
+                or (STEP_LABEL[lead][Host.ShareOf(LABEL_SOURCE[lead])]):format(math.floor(fraction * 100 + 0.5)),
         }
     end
     return steps
@@ -114,16 +156,32 @@ end
 --- a group, each one plain line, read at call time (ABT-2). An unlocked display is not refused:
 --- unlocking is this addon's test mode (lockIsPreview), and under preview-mode's unlock-is-preview
 --- Exception a session MAY start and keep running while the bars are unlocked (v2.129.0, gap G-48).
-function Host.Refusal()
+--- Last, the bars: every scenario needs one enabled bar, and `healabsorb` one enabled heal-absorb
+--- bar (TS-3, docs/test-sim/2026-12-14), a per-scenario prerequisite the Sim document's H5 allows.
+--- The heal-absorb bars ship off and a mode never overrides Enable, so without it the scenario
+--- would play to bars that never show.
+function Host.Refusal(opts)
     local held = NS.RefusalLine(NS.Perf and NS.Perf.on)
     if held then return held end
     if UnitAffectingCombat("player") then return "A simulation cannot start in combat." end
     if IsInInstance() then return "A simulation cannot start in an instance." end
     if IsInGroup() then return "A simulation cannot start in a group." end
-    for _, unit in ipairs(NS.Units.LIST) do
-        if NS.Units.IsEnabled(unit) then return nil end
-    end
+    local s = Host.SCENARIO_STEPS[opts and opts.scenario]
+    if s and s.lead == "heal" and not Host.AnyKindEnabled("healAbsorb") then return Host.HEAL_REFUSAL end
+    if Host.AnyKindEnabled() then return nil end
     return "Every bar is disabled; run /at toggle to turn them on before the sim"
+end
+
+-- `healabsorb`'s refusal while every heal-absorb bar is off (TS-3): one line naming the way on.
+Host.HEAL_REFUSAL = "Turn on a heal-absorb bar first: /at toggle playerheal, "
+    .. "or Appearance > Player heal absorb > Enable this unit."
+
+--- Whether any bar is enabled, or any bar of `kind` ("absorb" or "healAbsorb") when one is given.
+function Host.AnyKindEnabled(kind)
+    for _, unit in ipairs(NS.Units.LIST) do
+        if (kind == nil or NS.Units.Kind(unit) == kind) and NS.Units.IsEnabled(unit) then return true end
+    end
+    return false
 end
 
 --- The bar the step window docks beside: the first one on screen, else it floats.
@@ -157,14 +215,22 @@ function Host.Prepare(_, _, _, ready)
     ready()
 end
 
---- One step is one shield on the bars: on each bar, its fraction of that bar's maximum (AT-15),
---- painted against that maximum. The maximum resolves from the session's max health, so a bar on
---- the default reads exactly as before and a bar on a Custom maximum reads the share of its value.
+--- The fraction of `step` that `unit`'s bar paints: its own kind's track (TS-1), the heal track
+--- on a heal-absorb bar and the shield track on an absorb bar.
+function Host.TrackFor(step, unit)
+    if NS.Units.Kind(unit) == "healAbsorb" then return step.heal or 0 end
+    return step.shield or step.fraction or 0
+end
+
+--- One step is one shield on the bars: on each bar, its own kind's fraction of that bar's maximum
+--- (AT-15, TS-1), painted against that maximum. The maximum resolves from the session's max health,
+--- so a bar on the default reads exactly as before and a bar on a Custom maximum reads the share of
+--- its value.
 function Host.Play(step)
     local health = Host.scale or Host.ReadScale()
     NS.PaintHold(function(unit)
         local scale = NS.ResolveBarMax(unit, health)
-        return math.floor(step.fraction * scale + 0.5), scale
+        return math.floor(Host.TrackFor(step, unit) * scale + 0.5), scale
     end)
     return step.label
 end
@@ -217,7 +283,7 @@ if Lib then
         scenarios = Host.SCENARIOS,
         prepare = function(...) return Host.Prepare(...) end,
         play = function(step) return Host.Play(step) end,
-        refusal = function() return Host.Refusal() end,
+        refusal = function(opts) return Host.Refusal(opts) end,
         stepDelay = function(step) return Host.DelayAfter(step) end,
         stopText = {
             preview = "Simulation stopped: the bars were released.",

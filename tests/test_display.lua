@@ -1122,3 +1122,63 @@ test("a secret absorb and a secret max health both reach the widgets untouched",
   NS.testHoldUntil = savedHold
   if not ok then error(err, 0) end
 end)
+
+-- TS-5 (docs/test-sim/2026-12-14): the unlocked placeholder names each bar's kind, so an unlocked
+-- heal-absorb bar beside the Player bar reads as itself (preview-mode's Exception lets the
+-- placeholder give each instance its own state). The fill stays three-fifths.
+-- red under: one placeholder text for every kind.
+test("the unlocked placeholder on a heal-absorb bar reads Heal absorb, and Absorb on an absorb bar", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local bar = NS.bars[unit]
+    local texts
+    local values = record(bar.statusBar, "SetValue", function()
+      texts = record(bar.valueText, "SetText", function() NS.PaintPlaceholder(unit) end)
+    end)
+    local want = NS.Units.Kind(unit) == "healAbsorb" and "Heal absorb" or "Absorb"
+    assertEqual(texts[#texts][1], want, unit)
+    assertEqual(values[#values][1], 0.6, unit .. ": three-fifths full")
+  end
+  for _, unit in ipairs(NS.Units.LIST) do
+    local want = NS.Units.Kind(unit) == "healAbsorb" and "Heal absorb" or "Absorb"
+    assertEqual(NS.PlaceholderText(unit), want, unit .. ": the one answer the sim's cases read")
+  end
+end)
+
+-- TS-6 (docs/test-sim/2026-12-14): the heal-absorb read had only plain-number cases (AT-8 above).
+-- UnitGetTotalHealAbsorbs is secret in Retail combat like the absorb read, so this runs it and max
+-- health through the kit's simulator on a heal-absorb bar, as the case above does for the Player bar.
+-- red under: any compare or arithmetic on the heal-absorb read.
+test("a secret heal absorb and a secret max health reach a heal-absorb bar's widgets untouched", function()
+  local M = T.mocks
+  local savedHold = NS.testHoldUntil
+  NS.testHoldUntil = nil
+  local real = { heal = M.UnitGetTotalHealAbsorbs, max = M.UnitHealthMax, abbr = M.AbbreviateNumbers,
+    exists = M.UnitExists }
+  local healAbsorb, health = T.secret(31000), T.secret(180000)
+  local values, ranges, abbreviated = nil, nil, {}
+  local ok, err = pcall(function()
+    M.UnitGetTotalHealAbsorbs = function() return healAbsorb end
+    M.UnitHealthMax = function() return health end
+    M.AbbreviateNumbers = function(n) abbreviated[#abbreviated + 1] = n return "31K" end
+    M.UnitExists = function(unit) return unit == "target" or unit == "player" end
+    withLocked(function()
+      withUnitSetting("targetheal", "enabled", true, function()
+        local sb = NS.bars.targetheal.statusBar
+        ranges = record(sb, "SetMinMaxValues", function()
+          values = record(sb, "SetValue", function() NS.UpdateAbsorbBar("targetheal") end)
+        end)
+      end)
+    end)
+    assertTrue(#values > 0 and #ranges > 0, "the bar painted")
+    assertEqual(ranges[#ranges][1], 0, "the range starts at 0")
+    assertTrue(rawequal(ranges[#ranges][2], health), "the secret max health is the range as handed")
+    assertTrue(rawequal(values[#values][1], healAbsorb), "the secret heal absorb is the value as handed")
+    assertTrue(#abbreviated > 0 and rawequal(abbreviated[#abbreviated], healAbsorb),
+      "the secret heal absorb reaches AbbreviateNumbers as handed")
+    assertTrue(T.isSecret(healAbsorb) and T.reveal(health) == 180000, "the kit's wrappers, not plain numbers")
+  end)
+  M.UnitGetTotalHealAbsorbs, M.UnitHealthMax, M.AbbreviateNumbers = real.heal, real.max, real.abbr
+  M.UnitExists = real.exists
+  NS.testHoldUntil = savedHold
+  if not ok then error(err, 0) end
+end)

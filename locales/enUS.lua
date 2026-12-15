@@ -78,8 +78,10 @@ L["Couldn't measure where the %s bar was dropped, so it stays where it was."] =
     "Couldn't measure where the %s bar was dropped, so it stays where it was."
 L["Can't attach a bar in combat."] = "Can't attach a bar in combat."
 
--- The simulation's strip on each bar's top edge while `/at sim` runs (modules/Bar.lua, AD-88-AT).
+-- The simulation's strip on each bar's top edge while `/at sim` runs (modules/Bar.lua, AD-88-AT):
+-- an absorb bar's, then a heal-absorb bar's (TS-4, docs/test-sim/2026-12-14).
 L["SIM: a simulated shield, not live data."] = "SIM: a simulated shield, not live data."
+L["SIM: a simulated heal absorb, not live data."] = "SIM: a simulated heal absorb, not live data."
 
 -- The diagnostics report (debug-logging-§14): the `diagnostics` row in `/at help` and on the About
 -- page (settings/Slash.lua), and the one chat line the report prints, handed to LibKa0s-DebugLog

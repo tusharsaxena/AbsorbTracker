@@ -72,14 +72,14 @@ test("sim: the library session is bound and the seam wraps nothing", function()
   assertEqual(#NS.SimSeam:Unwrapped(), 0, "nothing escaped the seam")
 end)
 
-test("sim: three scenarios, each a list of shield steps with a wait", function()
+test("sim: four scenarios, each a list of shield or heal-absorb steps with a wait", function()
   local sc = NS.SimHost.SCENARIOS
-  assertEqual(#sc.names, 3)
+  assertEqual(table.concat(sc.names, ","), "fight,drain,refresh,healabsorb")
   for _, name in ipairs(sc.names) do
     local steps = sc.defs[name].timeline(sc.defs[name], { scenario = name })
     assertTrue(#steps >= 5, name)
     for _, s in ipairs(steps) do
-      assertEqual(s.kind, "shield")
+      assertEqual(s.kind, name == "healabsorb" and "healAbsorb" or "shield", name)
       assertTrue(type(s.fraction) == "number" and type(s.wait) == "number", name)
     end
   end
@@ -566,7 +566,7 @@ test("sim: a locked sim shows every enabled bar, whatever the visibility mode or
         -- Only the enabled bars: the heal-absorb bars (AT-8) ship off, and stay hidden below.
         if NS.Units.IsEnabled(unit) then
           assertTrue(bar:IsShown(), mode .. ": " .. unit .. " shows while the sim runs")
-          assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= "Absorb",
+          assertTrue(type(recs[unit].text) == "string" and recs[unit].text ~= NS.PlaceholderText(unit),
             mode .. ": " .. unit .. " carries a step, not the placeholder")
         else
           assertFalse(bar:IsShown(), mode .. ": the disabled " .. unit .. " stays hidden under the sim")
@@ -637,12 +637,145 @@ test("sim: each step fills the bar as live would: value over the player's max he
   if not ok then error(err, 0) end
 end)
 
--- TS-3: the step labels name fractions, so the idle window's step list reads no client value.
+-- TS-3: the step labels name fractions, so the idle window's step list reads no client value. Each
+-- story words its own kind (TS-2, docs/test-sim/2026-12-14).
 test("sim: step labels name a share of health, never a number", function()
   local sc = NS.SimHost.SCENARIOS
   for _, name in ipairs(sc.names) do
-    for _, s in ipairs(sc.defs[name].timeline(sc.defs[name], { scenario = name })) do
-      assertTrue(s.label == "Shield breaks" or s.label:find("%% of your health") ~= nil, name .. ": " .. s.label)
+    local noun, last = "Shield", "Shield breaks"
+    if name == "healabsorb" then noun, last = "Heal absorb", "Heal absorb cleared" end
+    local steps = sc.defs[name].timeline(sc.defs[name], { scenario = name })
+    for _, s in ipairs(steps) do
+      if s.fraction == 0 then
+        assertEqual(s.label, last, name .. ": the end step")
+      else
+        assertTrue(s.label:find("^" .. noun .. " at %d+%% of your health$") ~= nil, name .. ": " .. s.label)
+      end
     end
+  end
+end)
+
+-- Turn every bar on (the heal-absorb bars ship off), run `body`, then put each `enabled` back.
+local function withAllBars(body)
+  local saved = {}
+  for _, unit in ipairs(NS.Units.LIST) do
+    saved[unit] = NS.db.profile.units[unit].enabled
+    NS.db.profile.units[unit].enabled = true
+  end
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  local ok, err = pcall(body)
+  for _, unit in ipairs(NS.Units.LIST) do NS.db.profile.units[unit].enabled = saved[unit] end
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  if not ok then error(err, 0) end
+end
+
+-- TS-1 (docs/test-sim/2026-12-14): a heal-absorb bar plays its own kind's track. Live, it reads
+-- UnitGetTotalHealAbsorbs, a quantity independent of the shield (core/Units.lua), so under `fight` it
+-- reads 0 while the absorb bars play the shield, as live does with no heal absorb up.
+-- red under: Host.Play painting step.fraction on every bar.
+test("sim: a heal-absorb bar paints its own kind's track, never the shield", function()
+  local saved = M.__maxHealth.player
+  local recs = {}
+  local ok, err = pcall(function()
+    withAllBars(function()
+      reset()
+      M.__maxHealth.player = 200000
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit] = paintRecorder(NS.bars[unit]) end
+      slash("sim start fight")
+      local fractions = NS.SimHost.SCENARIO_FRACTIONS.fight
+      for i = 1, #fractions do
+        for _, unit in ipairs(NS.Units.LIST) do recs[unit].value = nil end
+        slash("sim step")
+        for _, unit in ipairs(NS.Units.LIST) do
+          local want = NS.Units.Kind(unit) == "healAbsorb" and 0 or math.floor(fractions[i] * 200000 + 0.5)
+          assertEqual(recs[unit].value, want, "step " .. i .. ": " .. unit)
+        end
+      end
+    end)
+  end)
+  for _, rec in pairs(recs) do rec.restore() end
+  M.__maxHealth.player = saved
+  reset()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-2 (docs/test-sim/2026-12-14): a fourth scenario plays a heal absorb (E8) and a full heal-absorb
+-- bar (H4): it lands, stacks past max health, then is healed away, on the heal-absorb bars only.
+-- red under: no healabsorb scenario (Start answers unknown, so no bar moves).
+test("sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the shield bars at 0", function()
+  local saved = M.__maxHealth.player
+  local recs = {}
+  local ok, err = pcall(function()
+    withAllBars(function()
+      reset()
+      M.__maxHealth.player = 200000
+      for _, unit in ipairs(NS.Units.LIST) do recs[unit] = paintRecorder(NS.bars[unit]) end
+      slash("sim start healabsorb")
+      assertTrue(NS.Sim:IsActive(), "healabsorb started")
+      local fractions = NS.SimHost.SCENARIO_FRACTIONS.healabsorb
+      assertEqual(table.concat(fractions, ","), "0.25,0.5,0.75,1.2,0.6,0.2,0", "the heal track")
+      local sawOver = false
+      for i = 1, #fractions do
+        for _, unit in ipairs(NS.Units.LIST) do recs[unit].value, recs[unit].hi = nil, nil end
+        slash("sim step")
+        for _, unit in ipairs(NS.Units.LIST) do
+          local heal = NS.Units.Kind(unit) == "healAbsorb"
+          local want = heal and math.floor(fractions[i] * 200000 + 0.5) or 0
+          assertEqual(recs[unit].value, want, "step " .. i .. ": " .. unit)
+          assertEqual(recs[unit].hi, 200000, "step " .. i .. ": " .. unit .. " against its maximum")
+          if heal and recs[unit].value > recs[unit].hi then sawOver = true end
+        end
+      end
+      assertTrue(sawOver, "one step goes past the bar's maximum, so the bar reads full")
+      assertEqual(recs.playerheal.value, 0, "the last step clears the heal absorb")
+    end)
+  end)
+  for _, rec in pairs(recs) do rec.restore() end
+  M.__maxHealth.player = saved
+  reset()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-3 (docs/test-sim/2026-12-14): the heal-absorb bars ship off and a mode never overrides Enable,
+-- so `healabsorb` on a default profile would play to nothing. It refuses with one line instead (a
+-- per-scenario prerequisite, the Sim document's H5); the other scenarios keep the any-bar rule.
+-- red under: Host.Refusal ignoring opts.scenario.
+test("sim: healabsorb refuses while every heal-absorb bar is off, and starts once one is on", function()
+  local saved = {}
+  for _, unit in ipairs(NS.Units.LIST) do saved[unit] = NS.db.profile.units[unit].enabled end
+  local ok, err = pcall(function()
+    for _, unit in ipairs({ "playerheal", "targetheal", "focusheal" }) do
+      NS.db.profile.units[unit].enabled = false
+    end
+    reset()
+    NS.Sim:HidePanel()
+    local out = slash("sim start healabsorb")
+    assertFalse(NS.Sim:IsActive(), "no session")
+    assertFalse(NS.IsSimMode(), "the Sim mode box stays unticked")
+    assertEqual(NS.testHoldUntil, nil, "no hold")
+    assertTrue(out:find(NS.SimHost.HEAL_REFUSAL, 1, true) ~= nil, out)
+    assertTrue(NS.SimHost.HEAL_REFUSAL:find("/at toggle playerheal", 1, true) ~= nil, "it names the way on")
+    start("fight")
+    assertTrue(NS.Sim:IsActive(), "fight still plays with the heal-absorb bars off")
+    reset()
+    NS.db.profile.units.playerheal.enabled = true
+    start("healabsorb")
+    assertTrue(NS.Sim:IsActive(), "healabsorb plays once a heal-absorb bar is on")
+  end)
+  for _, unit in ipairs(NS.Units.LIST) do NS.db.profile.units[unit].enabled = saved[unit] end
+  reset()
+  NS.Sim:HidePanel()
+  if not ok then error(err, 0) end
+end)
+
+-- TS-8 (docs/test-sim/2026-12-14): preview-mode's Coverage asks a setting whose state only a
+-- scenario draws to name that scenario. The heal-absorb bars ship off and only `healabsorb` draws
+-- one without a live heal absorb, so each bar's Enable tooltip names it.
+-- red under: an Enable tooltip on a heal-absorb bar that names no scenario.
+test("sim: each heal-absorb bar's Enable tooltip names /at sim start healabsorb", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
+    local names = row.desc:find("/at sim start healabsorb", 1, true) ~= nil
+    assertEqual(names, NS.Units.Kind(unit) == "healAbsorb", unit .. ": " .. row.desc)
   end
 end)
