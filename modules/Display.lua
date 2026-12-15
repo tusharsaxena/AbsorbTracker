@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 
 local floor, max = NS.floor, NS.max
 
@@ -36,6 +36,26 @@ local HANDLE_ROOM = DRAG.HEIGHT + DRAG.GAP
 -- its drags and its right-click (the PS-AT review). TEST_STRIP.HEIGHT is the library's published
 -- figure; the stub publishes it as 0 with HEIGHT and GAP, so a build with no widget keeps no room.
 local SIM_STRIP_ROOM = NS.Widgets.TEST_STRIP.HEIGHT + DRAG.GAP
+
+-- The fade (LibKa0s#98, FF-2). The library reads this addon's three Window-tab settings
+-- (`general.fade`, `general.fadeIn`, `general.fadeOut`, settings/General.lua) at every show and
+-- hide, for the bars here and for its own windows (debug console, copy window, perf panel, sim
+-- step panel), which fade under the same owner name. A function source, so a profile switch or a
+-- write needs nothing else, and so it is safe at file load: before InitDB it answers nil and the
+-- library reads its own defaults, which are this addon's.
+NS.Widgets.RegisterFade(addonName, function()
+    return NS.db and NS.db.profile and NS.db.profile.general
+end)
+
+--- Put the bar's opacity on it (NS.GetBarAlpha), unless a fade is under way: the fader owns the
+--- alpha while it ramps, and its ramp ends at the same NS.GetBarAlpha (modules/Bar.lua's fader
+--- spec), so a paint in the middle of a fade must not jump the bar to full strength. The three
+--- paint sites below all come through here.
+function NS.ApplyBarAlpha(bar, unit)
+    local fd = NS.Widgets.FaderOf(bar)
+    if fd and fd:IsFading() then return end
+    bar:SetAlpha(NS.GetBarAlpha(unit))
+end
 
 --- The value text's face, size, flags and shadow, through the library's one call (S.HudFont, Skin
 --- doc): a 12.0.7 client draws only a font object's shadow, so it gives the string one of its own.
@@ -110,7 +130,7 @@ function NS.PaintPlaceholder(unit)
     -- The unit's configured opacity, not the literal 1 this used to pass. Both paint sites and the
     -- appearance pass now ask NS.GetBarAlpha, so the placeholder, a live repaint and a restyle
     -- cannot disagree about how solid the bar is.
-    bar:SetAlpha(NS.GetBarAlpha(unit))
+    NS.ApplyBarAlpha(bar, unit)
     -- The bar's Fill direction (AT-4), so the placeholder grows from the edge a live fill would.
     bar.statusBar:SetReverseFill(NS.GetFillDirection(unit) == "RTL")
     bar.statusBar:SetMinMaxValues(0, 1)
@@ -297,7 +317,7 @@ function NS.UpdateBarAppearance(unit)
     -- (options-ui-§15), both resolved by NS.GetBarAlpha. Applied in the appearance pass as well as
     -- at the two paint sites, because a restyle that did not touch it would leave the bar at
     -- whatever alpha the last paint chose until the next absorb event.
-    bar:SetAlpha(NS.GetBarAlpha(unit))
+    NS.ApplyBarAlpha(bar, unit)
 
     -- The addon-wide Master scale (options-ui-§15). Applied here rather than once at CreateBar
     -- because it IS a setting: a restyle has to re-apply it, or a change would not land until the
@@ -473,7 +493,11 @@ function NS.ApplyVisibility(unit)
             show and "shown" or "hidden", visibilityReason(unit))
     end
     dbgLastShown[unit] = show
-    if show then bar:Show() else bar:Hide() end
+    -- Through the fader (LibKa0s#98, FF-2): a bar coming on screen fades in to its opacity and one
+    -- leaving fades out before the real Hide; a bar shown again mid fade-out reverses from where it
+    -- is. With the fade off, at 0 s or with no library, the plain Show or Hide. The bar is not a
+    -- secure frame, so combat changes nothing here (the library ends every fade-out when combat starts).
+    NS.Widgets.FadeSetShown(bar, show, addonName)
     -- `openBucket` is "appearance" when UpdateBarAppearance called us and nil when the VISIBILITY
     -- message did, so the record reports containment where it happened and claims none where it did
     -- not. A hard-coded "appearance" here would be the same unverified declaration in a new place.
@@ -542,7 +566,7 @@ function NS.UpdateAbsorbBar(unit, parentBucket)
     -- at all in custom mode; a secret max health comes back untouched, so it only reaches the C side.
     local scale = NS.ResolveBarMax(unit)
 
-    bar:SetAlpha(NS.GetBarAlpha(unit))
+    NS.ApplyBarAlpha(bar, unit)
     bar.statusBar:SetMinMaxValues(0, scale)
     bar.statusBar:SetValue(totalAbsorb)
     bar.valueText:SetText(AbbreviateNumbers(totalAbsorb))

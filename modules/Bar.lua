@@ -481,6 +481,14 @@ function NS.CreateBar(unit, globalName)
     -- makes that true at load as well as afterwards, rather than only afterwards.
     bar:Hide()
 
+    -- The fade (LibKa0s#98, FF-2): the bar is a HUD display, so NS.ApplyVisibility shows and hides
+    -- it through this fader. Its resting alpha is the bar's own opacity (NS.GetBarAlpha, the unit's
+    -- Opacity times Master opacity), read at every fade, so a fade-in ends where a paint would put
+    -- it. Attached after the Hide above, which is the one plain Hide a bar ever gets. Nothing inside
+    -- the bar (fill, text, drag strip, sim strip) fades on its own (C8). The owner is the addon's
+    -- folder name, whose config modules/Display.lua registers. Nil on a build without the library.
+    Widgets.Fader(bar, { owner = addonName, alpha = function() return NS.GetBarAlpha(unit) end })
+
     return bar
 end
 

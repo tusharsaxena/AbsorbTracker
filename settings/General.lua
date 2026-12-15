@@ -11,9 +11,9 @@ local flatDefaults = NS.flatDefaults
 
 local H = NS.Helpers
 
--- THREE TABS (options-ui-§13), and the strip is the schema array's own order:
+-- FOUR TABS (options-ui-§13), and the strip is the schema array's own order:
 --
---     [ Master controls ][ Behavior ][ Skin ]
+--     [ Master controls ][ Behavior ][ Window ][ Skin ]
 --
 --     Master controls  [Enable Absorb Tracker]  [General visibility]
 --                      [Master scale]           [Master opacity]
@@ -24,6 +24,8 @@ local H = NS.Helpers
 --                      [Update throttle (seconds)]
 --                      -- Simulator --
 --                      [Simulation step delay (seconds)]
+--     Window           [Fade windows and displays]
+--                      [Fade-in duration (s)]   [Fade-out duration (s)]
 --     Skin             the library's O.AppearanceTab (see General > Skin below)
 --
 -- BEHAVIOR DRAWS TWO SLIDERS (item 020, ABS-L-new1, XC-22/XC-23; SG-AT-1). The tab used to be
@@ -430,6 +432,22 @@ NS.RegisterSchemaRows({
     },
 })
 
+-- ── General > Window ────────────────────────────────────────────────────────────────────────
+--
+-- The fade (LibKa0s#98, FF-2): the library's three rows, O.FadeRows, under `general` (the profile
+-- block defaults/Profile.lua seeds): Fade windows and displays, Fade-in duration (s) and Fade-out
+-- duration (s), the two sliders disabled while the fade is off. Registered after Behavior, so the
+-- strip reads Master controls, Behavior, Window, then the Skin host tab (standard v2.133.0
+-- options-ui: Window after the schema-drawn General tabs, before Skin and Keybindings). Each row's
+-- onChange is a declared no-op: the library reads the three values at every show and hide
+-- (modules/Display.lua registers the getter), so a write needs no repaint. The `order`s are stamped
+-- here because NS.SchemaForPage sorts a group by order and the library's rows carry none.
+do
+    local windowRows = H.FadeRows({ base = "general", onChange = function() end })
+    for i, row in ipairs(windowRows) do row.order = i * 10 end
+    NS.RegisterSchemaRows(windowRows)
+end
+
 -- ── General > Skin ──────────────────────────────────────────────────────────────────────────
 --
 -- The skin this addon wears (skinning-§2: per addon, per profile). The tab is the library's
@@ -560,7 +578,7 @@ local function build(mainCategory)
         -- per-unit enables are Appearance's since the settings rework of 2026-12-09 (D2), so this
         -- tooltip no longer names them. It names Skin whole and promises nothing about the
         -- first-run picker (side finding S-1 of that rework).
-        defaultsTooltip = "Restore Master controls, Behavior and Skin on this profile to their "
+        defaultsTooltip = "Restore Master controls, Behavior, Window and Skin on this profile to their "
             .. "addon defaults. The Minimap button is left as it is.",
     })
     -- Parked, not wired: the Defaults button does not exist yet — it is built

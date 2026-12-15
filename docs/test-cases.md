@@ -331,6 +331,18 @@ Total.
 - seam: SessionCounters returns a copy of the since-combat-start counters
 - seam: the diagnostics accessors answer on a library-less load too
 
+### test_fade.lua (9)
+
+- fade: General carries a Window tab with the three fade rows, after Behavior and before Skin
+- fade: the profile defaults are on, 0.2 s in, 0.2 s out
+- fade: the library reads this addon's fade from the active profile
+- fade: the debug console follows the Window tab (fade off opens it at once)
+- fade: a bar fades in to its opacity when shown and keeps the ramp through a repaint
+- fade: a bar fades out when hidden, and is hidden only at the end
+- fade: a bar shown again during its fade-out reverses and is never hidden
+- fade: the fade off, or 0 s, shows and hides a bar at once
+- fade: each bar's resting alpha is its opacity setting
+
 ### test_bus.lua (12)
 
 - bus, NewBusTarget, and the message catalog are published
@@ -1088,7 +1100,7 @@ Total.
 - RenderSchema runs a layout pass at the end
 - EnsureScroll is lazy, created once, and patched for an always-visible scrollbar
 
-### test_realpages.lua (13)
+### test_realpages.lua (14)
 
 - every schema page registered a real Blizzard subcategory at build time
 - the Profiles page self-skips when AceDBOptions is unavailable
@@ -1097,6 +1109,7 @@ Total.
 - the Defaults button restores just its own page
 - a second OnShow rebuilds the panel body without stacking duplicate widgets
 - the General page draws its groups as a tab strip, Master controls first, Skin last
+- clicking Window draws the fade's three rows (FF-2)
 - clicking Behavior swaps the rows and leaves the button pair on Master controls
 - every unit's Appearance strip is its schema's groups, and each tab draws that group's rows
 - a mirrored unit's every tab draws the hint and none of the appearance rows
@@ -1499,6 +1512,7 @@ Total.
 | test_timer.lua | 13 |
 | test_perf.lua | 33 |
 | test_visibility.lua | 27 |
+| test_fade.lua | 9 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
 | test_display.lua | 67 |
@@ -1527,7 +1541,7 @@ Total.
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
 | test_widgets.lua | 46 |
-| test_realpages.lua | 13 |
+| test_realpages.lua | 14 |
 | test_skinsetup.lua | 17 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
@@ -1556,4 +1570,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1262** |
+| **Total** | **1272** |

@@ -517,12 +517,13 @@ test("perf: the schema with LibKa0s absent is the full one minus the composed ro
   -- The Bar maximum and its two value rows (AT-15) are BarGroup `extra`s: FULL and the Bar GAP.
   -- The three heal-absorb bars (AT-8) double every per-unit count: six units where there were three.
   -- The three Attach rows (AT-6) are hand-written, three per unit on Size and position > Attach,
-  -- so they move both counts.
-  local FULL, DEGRADED = 275, 63
+  -- so they move both counts. The Window tab's three fade rows (FF-2) are the library's
+  -- O.FadeRows, which the stub answers as none: FULL and a Window GAP entry move.
+  local FULL, DEGRADED = 278, 63
   -- Bar: BarGroup 10 + ColorPair 3 + BorderGroup 7 per unit, the Fill, Background and Border
   -- subsections; each composer's fromSkin companion (AT-03) and each color's or shadow's extra
   -- (FS-AT-FLIP) is one composed row per unit. Size and position: PositionBlock 2 per unit.
-  local GAP = { ["Master controls"] = 8, ["Size and position"] = 12, Bar = 120, Text = 72 }
+  local GAP = { ["Master controls"] = 8, ["Size and position"] = 12, Bar = 120, Text = 72, Window = 3 }
   assertEqual(#NS.Schema, FULL, "the full schema's row count")
   assertEqual(#NS2.Schema, DEGRADED,
     "the degraded schema's row count: a page file that aborts at load takes its rows with it")

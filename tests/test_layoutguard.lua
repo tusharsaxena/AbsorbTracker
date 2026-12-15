@@ -24,6 +24,10 @@ local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local PINNED = {
   ["alpha"] = { type = "number", page = "general", default = 1, min = 0, max = 1, step = 0.05 },
   ["enabled"] = { type = "bool", page = "general", default = true },
+  -- The fade's three (FF-2, LibKa0s#98): General > Window, the library's O.FadeRows (call C1).
+  ["general.fade"] = { type = "bool", page = "general", default = true },
+  ["general.fadeIn"] = { type = "number", page = "general", default = 0.2, min = 0, max = 1, step = 0.05 },
+  ["general.fadeOut"] = { type = "number", page = "general", default = 0.2, min = 0, max = 1, step = 0.05 },
   ["global.minimap.shown"] = { type = "bool", page = "general", default = true },
   ["locked"] = { type = "bool", page = "general", default = false },
   ["scale"] = { type = "number", page = "general", default = 1, min = 0.5, max = 2, step = 0.05 },
@@ -258,6 +262,6 @@ test("layout guard: every stored path keeps its type, page, default and range", 
   -- and the Border offset row per unit (AT-3), and the Fill direction row per unit (AT-4), and the
   -- Text position row and its two offsets per unit (AT-2), and the Bar maximum and its two value
   -- rows per unit (AT-15). Then the heal-absorb bars' (AT-8): the absorb rows three times over.
-  -- Then the three Attach rows per bar (AT-6), eighteen.
-  assertEqual(n, 275, "the schema row count")
+  -- Then the three Attach rows per bar (AT-6), eighteen. Then the Window tab's three (FF-2).
+  assertEqual(n, 278, "the schema row count")
 end)

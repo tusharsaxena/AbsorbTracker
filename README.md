@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1262%2F1262_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1272%2F1272_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -88,6 +88,10 @@ Setting up takes four steps.
   only in combat, only out of combat or never for all three bars, next to **Master scale** and
   **Master opacity**. Master opacity multiplies with each bar's own **Bar opacity**, so 50% under a
   master opacity of 50% draws at 25%.
+- Fade the bars in and out. On General → Window, **Fade windows and displays** fades each bar in
+  when it appears and out when it goes, and does the same for the debug console, the copy window,
+  the perf panel and the sim's step window. **Fade-in duration (s)** and **Fade-out duration (s)**
+  set how long each fade takes, from 0 to 1 second (0.2 by default); 0 shows or hides at once.
 
 `/at skin` opens the skin picker again whenever you want another look. Hover over a skin or select
 it and the bars show it at once; **Apply** keeps it, and closing without it puts your old skin back.

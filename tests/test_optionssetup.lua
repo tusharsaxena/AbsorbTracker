@@ -496,7 +496,7 @@ test("both Defaults tooltips say what each page resets", function()
     .. "bars are shown, Link to Player, size and position, bar and text. Every bar goes back in "
     .. "the default stack.")
   assertEqual(Helpers.__panelFor("general").panel.defaultsTooltip,
-    "Restore Master controls, Behavior and Skin on this profile to their addon defaults. The "
+    "Restore Master controls, Behavior, Window and Skin on this profile to their addon defaults. The "
     .. "Minimap button is left as it is.")
 end)
 

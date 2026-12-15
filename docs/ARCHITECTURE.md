@@ -79,12 +79,13 @@ Rules the code depends on that reading one file will not reveal. The visual/tain
 
 ## Settings Schema
 
-`NS.Schema` is a flat array of **129 rows**; each `settings/<page>.lua` calls
+`NS.Schema` is a flat array of **278 rows**; each `settings/<page>.lua` calls
 `NS.RegisterSchemaRows({...})` at file load, and the same array drives the panel widgets
 (`LibKa0s-Options-1.0`) and the `/at list|get|set|reset|resetall` CLI, so adding an option is one
-schema row. **Nineteen** rows carry an absolute path, all on General: the six flat globals
+schema row. **Twenty-two** rows carry an absolute path, all on General: the six flat globals
 (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`), the simulator's
-`sim.stepDelay`, the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
+`sim.stepDelay`, the Window tab's three fade rows (`general.fade`, `general.fadeIn`,
+`general.fadeOut`, FF-2), the session-only `state.debugConsole` and `state.sim` (the Sim mode box, R6-SIM),
 the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **256** are unit-relative (`units.<unit>.<key>`): the six
 `units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 250 (forty-one rows × six
 units, the thirty-six appearance keys, the Position block's `position.x` / `position.y` and the Attach block's `position.relativeTo` / `position.relPoint` / `position.point` (AT-6), and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in

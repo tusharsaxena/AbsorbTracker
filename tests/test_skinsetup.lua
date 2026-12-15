@@ -83,13 +83,13 @@ local function widgetNamed(w, name)
   end
 end
 
---- Open General's Skin tab (the third), run `fn(ctx)`, and park the page on its first tab again.
+--- Open General's Skin tab (the fourth, after Window), run `fn(ctx)`, and park the page on its first tab again.
 local function onSkinTab(fn)
   local panel = mocks.__subcategories["General"]
   panel:__fire("OnShow")
   local ctx = generalCtx()
   assertTrue(ctx ~= nil, "the General page rendered")
-  tabButtons(ctx)[3]:__fire("OnClick")
+  tabButtons(ctx)[4]:__fire("OnClick")
   local ok, err = pcall(fn, ctx)
   tabButtons(ctx)[1]:__fire("OnClick")
   if not ok then error(err, 0) end
@@ -174,8 +174,8 @@ end))
 
 test("Skin seam: the Skin tab is General's last, and opens", function()
   onSkinTab(function(ctx)
-    assertEqual(#tabButtons(ctx), 3, "Master controls, Behavior, Skin")
-    assertEqual(ctx.activeTab, "Appearance", "the third tab is the library's Skin tab")
+    assertEqual(#tabButtons(ctx), 4, "Master controls, Behavior, Window, Skin")
+    assertEqual(ctx.activeTab, "Appearance", "the fourth tab is the library's Skin tab")
   end)
 end)
 
