@@ -1,0 +1,8 @@
+FF review (independent), master..d59bc06: PASS_AFTER_FIX
+- FIXED d59bc06: tests/test_fade.lua:227 'honoured' tripped the prose gate (localization-5); suite was 1271/1272 on both clients.
+- Routing: the six bars go through FadeSetShown (Display.lua ApplyVisibility) with resting alpha NS.GetBarAlpha; children (handle, strip, overlay) are bar children; no other own window; launcher and Profiles container rightly left out.
+- Window tab: General, after Behavior before Skin, labels/defaults/paths general.fade/fadeIn/fadeOut, page general so Defaults resets it; owner defaults to addonName via the instance FadeRows.
+- Marker: none applicable (no W.Fold, no hand-built word), recorded in docs/recorded-decisions.md.
+- libs/LibKa0s and tests/_kit match LibKa0s v1.134.0 (icons/sounds pruned per declaration as on master); badge 1272/1272 and test-cases list match; smoke FADE-1..10 Results blank.
+- Nit, not fixed: modules/Sim.lua Host.PanelAnchor reads raw bar:IsShown(), so a bar mid fade-out can still be picked as the step window's anchor (harmless: the sim shows every enabled bar).
+Gate: retail 1272/1272 (1 skip), forever 1272/1272 (1 skip), luacheck 0/0.
