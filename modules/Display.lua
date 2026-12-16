@@ -498,6 +498,9 @@ function NS.ApplyVisibility(unit)
     -- is. With the fade off, at 0 s or with no library, the plain Show or Hide. The bar is not a
     -- secure frame, so combat changes nothing here (the library ends every fade-out when combat starts).
     NS.Widgets.FadeSetShown(bar, show, addonName)
+    -- A bar coming on screen carries the sim strip exactly while a session paints (TS-1,
+    -- docs/test-sim/2026-12-16): a strip the stop left on a bar fading out goes when it comes back.
+    if show then NS.SyncSimStrip(bar) end
     -- `openBucket` is "appearance" when UpdateBarAppearance called us and nil when the VISIBILITY
     -- message did, so the record reports containment where it happened and claims none where it did
     -- not. A hard-coded "appearance" here would be the same unverified declaration in a new place.

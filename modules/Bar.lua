@@ -240,17 +240,32 @@ end
 
 --- Show (`on`) or hide every bar's sim strip. A strip shows only while its bar does: it is the
 --- bar's child, so a bar the ladder hides takes its strip with it.
+---
+--- The hide spares a bar that is fading out (TS-1, docs/test-sim/2026-12-16): the session's stop
+--- runs it after its VISIBILITY pass, and a bar the sim alone showed (a Target bar with no target,
+--- every bar under Only in combat) fades out still drawing the last step's value, so it keeps its
+--- marker until the fade's real Hide takes the strip with it (preview-mode, the simulator's marker).
+--- A bar the fade-out left with its strip comes back for live data through NS.ApplyVisibility,
+--- whose show path hides the strip again (NS.SyncSimStrip).
 function NS.ShowSimStrips(on)
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars and NS.bars[unit]
         local strip = bar and bar.simStrip
         if strip then
-            strip:SetShown(on == true)
+            local fadingOut = not on and bar:IsShown() and not Widgets.FadeShown(bar)
+            if not fadingOut then strip:SetShown(on == true) end
             -- Through the handle, which fits its width too: a locked bar's handle may never have
             -- been fitted, and the strip takes the handle's width.
             if on then NS.PlaceBarHandle(bar) end
         end
     end
+end
+
+--- A bar coming on screen carries its strip exactly while a session paints (TS-1): shown under a
+--- running sim, hidden otherwise, so a strip a fade-out kept never comes back over live data.
+function NS.SyncSimStrip(bar)
+    local strip = bar and bar.simStrip
+    if strip then strip:SetShown(NS.SimShowsBars ~= nil and NS.SimShowsBars() == true) end
 end
 
 --- The outermost frame of `bar`'s visible block (AT-3, issue #3): its border while a positive

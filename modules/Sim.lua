@@ -307,11 +307,13 @@ if Lib then
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
         Host.showing = false
-        NS.ShowSimStrips(false)
         if NS.ClearPreview then NS.ClearPreview() end
         if NS.InPreview and NS.InPreview() then NS.ForEachUnit(NS.PaintPlaceholder) end
         -- VISIBILITY first: the bars the sim showed go back to what the ladder says (TS-2).
         if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
+        -- Then the strips (TS-1, docs/test-sim/2026-12-16): after the pass, so a bar now fading out
+        -- with the last step's value on it keeps its marker until the fade's end hides both.
+        NS.ShowSimStrips(false)
         if NS.bus then NS.bus:SendMessage(NS.MSG.REPAINT) end
     end)
 else
