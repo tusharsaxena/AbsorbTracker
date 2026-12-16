@@ -313,7 +313,8 @@ lizard --version                                        # tool install check onl
 ```
 
 The first three are the **green gate**: all three must pass before every commit (the addon serves
-Retail and WoW Forever, so the suite runs under both kit profiles, `CLAUDE.md`). The fourth is a **report**
+Retail and WoW Forever, so the suite runs under both kit profiles, `CLAUDE.md`), and the gate runs the
+two suite lines again with `--jobs auto` (`docs/testing.md`). The fourth is a **report**
 read at release time and is explicitly **not** a commit gate (`performance-§10`).
 
 ---
