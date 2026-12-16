@@ -369,7 +369,8 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- FF-2 added the fade's four: modules/Bar.lua attaches each bar's Fader, modules/Display.lua
   -- registers the config (RegisterFade), routes the show and hide (FadeSetShown) and asks for a
   -- running fade before a paint sets the alpha (FaderOf). TS-1 (docs/test-sim/2026-12-16) added
-  -- FadeShown: modules/Bar.lua's strip hide spares a bar that is fading out.
+  -- FadeShown: modules/Bar.lua's strip hide spares a bar that is fading out, and TS-6 has
+  -- modules/Sim.lua's Host.PanelAnchor dock the step panel only beside a bar logically shown.
   local reached = { "ANCHOR_POINTS", "ANCHOR_POINT_LABELS", "DragHandle", "DRAG_HANDLE", "FadeSetShown",
     "FadeShown", "Fader", "FaderOf", "FramePick", "RegisterFade", "ResolveFrame", "TEST_STRIP", "TestStrip" }
   local derived = reachedMembers("Widgets")

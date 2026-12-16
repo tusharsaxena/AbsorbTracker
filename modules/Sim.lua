@@ -190,11 +190,13 @@ function Host.AnyKindEnabled(kind)
     return false
 end
 
---- The bar the step window docks beside: the first one on screen, else it floats.
+--- The bar the step window docks beside: the first one shown, else it floats. Shown is the fader's
+--- logical state (NS.Widgets.FadeShown; the degraded stub answers IsShown), so a bar fading out is
+--- never the dock (TS-6, docs/test-sim/2026-12-16; standalone-windows, *Fading in and out*).
 function Host.PanelAnchor()
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars and NS.bars[unit]
-        if bar and bar.IsShown and bar:IsShown() then return bar end
+        if bar and NS.Widgets.FadeShown(bar) then return bar end
     end
     return nil
 end

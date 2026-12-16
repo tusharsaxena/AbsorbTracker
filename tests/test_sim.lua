@@ -836,3 +836,38 @@ test("sim: each heal-absorb bar's Enable tooltip names /at sim start healabsorb"
     assertEqual(names, NS.Units.Kind(unit) == "healAbsorb", unit .. ": " .. row.desc)
   end
 end)
+
+-- TS-6 (docs/test-sim/2026-12-16): the step panel docks beside the first bar that is shown. A bar
+-- fading out is still raw-shown for the fade's length, so `/at sim` inside the fade-out of
+-- `/at toggle player` docked the panel beside a bar about to vanish. An open-state read on a routed
+-- frame reads W.FadeShown (standalone-windows, *Fading in and out*). The fader runs "live" here.
+-- red under: Host.PanelAnchor reading the bar's raw IsShown.
+test("sim: the step panel docks beside a bar that is shown, not one fading out", function()
+  local W = NS.Widgets
+  local savedVis, savedLocked = NS.GetSetting("visibility"), NS.GetSetting("locked")
+  local savedTarget = M.__unitExists.target
+  local savedPlayer = NS.db.profile.units.player.enabled
+  reset()
+  NS.SetByPath("locked", true)
+  NS.SetByPath("visibility", "always")
+  NS.db.profile.units.player.enabled = true
+  M.__unitExists.target = true
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  local ok, err = pcall(function()
+    assertEqual(NS.SimHost.PanelAnchor(), NS.bars.player, "the Player bar first while it shows")
+    W.FadeMode("live")
+    slash("toggle player")
+    assertEqual(W.FadeIsFading(NS.bars.player), "out", "the Player bar fades out")
+    assertTrue(NS.bars.player:IsShown(), "still raw-shown while it fades")
+    assertEqual(NS.SimHost.PanelAnchor(), NS.bars.target, "the panel docks beside the Target bar")
+  end)
+  W.FadeFinish()
+  W.FadeMode(nil)
+  NS.db.profile.units.player.enabled = savedPlayer
+  M.__unitExists.target = savedTarget
+  NS.SetByPath("visibility", savedVis)
+  NS.SetByPath("locked", savedLocked)
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  reset()
+  if not ok then error(err, 0) end
+end)
