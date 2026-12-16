@@ -1,0 +1,6 @@
+TS2 review (independent): PASS_AFTER_FIX
+- TS-1/TS-2/TS-6 fixes reach the live render path (ApplyVisibility, UpdateBarAppearance, Host.PanelAnchor, lock onChange); each new case goes red under its mutation (5 mutations checked).
+- SIM strip stays on a bar fading out with the last step's value and is cleared on its next live show (SyncSimStrip); no folded/minimized layout exists for the bars.
+- No new sample names or spell/item ids; no client-specific data; FadeShown added to the degraded Widgets stub and the parity pin.
+- Pre-existing (also on master): 4 cases failed under --jobs auto (test_data class-color cases relied on a leaked target/focus; test_slashprofile reset-log case relied on another suite having logged bar states). Fixed in 85819b1 (TS2-REV), test-only.
+- Gate: retail and forever 1278 passed / 1 skipped serial and --jobs auto; luacheck 0/0; test-cases.md matches --list; badge 1278; smoke FADE-11, SIM-16, SIM-17 Results blank; no libs/ or tests/_kit/ edits; CRLF intact.
