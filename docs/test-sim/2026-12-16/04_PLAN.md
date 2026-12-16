@@ -54,8 +54,8 @@ row names its own subject.
 
 | ID | Priority | Status | Commit |
 |---|---|---|---|
-| TS-1 | P1 | Done (seen red: *and still marked while it fades out*; the Widgets stub gains `FadeShown` here, which TS-6 then reads) | `TS2-1:` (this commit) |
-| TS-2 | P1 | Not started | |
+| TS-1 | P1 | Done (seen red: *and still marked while it fades out*; the Widgets stub gains `FadeShown` here, which TS-6 then reads) | `f960a6b` |
+| TS-2 | P1 | Done (seen red: *unlocking keeps the session*; `tests/test_sim.lua`'s *clearing the preview mid-sim* case is retitled, its assertion unchanged) | `TS2-2:` (this commit) |
 | TS-3 | P3 | Not started | |
 | TS-4 | P3 | Not started | |
 | TS-5 | P3 | Not started | |

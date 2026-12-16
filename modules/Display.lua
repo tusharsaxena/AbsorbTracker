@@ -356,7 +356,9 @@ function NS.UpdateBarAppearance(unit)
     -- or by combat starting — runs this same pass and
     -- does not repaint the placeholder; the REPAINT published beside it is what restores live
     -- data, and it can only paint because the bars are out of preview again (see UpdateAbsorbBar).
-    if NS.InPreview() then NS.PaintPlaceholder(unit) end
+    -- A running sim's step wins over the placeholder (TS-2, docs/test-sim/2026-12-16): unlocking
+    -- mid-session keeps the session, so the bars keep the step it painted until the next one.
+    if NS.InPreview() and not (NS.SimShowsBars and NS.SimShowsBars()) then NS.PaintPlaceholder(unit) end
 
     NS.ApplyVisibility(unit)
     -- Closed AFTER ApplyVisibility on purpose: the appearance bucket is meant to answer "what does

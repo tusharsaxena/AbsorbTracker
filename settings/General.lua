@@ -260,7 +260,14 @@ local masterOnChange = {
         -- `/at reset locked` and the Defaults button all land in NS.SetByPath (the two resets by
         -- way of NS.ApplyDefault), which fires this. A profile switch or reset does not write the
         -- row, so it does not fire this; NS.OnProfileChanged repaints.
-        NS.ClearPreview()
+        --
+        -- A running sim is the exception (TS-2, docs/test-sim/2026-12-16): Host.Refusal lets a
+        -- session start unlocked, so under preview-mode a lock toggle neither stops nor restarts it.
+        -- The session's hold is its own, so the toggle leaves it alone; the appearance pass leaves
+        -- the step on the bars rather than the placeholder, and the show ladder's sim rung keeps every
+        -- bar the session shows. A stand-down, combat, a debug hold and the session's own stop still
+        -- end it.
+        if not (NS.SimShowsBars and NS.SimShowsBars()) then NS.ClearPreview() end
         NS.bus:SendMessage(NS.MSG.APPEARANCE)
         NS.bus:SendMessage(NS.MSG.REPAINT)
     end,

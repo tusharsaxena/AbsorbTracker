@@ -198,7 +198,7 @@ test("sim strip: a sim shows it on every bar and every stop hides it", function(
     assertFalse(NS.bars[unit].simStrip:IsShown(), unit .. ": hidden by the stop")
   end
   slash("sim start drain")
-  NS.ClearPreview()                       -- a lock toggle or a stand-down ends the session
+  NS.ClearPreview()                       -- a stand-down or a second hold ends the session
   for _, unit in ipairs(NS.Units.LIST) do
     assertFalse(NS.bars[unit].simStrip:IsShown(), unit .. ": hidden when the preview clears")
   end

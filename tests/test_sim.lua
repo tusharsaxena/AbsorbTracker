@@ -172,7 +172,7 @@ test("sim: stop ends the session and clears the hold", function()
   assertTrue(slash("sim stop") ~= "", "and nothing is left running")
 end)
 
-test("sim: clearing the preview mid-sim (a lock toggle, a stand-down) ends the session", function()
+test("sim: clearing the preview mid-sim (a stand-down, a second hold) ends the session", function()
   reset()
   slash("sim start fight")
   NS.ClearPreview()
@@ -183,6 +183,63 @@ test("sim: clearing the preview mid-sim (a lock toggle, a stand-down) ends the s
   drain()
   NS.PaintHold = real
   assertEqual(painted, 0, "no step paints after the hold was cleared")
+end)
+
+-- TS-2 (docs/test-sim/2026-12-16): Host.Refusal lets a session start with the bars unlocked, so a
+-- lock toggle during it neither stops nor restarts it (preview-mode, the simulator's refusal bullet,
+-- since v2.129.0). The lock row ends only a `/at debug hold`, and the appearance pass leaves the
+-- step on the bars rather than painting the placeholder over it.
+-- red under: the lock onChange's ClearPreview stopping the session, or the appearance pass
+-- painting the placeholder over a running session's step.
+test("sim: unlocking and re-locking during a session neither stops it nor restarts it", function()
+  local savedLocked, savedVis = NS.GetSetting("locked"), NS.GetSetting("visibility")
+  local savedTarget = M.__unitExists.target
+  reset()
+  NS.SetByPath("locked", true)
+  NS.SetByPath("visibility", "always")
+  M.__unitExists.target = false
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  local rec = paintRecorder(NS.bars.player)
+  local ok, err = pcall(function()
+    start("fight")
+    slash("sim step")
+    slash("sim step")
+    local before = NS.Sim:Status()
+    assertEqual(before.pos, 2, "two steps played")
+    local value, text = rec.value, rec.text
+    assertTrue(type(value) == "number" and value > 1, "a step painted the Player bar: " .. tostring(value))
+    local starts = 0
+    local realPrepare = NS.SimHost.Prepare
+    NS.SimHost.Prepare = function(...) starts = starts + 1 return realPrepare(...) end
+    local said = slash("unlock")
+    assertTrue(NS.Sim:IsActive(), "unlocking keeps the session")
+    assertEqual(NS.Sim:Status().pos, before.pos, "on the same step")
+    assertEqual(rec.value, value, "the Player bar keeps the step's value, not the placeholder")
+    assertEqual(rec.text, text, "and its text")
+    assertTrue(NS.bars.player.simStrip:IsShown(), "and its strip")
+    assertTrue(said:find("Simulation stopped", 1, true) == nil, "no stop line: " .. said)
+    said = slash("lock")
+    assertTrue(NS.Sim:IsActive(), "re-locking keeps the session")
+    assertEqual(NS.Sim:Status().pos, before.pos, "still on the same step")
+    assertEqual(rec.value, value, "still the step's value")
+    assertTrue(NS.bars.target:IsShown(), "the Target bar (no target) stays shown under the sim")
+    assertTrue(NS.bars.target.simStrip:IsShown(), "with its strip")
+    assertTrue(said:find("Simulation stopped", 1, true) == nil, "no stop line: " .. said)
+    NS.SimHost.Prepare = realPrepare
+    assertEqual(starts, 0, "neither toggle restarted the session")
+    assertEqual(NS.Sim:Status().startedAt, before.startedAt, "the same session throughout")
+    slash("debug hold 5000 3")
+    assertFalse(NS.Sim:IsActive(), "a debug hold still ends it")
+  end)
+  rec.restore()
+  NS.ClearPreview()
+  M.__unitExists.target = savedTarget
+  NS.SetByPath("visibility", savedVis)
+  NS.SetByPath("locked", savedLocked)
+  reset()
+  NS.Sim:HidePanel()
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  if not ok then error(err, 0) end
 end)
 
 test("sim: a debug hold mid-sim replaces the sim", function()
