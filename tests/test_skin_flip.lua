@@ -129,7 +129,9 @@ local function drawnShadow()
   return offset[1], offset[2], color[1], color[2], color[3], color[4]
 end
 
-test("Ka0s Default keeps this addon's pixels: fill, background, border, text, no shadow", function()
+-- On Ka0s Default by its own hand: the client's default skin is WoW Forever on that client, so a
+-- --jobs shard that runs this suite without test_skinsetup before it starts off Ka0s Default.
+test("Ka0s Default keeps this addon's pixels: fill, background, border, text, no shadow", onSkin("ka0s", function()
   local d = NS.unitDefaults
   assertEqual(rgba(NS.GetBarColor("player")), rgba(d.barColor.r, d.barColor.g, d.barColor.b, d.barColor.a))
   assertEqual(rgba(NS.GetBgColor("player")), rgba(d.bgColor.r, d.bgColor.g, d.bgColor.b, d.bgColor.a))
@@ -137,7 +139,7 @@ test("Ka0s Default keeps this addon's pixels: fill, background, border, text, no
     rgba(d.borderColor.r, d.borderColor.g, d.borderColor.b, d.borderColor.a))
   assertEqual(rgba(NS.GetFontColor("player")), rgba(1, 1, 1, 1))
   assertEqual(drawnShadow(), false, "Ka0s Default draws no HUD shadow")
-end)
+end))
 
 test("a skin switch changes every flipped surface", function()
   local before = { rgba(NS.GetBarColor("player")), rgba(NS.GetBgColor("player")),
