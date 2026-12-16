@@ -265,7 +265,7 @@ Setup for the verb checks: run PROFILE-9 first, so a `SmokeTest` profile exists 
 
 ## Fade
 
-**Client:** Retail for every check, and FADE-10 re-runs the core on **WoW Forever**.
+**Client:** Retail for every check, and FADE-10 re-runs the core on **WoW Forever**; FADE-11 runs on both.
 
 **Code:** the Window tab's rows are `LibKa0s-Options-1.0`'s `FadeRows` (`libs/LibKa0s/OptionsAppearance.lua`), registered by `settings/General.lua`; the fader is `LibKa0s-Widgets-1.0`'s (`libs/LibKa0s/WidgetsFade.lua`); each bar's fader is attached in `modules/Bar.lua` (`NS.CreateBar`), and `modules/Display.lua` registers the config (`RegisterFade`), routes `NS.ApplyVisibility` through `FadeSetShown` and keeps a paint off a fading bar's alpha (`NS.ApplyBarAlpha`). The fill, text and drag strip inside a bar never fade on their own.
 
@@ -281,6 +281,7 @@ A fade is short (0.2 s by default). For FADE-2 to FADE-4 and FADE-7, set **Fade-
 - **FADE-8. The library's windows fade.** Fades on (0.20). `/at debug` → the console fades in; its **Copy** button → the copy window fades in; close each → each fades out. `/at sim` → the step window fades in; Stop then close it → it fades out. `/at perf` → the perf panel fades in and out. Fail: a window popping in or out at once, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **FADE-9. Combat and profiles.** General visibility *Only in combat* → attack a training dummy: the bars fade in as combat starts, with no error or taint warning; leave combat → they fade out. Make a profile `SmokeTest`, untick the fade there, switch to it → the next bar show is at once; switch back → it fades again. Delete `SmokeTest`; General visibility back to *Always*. Fail: a Lua error, a taint warning, or the fade setting not following the profile. Result: pass (owner-marked 2026-12-16)
 - **FADE-10. WoW Forever.** On a WoW Forever client run FADE-1, FADE-2, FADE-4 and FADE-6 → the same outcomes, with no Lua error. Result: pass (owner-marked 2026-12-16)
+- **FADE-11. The unlock preview fades (TS-4, `docs/test-sim/2026-12-16/`). Run it on Retail and on WoW Forever.** Out of combat, fades at **1.00** (both sliders), the bars **locked**, the Target and Focus bars on, and nothing targeted or focused, so only the Player bar shows. `/at unlock` → the Target and Focus bars fade in over about a second, each three-fifths full and reading *Absorb*, and stop at their own **Bar opacity**, not at full strength; their drag handles appear at once. `/at lock` → the two fade out and are gone; the Player bar stays. Window → untick **Fade windows and displays** → `/at unlock` shows the two at once and `/at lock` hides them at once. Tick the box again and put both sliders back to 0.20. Fail: a bar popping in or out at once while the fade is on, a fade while it is off, a placeholder that jumps the bar to full opacity mid-fade, the Player bar hiding on the lock, or an error. Result:
 
 ## Upgrades
 

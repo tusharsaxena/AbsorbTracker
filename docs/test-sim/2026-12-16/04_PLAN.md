@@ -56,7 +56,7 @@ row names its own subject.
 |---|---|---|---|
 | TS-1 | P1 | Done (seen red: *and still marked while it fades out*; the Widgets stub gains `FadeShown` here, which TS-6 then reads) | `f960a6b` |
 | TS-2 | P1 | Done (seen red: *unlocking keeps the session*; `tests/test_sim.lua`'s *clearing the preview mid-sim* case is retitled, its assertion unchanged) | `710bfb1` |
-| TS-3 | P3 | Done (pins, green on arrival; seen red under a planted bare `bar:SetShown(show)` before `FadeSetShown` in `NS.ApplyVisibility`, reverted) | `TS2-3:` (this commit) |
-| TS-4 | P3 | Not started | |
+| TS-3 | P3 | Done (pins, green on arrival; seen red under a planted bare `bar:SetShown(show)` before `FadeSetShown` in `NS.ApplyVisibility`, reverted) | `c49d1e9` |
+| TS-4 | P3 | Done (a smoke row only; the Index moves with TS-5) | `TS2-4:` (this commit) |
 | TS-5 | P3 | Not started | |
 | TS-6 | P3 | Not started | |
