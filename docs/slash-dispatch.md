@@ -153,9 +153,10 @@ word that is not a sub-verb is not lowercased at all: the whole remainder goes t
 `CliProfile` as a profile name.
 
 **Schema paths are fully qualified.** The pre-1.9 unqualified `/at set barWidth 250` is rejected:
-`FindSchemaRow` has no bare-key row for a per-unit setting. Only the nineteen unit-agnostic rows —
+`FindSchemaRow` has no bare-key row for a per-unit setting. Only the twenty-two unit-agnostic rows —
 `enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`, the simulator's
-`sim.stepDelay`, the session-only `state.debugConsole` and `state.sim`, the global-store
+`sim.stepDelay`, the Window tab's `general.fade`, `general.fadeIn` and `general.fadeOut`, the
+session-only `state.debugConsole` and `state.sim`, the global-store
 `global.minimap.shown` and the nine `skin.*` rows — take a bare path.
 
 ## The verbs

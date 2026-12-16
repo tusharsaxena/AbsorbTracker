@@ -139,7 +139,7 @@ they exist is not obvious from the code.
   records why the descriptor carries no `decorate` hook. The old `NS.MakeCloseButton` seam came out
   at `f445da8`; the only surviving name is the degraded stub's field in `core/DebugLogSetup.lua`.
   Re-check if the addon ever grows a window of its own.
-  The minimize rule (standalone-windows, standard v2.132.0) has nothing to adopt here either: the three bars are HUDs with no title band and the copy window is a copy box, both carved out (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, D7), and the debug console carries the library's own mark from LibKa0s v1.133.0 (D9).
+  The minimize rule (standalone-windows, standard v2.132.0) has nothing to adopt here either: the six bars are HUDs with no title band and the copy window is a copy box, both carved out (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, D7), and the debug console carries the library's own mark from LibKa0s v1.133.0 (D9).
   The fold's mode marker (LibKa0s v1.134.0, WidgetsHeader minor 6, `W.Fold`'s `spec.marker`; Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` call C6, item FF-3) has nothing to replace either: this addon calls no `W.Fold` and builds no folded mode word, and the console's fold is the library's. The fade (call C8, FF-2) does reach this addon: the six bars are HUD displays and fade through the library's fader, and the library's windows fade under its owner name.
 
 - **Bootstrap spelling and file headers (`documentation-§9`).** Twenty authored files open

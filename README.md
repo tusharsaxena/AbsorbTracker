@@ -85,7 +85,7 @@ Setting up takes four steps.
   below it) or hides it, with X and Y offsets to nudge it. Tick **Link to Player** on Target or Focus to follow
   the Player bar live, or press **Copy from Player** for a one-time copy.
 - Decide when the bars show. On General → Master controls, **General visibility** picks always,
-  only in combat, only out of combat or never for all three bars, next to **Master scale** and
+  only in combat, only out of combat or never for every bar, next to **Master scale** and
   **Master opacity**. Master opacity multiplies with each bar's own **Bar opacity**, so 50% under a
   master opacity of 50% draws at 25%.
 - Fade the bars in and out. On General → Window, **Fade windows and displays** fades each bar in
