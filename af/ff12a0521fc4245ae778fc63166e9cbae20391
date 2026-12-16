@@ -1,0 +1,6 @@
+JOBS verify: PASS (no JOBS-REV fix needed)
+- JOBS-1 test_positionrows: finish() re-parks the Appearance page only if one was built; no assertion touched, the page is still hidden.
+- JOBS-2 test_skin_flip: the Ka0s Default case runs under the suite's own onSkin('ka0s') (pcall + restore to Ka0s Default); assertions unchanged.
+- JOBS-3 docs/testing.md: the Suite order and --jobs section and the two --jobs auto gate rows are accurate (they also cite the TS2-REV fixes in test_data and test_slashprofile).
+- No libs/ or tests/_kit/ edits, no addon code, SUITES not reordered, no cases added (test-cases.md 1278 and the README badge 1278/1278 still right), CRLF intact.
+- Matrix retail+forever: serial and --jobs 2/3/4/5/6/7/8/10/13/16/auto all 1278 passed, 0 failed, 1 skipped; --shard I/71 for I=1..71 all green on both clients; luacheck 0 warnings / 0 errors in 101 files.
