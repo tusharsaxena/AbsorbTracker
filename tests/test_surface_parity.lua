@@ -368,11 +368,13 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE or TEST_STRIP.
   -- FF-2 added the fade's four: modules/Bar.lua attaches each bar's Fader, modules/Display.lua
   -- registers the config (RegisterFade), routes the show and hide (FadeSetShown) and asks for a
-  -- running fade before a paint sets the alpha (FaderOf).
+  -- running fade before a paint sets the alpha (FaderOf). TS-1 (docs/test-sim/2026-12-16) added
+  -- FadeShown: modules/Bar.lua's strip hide spares a bar that is fading out, and TS-6 has
+  -- modules/Sim.lua's Host.PanelAnchor dock the step panel only beside a bar logically shown.
   local reached = { "ANCHOR_POINTS", "ANCHOR_POINT_LABELS", "DragHandle", "DRAG_HANDLE", "FadeSetShown",
-    "Fader", "FaderOf", "FramePick", "RegisterFade", "ResolveFrame", "TEST_STRIP", "TestStrip" }
+    "FadeShown", "Fader", "FaderOf", "FramePick", "RegisterFade", "ResolveFrame", "TEST_STRIP", "TestStrip" }
   local derived = reachedMembers("Widgets")
-  local want = "ANCHOR_POINTS,ANCHOR_POINT_LABELS,DRAG_HANDLE,DragHandle,FadeSetShown,Fader,FaderOf,"
+  local want = "ANCHOR_POINTS,ANCHOR_POINT_LABELS,DRAG_HANDLE,DragHandle,FadeSetShown,FadeShown,Fader,FaderOf,"
     .. "FramePick,RegisterFade,ResolveFrame,TEST_STRIP,TestStrip"
   assertTrue(table.concat(derived, ",") == want,
     "the host reaches exactly " .. want .. " of the Widgets major, derived: "

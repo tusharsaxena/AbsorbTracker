@@ -236,3 +236,128 @@ test("fade: each bar's resting alpha is its opacity setting", function()
     cfg.barAlpha = saved
   end
 end)
+
+-- ── the unlock preview and the sim (TS-3, docs/test-sim/2026-12-16) ──────────────────────────
+--
+-- Both modes reach the bars through the one show route (NS.ApplyVisibility): unlocking and a sim's
+-- start fade in a bar the ladder hid (here the Target bar with no target), re-locking and a sim's
+-- stop fade it out. These cases watch the ramp on those routes, where every other suite reads end
+-- states under the kit's instant fades.
+
+local function slash(line)
+  local cf = T.mocks.DEFAULT_CHAT_FRAME
+  local old = rawget(cf, "AddMessage")
+  cf.AddMessage = function() end
+  local ok, err = pcall(NS.Slash.OnSlash, NS.Slash, line)
+  cf.AddMessage = old
+  if not ok then error(err, 0) end
+end
+
+--- Run `body(bar)` on the Target bar with no target, the bars locked and visibility "always", the
+--- fade settings as `fade` says and the fader live; then put everything back. The bar's SetAlpha
+--- and its fill's SetValue are spied on (the kit's mocks keep neither), into `bar.__alpha` and
+--- `bar.__value`.
+local function withTarget(fade, body)
+  local M = T.mocks
+  local p = NS.db.profile
+  local savedGeneral = p.general
+  local savedVis, savedLocked = NS.GetSetting("visibility"), NS.GetSetting("locked")
+  local savedExists = M.__unitExists.target
+  local bar = NS.bars.target
+  local savedSetAlpha, savedSetValue = rawget(bar, "SetAlpha"), rawget(bar.statusBar, "SetValue")
+  bar.SetAlpha = function(self, a) self.__alpha = a; return self end
+  bar.statusBar.SetValue = function(self, v) bar.__value = v; return self end
+  W.FadeMode("instant")
+  if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+  NS.SetByPath("locked", true)
+  NS.SetByPath("visibility", "always")
+  M.__unitExists.target = false
+  p.general = { fade = fade.fade, fadeIn = fade.fadeIn, fadeOut = fade.fadeOut }
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  W.FadeMode("live")
+  local ok, err = pcall(body, bar)
+  W.FadeFinish()
+  W.FadeMode("instant")
+  if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+  NS.Sim:HidePanel()
+  NS.ClearPreview()
+  p.general = savedGeneral
+  M.__unitExists.target = savedExists
+  NS.SetByPath("visibility", savedVis)
+  NS.SetByPath("locked", savedLocked)
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  W.FadeFinish()
+  W.FadeMode(nil)
+  bar.SetAlpha, bar.statusBar.SetValue = savedSetAlpha, savedSetValue
+  bar.__alpha, bar.__value = nil, nil
+  -- Fire what the toggles queued (the coalesced repaint, the sim's step timers), so no timer this
+  -- case left reaches the next suite.
+  for _ = 1, 60 do
+    M.__now = M.__now + 3
+    if M.__fireTimers() == 0 then break end
+  end
+  if not ok then error(err, 0) end
+end
+
+local FADES = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }
+
+-- red under: a bare Show or Hide on the unlock path, or a SetAlpha in NS.PaintPlaceholder that
+-- jumps a fading bar to its resting alpha.
+test("fade: unlocking fades in a bar the ladder hid, with its placeholder, and re-locking fades it out", function()
+  withTarget(FADES, function(bar)
+    assertFalse(bar:IsShown(), "no target, no Target bar while locked")
+    NS.SetByPath("locked", false)
+    assertEqual(W.FadeIsFading(bar), "in", "unlocking fades the bar in")
+    approx(bar.__alpha, 0, "from alpha 0")
+    approx(bar.__value, 0.6, "carrying the placeholder fill")
+    assertTrue(bar.handle:IsShown(), "its drag handle appears at once")
+    W.FadeStep(0.1)
+    local mid = bar.__alpha
+    approx(mid, NS.GetBarAlpha("target") / 2, "half-way, half the resting alpha")
+    NS.PaintPlaceholder("target")
+    approx(bar.__alpha, mid, "a placeholder painted mid-fade leaves the ramp alone")
+    W.FadeStep(0.2)
+    assertEqual(W.FadeIsFading(bar), nil, "the fade-in ended")
+    approx(bar.__alpha, NS.GetBarAlpha("target"), "at the bar's own opacity")
+    NS.SetByPath("locked", true)
+    assertEqual(W.FadeIsFading(bar), "out", "re-locking fades it out")
+    assertTrue(bar:IsShown(), "still on screen while it fades")
+    W.FadeFinish()
+    assertFalse(bar:IsShown(), "hidden at the end of the fade")
+  end)
+end)
+
+-- red under: a bare Show or Hide on the sim's prepare or stop path.
+test("fade: a sim's start fades in the bars it alone shows, and its stop fades them out", function()
+  withTarget(FADES, function(bar)
+    slash("sim start fight")
+    assertEqual(W.FadeIsFading(bar), "in", "the start fades the Target bar in")
+    approx(bar.__alpha, 0, "from alpha 0")
+    W.FadeStep(0.3)
+    assertEqual(W.FadeIsFading(bar), nil, "the fade-in ended")
+    approx(bar.__alpha, NS.GetBarAlpha("target"), "at the bar's own opacity")
+    slash("sim stop")
+    assertEqual(W.FadeIsFading(bar), "out", "the stop fades it out")
+    assertTrue(bar:IsShown(), "still on screen while it fades")
+    W.FadeFinish()
+    assertFalse(bar:IsShown(), "hidden at the end of the fade")
+  end)
+end)
+
+-- red under: the unlock or sim route ignoring the addon's own fade switch (the library defaults fade).
+test("fade: the fade off shows and hides them at once on both routes", function()
+  withTarget({ fade = false, fadeIn = 0.2, fadeOut = 0.2 }, function(bar)
+    NS.SetByPath("locked", false)
+    assertEqual(W.FadeIsFading(bar), nil, "unlock: no fade-in")
+    assertTrue(bar:IsShown(), "unlock: shown at once")
+    NS.SetByPath("locked", true)
+    assertEqual(W.FadeIsFading(bar), nil, "re-lock: no fade-out")
+    assertFalse(bar:IsShown(), "re-lock: hidden at once")
+    slash("sim start fight")
+    assertEqual(W.FadeIsFading(bar), nil, "sim start: no fade-in")
+    assertTrue(bar:IsShown(), "sim start: shown at once")
+    slash("sim stop")
+    assertEqual(W.FadeIsFading(bar), nil, "sim stop: no fade-out")
+    assertFalse(bar:IsShown(), "sim stop: hidden at once")
+  end)
+end)

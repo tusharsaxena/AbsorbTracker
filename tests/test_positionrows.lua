@@ -64,9 +64,13 @@ local function finish()
     c.position, c.mirror = s.position, s.mirror
   end
   NS.bus:SendMessage(NS.MSG.POSITION)
+  -- Park the Appearance page back on the player only when one was built. A case that never
+  -- opened it, run with no earlier suite having opened it either (a --jobs shard), has none.
   local ctx = NS.Helpers.__lastUnitCtx
-  ctx.unit, ctx.activeTab = "player", nil
-  NS.Helpers.RenderUnitPanel(ctx, "appearance")
+  if ctx then
+    ctx.unit, ctx.activeTab = "player", nil
+    NS.Helpers.RenderUnitPanel(ctx, "appearance")
+  end
   panel():Hide()
 end
 

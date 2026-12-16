@@ -25,8 +25,9 @@ local _, NS = ...
 --     builds, so it does not carry them.
 --   * TEST_STRIP — a table whose HEIGHT is 0, for the same reason: modules/Display.lua adds it into
 --     SIM_STRIP_ROOM (the docked sim strip's room in the default stack), so the stub keeps none.
---   * The fade's four (FF-2, modules/Bar.lua and modules/Display.lua): FadeSetShown shows or hides
---     at once, Fader and FaderOf answer nil (no fader on a bar), RegisterFade does nothing.
+--   * The fade's five (FF-2, modules/Bar.lua and modules/Display.lua): FadeSetShown shows or hides
+--     at once, Fader and FaderOf answer nil (no fader on a bar), RegisterFade does nothing, and
+--     FadeShown answers the frame's own IsShown (TS-1 and TS-6 of docs/test-sim/2026-12-16).
 --   * The frame picker's four (AT-6, modules/Attach.lua): FramePick answers false, so "Pick a frame"
 --     starts nothing; ResolveFrame answers nil, so an attached bar sits on the screen at its
 --     offsets; ANCHOR_POINTS and ANCHOR_POINT_LABELS carry the nine points, so the anchor-point rows
@@ -54,6 +55,10 @@ NS.Widgets = {
     -- The fade's four (LibKa0s v1.134.0, WidgetsFade; FF-2): no library, no fader, so a bar shows
     -- and hides at once, no fader is attached or found, and the config has nowhere to go.
     FadeSetShown = function(frame, on) frame:SetShown(on and true or false) end,
+    -- FadeShown answers the frame's own shown flag, as the library does for a frame with no fader
+    -- (modules/Bar.lua's strip hide spares a bar fading out, and modules/Sim.lua's step panel never
+    -- docks beside one: TS-1 and TS-6 of docs/test-sim/2026-12-16).
+    FadeShown    = function(frame) return frame:IsShown() == true end,
     Fader        = function() return nil end,
     FaderOf      = function() return nil end,
     RegisterFade = function() end,

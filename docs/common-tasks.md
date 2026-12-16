@@ -4,7 +4,7 @@ Recipes for the routine modifications. For deeper context on any module, see [mo
 
 ## Add a new setting (General page — a flat, unit-agnostic global)
 
-This recipe is for a **flat** setting like `locked` / `visibility` / `throttleWindow` — one that governs all three bars at once and belongs on the General page. Note the one thing it is **not** for: the eight rows of the **Master controls** tab are options-ui-§15's canonical set, emitted by `H.MasterControls`, and that set may not be reordered, renamed or added to. For a Appearance appearance setting that should exist per unit, see [Add a per-unit setting](#add-a-per-unit-setting) below instead.
+This recipe is for a **flat** setting like `locked` / `visibility` / `throttleWindow` — one that governs every bar at once and belongs on the General page. Note the one thing it is **not** for: the eight rows of the **Master controls** tab are options-ui-§15's canonical set, emitted by `H.MasterControls`, and that set may not be reordered, renamed or added to. For a Appearance appearance setting that should exist per unit, see [Add a per-unit setting](#add-a-per-unit-setting) below instead.
 
 The schema-driven design makes a flat setting a one-row change. The widget on the General sub-page AND the `/at set <path>` CLI come for free.
 
@@ -52,7 +52,7 @@ See [schema.md](./schema.md) for the full row grammar (knobs like `disabledIf`, 
 
 ## Add a per-unit setting
 
-Appearance settings are per-unit (player/target/focus) rather than a single flat schema row. Use this recipe instead of "Add a new setting" above when the new knob is a bar-appearance value that should exist for all three units (and mirror the same way the existing thirty-six do). If the knob belongs to a **font**, **border** or **bar** block, it is not a hand-written row at all: options-ui-§16 fixes those row sets and the composers emit them, so an addition goes in the composer's `spec.extra` — appended **after** the mandated rows, never interleaved. Add its key to `NS.Units.APPEARANCE_KEYS` too — `tests/test_units.lua` fails if you forget, which is the point: a key missing from that list renders and stores fine and is silently left out of the mirror.
+Appearance settings are per-unit (one set per `NS.Units.LIST` entry: the player, target and focus bars and their three heal-absorb peers) rather than a single flat schema row. Use this recipe instead of "Add a new setting" above when the new knob is a bar-appearance value that should exist for every bar (and mirror the same way the existing thirty-six do). If the knob belongs to a **font**, **border** or **bar** block, it is not a hand-written row at all: options-ui-§16 fixes those row sets and the composers emit them, so an addition goes in the composer's `spec.extra` — appended **after** the mandated rows, never interleaved. Add its key to `NS.Units.APPEARANCE_KEYS` too — `tests/test_units.lua` fails if you forget, which is the point: a key missing from that list renders and stores fine and is silently left out of the mirror.
 
 1. **Add the key to `defaults/Profile.lua`'s `appearance()` factory** (not `NS.defaults.profile` directly — `appearance()` is called once per unit so no table gets shared across units):
 
@@ -104,7 +104,7 @@ Appearance settings are per-unit (player/target/focus) rather than a single flat
    },
    ```
 
-That's it. `NS.Units.Get(unit, "myNewKnob")` reads it mirror-resolved; `/at set units.target.myNewKnob 10` and `/at get units.focus.myNewKnob` work immediately; `/at reset units.target.myNewKnob` resets that one unit's copy, and the Appearance page's Defaults button resets it across all three; `Helpers.RenderUnitPanel` renders it on the tab its `group` names, for whichever unit the Unit picker has selected, and hides it while that unit mirrors the player. If the new key is a count in `docs/schema.md`'s page → tab table, update that and the matching case in `tests/test_schema.lua`.
+That's it. `NS.Units.Get(unit, "myNewKnob")` reads it mirror-resolved; `/at set units.target.myNewKnob 10` and `/at get units.focus.myNewKnob` work immediately; `/at reset units.target.myNewKnob` resets that one unit's copy, and the Appearance page's Defaults button resets it across every bar; `Helpers.RenderUnitPanel` renders it on the tab its `group` names, for whichever unit the Unit picker has selected, and hides it while that unit mirrors the player. If the new key is a count in `docs/schema.md`'s page → tab table, update that and the matching case in `tests/test_schema.lua`.
 
 `NS.ValidateSchema` will warn in chat if the path (`units.<unit>.myNewKnob`) doesn't resolve against `NS.defaults.profile` — a cheap guard against forgetting step 1 or getting the factory vs. `NS.defaults.profile` distinction backwards.
 
@@ -227,13 +227,14 @@ This addon has a headless test harness under `tests/` — any doc claiming "no a
 
 ```sh
 lua tests/run.lua      # every suite (the list and the count: docs/test-cases.md)
+KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same suite under the WoW Forever kit profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # must be 0 warnings / 0 errors
 luac -p <changed.lua>  # bytecode-parse each file you touched
 ```
 
 `tests/run.lua` derives the addon's load list from `AbsorbTracker.toc` and loads it — after the vendored `libs/LibKa0s/*.lua` — through `tests/_kit/loader.lua`, against `tests/_kit/mock_base.lua` plus this addon's own `tests/wow_mock.lua` overlay. Then `NS:InitDB()`, then the `test_*.lua` suites. `tests/_kit/` is the shared harness vendored from LibKa0s and must stay byte-identical to it.
 
-**When behavior changes, extend the suite.** The existing suites are:
+**When behavior changes, extend the suite.** The suites a change most often extends are below; every suite and what it covers is in [module-map.md → tests/](./module-map.md#tests--headless-harness), and the run order and case counts are in [test-cases.md](./test-cases.md):
 
 | Suite | Covers |
 |-------|--------|
@@ -266,7 +267,7 @@ luac -p <changed.lua>  # bytecode-parse each file you touched
 | `tests/test_widgets.lua` | Schema-row → AceGUI widget translation as this addon's rows exercise it: the widget makers reached by `RenderField` dispatch, `SessionCheckbox`, and `RenderRows`/`RenderSchema` layout (`skipRender` rows omitted). The flow engine itself belongs to `LibKa0s-Options-1.0`; what this asserts is that our rows drive it into the layout we expect |
 | `tests/test_realpages.lua` | The real settings pages driven through their deferred `OnShow`, peeled out of `test_widgets.lua` under `layout-§1`: subcategory registration, the Profiles self-skip, the combat cover, the Defaults button, the tab strips and About. |
 | `tests/test_perf.lua` | This addon's side of the `LibKa0s-Perf-1.0` harness (issue #17): `core/PerfSetup.lua`'s descriptor is well-formed, the bracket call sites (silent when off), and suspend/resume through the `perf` hold on the lifecycle latch (the `ShouldShowBar` step-0 latch rung, event teardown/restore, `RequestRepaint` no-op, `CancelPendingRepaint`). The probe's own bucket accounting, `EncodeJSON`, `BuildRecord`, the capture ring, and `FormatReport` are tested in the LibKa0s repo, not here |
-| `tests/test_units.lua` | `core/Units.lua`: `LIST`/`LABEL`, `IsEnabled`/`IsMirrored`/`SourceUnit` (player never mirrored), the mirror-resolved `Get`, `Position`/`SetPosition` (never mirrored), `CopyFromPlayer` (deep-copy + mirror clear, `position`/`enabled` untouched, and all twenty-eight writes through `NS.SetByPath` — and the only place `DeepCopy` is exercised). `Set` has no case and no production caller; see `docs/module-map.md` |
+| `tests/test_units.lua` | `core/Units.lua`: `LIST`/`LABEL`, `IsEnabled`/`IsMirrored`/`SourceUnit` (player never mirrored), the mirror-resolved `Get`, `Position`/`SetPosition` (never mirrored), `CopyFromPlayer` (deep-copy + mirror clear, `position`/`enabled` untouched, and one write per appearance key, plus the mirror clear, through `NS.SetByPath` — and the only place `DeepCopy` is exercised) |
 | `tests/test_optionssetup.lua` | `settings/OptionsSetup.lua` as a **file** — the descriptor's half of the reset contract and the degradation stub, the panel toolkit itself being `LibKa0s-Options-1.0`'s to test: the live and degraded builds veto the same rows from Reset All, the stub publishes all six members reached at *file load* (`LSMValues` plus the five composers, each hollow), LibKa0s v1.77.0's five members (`KeybindingsTab`, `KeybindRows`, `KEYBINDS_UNCHANGED`, `StrataTooltip`, and `ResetAllTooltip` answering only the caller's tail) and v1.78.0's and v1.79.0's four skin members (`AppearanceTab`, an inert entry with the library's key and label, `AppearanceRows`, `SkinPicker` and `HideSkinPicker`) answer inert, the degraded `enable`/`disable`/`unlock` verbs still reach the store and the host's reactions through the `writeThrough` list, the stub keeps no private copy of the library's layout constants, and `PARENT_TITLE` reaches the library through `descriptor.parentTitle`, and the descriptor passes the folder name as `addonName` with its `info` art on disk (LibKa0s#42) |
 | `tests/test_docs.lua` | The shipped prose, where it is checkable: `README.md` carries no angle-bracket argument placeholders (CurseForge strips them, backticks included), `## Reporting a bug` is the standard's text with `/at` and sits where the standard puts it, and US English across every authored string and comment in the addon's own files. `libs/`, `tests/_kit/` and the frozen dated bundles under `docs/` are out of scope by design |
 | `tests/test_ltrap.lua` | The `L` trap across all five LibKa0s seams: a source check that fails on any `L =` whose value can evaluate to `NS.L` (which answers every key, so it would render raw SCREAMING_SNAKE in game only), a non-vacuity case on `locales/enUS.lua`, three library-regression cases handing DebugLog / Slash / Perf the fallback-table shape and requiring the built-in English back, and two tripwires (Core, Options) for the majors that cannot express the trap today |

@@ -198,11 +198,59 @@ test("sim strip: a sim shows it on every bar and every stop hides it", function(
     assertFalse(NS.bars[unit].simStrip:IsShown(), unit .. ": hidden by the stop")
   end
   slash("sim start drain")
-  NS.ClearPreview()                       -- a lock toggle or a stand-down ends the session
+  NS.ClearPreview()                       -- a stand-down or a second hold ends the session
   for _, unit in ipairs(NS.Units.LIST) do
     assertFalse(NS.bars[unit].simStrip:IsShown(), unit .. ": hidden when the preview clears")
   end
   reset()
+end)
+
+-- TS-1 (docs/test-sim/2026-12-16): a bar the sim alone showed (here the Target bar with no target)
+-- fades out at the stop still holding the last step's value, so it keeps its cyan strip until the
+-- fade's real hide takes the strip with it (preview-mode, the simulator's marker; anti-pattern #97).
+-- A bar that stays shown loses its strip at the stop, and a bar the fade-out left with a strip shows
+-- none when it comes back for live data. The fader runs "live" here (the kit's default is instant).
+-- red under: ShowSimStrips(false) on every bar before the VISIBILITY pass, or a show path that leaves
+-- a stale strip up.
+test("sim strip: a bar the sim alone showed keeps its strip until its fade-out ends, and shows none when it comes back live", function()
+  local W = NS.Widgets
+  local savedVis, savedLocked = NS.GetSetting("visibility"), NS.GetSetting("locked")
+  local savedTarget = M.__unitExists.target
+  reset()
+  NS.SetByPath("locked", true)
+  NS.SetByPath("visibility", "always")
+  M.__unitExists.target = false
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  local ok, err = pcall(function()
+    local target, player = NS.bars.target, NS.bars.player
+    assertFalse(target:IsShown(), "no target, no Target bar before the sim")
+    W.FadeMode("live")
+    slash("sim start fight")
+    W.FadeFinish()
+    assertTrue(W.FadeShown(target), "the sim shows the Target bar")
+    assertTrue(target.simStrip:IsShown(), "with its strip")
+    slash("sim stop")
+    assertEqual(W.FadeIsFading(target), "out", "the stop fades the Target bar out")
+    assertTrue(target:IsShown(), "it is still on screen")
+    assertTrue(target.simStrip:IsShown(), "and still marked while it fades out")
+    assertTrue(W.FadeShown(player), "the Player bar stays shown")
+    assertFalse(player.simStrip:IsShown(), "and loses its strip at the stop")
+    W.FadeFinish()
+    assertFalse(target:IsShown(), "the fade's end hides the bar, and its strip with it")
+    M.__unitExists.target = true
+    NS.bus:SendMessage(NS.MSG.VISIBILITY)
+    assertTrue(W.FadeShown(target), "a target brings the bar back for live data")
+    assertFalse(target.simStrip:IsShown(), "with no strip")
+  end)
+  W.FadeFinish()
+  W.FadeMode(nil)
+  M.__unitExists.target = savedTarget
+  NS.SetByPath("visibility", savedVis)
+  NS.SetByPath("locked", savedLocked)
+  reset()
+  NS.Sim:HidePanel()
+  NS.bus:SendMessage(NS.MSG.VISIBILITY)
+  if not ok then error(err, 0) end
 end)
 
 -- RE-PINNED by PS-AT: each move path places the HANDLE (which places its docked strip), where it

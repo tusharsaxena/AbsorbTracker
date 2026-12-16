@@ -32,6 +32,10 @@ end
 local function withUnitClass(unit, token, body)
   local saved = T.mocks.__classByUnit[unit]
   T.mocks.__classByUnit[unit] = token
+  -- The unit exists for the case: the kit's mock has no target and no focus, and a serial run only
+  -- passed because an earlier suite left one behind (each suite stands alone under --jobs auto).
+  local savedExists = T.mocks.__unitExists[unit]
+  T.mocks.__unitExists[unit] = true
   -- The library memoizes the PLAYER's color on success and this addon memoizes the player's
   -- BACKGROUND color the same way, so a case that changes the player's class has to clear both or
   -- it reads whatever an earlier case cached.
@@ -40,6 +44,7 @@ local function withUnitClass(unit, token, body)
   NS.__ResetBgClassColor()
   local ok, err = pcall(body)
   T.mocks.__classByUnit[unit] = saved
+  T.mocks.__unitExists[unit] = savedExists
   if Core and Core.__ResetClassColor then Core.__ResetClassColor() end
   NS.__ResetBgClassColor()
   if not ok then error(err) end

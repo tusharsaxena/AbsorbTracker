@@ -331,7 +331,7 @@ Total.
 - seam: SessionCounters returns a copy of the since-combat-start counters
 - seam: the diagnostics accessors answer on a library-less load too
 
-### test_fade.lua (9)
+### test_fade.lua (12)
 
 - fade: General carries a Window tab with the three fade rows, after Behavior and before Skin
 - fade: the profile defaults are on, 0.2 s in, 0.2 s out
@@ -342,6 +342,9 @@ Total.
 - fade: a bar shown again during its fade-out reverses and is never hidden
 - fade: the fade off, or 0 s, shows and hides a bar at once
 - fade: each bar's resting alpha is its opacity setting
+- fade: unlocking fades in a bar the ladder hid, with its placeholder, and re-locking fades it out
+- fade: a sim's start fades in the bars it alone shows, and its stop fades them out
+- fade: the fade off shows and hides them at once on both routes
 
 ### test_bus.lua (12)
 
@@ -977,7 +980,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (40)
+### test_sim.lua (42)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -990,7 +993,8 @@ Total.
 - sim: the held shield is what the last step painted
 - sim: a manual step paints one value and holds the run
 - sim: stop ends the session and clears the hold
-- sim: clearing the preview mid-sim (a lock toggle, a stand-down) ends the session
+- sim: clearing the preview mid-sim (a stand-down, a second hold) ends the session
+- sim: unlocking and re-locking during a session neither stops it nor restarts it
 - sim: a debug hold mid-sim replaces the sim
 - sim: stop with the bars unlocked gives them their placeholder back
 - sim: a disabled addon refuses and holds nothing
@@ -1019,8 +1023,9 @@ Total.
 - sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the shield bars at 0
 - sim: healabsorb refuses while every heal-absorb bar is off, and starts once one is on
 - sim: each heal-absorb bar's Enable tooltip names /at sim start healabsorb
+- sim: the step panel docks beside a bar that is shown, not one fading out
 
-### test_sim_strip.lua (11)
+### test_sim_strip.lua (12)
 
 - sim strip: every bar carries its own cyan strip, docked by the library, born hidden
 - sim strip: docked on its own bar's drag handle (dock = "anchor", PS-AT)
@@ -1030,6 +1035,7 @@ Total.
 - sim strip: near the screen's top it flips under the bar with its handle
 - sim strip: a right-click on it opens this bar's settings while the handle shows, none locked
 - sim strip: a sim shows it on every bar and every stop hides it
+- sim strip: a bar the sim alone showed keeps its strip until its fade-out ends, and shows none when it comes back live
 - sim strip: moving a bar places its handle and strip again
 - sim strip: a build with no LibKa0s draws no strip and the sim still answers
 - sim strip: each heal-absorb bar's strip names a heal absorb, each absorb bar's a shield
@@ -1512,7 +1518,7 @@ Total.
 | test_timer.lua | 13 |
 | test_perf.lua | 33 |
 | test_visibility.lua | 27 |
-| test_fade.lua | 9 |
+| test_fade.lua | 12 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
 | test_display.lua | 67 |
@@ -1536,8 +1542,8 @@ Total.
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 40 |
-| test_sim_strip.lua | 11 |
+| test_sim.lua | 42 |
+| test_sim_strip.lua | 12 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
 | test_widgets.lua | 46 |
@@ -1570,4 +1576,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1272** |
+| **Total** | **1278** |

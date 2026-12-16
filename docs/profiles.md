@@ -65,7 +65,7 @@ adoptProfile()
     └─▶ RefreshOptionsPanel()  -- push new values into an open settings panel
 ```
 
-The three messages are payload-free; `modules/Display.lua` owns the sole subscription to each and fans it out over all three units via `NS.ForEachUnit`, and `modules/Timer.lua` owns the sole `REPAINT` subscription. Nothing here calls a Display function across the module boundary — see [data-flow.md](./data-flow.md).
+The three messages are payload-free; `modules/Display.lua` owns the sole subscription to each and fans it out over every bar via `NS.ForEachUnit`, and `modules/Timer.lua` owns the sole `REPAINT` subscription. Nothing here calls a Display function across the module boundary — see [data-flow.md](./data-flow.md).
 
 `adoptProfile` then runs `NS.ResetProfileToSkin`, gated on the profile's own `skin.fullSkinReset`, so a profile that appears after v8 moves onto the skin the same way.
 
@@ -149,7 +149,7 @@ A new profile shows all three bars, none linked (`defaults/Profile.lua`, ATF-02,
 
 ## Bar position is per-profile *and* per-unit
 
-Each bar's saved position lives at `db.profile.units.<unit>.position = { point, relPoint, x, y }`, read and written only through `NS.Units.Position` / `NS.Units.SetPosition` (`core/Units.lua`). It is written by dragging, architecture-§5 named non-setting state whose owner and writers are named in [schema.md → Named non-setting state](./schema.md#named-non-setting-state), and by the Appearance page's **Position** rows (ATF-03), `units.<unit>.position.x` / `.y`, which read and write the whole table through their own `get` and `set` — and it is **never mirrored**: a mirrored position would stack all three bars on one spot, so `position` (like `enabled`) stays per-unit even while a unit mirrors the player's appearance.
+Each bar's saved position lives at `db.profile.units.<unit>.position = { point, relPoint, x, y, relativeTo }` (`relativeTo` the frame an attached bar sits on, AT-6), read and written only through `NS.Units.Position` / `NS.Units.SetPosition` (`core/Units.lua`). It is written by dragging, architecture-§5 named non-setting state whose owner and writers are named in [schema.md → Named non-setting state](./schema.md#named-non-setting-state), and by the Appearance page's **Position** rows (ATF-03), `units.<unit>.position.x` / `.y`, which read and write the whole table through their own `get` and `set` — and it is **never mirrored**: a mirrored position would stack every linked bar on one spot, so `position` (like `enabled`) stays per-unit even while a unit mirrors the player's appearance.
 
 There is no flat `db.profile.position` any more; the v3 lift moves the pre-v3 key to `units.player.position` and deletes it.
 

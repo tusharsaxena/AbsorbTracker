@@ -21,11 +21,17 @@ local addonName, NS = ...
 -- STEP DURATION. A step's `wait` is the gap to the next one, so a Run plays the fight on the same
 -- clock the retired timer script used; a click on a step in the window jumps there at once.
 --
--- THE STOP. Whatever ends the session (the window's Stop, `/at sim stop`, combat starting, a lock
--- toggle, a stand-down, a debug hold) ends the hold with it, hands unlocked bars their placeholder
--- back, and repaints live data, so a finished sim leaves no state behind. NS.ClearPreview reaches the session through
+-- THE STOP. Whatever ends the session (the window's Stop, `/at sim stop`, combat starting, a
+-- stand-down, a debug hold) ends the hold with it, hands unlocked bars their placeholder back, and
+-- repaints live data, so a finished sim leaves no state behind. NS.ClearPreview reaches the session through
 -- NS.SimStop, and the session's own stop reaches the hold through ClearPreview; Host.arming and the
 -- library's re-entrancy-safe Stop break the loop.
+--
+-- THE LOCK. Unlocking or re-locking during a session neither stops it nor restarts it (TS-2,
+-- docs/test-sim/2026-12-16; preview-mode, the simulator's refusal bullet): Host.Refusal lets a
+-- session start unlocked, so the lock row leaves the session's hold alone, the appearance pass keeps
+-- the step on the bars, and the show ladder's sim rung keeps every bar the session shows. A bar
+-- fading out at the stop keeps its strip until the fade ends (TS-1).
 
 NS.SimHost = NS.SimHost or {}
 local Host = NS.SimHost
@@ -184,11 +190,13 @@ function Host.AnyKindEnabled(kind)
     return false
 end
 
---- The bar the step window docks beside: the first one on screen, else it floats.
+--- The bar the step window docks beside: the first one shown, else it floats. Shown is the fader's
+--- logical state (NS.Widgets.FadeShown; the degraded stub answers IsShown), so a bar fading out is
+--- never the dock (TS-6, docs/test-sim/2026-12-16; standalone-windows, *Fading in and out*).
 function Host.PanelAnchor()
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars and NS.bars[unit]
-        if bar and bar.IsShown and bar:IsShown() then return bar end
+        if bar and NS.Widgets.FadeShown(bar) then return bar end
     end
     return nil
 end
@@ -240,7 +248,8 @@ end
 --- true through the stop, which is too late for the stop's VISIBILITY pass.
 function NS.SimShowsBars() return Host.showing == true end
 
---- NS.ClearPreview's hook: a lock toggle, a stand-down or a second hold ends the session.
+--- NS.ClearPreview's hook: a stand-down or a second hold ends the session. A lock toggle does not
+--- reach it while a session runs (TS-2, settings/General.lua's `locked` onChange).
 function NS.SimStop()
     if Host.arming then return false end
     local sim = NS.Sim
@@ -307,11 +316,13 @@ if Lib then
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
         Host.showing = false
-        NS.ShowSimStrips(false)
         if NS.ClearPreview then NS.ClearPreview() end
         if NS.InPreview and NS.InPreview() then NS.ForEachUnit(NS.PaintPlaceholder) end
         -- VISIBILITY first: the bars the sim showed go back to what the ladder says (TS-2).
         if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
+        -- Then the strips (TS-1, docs/test-sim/2026-12-16): after the pass, so a bar now fading out
+        -- with the last step's value on it keeps its marker until the fade's end hides both.
+        NS.ShowSimStrips(false)
         if NS.bus then NS.bus:SendMessage(NS.MSG.REPAINT) end
     end)
 else

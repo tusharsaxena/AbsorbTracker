@@ -11,6 +11,8 @@ section.
 |-------|---------|----------|
 | Unit tests | `lua tests/run.lua` | all suites green (exits non-zero on any failure) |
 | Unit tests, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | the same, under the kit's `forever` profile; the addon serves both clients, so both runs gate (clients-§6, testing) |
+| Unit tests, sharded | `lua tests/run.lua --jobs auto` | the same counts, split across worker runs; every suite stands on its own (see [Suite order and `--jobs`](#suite-order-and---jobs)) |
+| Unit tests, sharded, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` | the same, on the `forever` profile |
 | Lint | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | `0 warnings / 0 errors` |
 | Syntax-check one file | `luac -p <path/to/file.lua>` | no output (clean parse) |
 | In-game smoke tests | manual | see [smoke-tests.md](./smoke-tests.md) |
@@ -52,11 +54,38 @@ Locked (ABT-5, ABT-7).
 Since LibKa0s v1.134.0 every bar and every library window shows and hides through the library's
 fader (LibKa0s#98, FF-2). The vendored kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so
 every fade completes inside its show or hide call and a case asserting an end state (`IsShown()`
-after a hide) needs nothing. `tests/test_fade.lua` is the one suite that watches a ramp: it switches
-the fader to `W.FadeMode("live")`, advances it with `W.FadeStep(seconds)` or ends it with
-`W.FadeFinish()`, and always restores with an explicit `W.FadeMode(nil)`. The kit's frame mock does
+after a hide) needs nothing. `tests/test_fade.lua` is the suite that watches a ramp, on a live show,
+on the unlock preview and on a sim's start and stop: it switches the fader to `W.FadeMode("live")`,
+advances it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and always restores with an
+explicit `W.FadeMode(nil)`. Two sim cases run the fader live the same way for what a fade-out leaves
+behind: the strip kept on a bar fading out at the stop (`tests/test_sim_strip.lua`) and the step
+panel's dock skipping one (`tests/test_sim.lua`), both TS-1 and TS-6 of `docs/test-sim/2026-12-16/`. The kit's frame mock does
 not track alpha, so its bar cases spy on the bar's `SetAlpha`. What a fade looks like on screen is the
 smoke file's FADE theme.
+
+### Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
+`--shard I/N`. Every shard loads every suite file, so what a suite sets up at load time is there
+everywhere, but it runs only its own contiguous slice of the suite list in `tests/run.lua`. `auto`
+picks N from the machine and its load, so the slice boundaries move from one run to the next, and
+**every suite has to stand on its own**: it may not lean on state an earlier suite left behind, and
+it must not leave behind state a later one would trip on. The only hook is the kit's `afterSuite`;
+there is no before-suite hook, so a suite that needs a state sets it up in its own cases.
+
+The comments in the suite list that say "straight after" or "after" another suite record where a
+suite sits in a serial run, not a dependency it may lean on. The ones that once were dependencies
+are now set up by the suite itself: `tests/test_data.lua` gives the tracked unit a body for its
+class-color cases, `tests/test_slashprofile.lua` settles each bar's logged show state,
+`tests/test_positionrows.lua` re-parks the Appearance page only when one was built, and
+`tests/test_skin_flip.lua` puts the skin on Ka0s Default itself (WoW Forever's default skin is
+WoW Forever, so a shard that skips `tests/test_skinsetup.lua` starts elsewhere). No helper is
+needed beyond that.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the suite list in `tests/run.lua` and I the suite's place in it (add
+`KA0S_KIT_CLIENT=forever` for the other client). The green gate's `--jobs auto` rows are what catch
+a new order dependency.
 
 ### What the lint gate is a statement about (lint)
 
