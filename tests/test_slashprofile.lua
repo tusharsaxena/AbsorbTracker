@@ -369,6 +369,9 @@ end
 local function cleanProfile()
   NS.db:ResetProfile()
   T.mocks.__fireTimers()
+  -- Settle each bar's logged show state with the log on, so a case's capture holds only its own
+  -- lines: a serial run passed only because an earlier suite had logged them (--jobs auto).
+  debugLines(function() NS.bus:SendMessage(NS.MSG.VISIBILITY) end)
 end
 
 test("/at profile reset logs one [Set] line from the reset handler, counting the rows it changed", function()
