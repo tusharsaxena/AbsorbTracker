@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1272%2F1272_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1278%2F1278_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -112,7 +112,8 @@ against your own health under a cyan **SIM** strip. `healabsorb` needs a heal-ab
 first. Click a step to jump to it, and set the pace with **Simulation
 step delay** on General → Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode**
 gives the bars back to your real shields, and nothing is saved. The sim won't start in combat,
-inside an instance or in a group, and it stops if a fight starts.
+inside an instance or in a group, and it stops if a fight starts. Unlocking or locking the bars
+mid-sim keeps it playing.
 
 Left-click the minimap button to open the settings. Right-click it for a menu that turns the addon
 on or off (the same as `/at enable` and `/at disable`), locks or unlocks the bars, starts or stops

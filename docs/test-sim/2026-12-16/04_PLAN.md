@@ -58,5 +58,23 @@ row names its own subject.
 | TS-2 | P1 | Done (seen red: *unlocking keeps the session*; `tests/test_sim.lua`'s *clearing the preview mid-sim* case is retitled, its assertion unchanged) | `710bfb1` |
 | TS-3 | P3 | Done (pins, green on arrival; seen red under a planted bare `bar:SetShown(show)` before `FadeSetShown` in `NS.ApplyVisibility`, reverted) | `c49d1e9` |
 | TS-4 | P3 | Done (a smoke row only; the Index moves with TS-5) | `3afb8a6` |
-| TS-5 | P3 | Not started | |
-| TS-6 | P3 | Done (seen red: *the panel docks beside the Target bar*; landed before TS-5 so the doc ripple and the regenerated counts land once; the stub's `FadeShown` came with TS-1) | `TS2-6:` (this commit) |
+| TS-5 | P3 | Done (also carries SIM-16 and SIM-17, the smoke rows TS-1 and TS-2 owe, and `docs/module-map.md`'s `NS.SimStop`, `NS.ShowSimStrips`, `NS.SyncSimStrip` and `tests/test_sim.lua` lines; `docs/ARCHITECTURE.md`'s Documentation map already registers `docs/test-sim/`) | `TS2-5:` (this commit) |
+| TS-6 | P3 | Done (seen red: *the panel docks beside the Target bar*; landed before TS-5 so the doc ripple and the regenerated counts land once; the stub's `FadeShown` came with TS-1) | `f184e39` |
+
+Gate at the end of the run: `ka0s-bounded lua tests/run.lua` 1278 passed, 0 failed, 1 skipped (1279) on
+Retail and on Forever; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 101 files. Under `--jobs auto`
+only SF-E's four baseline cases fail, on both clients; every case this run added passes in its shard.
+The README badge and `docs/test-cases.md` read 1278.
+
+### Calls made during execution
+
+- **TS-1's shape.** `NS.ShowSimStrips(false)` runs after the stop's VISIBILITY pass and spares a bar
+  that is raw-shown but not `FadeShown` (fading out); `NS.SyncSimStrip`, called from
+  `NS.ApplyVisibility`'s show path, sets a strip to `NS.SimShowsBars()`. The Widgets stub's
+  `FadeShown` landed with TS-1, the first reader.
+- **TS-2's shape.** The `locked` onChange skips `NS.ClearPreview()` while `NS.SimShowsBars()`; the
+  appearance pass skips `NS.PaintPlaceholder` under the same flag. `NS.ClearPreview` itself still ends
+  a session, so a stand-down and a debug hold are unchanged.
+- **Smoke rows by commit.** FADE-11 landed with TS-4; SIM-16 and SIM-17, owed by TS-1 and TS-2, landed
+  with TS-5's doc ripple, so the Index and the change-log paragraph moved once.
+- **Order.** TS-6 landed before TS-5, so the case count, `docs/test-cases.md` and the badge moved once.

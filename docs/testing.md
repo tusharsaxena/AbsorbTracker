@@ -52,9 +52,12 @@ Locked (ABT-5, ABT-7).
 Since LibKa0s v1.134.0 every bar and every library window shows and hides through the library's
 fader (LibKa0s#98, FF-2). The vendored kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so
 every fade completes inside its show or hide call and a case asserting an end state (`IsShown()`
-after a hide) needs nothing. `tests/test_fade.lua` is the one suite that watches a ramp: it switches
-the fader to `W.FadeMode("live")`, advances it with `W.FadeStep(seconds)` or ends it with
-`W.FadeFinish()`, and always restores with an explicit `W.FadeMode(nil)`. The kit's frame mock does
+after a hide) needs nothing. `tests/test_fade.lua` is the suite that watches a ramp, on a live show,
+on the unlock preview and on a sim's start and stop: it switches the fader to `W.FadeMode("live")`,
+advances it with `W.FadeStep(seconds)` or ends it with `W.FadeFinish()`, and always restores with an
+explicit `W.FadeMode(nil)`. Two sim cases run the fader live the same way for what a fade-out leaves
+behind: the strip kept on a bar fading out at the stop (`tests/test_sim_strip.lua`) and the step
+panel's dock skipping one (`tests/test_sim.lua`), both TS-1 and TS-6 of `docs/test-sim/2026-12-16/`. The kit's frame mock does
 not track alpha, so its bar cases spy on the bar's `SetAlpha`. What a fade looks like on screen is the
 smoke file's FADE theme.
 
