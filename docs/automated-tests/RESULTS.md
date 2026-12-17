@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-223030`](20261217-223030/) | `ffd8e95` | clean | 2.0.0 → 2.1.0 | 0/0 | 101 | 1278/1/1279 | pass | 24052 | 3678 | 6.4 | 1.9 | 14 | 0 | **green** |
 | [`20261210-233328`](20261210-233328/) | `9c04c27` | clean | 1.12.0 → 2.0.0 | 0/0 | 93 | 1184/1/1185 | pass | 21131 | 3287 | 6.3 | 1.8 | 14 | 0 | **green** |
 | [`20261210-022453`](20261210-022453/) | `345b386` | clean | 1.12.0 | 0/0 | 93 | 1183/1/1184 | pass | 21110 | 3283 | 6.3 | 1.8 | 14 | 0 | **green** |
 | [`20261209-184144`](20261209-184144/) | `4ad763d` | clean | 1.12.0 | 0/0 | 93 | 1183/1/1184 | pass | 21109 | 3283 | 6.3 | 1.8 | 14 | 0 | **green** |
@@ -68,18 +69,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1185 cases** — 1184 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-233328/test-cases.md`](20261210-233328/test-cases.md) is the authority on which cases existed at this run;
+**1279 cases** — 1278 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-223030/test-cases.md`](20261217-223030/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1184 → 1185** since the previous run.
+Moved **1185 → 1279** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 93 files** (`luacheck .`).
+**0 warnings / 0 errors over 101 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -89,25 +90,25 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **8 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261210-233328/perf.json`](20261210-233328/perf.json).
+[`20261217-223030/perf.json`](20261217-223030/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `absorbEvent` | 1000 | 0.00059 | 0.0 | 0.0 |
-| `paintBars` | 1000 | 0.01785 | 12.0 | 48.0 |
-| `repaintPass` | 1000 | 0.01759 | 12.0 | 0.0 |
-| `appearancePass` | 200 | 0.35106 | 90.0 | 150.9 |
-| `settingsRead` | 10000 | 0.00037 | 0.0 | 0.0 |
-| `bgClassSwap` | 1000 | 0.00263 | 0.0 | 0.6 |
-| `probeOverheadOff` | 1000 | 0.01827 | 12.0 | 0.0 |
-| `probeOverheadOn` | 1000 | 0.02014 | 12.0 | 0.5 |
+| `absorbEvent` | 1000 | 0.00035 | 0.0 | 0.0 |
+| `paintBars` | 1000 | 0.03354 | 24.0 | 48.0 |
+| `repaintPass` | 1000 | 0.03014 | 24.0 | 0.0 |
+| `appearancePass` | 200 | 0.54811 | 258.0 | 51.6 |
+| `settingsRead` | 10000 | 0.00027 | 0.0 | 0.0 |
+| `bgClassSwap` | 1000 | 0.00227 | 0.0 | 0.6 |
+| `probeOverheadOff` | 1000 | 0.03706 | 24.0 | 0.0 |
+| `probeOverheadOn` | 1000 | 0.04330 | 24.0 | 0.5 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261210-233328`](20261210-233328/) — **this run's measurement, not its diff.** Max CCN **14** across 3287
+Current as of [`20261217-223030`](20261217-223030/) — **this run's measurement, not its diff.** Max CCN **14** across 3678
 functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -127,8 +128,8 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `tests/test_display.lua` | 1097 | **Accepted — watch (first run in the band).** Newly crossed at [`20261209-184144`](20261209-184144/): TS-5's secret absorb and max-health case (`bd8b7ad`) and ABT-3's nil-comparison defaults (`92a1c0b`) took it over 1000. It measures 226 functions, avg CCN 1.1, max 4, and it is one subject, the display paint path, so the length is case count, not tangle. Re-check at 1300. |
-| 1000–1500 (on notice) | `tests/test_schema.lua` | 1109 | **Accepted — watch (first run in the band).** Newly crossed at [`20261031-202021`](20261031-202021/): the skin seam's cases and the layout partition pins took it over 1000. It measures 83 functions, avg CCN 2.3, max 12, and it is one subject, schema integrity, so the length is case count, not tangle. Re-check at 1300. |
+| 1000–1500 (on notice) | `tests/test_display.lua` | 1184 | **Accepted — watch, carried forward (second release run: 2.0.0, 2.1.0).** Crossed at [`20261209-184144`](20261209-184144/). At [`20261217-223030`](20261217-223030/) it measures 1184 LOC, 243 functions, avg CCN 1.2, max 7: one subject, the display paint path, so the length is case count, not tangle. Re-check at 1300; a third release run in the band owes a fix or a tracked deviation ID. |
+| 1000–1500 (on notice) | `tests/test_schema.lua` | 1127 | **Accepted — watch, carried forward (second release run: 2.0.0, 2.1.0).** Crossed at [`20261031-202021`](20261031-202021/). At [`20261217-223030`](20261217-223030/) it measures 1127 LOC, 83 functions, avg CCN 2.4, max 13: one subject, schema integrity, so the length is case count, not tangle. Re-check at 1300; a third release run in the band owes a fix or a tracked deviation ID. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
