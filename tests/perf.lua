@@ -155,7 +155,13 @@ for _, unit in ipairs(NS.Units.LIST) do
       -- the addon's allocation and hid its 3 calls (S-8, 2026-12-10). A new mark needs a line here.
       countLookups(handle.settings)
     end
-    NS.bars[unit] = countCalls(bar)
+    local proxy = countCalls(bar)
+    -- The bar's fader (FF-2, LibKa0s#98) is keyed by the raw frame, so the proxy would get a second,
+    -- spec-less fader built inside the first measured pass, one the client never has. Give the proxy
+    -- the bar's own spec here, outside every measurement, so its Show/Hide/alpha calls are counted.
+    local fd = NS.Widgets.FaderOf(bar)
+    if fd then NS.Widgets.Fader(proxy, fd.spec) end
+    NS.bars[unit] = proxy
   end
 end
 
@@ -311,11 +317,31 @@ assert_(repaintPass.apiPerIter == 24,
 --   ceiling    318 = 294.2 + 24 (the Forever figure, the higher one).
 --   margin     unchanged: 24 < 64, the cost of one empty table per pass.
 --
+-- RE-PINNED 2026-12-17 (REL-FIX, the 2.1.0 release gate). The fade (FF-2, 88eb84e, LibKa0s#98)
+-- shows and hides each bar through its fader (NS.ApplyVisibility -> Widgets.FadeSetShown):
+--
+--   measured   258 calls; 62.6 bytes/pass Retail, 63.7 Forever, at 200 passes after the warm-up.
+--   real rise  +6 calls, one per bar: the fader's Show asks IsProtected (a bar attached to a
+--              protected frame must not Show in combat) and IsShown where the pass used to make one
+--              plain Show. The library's, in libs/, and the combat guard is the point of it.
+--   runner     two fixes, neither the addon's cost. (1) The bar's fader is keyed by the raw frame,
+--              so the proxy above got a second, spec-less fader built inside the first measured
+--              pass (+35 bytes/pass amortized, 328.0 before the fix); the proxy now takes the
+--              bar's own spec at setup. (2) CreateBar leaves each bar hidden, so the first pass
+--              really shows it (SetAlpha + Show, 12 calls once, the .1 in 258.1); one warm-up pass
+--              before the measurement takes that state change out, as a client's bar is shown
+--              long before any appearance pass that matters. The warm-up also takes the counting
+--              wrapper's one-off memo out, which is why the bytes fell from ~300 to ~63.
+--   ceiling    88 = 63.7 + 24 (the Forever figure, the higher one).
+--   margin     unchanged: 24 < 64, the cost of one empty table per pass.
+--
 -- Raise it only by filling in those lines again -- a rise IS the finding.
-local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 252, 318
-local appearancePass = measure("appearancePass", 200, function()
+local APPEARANCE_API_CALLS, APPEARANCE_BYTES_CEILING = 258, 88
+local function appearanceOnce()
   NS.ForEachUnit(function(unit) NS.UpdateBarAppearance(unit) end)
-end)
+end
+appearanceOnce()   -- warm-up: the bars come on screen here, outside the measurement (see above)
+local appearancePass = measure("appearancePass", 200, appearanceOnce)
 assert_(appearancePass.apiPerIter == APPEARANCE_API_CALLS,
   ("appearancePass makes %.1f API calls/pass, expected %d")
     :format(appearancePass.apiPerIter, APPEARANCE_API_CALLS))

@@ -164,15 +164,9 @@ end
 -- Writes
 -- ---------------------------------------------------------------------------
 
---- Attach `unit`'s bar to `name` ("" or nil: back to the screen), keeping it where it is on the
---- screen: the offsets are worked out again against the new anchor at the stored points. When the
---- client cannot say where either frame is (an unloaded target, a restricted rect), the offsets stay
---- as they were. The settings row's `set` (settings/Appearance.lua); its validate has already
---- refused combat and a bad name, and its onChange re-places the bar.
-function Attach.SetTarget(unit, name)
-    name = Attach.Normalize(name)
-    -- Clearing a bar that is not attached changes nothing: a bar on its stacked default stays one.
-    if name == "" and not Attach.Target(unit) then return end
+--- `unit`'s stored points and offsets (its stacked default when it has none), the points made
+--- valid: a bad point is CENTER, a bad relative point is the point.
+local function storedPoints(unit)
     local pos = NS.Units.Position(unit)
     local point, relPoint, x, y
     if type(pos) == "table" then
@@ -182,11 +176,27 @@ function Attach.SetTarget(unit, name)
     end
     point = Attach.IsPoint(point) and point or "CENTER"
     relPoint = Attach.IsPoint(relPoint) and relPoint or point
+    return point, relPoint, x, y
+end
+
+--- The frame `name` names (UIParent for ""), or nil when the client cannot resolve it.
+local function resolveAnchor(name)
+    if name == "" then return UIParent end
+    return Widgets.ResolveFrame and Widgets.ResolveFrame(name) or nil
+end
+
+--- Attach `unit`'s bar to `name` ("" or nil: back to the screen), keeping it where it is on the
+--- screen: the offsets are worked out again against the new anchor at the stored points. When the
+--- client cannot say where either frame is (an unloaded target, a restricted rect), the offsets stay
+--- as they were. The settings row's `set` (settings/Appearance.lua); its validate has already
+--- refused combat and a bad name, and its onChange re-places the bar.
+function Attach.SetTarget(unit, name)
+    name = Attach.Normalize(name)
+    -- Clearing a bar that is not attached changes nothing: a bar on its stacked default stays one.
+    if name == "" and not Attach.Target(unit) then return end
+    local point, relPoint, x, y = storedPoints(unit)
     local bar = NS.bars and NS.bars[unit]
-    local anchor = UIParent
-    if name ~= "" then
-        anchor = Widgets.ResolveFrame and Widgets.ResolveFrame(name) or nil
-    end
+    local anchor = resolveAnchor(name)
     if bar and anchor then
         local nx, ny = Attach.OffsetsTo(bar, point, anchor, relPoint)
         if nx then x, y = nx, ny end
