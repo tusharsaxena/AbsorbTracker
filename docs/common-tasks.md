@@ -228,6 +228,7 @@ This addon has a headless test harness under `tests/` — any doc claiming "no a
 ```sh
 lua tests/run.lua      # every suite (the list and the count: docs/test-cases.md)
 KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same suite under the WoW Forever kit profile
+lua tests/run.lua --jobs auto   # both again sharded (add KA0S_KIT_CLIENT=forever); every suite stands on its own, see docs/testing.md
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # must be 0 warnings / 0 errors
 luac -p <changed.lua>  # bytecode-parse each file you touched
 ```
