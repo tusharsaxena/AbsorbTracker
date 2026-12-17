@@ -298,6 +298,52 @@ function NS.PlaceBarBorder(bar)
     end
 end
 
+-- One placer per Text position, each handed the text, its bar, the offsets and the inside pad and
+-- outside gap. INSIDE_LEFT, INSIDE_CENTER (the default, the place the text always drew) and
+-- INSIDE_RIGHT share placeInside; any position not in the table falls to INSIDE_CENTER's.
+local function placeOutside(valueText, bar, point, relPoint, x, y, justify)
+    valueText:SetPoint(point, NS.BarOuterFrame(bar), relPoint, x, y)
+    valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
+    valueText:SetJustifyH(justify)
+end
+
+local function placeSpan(valueText, bar, p1, r1, p2, r2, x, y)
+    local outer = NS.BarOuterFrame(bar)
+    valueText:SetPoint(p1, outer, r1, x, y)
+    valueText:SetPoint(p2, outer, r2, x, y)
+    valueText:SetJustifyH("CENTER")
+end
+
+local function placeInside(valueText, bar, ox, oy, left, right, justify)
+    valueText:SetPoint("LEFT", bar, "LEFT", ox + left, oy)
+    valueText:SetPoint("RIGHT", bar, "RIGHT", ox - right, oy)
+    valueText:SetJustifyH(justify)
+end
+
+local TEXT_PLACERS = {
+    OUTSIDE_LEFT = function(vt, bar, ox, oy, _, gap)
+        placeOutside(vt, bar, "RIGHT", "LEFT", ox - gap, oy, "RIGHT")
+    end,
+    OUTSIDE_RIGHT = function(vt, bar, ox, oy, _, gap)
+        placeOutside(vt, bar, "LEFT", "RIGHT", ox + gap, oy, "LEFT")
+    end,
+    ABOVE = function(vt, bar, ox, oy, _, gap)
+        placeSpan(vt, bar, "BOTTOMLEFT", "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT", ox, oy + gap)
+    end,
+    BELOW = function(vt, bar, ox, oy, _, gap)
+        placeSpan(vt, bar, "TOPLEFT", "BOTTOMLEFT", "TOPRIGHT", "BOTTOMRIGHT", ox, oy - gap)
+    end,
+    INSIDE_LEFT = function(vt, bar, ox, oy, pad)
+        placeInside(vt, bar, ox, oy, pad, 0, "LEFT")
+    end,
+    INSIDE_RIGHT = function(vt, bar, ox, oy, pad)
+        placeInside(vt, bar, ox, oy, 0, pad, "RIGHT")
+    end,
+    INSIDE_CENTER = function(vt, bar, ox, oy)
+        placeInside(vt, bar, ox, oy, 0, 0, "CENTER")
+    end,
+}
+
 --- Put `bar`'s absorb value text at its unit's Text position and offsets (AT-2, issue #2). Called at
 --- creation and by every appearance pass, after NS.PlaceBarBorder, since the outside positions
 --- measure NS.BarOuterFrame.
@@ -321,34 +367,9 @@ function NS.PlaceValueText(bar)
     if overlay then overlay:SetShown(pos ~= "HIDDEN") end
     if pos == "HIDDEN" then return end
     local ox, oy = NS.GetTextOffset(unit)
-    local pad, gap = C.TEXT_INSIDE_PAD, C.TEXT_OUTSIDE_GAP
     valueText:ClearAllPoints()
-    if pos == "OUTSIDE_LEFT" then
-        valueText:SetPoint("RIGHT", NS.BarOuterFrame(bar), "LEFT", ox - gap, oy)
-        valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
-        valueText:SetJustifyH("RIGHT")
-    elseif pos == "OUTSIDE_RIGHT" then
-        valueText:SetPoint("LEFT", NS.BarOuterFrame(bar), "RIGHT", ox + gap, oy)
-        valueText:SetWidth(C.TEXT_OUTSIDE_WIDTH)
-        valueText:SetJustifyH("LEFT")
-    elseif pos == "ABOVE" then
-        local outer = NS.BarOuterFrame(bar)
-        valueText:SetPoint("BOTTOMLEFT", outer, "TOPLEFT", ox, oy + gap)
-        valueText:SetPoint("BOTTOMRIGHT", outer, "TOPRIGHT", ox, oy + gap)
-        valueText:SetJustifyH("CENTER")
-    elseif pos == "BELOW" then
-        local outer = NS.BarOuterFrame(bar)
-        valueText:SetPoint("TOPLEFT", outer, "BOTTOMLEFT", ox, oy - gap)
-        valueText:SetPoint("TOPRIGHT", outer, "BOTTOMRIGHT", ox, oy - gap)
-        valueText:SetJustifyH("CENTER")
-    else
-        -- INSIDE_LEFT, INSIDE_CENTER (the default, the place the text always drew) or INSIDE_RIGHT.
-        local left = pos == "INSIDE_LEFT" and pad or 0
-        local right = pos == "INSIDE_RIGHT" and pad or 0
-        valueText:SetPoint("LEFT", bar, "LEFT", ox + left, oy)
-        valueText:SetPoint("RIGHT", bar, "RIGHT", ox - right, oy)
-        valueText:SetJustifyH(pos == "INSIDE_LEFT" and "LEFT" or pos == "INSIDE_RIGHT" and "RIGHT" or "CENTER")
-    end
+    local place = TEXT_PLACERS[pos] or TEXT_PLACERS.INSIDE_CENTER
+    place(valueText, bar, ox, oy, C.TEXT_INSIDE_PAD, C.TEXT_OUTSIDE_GAP)
     valueText:SetWordWrap(false)
 end
 

@@ -110,25 +110,40 @@ function Host.ShareOf(unit)
     return NS.GetBarMaxMode(unit or "player") == "health" and "health" or "bar"
 end
 
+--- The step label of `fraction` on `lead`'s track. It names the share, never a number, so the idle
+--- window's list reads no client value.
+local function stepLabel(lead, fraction)
+    local ended = fraction == 0 and END_LABEL[lead]
+    if ended then return ended end
+    return (STEP_LABEL[lead][Host.ShareOf(LABEL_SOURCE[lead])]):format(math.floor(fraction * 100 + 0.5))
+end
+
+--- The seconds from row `i` of `s` to the next row of the story, or Host.DEFAULT_WAIT on its last.
+local function stepWait(s, i)
+    local rows = s.rows
+    local nextAt = rows[i + 1] and i < s.to and rows[i + 1][1] or nil
+    return nextAt and (nextAt - rows[i][1]) or Host.DEFAULT_WAIT
+end
+
+--- One step, row `i` of `s`. `fraction` is the story's own track, the one the label words; `shield`
+--- and `heal` are what each kind of bar paints (TS-1), the lead's track and 0.
+local function buildStep(s, i)
+    local lead, fraction = s.lead, s.rows[i][2]
+    return {
+        kind = STEP_KIND[lead], lead = lead, fraction = fraction,
+        shield = lead == "shield" and fraction or 0, heal = lead == "heal" and fraction or 0,
+        wait = stepWait(s, i),
+        label = stepLabel(lead, fraction),
+    }
+end
+
 --- The steps of scenario `key`: fresh tables each call (the library previews while idle).
 local function timeline(def, opts)
     local key = opts and opts.scenario or def and def.key or "fight"
     local s = Host.SCENARIO_STEPS[key] or Host.SCENARIO_STEPS.fight
-    local rows, lead = s.rows, s.lead
     local steps = {}
     for i = s.from, s.to do
-        local at, fraction = rows[i][1], rows[i][2]
-        local nextAt = rows[i + 1] and i < s.to and rows[i + 1][1] or nil
-        -- The label names the share, never a number, so the idle window's list reads no client value.
-        -- `fraction` is the story's own track, the one the label words; `shield` and `heal` are what
-        -- each kind of bar paints (TS-1), the lead's track and 0.
-        steps[#steps + 1] = {
-            kind = STEP_KIND[lead], lead = lead, fraction = fraction,
-            shield = lead == "shield" and fraction or 0, heal = lead == "heal" and fraction or 0,
-            wait = nextAt and (nextAt - at) or Host.DEFAULT_WAIT,
-            label = fraction == 0 and END_LABEL[lead]
-                or (STEP_LABEL[lead][Host.ShareOf(LABEL_SOURCE[lead])]):format(math.floor(fraction * 100 + 0.5)),
-        }
+        steps[#steps + 1] = buildStep(s, i)
     end
     return steps
 end
