@@ -96,6 +96,17 @@ if not lib then
         Serialize = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
+        -- LibKa0s v1.137.0 (DebugLogDiagnostics minor 18, DebugLogTiming minor 1), the library's
+        -- suggested stub: CancelReport answers 0 (no stepped report to cancel); the timer is a
+        -- timer that measures nothing, so a host's open bracket runs unchanged with no console.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         -- The live routing: `diagnostics`, `on` and `off` answer true; anything else is the host's.
         DebugVerb = function(self, rest)
             local word = type(rest) == "string" and rest:lower():match("^%s*(%S+)") or nil

@@ -324,6 +324,13 @@ if not lib then
     -- addon does not adopt tab-scoped refresh; the stub exists so the degraded build's surface
     -- keeps matching the live one.
     Helpers.SelectTab = function() end
+    -- ViewSwitch and ForgetTabs, new at LibKa0s v1.137.0 (OptionsTabbed minor 4; its "What a
+    -- consumer owes" puts both on every degraded Options stub). ViewSwitch runs the host's change
+    -- of view as the live one does, with no kept body to spare; ForgetTabs has nothing to forget.
+    Helpers.ViewSwitch = function(ctx, fn)
+        if type(ctx) == "table" and type(fn) == "function" then fn(ctx) end
+    end
+    Helpers.ForgetTabs = function() end
     -- NavRail, new at LibKa0s v1.61.0 (OptionsNav minor 1): drawn only by a page render, and no
     -- page here draws a rail, so the same inert no-op answers.
     Helpers.NavRail = function() end

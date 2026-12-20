@@ -1500,6 +1500,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -1575,5 +1581,6 @@ Total.
 | test_skin_switch.lua | 18 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1278** |
+| **Total** | **1281** |

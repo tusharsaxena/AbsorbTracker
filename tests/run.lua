@@ -403,5 +403,7 @@ Kit.run{
     -- toc-file-§5 (kit revision 68): every core\, modules\ or settings\ path a root TOC comment
     -- names resolves to a tracked file. Kit 68's inventory fails until this suite is declared.
     { name = "test_toc_paths", dir = "tests/_kit/" },
+    -- performance-§14 (kit revision 78): no ForeverDB load outside the library's gate and scheduler.
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
   },
 }
