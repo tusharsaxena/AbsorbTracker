@@ -225,7 +225,10 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
         ctx.unit = value
         -- A change of view, not of structure (O.ViewSwitch): the tab on screen is kept under the
         -- unit it showed, and a unit picked before re-shows its kept tab rather than building it.
-        Helpers.ViewSwitch(ctx, function(c) Helpers.RenderUnitPanel(c, pageKey) end)
+        -- Timed (NS.TimeOpen): a [TIMING] "Appearance unit" line in `/at debug`, a transition.
+        NS.TimeOpen("Appearance unit", "transition", Helpers.ViewSwitch, ctx, function(c)
+            Helpers.RenderUnitPanel(c, pageKey)
+        end)
     end)
     Helpers.AttachTooltip(dd, "Unit",
         "Which bar the settings on this page apply to. Each unit is styled independently unless it is linked to the Player.")
@@ -351,7 +354,10 @@ local function renderUnitPanelBody(ctx, pageKey)
         disabledFor        = function() return mirrored end,
         -- Says which control undoes it and where it is (ABS-L10, XC-15).
         disabledNotice     = linkedNotice(ctx.unit),
-        rerender           = function(c) Helpers.RenderUnitPanel(c, pageKey) end,
+        -- A tab click, timed: a [TIMING] "Appearance tab" line in `/at debug`.
+        rerender           = function(c)
+            NS.TimeOpen("Appearance tab", "transition", Helpers.RenderUnitPanel, c, pageKey)
+        end,
         -- The picked unit's Reset unit position button, under its Position block (ATF-03).
         afterSubgroup      = { Position = positionHook },
     })

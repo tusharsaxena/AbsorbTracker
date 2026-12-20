@@ -863,8 +863,9 @@ local function build(mainCategory)
     -- picker and the tab strip both call it, and it opens with Helpers.ClearScroll and drains the
     -- chrome ledger, so nothing stacks. SetRenderer simply narrows WHEN it runs unprompted --
     -- first show, and again on the next show after a refresh marked the page dirty while hidden.
+    -- Timed (NS.TimeOpen): the first draw and a dirty re-show write a [TIMING] "Appearance page" line.
     H.SetRenderer(ctx, function(c)
-        H.RenderUnitPanel(c, PAGE)
+        NS.TimeOpen("Appearance page", "open", H.RenderUnitPanel, c, PAGE)
     end)
     pageCtx = ctx
 

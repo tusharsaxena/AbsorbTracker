@@ -611,7 +611,11 @@ local function build(mainCategory)
     -- first show draws, and a page marked dirty while hidden draws again on its next show. That
     -- second draw is newly reachable, so ClearScroll leads the body -- RenderTabbedSchema appends
     -- to the scroll, and appending twice is how a page grows two of every control.
-    H.SetRenderer(ctx, function(c)
+    -- The body, drawn by the renderer (timed "General page", an open) and by a tab click, which
+    -- `rerender` routes through here so it is timed too ("General tab", a transition). The click runs
+    -- under the library's ViewSwitch, so the ClearScroll below keeps the body it leaves.
+    local tabOpts
+    local function renderBody(c)
         H.ClearScroll(c)
         -- RenderTabbedSchema, not RenderSchema: the page's two groups become the strip
         -- (options-ui-§13). THE GROUP NAME IS THE HOOK KEY -- H.MASTER_GROUP is both the literal
@@ -626,8 +630,12 @@ local function build(mainCategory)
         --
         -- No `pairWith` any more: its one user was the bespoke debug-console checkbox, which is a
         -- schema row on the Master controls tab now.
-        H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil, { tabs = { SKIN_TAB }, keep = true })
-    end)
+        H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil, tabOpts)
+    end
+    tabOpts = { tabs = { SKIN_TAB }, keep = true, rerender = function(c)
+        NS.TimeOpen("General tab", "transition", renderBody, c)
+    end }
+    H.SetRenderer(ctx, function(c) NS.TimeOpen("General page", "open", renderBody, c) end)
 
     return Settings.RegisterCanvasLayoutSubcategory(
         mainCategory, ctx.panel, "General")

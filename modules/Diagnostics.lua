@@ -376,6 +376,12 @@ local SECTIONS = {
     { "counters",  countersSection },
     { "sim",       simSection },
     { "ui",        uiSection },
+    -- The library's open-timer counts (DebugLogTiming 1): each timed settings draw, tab click,
+    -- unit pick and skin-picker show, with its first, last and largest ms. Resolved at report time.
+    { "timing",    function(out)
+        local section = NS.DebugLog and NS.DebugLog.TimingSection
+        if section then return section(out) end
+    end },
 }
 
 --- The section list the DebugLog descriptor hands the library (core/DebugLogSetup.lua), in report

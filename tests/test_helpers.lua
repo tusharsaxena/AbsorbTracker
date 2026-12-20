@@ -269,7 +269,12 @@ local function linesOf(fn)
   NS.State.debug = false
   if not ok then error(err, 0) end
   local out = {}
-  for i = before + 1, #NS.DebugLog.buffer do out[#out + 1] = NS.DebugLog.buffer[i] end
+  -- [TIMING] lines are the open timer's (NS.TimeOpen): a reset or a switch redraws the open
+  -- pages and may show the first-run picker, each timed. Not the act's own words, so left out.
+  for i = before + 1, #NS.DebugLog.buffer do
+    local l = NS.DebugLog.buffer[i]
+    if not l:find("[TIMING]", 1, true) then out[#out + 1] = l end
+  end
   return out
 end
 
