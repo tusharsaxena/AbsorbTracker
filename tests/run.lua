@@ -362,6 +362,9 @@ Kit.run{
     -- The one-time skin notice (ABT-1): its combat wait is a tracked bus target a stand-down drops.
     -- After test_skin_tools; it puts the claim and db.global.skinNotice back.
     "test_skin_notice",
+    -- Kept tabs (X-1 of the 2026-12-19 perf run): shows and hides General and Appearance, and puts
+    -- each back on its first tab, the player picked.
+    "test_kepttabs",
     -- The display-glyph guard (AT-02, kit revision 45): reads source only, so it can sit anywhere.
     "test_glyphs",
     "test_docs",

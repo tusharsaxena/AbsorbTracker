@@ -484,37 +484,55 @@ end
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
 -- that has to grow moves its row in the same commit, and the commit says why.
+--
+-- KEPT TABS (2026-12-20, X-1). Both pages keep their tabs now, so each tab and each unit pick has a
+-- first-visit row and a `<name>Back` row (a click back, re-shown from the kept body). Six first-visit
+-- byte ceilings moved up 1-24% in that commit: a first visit now records the body it builds (the
+-- library's figure for the same record: 4.09 -> 4.27 MB on its 190-row tab). No widget, frame or
+-- API ceiling moved.
 local BUDGET_CEIL = {
-  debugConsoleFirstOpen        = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
-  debugConsoleReopen           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
-  perfPanelFirstOpen           = { bytes = 110200, api = 63, widgets = 0, frames = 14 },
-  perfPanelReopen              = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
-  simPanelFirstOpen            = { bytes = 347800, api = 150, widgets = 0, frames = 42 },
-  simPanelReopen               = { bytes = 16800, api = 0, widgets = 0, frames = 0 },
-  skinPickerFirstOpen          = { bytes = 452700, api = 302, widgets = 6, frames = 22 },
-  skinPickerReopen             = { bytes = 79100, api = 22, widgets = 6, frames = 0 },
-  aboutPageFirstOpen           = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
-  generalPageFirstOpen         = { bytes = 289100, api = 9, widgets = 23, frames = 7 },
-  generalPageReshow            = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
-  generalTabBehavior           = { bytes = 134600, api = 2, widgets = 13, frames = 0 },
-  generalTabWindow             = { bytes = 90200, api = 2, widgets = 8, frames = 0 },
-  generalTabSkin               = { bytes = 531500, api = 2, widgets = 49, frames = 0 },
-  generalTabMastercontrols     = { bytes = 214100, api = 2, widgets = 21, frames = 0 },
-  appearancePageFirstOpen      = { bytes = 439500, api = 8, widgets = 40, frames = 6 },
-  appearancePageReshow         = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-  appearanceTabBar             = { bytes = 632600, api = 16, widgets = 57, frames = 0 },
-  appearanceTabText            = { bytes = 303300, api = 6, widgets = 30, frames = 0 },
-  appearanceTabSizeandposition = { bytes = 539000, api = 2, widgets = 38, frames = 0 },
-  unitPickTarget               = { bytes = 557500, api = 0, widgets = 40, frames = 0 },
-  unitPickFocus                = { bytes = 390300, api = 0, widgets = 40, frames = 0 },
-  unitPickPlayerheal           = { bytes = 454000, api = 0, widgets = 38, frames = 0 },
-  unitPickTargetheal           = { bytes = 390500, api = 0, widgets = 40, frames = 0 },
-  unitPickFocusheal            = { bytes = 390400, api = 0, widgets = 40, frames = 0 },
-  reportDiagnostics            = { bytes = 224500, api = 399, widgets = 0, frames = 0, lines = 129 },
-  reportList                   = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
-  reportProfileList            = { bytes = 3700, api = 3, widgets = 0, frames = 0, lines = 2 },
-  previewStart                 = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
-  simStart                     = { bytes = 69200, api = 22, widgets = 0, frames = 0 },
+  debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
+  debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  perfPanelFirstOpen               = { bytes = 110200, api = 63, widgets = 0, frames = 14 },
+  perfPanelReopen                  = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
+  simPanelFirstOpen                = { bytes = 347800, api = 150, widgets = 0, frames = 42 },
+  simPanelReopen                   = { bytes = 16800, api = 0, widgets = 0, frames = 0 },
+  skinPickerFirstOpen              = { bytes = 452700, api = 302, widgets = 6, frames = 22 },
+  skinPickerReopen                 = { bytes = 79100, api = 22, widgets = 6, frames = 0 },
+  aboutPageFirstOpen               = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
+  generalPageFirstOpen             = { bytes = 289100, api = 9, widgets = 23, frames = 7 },
+  generalPageReshow                = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
+  generalTabBehavior               = { bytes = 134600, api = 2, widgets = 13, frames = 0 },
+  generalTabBehaviorBack           = { bytes = 22600, api = 2, widgets = 0, frames = 0 },
+  generalTabWindow                 = { bytes = 95400, api = 2, widgets = 8, frames = 0 },
+  generalTabWindowBack             = { bytes = 22500, api = 2, widgets = 0, frames = 0 },
+  generalTabSkin                   = { bytes = 531500, api = 2, widgets = 49, frames = 0 },
+  generalTabSkinBack               = { bytes = 24900, api = 2, widgets = 0, frames = 0 },
+  generalTabMastercontrols         = { bytes = 257300, api = 2, widgets = 21, frames = 0 },
+  generalTabMastercontrolsBack     = { bytes = 23900, api = 2, widgets = 0, frames = 0 },
+  appearancePageFirstOpen          = { bytes = 452400, api = 8, widgets = 40, frames = 6 },
+  appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  appearanceTabBar                 = { bytes = 632600, api = 16, widgets = 57, frames = 0 },
+  appearanceTabBarBack             = { bytes = 58800, api = 14, widgets = 4, frames = 0 },
+  appearanceTabText                = { bytes = 388600, api = 6, widgets = 30, frames = 0 },
+  appearanceTabTextBack            = { bytes = 56800, api = 6, widgets = 4, frames = 0 },
+  appearanceTabSizeandposition     = { bytes = 539000, api = 2, widgets = 38, frames = 0 },
+  appearanceTabSizeandpositionBack = { bytes = 59300, api = 2, widgets = 4, frames = 0 },
+  unitPickTarget                   = { bytes = 557500, api = 0, widgets = 40, frames = 0 },
+  unitPickTargetBack               = { bytes = 78600, api = 0, widgets = 6, frames = 0 },
+  unitPickFocus                    = { bytes = 390300, api = 0, widgets = 40, frames = 0 },
+  unitPickFocusBack                = { bytes = 78600, api = 0, widgets = 6, frames = 0 },
+  unitPickPlayerheal               = { bytes = 540800, api = 0, widgets = 38, frames = 0 },
+  unitPickPlayerhealBack           = { bytes = 58700, api = 0, widgets = 4, frames = 0 },
+  unitPickTargetheal               = { bytes = 390500, api = 0, widgets = 40, frames = 0 },
+  unitPickTargethealBack           = { bytes = 78700, api = 0, widgets = 6, frames = 0 },
+  unitPickFocusheal                = { bytes = 477200, api = 0, widgets = 40, frames = 0 },
+  unitPickFocushealBack            = { bytes = 78700, api = 0, widgets = 6, frames = 0 },
+  reportDiagnostics                = { bytes = 224500, api = 399, widgets = 0, frames = 0, lines = 129 },
+  reportList                       = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
+  reportProfileList                = { bytes = 3700, api = 3, widgets = 0, frames = 0, lines = 2 },
+  previewStart                     = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
+  simStart                         = { bytes = 69200, api = 22, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -608,13 +626,20 @@ do
     end
     return out
   end
-  -- Click tab `i` (by name `label` in the record), from tab `from`.
+  -- Click tab `i` (by name `label` in the record), from tab `from`. Two checks a tab, since both
+  -- pages keep their tabs (LibKa0s OptionsTabbed 4, `keep`; X-1 of the 2026-12-19 perf run): the
+  -- first visit, every kept body let go before each iteration (Helpers.ForgetTabs), so each one
+  -- builds the tab; and `<name>Back`, a click back onto a tab already visited, which re-shows the
+  -- kept body. Until the page kept its tabs, every click was the first visit.
   local function tabCheck(prefix, ctx, labels, i, from)
-    B:transition(prefix .. labels[i]:gsub("%W", ""), function()
-      tabButtons(ctx)[i]:__fire("OnClick")
-    end, spec(prefix .. labels[i]:gsub("%W", ""), { iters = 10, setup = function()
-      tabButtons(ctx)[from]:__fire("OnClick")
+    local name = prefix .. labels[i]:gsub("%W", "")
+    local function click() tabButtons(ctx)[i]:__fire("OnClick") end
+    local function back() tabButtons(ctx)[from]:__fire("OnClick") end
+    B:transition(name, click, spec(name, { iters = 10, setup = function()
+      back(); H.ForgetTabs(ctx)
     end }))
+    click(); back()
+    B:transition(name .. "Back", click, spec(name .. "Back", { iters = 10, setup = back }))
   end
 
   local mainPanel = mocks.__mainPanel
@@ -660,8 +685,13 @@ do
         local savedMirror = cfg.mirror
         cfg.mirror = false
         local name = "unitPick" .. unit:gsub("^%l", string.upper)
+        -- As tabCheck: the first pick (kept bodies let go before each), then a pick back onto a
+        -- unit already shown, which the picker's Helpers.ViewSwitch re-shows from its kept tab.
         B:transition(name, function() pick(unit) end,
-          spec(name, { iters = 10, setup = function() pick("player") end }))
+          spec(name, { iters = 10, setup = function() pick("player"); H.ForgetTabs(ctx) end }))
+        pick("player")
+        B:transition(name .. "Back", function() pick(unit) end,
+          spec(name .. "Back", { iters = 10, setup = function() pick("player") end }))
         pick("player")
         cfg.mirror = savedMirror
       end

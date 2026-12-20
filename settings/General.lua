@@ -619,9 +619,14 @@ local function build(mainCategory)
         -- rather than spelled again here. A rename reaching only one of the two would detach the
         -- button pair, and nothing would error.
         --
+        -- `keep` (LibKa0s OptionsTabbed 4, X-1 of the 2026-12-19 perf run): a tab click keeps the
+        -- body it leaves and a click back re-shows it with its values re-read, instead of building
+        -- it again (the Skin tab, 49 widgets). Every row has its refresher and the Skin tab its
+        -- view.sync; a structural refresh (a profile or skin change) lets the kept bodies go.
+        --
         -- No `pairWith` any more: its one user was the bespoke debug-console checkbox, which is a
         -- schema row on the Master controls tab now.
-        H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil, { tabs = { SKIN_TAB } })
+        H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil, { tabs = { SKIN_TAB }, keep = true })
     end)
 
     return Settings.RegisterCanvasLayoutSubcategory(
