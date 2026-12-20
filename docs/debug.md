@@ -89,6 +89,7 @@ line of the report: *Diagnostic report written to the debug console: N lines. Us
 | `counters` | `[Counters]` | this addon | `NS.SessionCounters()`: absorb events, repaints and the last absorb since the last combat start. They count only while logging is on, which the line says |
 | `sim` | `[Sim]` | this addon | The `/at sim` session (the Sim document's H8, TS-6): `session=idle` with whether the step window is shown and the library present, or `session=running` with the scenario, the step against the total, playing and paused, the step window, whether the hold is armed, whether the show ladder's sim rung shows the bars, and the scale (the player's max health read at the start) |
 | `ui` | `[UI]` | this addon | Whether the settings panel is open, the launcher registered and shown, and any library from the addon's list that is missing from this install |
+| `timing` | `[TIMING]` | the library's section, listed by this addon | The open timer's counts this session (LibKa0s DebugLogTiming 1): per label, how many, the first, the last and the largest ms, or `no timed opens this session`. The labels are below, under *Timing lines* |
 | `truncated` line | `[Diag]` | the library | Only when a cap bit: `truncated: N line(s) omitted, per-list caps hit=yes/no` |
 | End marker | `[Diag]` | the library | `==== Ka0s Absorb Tracker diagnostics end: N line(s) ====`, counting both markers |
 
@@ -133,6 +134,29 @@ down`. Stored configuration (settings, units, media, colors) prints as normal.
 
 Nothing is redacted: the report goes to the maintainer privately with a bug report. Report lines
 are English diagnostic text and do not go through `NS.L`; the one chat line does.
+
+## Timing lines
+
+Each settings draw and transition the 2026-12-19 perf audit named runs under `NS.TimeOpen`
+(`core/DebugLogSetup.lua`), the library's open timer. With logging on, each writes one line:
+
+`[TIMING] <label>[ (first)]: <ms> ms heap <+MB> MB[ (over the <N> ms budget)]`
+
+| Label | Kind (budget) | When |
+|---|---|---|
+| `Appearance page` | open (50 ms) | The Appearance page's first draw, and a re-show after a refresh marked it dirty |
+| `Appearance tab` | transition (16 ms) | A tab click on Appearance (a click back re-shows the kept tab) |
+| `Appearance unit` | transition (16 ms) | A pick in Appearance's Unit dropdown (a unit picked before re-shows its kept tab) |
+| `General page` | open (50 ms) | The General page's first draw, and a dirty re-show |
+| `General tab` | transition (16 ms) | A tab click on General |
+| `Skin picker` | open (50 ms) | The first-run skin picker's show (at login and after a profile change; `/at skin` is not timed) |
+
+`(first)` marks the label's first line this session. The counts are kept with logging off too, so
+the diagnostics report's `timing` section shows the login picker's figure. While logging is on, the
+library's long-frame watch (`NS.DebugLog:WatchLongFrames(true)`) also writes
+`[TIMING] long frame: <ms> ms (last work: <label>, ...)` for any frame past 100 ms; with logging off it
+sets no `OnUpdate`. Read the ms against the budget; the offline widget and byte ceilings are in
+[performance.md](performance.md#frame-budgets-performance-13).
 
 ## Reports
 

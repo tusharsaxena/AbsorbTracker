@@ -770,7 +770,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_optionssetup.lua (23)
+### test_optionssetup.lua (24)
 
 - the live and degraded builds veto exactly the same rows from Reset All
 - Reset All resets a sessionOnly row and fires its onChange once, on both builds
@@ -795,6 +795,7 @@ Total.
 - the Options descriptor tells the library the FOLDER name
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
+- the descriptor queues the font preload and the skin picker's warm on the idle queue
 
 ### test_slashcmds.lua (61)
 
@@ -1267,11 +1268,27 @@ Total.
 - Skin notice: a profile that has seen the picker still keeps the notice's combat wait
 - Skin notice: out of combat it is claimed once
 
+### test_kepttabs.lua (5)
+
+- Appearance: a click back onto a visited tab re-shows its rows and builds only the unit block
+- Appearance: a kept tab re-reads its values when it is shown again
+- Appearance: picking a unit visited before re-shows that unit's rows
+- Appearance: a structural refresh lets the kept tabs go
+- General: a click back onto a visited tab builds nothing
+
+### test_timing.lua (5)
+
+- timing: the Appearance page's draw, a tab click and a unit pick are each timed
+- timing: the General page's draw and a tab click are each timed
+- timing: the skin picker's show is timed
+- timing: the diagnostics report carries the timing section
+- timing: the long-frame watch runs while logging is on, and only then
+
 ### test_glyphs.lua (1)
 
 - glyphs: display strings use only characters every shipped skin face draws
 
-### test_docs.lua (6)
+### test_docs.lua (7)
 
 - README.md carries no angle-bracket argument placeholders
 - README.md carries ## Reporting a bug with the standard's text, placed and pointed at
@@ -1279,6 +1296,7 @@ Total.
 - every Tier 2 documentation-map row agrees with docs/
 - every deviation id the register cites is assigned by a bundle in docs/audits/
 - docs/smoke-tests.md carries a non-English-client section
+- DEPENDENCIES.md's runtime section carries its Large data row, and the kit's load gate is wired
 
 ### test_prose.lua (16)
 
@@ -1542,7 +1560,7 @@ Total.
 | test_attach.lua | 14 |
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
-| test_optionssetup.lua | 23 |
+| test_optionssetup.lua | 24 |
 | test_slashcmds.lua | 61 |
 | test_slashgate.lua | 10 |
 | test_slashprofile.lua | 40 |
@@ -1562,8 +1580,10 @@ Total.
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
+| test_kepttabs.lua | 5 |
+| test_timing.lua | 5 |
 | test_glyphs.lua | 1 |
-| test_docs.lua | 6 |
+| test_docs.lua | 7 |
 | test_prose.lua | 16 |
 | test_ltrap.lua | 8 |
 | test_surface_parity.lua | 14 |
@@ -1583,4 +1603,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1281** |
+| **Total** | **1293** |
