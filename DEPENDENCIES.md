@@ -33,6 +33,11 @@ because the Skin tab's **Skin source** can take its look (`eui`, `core/SkinSetup
 so the client loads a *standalone* copy first when the user happens to have one; it is not an
 install instruction. **A player installs the addon and nothing else** (`library-stack`).
 
+**Large data: none** (performance-§14). Absorb Tracker has no LoadOnDemand dependency and reads neither
+ForeverDB nor QuestieDB, so it schedules no large load and its diagnostics report has no load line. Its
+SavedVariables are one small AceDB profile store and the perf capture store, read at `OnInitialize`.
+`tests/run.lua` declares the kit's `test_foreverdb_loads` suite, which holds the tree to that.
+
 ---
 
 ## Development

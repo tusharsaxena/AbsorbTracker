@@ -409,6 +409,7 @@ Kit.run{
     -- names resolves to a tracked file. Kit 68's inventory fails until this suite is declared.
     { name = "test_toc_paths", dir = "tests/_kit/" },
     -- performance-§14 (kit revision 78): no ForeverDB load outside the library's gate and scheduler.
+    -- This addon reads no large data, so it passes by finding no load (DEPENDENCIES.md, Large data).
     { name = "test_foreverdb_loads", dir = "tests/_kit/" },
   },
 }

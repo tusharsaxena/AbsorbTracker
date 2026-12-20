@@ -308,3 +308,21 @@ test("docs/smoke-tests.md carries a non-English-client section", function()
     .. "heading with a sentence under it records the gap as coverage, which is the failure M5-08 "
     .. "was filed for")
 end)
+
+test("DEPENDENCIES.md's runtime section carries its Large data row, and the kit's load gate is wired", function()
+  -- documentation-§7 (v2.136.0) and performance-§14: a `Large data` row per large data dependency,
+  -- or `Large data: none`; and the kit's `test_foreverdb_loads` suite declared in tests/run.lua.
+  -- red under: the row dropped, or the suite line missing from the runner.
+  local f = assert(io.open("DEPENDENCIES.md", "r"))
+  local deps = f:read("*a")
+  f:close()
+  local runtime = deps:match("\n## Runtime %(in%-game%)(.-)\n## ")
+  assertTrue(runtime ~= nil, "DEPENDENCIES.md has a `## Runtime (in-game)` section")
+  assertTrue(runtime:find("Large data: none", 1, true) ~= nil,
+    "the runtime section says `Large data: none` (the addon loads no large data)")
+  local r = assert(io.open("tests/run.lua", "r"))
+  local runner = r:read("*a")
+  r:close()
+  assertTrue(runner:find('{ name = "test_foreverdb_loads", dir = "tests/_kit/" }', 1, true) ~= nil,
+    "tests/run.lua declares the kit's test_foreverdb_loads suite")
+end)
