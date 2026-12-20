@@ -118,6 +118,28 @@ runner, not the addon. The frame-layering commit added `bar.border`, `bar.overla
 fresh closure on each lookup. Once they were wrapped, 288 of the then 418 bytes were the library's
 `ApplyLevel`, one small table per bar on a settings path.
 
+### Frame budgets (performance-§13)
+
+After the scenarios above, the runner holds every surface the addon opens to the owner's frame
+budgets through the kit's `tests/_kit/perf_budget.lua`. Each check prints one `budget:` line and the
+run exits non-zero on any breach. `ms` is the largest iteration, held to the budget times the kit's
+machine factor (2): a first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The
+deterministic figures are held strictly to `BUDGET_CEIL` in `tests/perf.lua`, the figures measured
+on both kit profiles plus about 2%: bytes allocated, client API calls, AceGUI widgets acquired,
+frames created and, for a report, the lines it wrote. The AceGUI is the kit's mock, so the widget
+counts are what carries the in-client cost.
+
+| Group | Checks |
+|-------|--------|
+| Library windows the addon configures | debug console, perf panel, sim step panel, first-run skin picker: first open and re-open |
+| Settings pages it builds | About first open; General first open, re-show and each of its four tabs; Appearance first open, re-show, each of its three tabs and the unit picker to each of the five other units |
+| Report verbs | `/at diagnostics`, `/at list`, `/at profile list` |
+| Mode starts | `/at unlock` (the preview) and `/at sim start fight` |
+
+Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the page self-skips) and
+the FramePick overlay (the library's hover OnUpdate, nothing built per open). Nothing in the addon is
+stepped, so there is no stepped check.
+
 ### Reading the output
 
 Compare scenarios **within one run**. Never compare a millisecond figure across machines, and never
