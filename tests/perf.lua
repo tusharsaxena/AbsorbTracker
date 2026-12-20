@@ -496,6 +496,10 @@ end
 -- each, so those rows' api and byte ceilings moved with it. reportDiagnostics gained the timing
 -- section's lines and, on its first run, the long-frame watch's one frame (made the first time
 -- logging goes on in a session).
+--
+-- IDLE WARM (2026-12-20, X-8). The descriptor's `skinPickerWarm = "idle"`: the picker's first show
+-- spends the queued warm and loads no skin face in its own frame, so skinPickerFirstOpen's byte
+-- ceiling came DOWN, 452,700 -> 287,400 (measured 443,773 -> 281,893).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -503,7 +507,7 @@ local BUDGET_CEIL = {
   perfPanelReopen                  = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
   simPanelFirstOpen                = { bytes = 347800, api = 150, widgets = 0, frames = 42 },
   simPanelReopen                   = { bytes = 16800, api = 0, widgets = 0, frames = 0 },
-  skinPickerFirstOpen              = { bytes = 452700, api = 302, widgets = 6, frames = 22 },
+  skinPickerFirstOpen              = { bytes = 287400, api = 302, widgets = 6, frames = 22 },
   skinPickerReopen                 = { bytes = 79100, api = 25, widgets = 6, frames = 0 },
   aboutPageFirstOpen               = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
   generalPageFirstOpen             = { bytes = 289100, api = 12, widgets = 23, frames = 7 },

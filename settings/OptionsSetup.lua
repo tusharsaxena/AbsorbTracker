@@ -157,6 +157,14 @@ local descriptor = {
     scheduleTimer = function(fn, delay) return NS.addon:ScheduleTimer(fn, delay) end,
 
     getLSM   = function() return NS.GetLSM() end,
+
+    -- Both on LibKa0s-Stepper-1.0's idle queue (Options minor 42; the 2026-12-19 perf run's X-7 and
+    -- X-8, performance-§13): the LibSharedMedia font preload and the skin picker's face warm run a
+    -- few seconds after PLAYER_ENTERING_WORLD, out of combat, a step at a time, once a session for
+    -- every Ka0s addon. Without them the first settings show, and the first-run picker shown in
+    -- OnEnable's frame, start that work themselves.
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     validate = function() NS.ValidateSchema() end,
 
     -- Ka0s standard library-stack-§4: resolve AceGUI once and read the upvalue. settings/About.lua and the

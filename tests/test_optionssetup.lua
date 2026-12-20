@@ -612,3 +612,14 @@ test("the id-list help mark ships: v1.85.0 owes info on every consumer's line", 
   assertTrue(art ~= nil, "libs/LibKa0s/media/icons/info.tga is missing")
   art:close()
 end)
+
+test("the descriptor queues the font preload and the skin picker's warm on the idle queue", function()
+  -- performance-§13 (never stacked on the login frame) and the perf run's X-7 / X-8: both loads
+  -- run a few seconds after PLAYER_ENTERING_WORLD, out of combat and in steps, instead of in the
+  -- frame of a settings page's first show or the first-run picker's.
+  -- red under: the descriptor without `fontPreload = "idle"` or `skinPickerWarm = "idle"`.
+  local Stepper = T.mocks.LibStub("LibKa0s-Stepper-1.0", true)
+  assertTrue(Stepper ~= nil and type(Stepper.IdleState) == "function", "the Stepper major is loaded")
+  assertTrue(Stepper.IdleState("LibKa0s-Options.fonts") ~= nil, "the font preload is queued (or ran)")
+  assertTrue(Stepper.IdleState("LibKa0s-Options.skinPicker") ~= nil, "the picker's warm is queued (or ran)")
+end)
