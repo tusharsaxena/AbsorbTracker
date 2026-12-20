@@ -500,6 +500,11 @@ end
 -- IDLE WARM (2026-12-20, X-8). The descriptor's `skinPickerWarm = "idle"`: the picker's first show
 -- spends the queued warm and loads no skin face in its own frame, so skinPickerFirstOpen's byte
 -- ceiling came DOWN, 452,700 -> 287,400 (measured 443,773 -> 281,893).
+--
+-- RE-MEASURED (2026-12-20, review). Three first-visit rows had been left loose, far above the
+-- larger profile's figure plus 2%: appearanceTabBar 632,600 -> 574,300 (measured 563,024),
+-- appearanceTabSizeandposition 539,000 -> 417,400 (409,138) and unitPickTarget 557,500 -> 395,400
+-- (387,596). The figures are identical on both kit profiles and from run to run.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -522,13 +527,13 @@ local BUDGET_CEIL = {
   generalTabMastercontrolsBack     = { bytes = 25100, api = 5, widgets = 0, frames = 0 },
   appearancePageFirstOpen          = { bytes = 452400, api = 11, widgets = 40, frames = 6 },
   appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
-  appearanceTabBar                 = { bytes = 632600, api = 19, widgets = 57, frames = 0 },
+  appearanceTabBar                 = { bytes = 574300, api = 19, widgets = 57, frames = 0 },
   appearanceTabBarBack             = { bytes = 60100, api = 17, widgets = 4, frames = 0 },
   appearanceTabText                = { bytes = 388600, api = 9, widgets = 30, frames = 0 },
   appearanceTabTextBack            = { bytes = 59500, api = 9, widgets = 4, frames = 0 },
-  appearanceTabSizeandposition     = { bytes = 539000, api = 5, widgets = 38, frames = 0 },
+  appearanceTabSizeandposition     = { bytes = 417400, api = 5, widgets = 38, frames = 0 },
   appearanceTabSizeandpositionBack = { bytes = 60600, api = 5, widgets = 4, frames = 0 },
-  unitPickTarget                   = { bytes = 557500, api = 4, widgets = 40, frames = 0 },
+  unitPickTarget                   = { bytes = 395400, api = 4, widgets = 40, frames = 0 },
   unitPickTargetBack               = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
   unitPickFocus                    = { bytes = 390300, api = 4, widgets = 40, frames = 0 },
   unitPickFocusBack                = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
