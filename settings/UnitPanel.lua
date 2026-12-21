@@ -223,7 +223,12 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
     dd:SetCallback("OnValueChanged", function(_, _, value)
         if value == ctx.unit then return end
         ctx.unit = value
-        Helpers.RenderUnitPanel(ctx, pageKey)
+        -- A change of view, not of structure (O.ViewSwitch): the tab on screen is kept under the
+        -- unit it showed, and a unit picked before re-shows its kept tab rather than building it.
+        -- Timed (NS.TimeOpen): a [TIMING] "Appearance unit" line in `/at debug`, a transition.
+        NS.TimeOpen("Appearance unit", "transition", Helpers.ViewSwitch, ctx, function(c)
+            Helpers.RenderUnitPanel(c, pageKey)
+        end)
     end)
     Helpers.AttachTooltip(dd, "Unit",
         "Which bar the settings on this page apply to. Each unit is styled independently unless it is linked to the Player.")
@@ -340,10 +345,19 @@ local function renderUnitPanelBody(ctx, pageKey)
     Helpers.RenderTabbedSchema(ctx, pageKey, nil, NS.AttachPairWith, {
         untabbedSkipRender = true,
         disabledReplaces   = true,
+        -- Kept tabs (LibKa0s OptionsTabbed 4, X-1 of the 2026-12-19 perf run): a click keeps the
+        -- body it leaves and a click back re-shows it, values re-read, instead of building 38-57
+        -- widgets again. Faithful here: every row has its refresher, and the two hooks (the Pick a
+        -- frame pair, the Reset unit position button) are per unit and hold no state. The body is
+        -- keyed by unit and disabled state, and any structural refresh lets it go.
+        keep               = true,
         disabledFor        = function() return mirrored end,
         -- Says which control undoes it and where it is (ABS-L10, XC-15).
         disabledNotice     = linkedNotice(ctx.unit),
-        rerender           = function(c) Helpers.RenderUnitPanel(c, pageKey) end,
+        -- A tab click, timed: a [TIMING] "Appearance tab" line in `/at debug`.
+        rerender           = function(c)
+            NS.TimeOpen("Appearance tab", "transition", Helpers.RenderUnitPanel, c, pageKey)
+        end,
         -- The picked unit's Reset unit position button, under its Position block (ATF-03).
         afterSubgroup      = { Position = positionHook },
     })

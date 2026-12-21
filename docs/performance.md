@@ -118,6 +118,66 @@ runner, not the addon. The frame-layering commit added `bar.border`, `bar.overla
 fresh closure on each lookup. Once they were wrapped, 288 of the then 418 bytes were the library's
 `ApplyLevel`, one small table per bar on a settings path.
 
+### Frame budgets (performance-§13)
+
+After the scenarios above, the runner holds every surface the addon opens to the owner's frame
+budgets through the kit's `tests/_kit/perf_budget.lua`. Each check prints one `budget:` line and the
+run exits non-zero on any breach. `ms` is the largest iteration, held to the budget times the kit's
+machine factor (2): a first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The
+deterministic figures are held strictly to `BUDGET_CEIL` in `tests/perf.lua`, the figures measured
+on both kit profiles plus about 2%: bytes allocated, client API calls, AceGUI widgets acquired,
+frames created and, for a report, the lines it wrote. The AceGUI is the kit's mock, so the widget
+counts are what carries the in-client cost.
+
+| Group | Checks |
+|-------|--------|
+| Library windows the addon configures | debug console, perf panel, sim step panel, first-run skin picker: first open and re-open |
+| Settings pages it builds | About first open; General first open, re-show and each of its four tabs; Appearance first open, re-show, each of its three tabs and the unit picker to each of the five other units |
+| Report verbs | `/at diagnostics`, `/at list`, `/at profile list` |
+| Mode starts | `/at unlock` (the preview) and `/at sim start fight` |
+
+Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the page self-skips) and
+the FramePick overlay (the library's hover OnUpdate, nothing built per open). Nothing in the addon is
+stepped, so there is no stepped check.
+
+Each tab and each unit pick has two checks since both pages keep their tabs (next section): the first
+visit, with every kept body let go before each iteration, and `<name>Back`, a click back onto a tab
+or unit already shown.
+
+### The perf and loads run (2026-12-20)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/` (PL-R-AbsorbTracker), the audit's fix list
+for this addon and the cross-cutting X-n items that reach it. Figures are the default kit profile, mock
+AceGUI; the widget counts carry over to the client, the ms do not.
+
+| Item | What changed | Before -> after |
+|---|---|---|
+| Fix 1, MEASURE | `tests/perf.lua`'s frame-budget section (30 checks, then 42); `NS.TimeOpen`, the library's open timer, on each settings draw, tab click, unit pick and the first-run picker's show, read in `/at debug` as [TIMING] lines ([debug.md](debug.md#timing-lines)); the diagnostics report's `timing` section; the long-frame watch | each timed act +3 API calls (the clock reads), about 1.1 KB |
+| Rows 1-2, X-1 | Kept tabs: `keep = true` on General's and Appearance's `RenderTabbedSchema`, and the Unit picker under `Helpers.ViewSwitch` (LibKa0s OptionsTabbed 4) | Appearance Bar tab, click back: 55 widgets, 546 KB -> 3 widgets, 58 KB. Unit pick back to Target: 39 widgets, 386 KB -> 5, 77 KB. General Skin tab, click back: 48 widgets, 511 KB -> 0, 24 KB. A first visit is unchanged in widgets and up to 24% in bytes (the kept-body record) |
+| Row 3, CACHE | Nothing to change: General's re-show already draws nothing unless the page is dirty (`SetRenderer`'s dirty flag at LibKa0s v1.137.0). The audit measured it at the master head of 556f6e8, before the re-vendor | `generalPageReshow` 0 widgets, 1.8 KB, pinned |
+| Row 4, X-8 | `skinPickerWarm = "idle"` in the Options descriptor: the picker's faces warm a step at a time after login | `skinPickerFirstOpen` 443,773 -> 281,893 bytes |
+| X-7 | `fontPreload = "idle"`: the LibSharedMedia font preload runs in the idle slot, never in a settings page's first frame | (the library's figure: 0 faces in the show's frame) |
+| performance-§14 | `DEPENDENCIES.md` says `Large data: none`; `tests/run.lua` wires the kit's `test_foreverdb_loads`, which passes by finding no load. No diagnostics load line is owed | |
+
+**Recorded, not changed (for an owner ruling or a library round):**
+
+- **The first-run skin picker is shown in OnEnable's frame (PLAYER_LOGIN), and after a combat login
+  in the PLAYER_REGEN_ENABLED frame** (`core/AbsorbTracker.lua` OnEnable, `core/SkinSetup.lua`
+  `NS.MaybeShowSkinPicker`). performance-§13 forbids work no player asked for in those frames. It is
+  not moved here: OnEnable's own comment records the decision to show it at login rather than defer
+  it (no cancelable deferral seam; a stand-down must leave nothing armed; `tests/test_skin_picker.lua`
+  and `tests/test_skin_notice.lua` pin the shape), it shows once per profile, and with
+  `skinPickerWarm = "idle"` its frame now loads no skin face. Moving it to `Stepper.WhenIdle` (about
+  5 s after login) and the regen replay a frame later is a visible change that needs the owner's call.
+- **The diagnostics report writes its 132 lines in the verb's frame.** `stepReports = true` steps a
+  `D:Report` only, and this addon's one report (`/at profile list`) is 2 lines, so the field is not
+  set. `RunDiagnostics` is the library's and is not stepped by X-9 (offline 3.9 ms; the in-client
+  cost of 132 appends is unmeasured). A library follow-up, like `/at list`'s 286 chat lines, which
+  the library's schema CLI prints.
+- **The library windows' own opens are not timed** (the debug console, the perf panel, the sim step
+  panel): they are the library's, opened through its own members, and their offline first opens sit
+  at 0.5 to 1.5 ms. Their perf scenarios stand.
+
 ### Reading the output
 
 Compare scenarios **within one run**. Never compare a millisecond figure across machines, and never

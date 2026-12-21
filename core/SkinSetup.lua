@@ -348,7 +348,10 @@ function NS.MaybeShowSkinPicker()
         end, NS.State and NS.State.rejectedEvents)
         return nil
     end
-    return O.SkinPicker(NS.SkinPickerSpec())
+    -- Timed (NS.TimeOpen): a [TIMING] "Skin picker" line in `/at debug`, an open.
+    local frame, why
+    NS.TimeOpen("Skin picker", "open", function() frame, why = O.SkinPicker(NS.SkinPickerSpec()) end)
+    return frame, why
 end
 
 -- ── the one-time skin notice (LibKa0s OptionsSkinPicker minor 9, SG-L3) ────────────────────────

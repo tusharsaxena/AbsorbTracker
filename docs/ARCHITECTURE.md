@@ -479,5 +479,12 @@ The addon is purely reactive — **no `OnUpdate`, no repeating ticker, no combat
 hot-path hooks**. Its whole runtime cost is a C-filtered `UNIT_*` event, a coalescing one-shot
 repaint timer, and one bar update fanned across the three units.
 
-The measurements, the profiler-attribution caveats and what the numbers do and do not cover are in
-**[performance.md](performance.md)**.
+The settings pages keep their tabs (LibKa0s OptionsTabbed 4's `keep`; the Unit picker runs under
+`Helpers.ViewSwitch`), so a click back onto a tab or a unit already shown re-shows its widgets instead of
+building them again, and each settings draw, tab click, unit pick and first-run picker show is timed
+by the library's open timer (`NS.TimeOpen`, [TIMING] lines in `/at debug`, [debug.md](debug.md#timing-lines)).
+The font preload and the skin picker's face warm run in the library's idle slot after login
+(`fontPreload` and `skinPickerWarm = "idle"`). The addon loads no large data (`DEPENDENCIES.md`).
+
+The measurements, the frame budgets, the profiler-attribution caveats and what the numbers do and do
+not cover are in **[performance.md](performance.md)**.

@@ -67,6 +67,17 @@ local function bringUp()
   local skinLib = M.LibStub("LibKa0s-Skin-1.0", true)
   local retry = skinLib and skinLib.__euiEventFrame
   if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+  -- THE SAME FOR THE LIBRARY'S IDLE FRAMES (LibKa0s v1.137.0). LibKa0s-Stepper-1.0's idle queue
+  -- (`__idleFrame`, made on the first WhenIdle job) and LibKa0s-ForeverDB-1.0's load scheduler
+  -- (`__loadFrame`, made at file load) hear PLAYER_ENTERING_WORLD until it first fires, then let go
+  -- of it. Every real session has fired it long before a player can switch the addon off, so it is
+  -- delivered once here; any idle timer it arms is drained with the rest of the queue below.
+  for major, field in pairs({ ["LibKa0s-Stepper-1.0"] = "__idleFrame",
+                              ["LibKa0s-ForeverDB-1.0"] = "__loadFrame" }) do
+    local lib = M.LibStub(major, true)
+    local frame = lib and lib[field]
+    if frame then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+  end
   NS.SetByPath("enabled", true)
   NS.addon:OnEnable()
   -- DRAIN the pending queue without firing it. `__fireTimers` would run every entry left behind by

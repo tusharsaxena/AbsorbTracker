@@ -22,7 +22,7 @@ different checkpoint (`automated-tests-§3`, *The release gate*):
 
 | Check | Command | Why it does not gate a commit |
 |-------|---------|---------------------|
-| Offline perf | `lua tests/perf.lua` | Wall-clock numbers on a developer machine are not stable enough to fail a build on, and a perf suite that fails spuriously gets switched off within a week. It *does* hard-assert the deterministic half (repaint counts, API calls per pass, bytes per pass) and exits non-zero on a real regression, so it is CI-usable later. At the tag it must read `pass`. |
+| Offline perf | `lua tests/perf.lua` | Wall-clock numbers on a developer machine are not stable enough to fail a build on, and a perf suite that fails spuriously gets switched off within a week. It *does* hard-assert the deterministic half (repaint counts, API calls per pass, bytes per pass, and the frame-budget checks' widget, frame, API-call, byte and report-line ceilings, performance-§13) and exits non-zero on a real regression, so it is CI-usable later. At the tag it must read `pass`. |
 | Complexity | the `complexity` suite of `tests/_kit/run-automated-tests.sh` | Between commits it is a **report**, not a verdict — **recorded, never gating** — see [Automated test records](#automated-test-records--the-consolidated-run) below. At the tag it gates: `pass` with zero functions above CCN 15. Records: [automated-tests/](./automated-tests/). |
 
 Both are documented in [performance.md](./performance.md).

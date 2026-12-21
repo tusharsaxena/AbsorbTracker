@@ -49,6 +49,15 @@ end
 local mocks = buildMocks()
 local NS = {}
 
+-- Frames created, for the frame-budget checks at the bottom: CreateFrame wrapped before the files
+-- load, so a file that captures it at load time captures the counting one. The wrapper allocates
+-- nothing per call, and no scenario above the budget section creates a frame.
+local framesMade = 0
+do
+  local real = mocks.CreateFrame
+  mocks.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+end
+
 -- Derived from the TOC, not copied from it. This runner is NOT executed by `lua tests/run.lua`, so
 -- a hand-maintained list here rots silently while the allocation figures it produces are still
 -- treated as the extraction's parity gate. tests/test_loadorder.lua asserts this file still derives.
@@ -450,6 +459,307 @@ if #failures > 0 then
   for _, f in ipairs(failures) do print("  - " .. f) end
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- Every check below goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line.
+-- Wall clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+-- factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic
+-- figures are held strictly to BUDGET_CEIL: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and per report the lines it wrote. The AceGUI
+-- is the kit's MOCK, so the ms is the Lua logic alone; the widget counts carry the in-client cost
+-- (the audit's 10-30x estimates rest on them), and a count that grows is the regression this
+-- section exists to catch.
+--
+-- WHAT IS COVERED. The addon opens no standalone window of its own: its HUD is the bars above. The
+-- windows it configures are the library's, opened through its own seams: the debug console, the
+-- perf panel, the sim step panel and the first-run skin picker (first open and re-open each). Its
+-- settings pages are its own building: General (first draw, re-show, each tab), Appearance (first
+-- draw, re-show, each tab, the unit picker to each unit) and the main About page. The report verbs
+-- that walk SavedVariables or the schema: `/at diagnostics`, `/at list` and `/at profile list`. The
+-- two mode starts: `/at unlock` (this addon's preview, preview-mode's unlock exception) and
+-- `/at sim start fight`. Not here: the Profiles page (AceDBOptions' rows, not mocked, so it
+-- self-skips offline) and the FramePick overlay (the library's hover OnUpdate, nothing built per
+-- open). Nothing in the addon is stepped, so there is no B:stepped check.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
+-- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
+-- that has to grow moves its row in the same commit, and the commit says why.
+--
+-- KEPT TABS (2026-12-20, X-1). Both pages keep their tabs now, so each tab and each unit pick has a
+-- first-visit row and a `<name>Back` row (a click back, re-shown from the kept body). Six first-visit
+-- byte ceilings moved up 1-24% in that commit: a first visit now records the body it builds (the
+-- library's figure for the same record: 4.09 -> 4.27 MB on its 190-row tab). No widget, frame or
+-- API ceiling moved.
+--
+-- TIMED (2026-12-20, PL-LK-149). Each settings draw, tab click, unit pick and picker show now runs
+-- under NS.TimeOpen, the library's open timer: 3 more API calls (its clock reads) and about 1.1 KB
+-- each, so those rows' api and byte ceilings moved with it. reportDiagnostics gained the timing
+-- section's lines and, on its first run, the long-frame watch's one frame (made the first time
+-- logging goes on in a session).
+--
+-- IDLE WARM (2026-12-20, X-8). The descriptor's `skinPickerWarm = "idle"`: the picker's first show
+-- spends the queued warm and loads no skin face in its own frame, so skinPickerFirstOpen's byte
+-- ceiling came DOWN, 452,700 -> 287,400 (measured 443,773 -> 281,893).
+--
+-- RE-MEASURED (2026-12-20, review). Three first-visit rows had been left loose, far above the
+-- larger profile's figure plus 2%: appearanceTabBar 632,600 -> 574,300 (measured 563,024),
+-- appearanceTabSizeandposition 539,000 -> 417,400 (409,138) and unitPickTarget 557,500 -> 395,400
+-- (387,596). The figures are identical on both kit profiles and from run to run.
+local BUDGET_CEIL = {
+  debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
+  debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  perfPanelFirstOpen               = { bytes = 110200, api = 63, widgets = 0, frames = 14 },
+  perfPanelReopen                  = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
+  simPanelFirstOpen                = { bytes = 347800, api = 150, widgets = 0, frames = 42 },
+  simPanelReopen                   = { bytes = 16800, api = 0, widgets = 0, frames = 0 },
+  skinPickerFirstOpen              = { bytes = 287400, api = 302, widgets = 6, frames = 22 },
+  skinPickerReopen                 = { bytes = 79100, api = 25, widgets = 6, frames = 0 },
+  aboutPageFirstOpen               = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
+  generalPageFirstOpen             = { bytes = 289100, api = 12, widgets = 23, frames = 7 },
+  generalPageReshow                = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
+  generalTabBehavior               = { bytes = 140900, api = 5, widgets = 13, frames = 0 },
+  generalTabBehaviorBack           = { bytes = 23800, api = 5, widgets = 0, frames = 0 },
+  generalTabWindow                 = { bytes = 95400, api = 5, widgets = 8, frames = 0 },
+  generalTabWindowBack             = { bytes = 23600, api = 5, widgets = 0, frames = 0 },
+  generalTabSkin                   = { bytes = 531500, api = 5, widgets = 49, frames = 0 },
+  generalTabSkinBack               = { bytes = 26000, api = 5, widgets = 0, frames = 0 },
+  generalTabMastercontrols         = { bytes = 257300, api = 5, widgets = 21, frames = 0 },
+  generalTabMastercontrolsBack     = { bytes = 25100, api = 5, widgets = 0, frames = 0 },
+  appearancePageFirstOpen          = { bytes = 452400, api = 11, widgets = 40, frames = 6 },
+  appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  appearanceTabBar                 = { bytes = 574300, api = 19, widgets = 57, frames = 0 },
+  appearanceTabBarBack             = { bytes = 60100, api = 17, widgets = 4, frames = 0 },
+  appearanceTabText                = { bytes = 388600, api = 9, widgets = 30, frames = 0 },
+  appearanceTabTextBack            = { bytes = 59500, api = 9, widgets = 4, frames = 0 },
+  appearanceTabSizeandposition     = { bytes = 417400, api = 5, widgets = 38, frames = 0 },
+  appearanceTabSizeandpositionBack = { bytes = 60600, api = 5, widgets = 4, frames = 0 },
+  unitPickTarget                   = { bytes = 395400, api = 4, widgets = 40, frames = 0 },
+  unitPickTargetBack               = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
+  unitPickFocus                    = { bytes = 390300, api = 4, widgets = 40, frames = 0 },
+  unitPickFocusBack                = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
+  unitPickPlayerheal               = { bytes = 540800, api = 4, widgets = 38, frames = 0 },
+  unitPickPlayerhealBack           = { bytes = 60000, api = 4, widgets = 4, frames = 0 },
+  unitPickTargetheal               = { bytes = 390500, api = 4, widgets = 40, frames = 0 },
+  unitPickTargethealBack           = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
+  unitPickFocusheal                = { bytes = 477200, api = 4, widgets = 40, frames = 0 },
+  unitPickFocushealBack            = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
+  reportDiagnostics                = { bytes = 246900, api = 399, widgets = 0, frames = 2, lines = 135 },
+  reportList                       = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
+  reportProfileList                = { bytes = 3700, api = 3, widgets = 0, frames = 0, lines = 2 },
+  previewStart                     = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
+  simStart                         = { bytes = 69200, api = 22, widgets = 0, frames = 0 },
+}
+
+local PB = dofile("tests/_kit/perf_budget.lua")
+local budgetOver
+do
+  -- As tests/run.lua does: the profile's skin, then the settings panel (stashes NS.AceGUI and runs
+  -- every settings/<page>.lua builder; Profiles self-skips without AceDBOptions).
+  NS.ApplySkinChoice()
+  NS.CreateOptionsPanel()
+
+  local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+  local H = NS.Helpers
+
+  -- Report lines: every line a `D:Report` body writes (`/at profile list`), counted on the way.
+  local reportLines = 0
+  do
+    local D = NS.DebugLog
+    local real = D.Report
+    D.Report = function(self, cat, title, fn, ...)
+      return real(self, cat, title, function(out, ...)
+        return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+      end, ...)
+    end
+  end
+  -- Chat lines, for `/at list` (the schema CLI prints to chat) and to keep the slash verbs quiet.
+  local chatLines = 0
+  local cf = mocks.DEFAULT_CHAT_FRAME
+  local savedAdd = rawget(cf, "AddMessage")
+  cf.AddMessage = function() chatLines = chatLines + 1 end
+
+  local api = PB.countCalls(mocks)
+  local B = PB.new{ counters = {
+    api     = api.count,
+    widgets = function() return #AceGUI.__created end,
+    frames  = function() return framesMade end,
+  } }
+  local function spec(name, t)
+    t = t or {}
+    t.ceilings = BUDGET_CEIL[name]
+    return t
+  end
+  local function slash(line) NS.Slash:OnSlash(line) end
+
+  -- ── the library windows this addon configures ──
+  B:open("debugConsoleFirstOpen", function() NS.DebugLog:Show() end, spec("debugConsoleFirstOpen"))
+  NS.DebugLog:Hide()
+  B:frame("debugConsoleReopen", function() NS.DebugLog:Show() end,
+    spec("debugConsoleReopen", { iters = 10, setup = function() NS.DebugLog:Hide() end }))
+  NS.DebugLog:Hide()
+
+  B:open("perfPanelFirstOpen", function() NS.Perf.ShowPanel() end, spec("perfPanelFirstOpen"))
+  NS.Perf.HidePanel()
+  B:frame("perfPanelReopen", function() NS.Perf.ShowPanel() end,
+    spec("perfPanelReopen", { iters = 10, setup = function() NS.Perf.HidePanel() end }))
+  NS.Perf.HidePanel()
+
+  B:open("simPanelFirstOpen", function() NS.Sim.ShowPanel() end, spec("simPanelFirstOpen"))
+  NS.Sim.HidePanel()
+  B:frame("simPanelReopen", function() NS.Sim.ShowPanel() end,
+    spec("simPanelReopen", { iters = 10, setup = function() NS.Sim.HidePanel() end }))
+  NS.Sim.HidePanel()
+
+  -- The first-run picker shows only while `skin.pickerSeen` is false; put back after each show.
+  local function showPicker()
+    local seen = NS.db.profile.skin.pickerSeen
+    NS.db.profile.skin.pickerSeen = false
+    NS.MaybeShowSkinPicker()
+    NS.db.profile.skin.pickerSeen = seen
+  end
+  B:open("skinPickerFirstOpen", showPicker, spec("skinPickerFirstOpen"))
+  NS.HideSkinPicker()
+  B:frame("skinPickerReopen", showPicker,
+    spec("skinPickerReopen", { iters = 10, setup = function() NS.HideSkinPicker() end }))
+  NS.HideSkinPicker()
+
+  -- ── the settings pages ──
+  -- Shown the way the client shows one: on screen first, then OnShow (the mock's Show fires none).
+  local function show(panel) panel:Show(); panel:__fire("OnShow") end
+  local function hide(panel) panel:Hide(); panel:__fire("OnHide") end
+  local function pageCtx(pageKey)
+    for _, c in ipairs(H.__panels()) do
+      if c.pageKey == pageKey and c.scroll then return c end
+    end
+  end
+  -- The strip's buttons in tab order (ctx.__tabKids also holds the content Frame; see
+  -- tests/test_realpages.lua). A click is the strip's own OnClick, the library's selectTab.
+  local function tabButtons(ctx)
+    local out = {}
+    for _, f in ipairs(ctx.__tabKids or {}) do
+      if f.__frameType == "Button" then out[#out + 1] = f end
+    end
+    return out
+  end
+  -- Click tab `i` (by name `label` in the record), from tab `from`. Two checks a tab, since both
+  -- pages keep their tabs (LibKa0s OptionsTabbed 4, `keep`; X-1 of the 2026-12-19 perf run): the
+  -- first visit, every kept body let go before each iteration (Helpers.ForgetTabs), so each one
+  -- builds the tab; and `<name>Back`, a click back onto a tab already visited, which re-shows the
+  -- kept body. Until the page kept its tabs, every click was the first visit.
+  local function tabCheck(prefix, ctx, labels, i, from)
+    local name = prefix .. labels[i]:gsub("%W", "")
+    local function click() tabButtons(ctx)[i]:__fire("OnClick") end
+    local function back() tabButtons(ctx)[from]:__fire("OnClick") end
+    B:transition(name, click, spec(name, { iters = 10, setup = function()
+      back(); H.ForgetTabs(ctx)
+    end }))
+    click(); back()
+    B:transition(name .. "Back", click, spec(name .. "Back", { iters = 10, setup = back }))
+  end
+
+  local mainPanel = mocks.__mainPanel
+  B:open("aboutPageFirstOpen", function() show(mainPanel) end, spec("aboutPageFirstOpen"))
+  hide(mainPanel)
+
+  local general = mocks.__subcategories["General"]
+  B:open("generalPageFirstOpen", function() show(general) end, spec("generalPageFirstOpen"))
+  hide(general)
+  -- Re-shown with nothing changed: the audit's row 3 (a ClearScroll and full render every OnShow).
+  B:repaint("generalPageReshow", function() show(general) end,
+    spec("generalPageReshow", { iters = 10, setup = function() hide(general) end }))
+  do
+    local ctx = pageCtx("general")
+    local labels = { "Master controls", "Behavior", "Window", "Skin" }
+    for i = 2, #labels do tabCheck("generalTab", ctx, labels, i, 1) end
+    tabCheck("generalTab", ctx, labels, 1, 2)
+    tabButtons(ctx)[1]:__fire("OnClick")
+  end
+  hide(general)
+
+  local appearance = mocks.__subcategories["Appearance"]
+  B:open("appearancePageFirstOpen", function() show(appearance) end, spec("appearancePageFirstOpen"))
+  hide(appearance)
+  B:repaint("appearancePageReshow", function() show(appearance) end,
+    spec("appearancePageReshow", { iters = 10, setup = function() hide(appearance) end }))
+  do
+    local ctx = H.__lastUnitCtx
+    local labels = { "Size and position", "Bar", "Text" }
+    for i = 2, #labels do tabCheck("appearanceTab", ctx, labels, i, 1) end
+    tabCheck("appearanceTab", ctx, labels, 1, 2)
+    tabButtons(ctx)[1]:__fire("OnClick")
+    -- The unit picker (settings/UnitPanel.lua's Dropdown OnValueChanged): a full RenderUnitPanel.
+    -- Each unit from the player, unmirrored, so every one draws its rows (the worst case; a linked
+    -- unit draws only the notice).
+    local function pick(unit)
+      local dd = ctx.__bannerWidget
+      dd.callbacks.OnValueChanged(dd, "OnValueChanged", unit)
+    end
+    for _, unit in ipairs(NS.Units.LIST) do
+      if unit ~= "player" then
+        local cfg = NS.db.profile.units[unit]
+        local savedMirror = cfg.mirror
+        cfg.mirror = false
+        local name = "unitPick" .. unit:gsub("^%l", string.upper)
+        -- As tabCheck: the first pick (kept bodies let go before each), then a pick back onto a
+        -- unit already shown, which the picker's Helpers.ViewSwitch re-shows from its kept tab.
+        B:transition(name, function() pick(unit) end,
+          spec(name, { iters = 10, setup = function() pick("player"); H.ForgetTabs(ctx) end }))
+        pick("player")
+        B:transition(name .. "Back", function() pick(unit) end,
+          spec(name .. "Back", { iters = 10, setup = function() pick("player") end }))
+        pick("player")
+        cfg.mirror = savedMirror
+      end
+    end
+  end
+  hide(appearance)
+
+  -- ── report verbs ──
+  -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+  local diagLines = 0
+  B:frame("reportDiagnostics", function()
+    diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
+  end, spec("reportDiagnostics", { iters = 10, setup = function() NS.DebugLog:Clear() end,
+    counters = { lines = function() return diagLines end } }))
+  NS.DebugLog:Hide()
+  B:frame("reportList", function() slash("list") end, spec("reportList", { iters = 10,
+    counters = { lines = function() return chatLines end } }))
+  B:frame("reportProfileList", function() slash("profile list") end, spec("reportProfileList", {
+    iters = 10, setup = function() NS.DebugLog:Clear() end,
+    counters = { lines = function() return reportLines end } }))
+  NS.DebugLog:Hide()
+
+  -- ── mode starts (performance-§13: test and sim starts are transitions) ──
+  -- The preview: `/at unlock` from locked paints every enabled bar's placeholder.
+  B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
+    iters = 10, setup = function() slash("lock") end }))
+  slash("lock")
+  -- The sim: `/at sim start fight` holds the bars, opens the step window and plays step one. The
+  -- mock fires every queued timer whatever its delay, so the session's 6 h hold expiry is dropped
+  -- here (as tests/test_sim.lua does); the start's own work is unchanged.
+  do
+    local addon = NS.addon
+    local realSchedule = addon.ScheduleTimer
+    addon.ScheduleTimer = function(self, fn, delay, ...)
+      if delay and delay >= 3600 then return {} end
+      return realSchedule(self, fn, delay, ...)
+    end
+    local function stop()
+      if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+      NS.ClearPreview()
+      NS.Sim.HidePanel()
+    end
+    B:transition("simStart", function() slash("sim start fight") end, spec("simStart", {
+      iters = 10, setup = stop }))
+    stop()
+    addon.ScheduleTimer = realSchedule
+  end
+
+  cf.AddMessage = savedAdd
+  api.restore()
+  budgetOver = B:finish(true)
+end
+
 -- ── record ──────────────────────────────────────────────────────────────────────────────────
 
 if opts.out then
@@ -498,4 +808,4 @@ if opts.out then
   print("wrote " .. opts.out)
 end
 
-os.exit(#failures == 0 and 0 or 1)
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)

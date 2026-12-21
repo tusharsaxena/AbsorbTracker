@@ -13,6 +13,18 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+--- Run `fn(...)` bracketed by the console's open timer (DebugLogTiming 1, LibKa0s#149): one
+--- [TIMING] line in `/at debug` per call, checked against the owner's budget for `kind` ("open" 50
+--- ms, "transition" 16 ms), and counted for the diagnostics report's timing section. NS.DebugLog is
+--- read at call time, so the degraded stub below (whose timer measures nothing) serves it too. A
+--- raise in `fn` writes no line and propagates.
+function NS.TimeOpen(label, kind, fn, ...)
+    local D = NS.DebugLog
+    local t = D and D.OpenTimer and D:OpenTimer(label, kind)
+    fn(...)
+    if t then t:Done() end
+end
+
 if not lib then
     -- A missing vendored lib must degrade, not error at load. The stub covers EVERY member the
     -- addon calls — settings/Slash.lua's `/at debug`, settings/General.lua's console checkbox and
@@ -96,6 +108,17 @@ if not lib then
         Serialize = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
+        -- LibKa0s v1.137.0 (DebugLogDiagnostics minor 18, DebugLogTiming minor 1), the library's
+        -- suggested stub: CancelReport answers 0 (no stepped report to cancel); the timer is a
+        -- timer that measures nothing, so a host's open bracket runs unchanged with no console.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         -- The live routing: `diagnostics`, `on` and `off` answer true; anything else is the host's.
         DebugVerb = function(self, rest)
             local word = type(rest) == "string" and rest:lower():match("^%s*(%S+)") or nil
@@ -208,3 +231,8 @@ NS.DebugLog = lib:New({
 -- five files already use. Bound bare rather than wrapped: it is a plain function precisely so
 -- `NS.Debug("Absorb", "value=%s", total)` keeps working unchanged.
 NS.Debug = NS.DebugLog.Debug
+
+-- The long-frame watch (DebugLogTiming 1): while logging is on, a frame past LONG_FRAME_MS (100)
+-- writes one line naming the last timed work. The library sets its OnUpdate only while the flag is
+-- on, so this costs nothing per frame with logging off.
+NS.DebugLog:WatchLongFrames(true)

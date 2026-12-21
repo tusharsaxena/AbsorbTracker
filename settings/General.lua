@@ -611,7 +611,11 @@ local function build(mainCategory)
     -- first show draws, and a page marked dirty while hidden draws again on its next show. That
     -- second draw is newly reachable, so ClearScroll leads the body -- RenderTabbedSchema appends
     -- to the scroll, and appending twice is how a page grows two of every control.
-    H.SetRenderer(ctx, function(c)
+    -- The body, drawn by the renderer (timed "General page", an open) and by a tab click, which
+    -- `rerender` routes through here so it is timed too ("General tab", a transition). The click runs
+    -- under the library's ViewSwitch, so the ClearScroll below keeps the body it leaves.
+    local tabOpts
+    local function renderBody(c)
         H.ClearScroll(c)
         -- RenderTabbedSchema, not RenderSchema: the page's two groups become the strip
         -- (options-ui-§13). THE GROUP NAME IS THE HOOK KEY -- H.MASTER_GROUP is both the literal
@@ -619,10 +623,19 @@ local function build(mainCategory)
         -- rather than spelled again here. A rename reaching only one of the two would detach the
         -- button pair, and nothing would error.
         --
+        -- `keep` (LibKa0s OptionsTabbed 4, X-1 of the 2026-12-19 perf run): a tab click keeps the
+        -- body it leaves and a click back re-shows it with its values re-read, instead of building
+        -- it again (the Skin tab, 49 widgets). Every row has its refresher and the Skin tab its
+        -- view.sync; a structural refresh (a profile or skin change) lets the kept bodies go.
+        --
         -- No `pairWith` any more: its one user was the bespoke debug-console checkbox, which is a
         -- schema row on the Master controls tab now.
-        H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil, { tabs = { SKIN_TAB } })
-    end)
+        H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil, tabOpts)
+    end
+    tabOpts = { tabs = { SKIN_TAB }, keep = true, rerender = function(c)
+        NS.TimeOpen("General tab", "transition", renderBody, c)
+    end }
+    H.SetRenderer(ctx, function(c) NS.TimeOpen("General page", "open", renderBody, c) end)
 
     return Settings.RegisterCanvasLayoutSubcategory(
         mainCategory, ctx.panel, "General")

@@ -157,6 +157,14 @@ local descriptor = {
     scheduleTimer = function(fn, delay) return NS.addon:ScheduleTimer(fn, delay) end,
 
     getLSM   = function() return NS.GetLSM() end,
+
+    -- Both on LibKa0s-Stepper-1.0's idle queue (Options minor 42; the 2026-12-19 perf run's X-7 and
+    -- X-8, performance-§13): the LibSharedMedia font preload and the skin picker's face warm run a
+    -- few seconds after PLAYER_ENTERING_WORLD, out of combat, a step at a time, once a session for
+    -- every Ka0s addon. Without them the first settings show, and the first-run picker shown in
+    -- OnEnable's frame, start that work themselves.
+    fontPreload    = "idle",
+    skinPickerWarm = "idle",
     validate = function() NS.ValidateSchema() end,
 
     -- Ka0s standard library-stack-§4: resolve AceGUI once and read the upvalue. settings/About.lua and the
@@ -324,6 +332,13 @@ if not lib then
     -- addon does not adopt tab-scoped refresh; the stub exists so the degraded build's surface
     -- keeps matching the live one.
     Helpers.SelectTab = function() end
+    -- ViewSwitch and ForgetTabs, new at LibKa0s v1.137.0 (OptionsTabbed minor 4; its "What a
+    -- consumer owes" puts both on every degraded Options stub). ViewSwitch runs the host's change
+    -- of view as the live one does, with no kept body to spare; ForgetTabs has nothing to forget.
+    Helpers.ViewSwitch = function(ctx, fn)
+        if type(ctx) == "table" and type(fn) == "function" then fn(ctx) end
+    end
+    Helpers.ForgetTabs = function() end
     -- NavRail, new at LibKa0s v1.61.0 (OptionsNav minor 1): drawn only by a page render, and no
     -- page here draws a rail, so the same inert no-op answers.
     Helpers.NavRail = function() end
