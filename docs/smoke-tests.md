@@ -469,6 +469,13 @@ The perf and loads run of 2026-12-20 (Ka0sAddonsCommonTasks `docs/2026-12-19-PER
 - **PERF-6. The long-frame watch.** `/at debug on`, then do something heavy in another addon or open the world map → a frame past 100 ms writes `[TIMING] long frame: <ms> ms (last work: <label>, ...)`. `/at debug off` → no long-frame line however long a frame runs. No line in steady play with logging on means the watch is quiet, which passes. Result:
 - **PERF-7. The idle font preload and picker warm.** `/reload`, wait 10 seconds out of combat, then open General → **Skin** and open the **Font** override picker → it opens without a hitch and lists the faces. `/at debug on`, `/at skin` → the picker shows at once. A pause of a second or more on the first open, or a Lua error a few seconds after login, is the finding. Repeat with a `/reload` in combat: nothing loads until combat ends. Both clients. Result:
 
+## LibKa0s v1.138.0 re-vendor
+
+The re-vendor of 2026-12-22 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-RV-AbsorbTracker; [docs/revendor/2026-12-22-v1.138.0](./revendor/2026-12-22-v1.138.0/05_SUMMARY.md)). The addon now ships none of the library's Forever data files (`LibKa0s forever: no.`).
+
+- **RV138-1. A clean load on both clients.** `/reload` with BugSack (or `/console scriptErrors 1`) on Retail and on WoW Forever → no Lua error naming `LibKa0s`, `ForeverDB` or `Recipes`; `/at diagnostics` prints its report. Result:
+- **RV138-2. Settings tabs and the header title.** Open Settings → Appearance and General, click through every tab and back, then pick another skin → every tab draws, and the window title never runs under the title-bar buttons. Both clients. Result:
+
 ## Pending sign-off
 
 On 2026-10-10 the owner marked every check in this file as passed, recorded on its

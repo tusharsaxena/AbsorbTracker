@@ -505,6 +505,13 @@ end
 -- larger profile's figure plus 2%: appearanceTabBar 632,600 -> 574,300 (measured 563,024),
 -- appearanceTabSizeandposition 539,000 -> 417,400 (409,138) and unitPickTarget 557,500 -> 395,400
 -- (387,596). The figures are identical on both kit profiles and from run to run.
+--
+-- LIBKA0S v1.138.0 (2026-12-22, IR-RV-AbsorbTracker). The re-vendored library (Options 43 and
+-- OptionsTabbed 5 among the files a settings page draws through) costs a first visit a little more
+-- memory: generalPageFirstOpen 289,100 -> 295,700 (measured 289,820),
+-- generalTabWindow 95,400 -> 99,100 (97,110) and appearancePageFirstOpen 452,400 -> 462,100
+-- (452,995), each the measured figure plus 2%, identical on both kit profiles. No widget, frame or
+-- API ceiling moved.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -515,17 +522,17 @@ local BUDGET_CEIL = {
   skinPickerFirstOpen              = { bytes = 287400, api = 302, widgets = 6, frames = 22 },
   skinPickerReopen                 = { bytes = 79100, api = 25, widgets = 6, frames = 0 },
   aboutPageFirstOpen               = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
-  generalPageFirstOpen             = { bytes = 289100, api = 12, widgets = 23, frames = 7 },
+  generalPageFirstOpen             = { bytes = 295700, api = 12, widgets = 23, frames = 7 },
   generalPageReshow                = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
   generalTabBehavior               = { bytes = 140900, api = 5, widgets = 13, frames = 0 },
   generalTabBehaviorBack           = { bytes = 23800, api = 5, widgets = 0, frames = 0 },
-  generalTabWindow                 = { bytes = 95400, api = 5, widgets = 8, frames = 0 },
+  generalTabWindow                 = { bytes = 99100, api = 5, widgets = 8, frames = 0 },
   generalTabWindowBack             = { bytes = 23600, api = 5, widgets = 0, frames = 0 },
   generalTabSkin                   = { bytes = 531500, api = 5, widgets = 49, frames = 0 },
   generalTabSkinBack               = { bytes = 26000, api = 5, widgets = 0, frames = 0 },
   generalTabMastercontrols         = { bytes = 257300, api = 5, widgets = 21, frames = 0 },
   generalTabMastercontrolsBack     = { bytes = 25100, api = 5, widgets = 0, frames = 0 },
-  appearancePageFirstOpen          = { bytes = 452400, api = 11, widgets = 40, frames = 6 },
+  appearancePageFirstOpen          = { bytes = 462100, api = 11, widgets = 40, frames = 6 },
   appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   appearanceTabBar                 = { bytes = 574300, api = 19, widgets = 57, frames = 0 },
   appearanceTabBarBack             = { bytes = 60100, api = 17, widgets = 4, frames = 0 },
