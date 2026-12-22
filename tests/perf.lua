@@ -519,6 +519,11 @@ end
 -- frame came DOWN: bytes 246,900 -> 187,000 (measured 239,673 -> 183,248) and api 399 -> 274
 -- (397 -> 268), the larger profile's figure plus 2%. `lines` is the report's whole count, which
 -- RunDiagnostics still returns, so it stays.
+--
+-- LIBKA0S v1.139.0 (2026-12-22, FU-RV-AbsorbTracker). The re-vendored library (OptionsTabbed 6
+-- among the files a tab switch draws through) costs the General tab's Behavior switch 32 bytes more:
+-- generalTabBehavior 140,900 -> 143,800 (measured 140,932), the measured figure plus 2%, identical
+-- on both kit profiles. No widget, frame or API ceiling moved.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -531,7 +536,7 @@ local BUDGET_CEIL = {
   aboutPageFirstOpen               = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
   generalPageFirstOpen             = { bytes = 295700, api = 12, widgets = 23, frames = 7 },
   generalPageReshow                = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
-  generalTabBehavior               = { bytes = 140900, api = 5, widgets = 13, frames = 0 },
+  generalTabBehavior               = { bytes = 143800, api = 5, widgets = 13, frames = 0 },
   generalTabBehaviorBack           = { bytes = 23800, api = 5, widgets = 0, frames = 0 },
   generalTabWindow                 = { bytes = 99100, api = 5, widgets = 8, frames = 0 },
   generalTabWindowBack             = { bytes = 23600, api = 5, widgets = 0, frames = 0 },

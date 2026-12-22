@@ -343,6 +343,13 @@ if not lib then
     -- on every degraded Options stub). The live one records a probe only while a kept body draws;
     -- the stub keeps no body, so it records nothing.
     Helpers.KeepProbe = function() end
+    -- KeepOwn and KeepDefer, new at LibKa0s v1.139.0 (OptionsTabbed minor 6; its "What a consumer
+    -- owes" puts both on every degraded Options stub). They answer as the live ones do with no
+    -- recorded body: KeepOwn records nothing, and KeepDefer's part runs the fill at once.
+    Helpers.KeepOwn = function() return false end
+    Helpers.KeepDefer = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     -- NavRail, new at LibKa0s v1.61.0 (OptionsNav minor 1): drawn only by a page render, and no
     -- page here draws a rail, so the same inert no-op answers.
     Helpers.NavRail = function() end
