@@ -1,0 +1,1 @@
+IR-R-AbsorbTracker review: lenses per the IR run review step; findings: none (0 reported); verdicts: n/a; fixes: none. Gate at this head: tests 1295/0/1 skip on default and forever kit profiles, luacheck 0/0, perf exit 0, 1500-line cap held.
