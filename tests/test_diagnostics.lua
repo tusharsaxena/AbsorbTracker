@@ -198,7 +198,16 @@ test("diagnostics: the sections change nothing, and the run only turns logging o
   NS.DebugLog:Show()       -- shown first, so the reveal the report performs is not in the diff
   NS.DebugLog:SetEnabled(false)   -- off, so the run's own enable (and its [Init] summary) is inside the diff
   local registrations = #M.__registrations()
-  local timers = #M.__timers
+  -- The kit's live set (`M.__timers()`, a canceled handle not counted) less its OnUpdate frames:
+  -- the long-frame watch's OnUpdate comes on with logging, which is the run's one change.
+  local function armed()
+    local n = 0
+    for _, h in ipairs(M.__timers()) do
+      if not h.__scripts then n = n + 1 end
+    end
+    return n
+  end
+  local timers = armed()
   local holds = table.concat(NS.lifecycle:Holds(), ",")
   local pending = NS.IsRepaintPending()
   local opened, cleared = 0, 0
@@ -206,11 +215,14 @@ test("diagnostics: the sections change nothing, and the run only turns logging o
   NS.OpenOptionsPanel = function() opened = opened + 1 end
   NS.DebugLog.Clear = function(...) cleared = cleared + 1 return clear(...) end
   local ok, err = pcall(NS.DebugLog.RunDiagnostics, NS.DebugLog)
+  -- The report's own fill (LibKa0s#154, stepReports) is the one timer a run arms; it is the
+  -- library's and finishes by itself, so it is written out before the snapshot is compared.
+  NS.DebugLog.__flushReport()
   NS.OpenOptionsPanel, NS.DebugLog.Clear = open, clear
   NS.DebugLog:Hide()
   assertTrue(ok, tostring(err))
   assertEqual(#M.__registrations(), registrations, "no registration made or dropped")
-  assertEqual(#M.__timers, timers, "no timer armed")
+  assertEqual(armed(), timers, "no timer armed")
   assertEqual(table.concat(NS.lifecycle:Holds(), ","), holds, "no hold taken or released")
   assertEqual(NS.IsRepaintPending(), pending, "the throttle is as it was")
   -- The one thing a RUN changes is the session logging flag, and only ever to on (debug-logging-§14
@@ -338,11 +350,13 @@ test("diagnostics: the chat line is ours to localize and names the line count", 
   -- (tests/test_ltrap.lua).
   -- red under: dropping the descriptor's `L` entry (the line would still read, but no longer from
   -- this addon's locale table), or a second chat line.
+  -- A capped report (50 lines) is under REPORT_SYNC_LINES, so it writes in the verb's frame and the
+  -- chat line is DIAG_WRITTEN even on this stepReports console; the whole report is the next case.
   local key = "Diagnostic report written to the debug console: %d lines. Use Copy to share it."
   assertEqual(rawget(NS.L, key), key, "locales/enUS.lua sets the key")
   assertEqual(NS.DebugLog:Text("DIAG_WRITTEN"), key, "the descriptor routes it to the library")
   M.__resetPrinted()
-  local n = NS.DebugLog:RunDiagnostics()
+  local n = NS.DebugLog:RunDiagnostics({ maxLines = 50 })
   NS.DebugLog:Hide()
   local out = {}
   for _, line in ipairs(M.__printed()) do
@@ -350,6 +364,55 @@ test("diagnostics: the chat line is ours to localize and names the line count", 
   end
   assertEqual(#out, 1, "one chat line: " .. table.concat(M.__printed(), " / "))
   assertTrue(out[1]:find(key:format(n), 1, true) ~= nil, out[1])
+end)
+
+-- LibKa0s#154 (IR-R-AbsorbTracker): the console opts into stepReports, so the whole report, longer
+-- than the library's REPORT_SYNC_LINES, writes its begin marker in the verb's frame and the rest a
+-- step a frame, and the chat line says how many lines are still to come (DIAG_QUEUED, routed
+-- through NS.L like DIAG_WRITTEN). docs/performance.md's "RunDiagnostics not stepped" deviation is
+-- retired by it.
+-- red under: dropping `stepReports = true` from core/DebugLogSetup.lua (the whole report lands in
+-- the verb's frame and the chat line is DIAG_WRITTEN), or dropping the descriptor's DIAG_QUEUED.
+test("diagnostics: the whole report fills the console a step a frame (LibKa0s#154)", function()
+  local DL = M.LibStub("LibKa0s-DebugLog-1.0")
+  local lines = report()
+  assertTrue(#lines > DL.REPORT_SYNC_LINES, ("the report (%d lines) is longer than %d")
+    :format(#lines, DL.REPORT_SYNC_LINES))
+  local key = "Diagnostics: %d lines written, %d to come"
+  assertEqual(rawget(NS.L, key), key, "locales/enUS.lua sets the key")
+  assertEqual(NS.DebugLog:Text("DIAG_QUEUED"), key, "the descriptor routes it to the library")
+  M.__resetPrinted()
+  local n = NS.DebugLog:RunDiagnostics()
+  local left = NS.DebugLog.__reportPending()
+  assertTrue(left > 0, "lines are still to come after the verb's frame")
+  local out = {}
+  for _, line in ipairs(M.__printed()) do
+    if line:find("Diagnostic", 1, true) then out[#out + 1] = line end
+  end
+  assertEqual(#out, 1, "one chat line: " .. table.concat(M.__printed(), " / "))
+  assertTrue(out[1]:find(key:format(n - left, left), 1, true) ~= nil, out[1])
+  local endMarker = NS.Constants.BRAND .. " diagnostics end"
+  assertTrue(not NS.DebugLog:LastLine():find(endMarker, 1, true),
+    "the end marker is not written in the verb's frame: " .. NS.DebugLog:LastLine())
+  NS.DebugLog.__flushReport()
+  assertEqual(NS.DebugLog.__reportPending(), 0)
+  assertTrue(NS.DebugLog:LastLine():find(endMarker, 1, true) ~= nil,
+    "the fill writes the rest, end marker last: " .. NS.DebugLog:LastLine())
+  NS.DebugLog:Hide()
+end)
+
+-- slash-commands-§7 with LibKa0s#154: a stand-down leaves nothing armed, the report's fill included.
+-- red under: a StandDown (core/Lifecycle.lua) that does not call NS.DebugLog:CancelReport().
+test("diagnostics: a stand-down stops a report still filling", function()
+  NS.DebugLog:RunDiagnostics()
+  assertTrue(NS.DebugLog.__reportPending() > 0, "a report is filling")
+  NS.lifecycle:Hold(NS.HOLD_PERF)
+  local left = NS.DebugLog.__reportPending()
+  NS.lifecycle:Release(NS.HOLD_PERF)
+  assertEqual(left, 0, "the stand-down dropped the rest")
+  assertTrue(NS.DebugLog:FindLine("report line(s) not written: stopped") ~= nil,
+    "one line says so")
+  NS.DebugLog:Hide()
 end)
 
 test("diagnostics: with the library absent both forms print the one absent line", function()

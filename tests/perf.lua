@@ -512,6 +512,13 @@ end
 -- generalTabWindow 95,400 -> 99,100 (97,110) and appearancePageFirstOpen 452,400 -> 462,100
 -- (452,995), each the measured figure plus 2%, identical on both kit profiles. No widget, frame or
 -- API ceiling moved.
+--
+-- STEPPED DIAGNOSTICS (2026-12-22, IR-R-AbsorbTracker, LibKa0s#154). The console opts into
+-- `stepReports`, so `/at diagnostics` writes its begin marker in the verb's frame and the other
+-- 130 lines a step a frame after it (each iteration's Clear drops the fill). reportDiagnostics'
+-- frame came DOWN: bytes 246,900 -> 187,000 (measured 239,673 -> 183,248) and api 399 -> 274
+-- (397 -> 268), the larger profile's figure plus 2%. `lines` is the report's whole count, which
+-- RunDiagnostics still returns, so it stays.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -550,7 +557,7 @@ local BUDGET_CEIL = {
   unitPickTargethealBack           = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
   unitPickFocusheal                = { bytes = 477200, api = 4, widgets = 40, frames = 0 },
   unitPickFocushealBack            = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
-  reportDiagnostics                = { bytes = 246900, api = 399, widgets = 0, frames = 2, lines = 135 },
+  reportDiagnostics                = { bytes = 187000, api = 274, widgets = 0, frames = 2, lines = 135 },
   reportList                       = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
   reportProfileList                = { bytes = 3700, api = 3, widgets = 0, frames = 0, lines = 2 },
   previewStart                     = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
