@@ -81,6 +81,9 @@ one was written.
   for (`core/SkinSetup.lua`). It also drops the one-time skin notice's combat wait, a tracked
   `PLAYER_REGEN_ENABLED` bus target rather than a timer, so a notice refused for combat can neither
   show nor write `db.global.skinNotice` while the addon is off (ABT-1).
+- **A diagnostics report still filling the console** (LibKa0s#154, `stepReports`). `StandDown` calls
+  `NS.DebugLog:CancelReport()`, which cancels the fill's pending step and writes one
+  `<n> report line(s) not written: stopped` line. With nothing filling it writes nothing.
 - **The bars, at the source.** `StandDown` publishes `VISIBILITY` *before* it takes the bus down, and
   `NS.ShouldShowBar`'s rung 0 asks `NS.IsStoodDown()` — the latch, never the stored `enabled` — so it
   already answers no, so nothing — a combat transition, a target swap, a settings

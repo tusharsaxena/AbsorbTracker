@@ -137,8 +137,9 @@ counts are what carries the in-client cost.
 | Mode starts | `/at unlock` (the preview) and `/at sim start fight` |
 
 Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the page self-skips) and
-the FramePick overlay (the library's hover OnUpdate, nothing built per open). Nothing in the addon is
-stepped, so there is no stepped check.
+the FramePick overlay (the library's hover OnUpdate, nothing built per open). The one stepped work is
+the library's diagnostics fill (LibKa0s#154, below), whose steps the library's own suite holds to
+the 5 ms step budget, so there is no stepped check here; `reportDiagnostics` measures the verb's frame.
 
 Each tab and each unit pick has two checks since both pages keep their tabs (next section): the first
 visit, with every kept body let go before each iteration, and `<name>Back`, a click back onto a tab
@@ -169,14 +170,22 @@ AceGUI; the widget counts carry over to the client, the ms do not.
   and `tests/test_skin_notice.lua` pin the shape), it shows once per profile, and with
   `skinPickerWarm = "idle"` its frame now loads no skin face. Moving it to `Stepper.WhenIdle` (about
   5 s after login) and the regen replay a frame later is a visible change that needs the owner's call.
-- **The diagnostics report writes its 132 lines in the verb's frame.** `stepReports = true` steps a
-  `D:Report` only, and this addon's one report (`/at profile list`) is 2 lines, so the field is not
-  set. `RunDiagnostics` is the library's and is not stepped by X-9 (offline 3.9 ms; the in-client
-  cost of 132 appends is unmeasured). A library follow-up, like `/at list`'s 286 chat lines, which
-  the library's schema CLI prints.
+- **The diagnostics report wrote its 132 lines in the verb's frame.** Retired on 2026-12-22: the
+  console opts into `stepReports` (LibKa0s#154, next section). `/at list`'s 286 chat lines, which
+  the library's schema CLI prints, stay a library follow-up.
 - **The library windows' own opens are not timed** (the debug console, the perf panel, the sim step
   panel): they are the library's, opened through its own members, and their offline first opens sit
   at 0.5 to 1.5 ms. Their perf scenarios stand.
+
+### The Item Search redesign run (2026-12-22)
+
+Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/` (IR-R-AbsorbTracker), on LibKa0s v1.138.0.
+
+| Item | What changed | Before -> after |
+|---|---|---|
+| LibKa0s#154 | `stepReports = true` on the debug console (`core/DebugLogSetup.lua`). `/at diagnostics` (about 130 lines, over the library's `REPORT_SYNC_LINES` of 100) writes its begin marker in the verb's frame and the rest at most 50 lines and 5 ms a step, through `LibKa0s-Stepper-1.0`; the chat line reads *Diagnostics: N lines written, M to come* while lines are still to come. `/at profile list` (2 lines) still writes at once. `StandDown` (`core/Lifecycle.lua`) calls `D:CancelReport()`, so a stand-down leaves no fill armed | `reportDiagnostics` frame: 239,673 -> 183,248 bytes, 397 -> 268 API calls (ceilings 187,000 and 274) |
+| Icon crop (skinning-§11, anti-pattern #140) | Nothing to move or crop: the addon draws no game icon art. Its textures are statusbar fills and backdrops, its own logo and LibKa0s catalog marks (the console, drag-handle and settings marks), all exempt under the rule. No zoom setting | |
+| #140, #160 (library) | Nothing to adopt: the windows' titles are the library's title bars, now bounded (a centered title slides left and ends in an ellipsis rather than running under the buttons), and General and Appearance already keep their tab bodies (`keep = true`), which the library now keeps across profile, skin and unit switches too. Both suites stayed green on v1.138.0 | |
 
 ### Reading the output
 

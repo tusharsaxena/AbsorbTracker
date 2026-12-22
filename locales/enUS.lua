@@ -91,6 +91,9 @@ L["Write a diagnostics report to the debug console"] =
     "Write a diagnostics report to the debug console"
 L["Diagnostic report written to the debug console: %d lines. Use Copy to share it."] =
     "Diagnostic report written to the debug console: %d lines. Use Copy to share it."
+-- The same chat line while the stepped report (LibKa0s#154, `stepReports`) still has lines to
+-- write: DIAG_QUEUED, the lines written in the verb's frame, then the lines still to come.
+L["Diagnostics: %d lines written, %d to come"] = "Diagnostics: %d lines written, %d to come"
 
 -- The one chat pointer every other report prints (debug-logging-§15, LibKa0s#79): LibKa0s-DebugLog's
 -- REPORT_WRITTEN string, handed over by core/DebugLogSetup.lua. `/at profile list` is the report

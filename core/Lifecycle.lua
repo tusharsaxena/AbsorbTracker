@@ -94,6 +94,9 @@ local function StandDown()
     -- preview put back, a held combat start dropped), so it comes back on the next login the addon
     -- stands up for (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- A diagnostics report still filling the console a step a frame (LibKa0s#154, stepReports) is
+    -- armed work too: stopped, with one line saying how many lines were not written.
+    if NS.DebugLog and NS.DebugLog.CancelReport then NS.DebugLog:CancelReport() end
     NS.Debug("Life", "teardown: pending repaint dropped=%s", dropped and "yes" or "no")
 
     -- At the SOURCE, never imperatively. NS.ShouldShowBar's rung 0 asks NS.IsStoodDown, and the

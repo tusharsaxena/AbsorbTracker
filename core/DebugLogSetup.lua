@@ -215,6 +215,13 @@ NS.DebugLog = lib:New({
         return NS.Diagnostics and NS.Diagnostics.Sections and NS.Diagnostics.Sections() or {}
     end,
 
+    -- LibKa0s#154 (DebugLog 27): a report longer than the library's REPORT_SYNC_LINES (100) writes
+    -- its begin marker in the verb's frame and the rest a step a frame. The diagnostics report is
+    -- about 130 lines, so `/at diagnostics` no longer writes them all in one frame (performance-§13);
+    -- `/at profile list` is 2 lines and still writes at once. core/Lifecycle.lua's StandDown stops a
+    -- fill still running (D:CancelReport).
+    stepReports = true,
+
     -- The two console strings this addon routes through its locale: the diagnostics report's chat
     -- line (STD-09, STD-13) and, from DebugLog minor 23, D:Report's one pointer line
     -- (debug-logging-§15; `/at profile list` is this addon's report verb). A PLAIN table holding
@@ -223,6 +230,7 @@ NS.DebugLog = lib:New({
     -- English, set in locales/enUS.lua.
     L = {
         DIAG_WRITTEN   = NS.L["Diagnostic report written to the debug console: %d lines. Use Copy to share it."],
+        DIAG_QUEUED    = NS.L["Diagnostics: %d lines written, %d to come"],
         REPORT_WRITTEN = NS.L["%s: %d lines written to the debug console. Use Copy to share it."],
     },
 })

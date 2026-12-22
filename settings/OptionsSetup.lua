@@ -339,6 +339,10 @@ if not lib then
         if type(ctx) == "table" and type(fn) == "function" then fn(ctx) end
     end
     Helpers.ForgetTabs = function() end
+    -- KeepProbe, new at LibKa0s v1.138.0 (OptionsTabbed minor 5; its "What a consumer owes" puts it
+    -- on every degraded Options stub). The live one records a probe only while a kept body draws;
+    -- the stub keeps no body, so it records nothing.
+    Helpers.KeepProbe = function() end
     -- NavRail, new at LibKa0s v1.61.0 (OptionsNav minor 1): drawn only by a page render, and no
     -- page here draws a rail, so the same inert no-op answers.
     Helpers.NavRail = function() end

@@ -69,6 +69,15 @@ does. This addon keeps the library's default (its descriptor does not set
 it. The report shows the console if it was hidden. Then it prints one chat line, the only localized
 line of the report: *Diagnostic report written to the debug console: N lines. Use Copy to share it.*
 
+**It fills a step a frame** (LibKa0s#154, from 2026-12-22). The console's descriptor sets
+`stepReports = true`, and the report (about 130 lines) is longer than the library's
+`REPORT_SYNC_LINES` (100). So the begin marker is written in the verb's frame and the rest at most 50
+lines and 5 ms a step, in order, each line under its own tag; the end marker lands last, a few frames
+later. While lines are still to come the chat line reads *Diagnostics: N lines written, M to come*
+instead. **Copy** writes the rest first, so a copy is always whole; **Clear** drops the rest silently;
+a stand-down (`/at disable`, a perf capture) stops it with one `report line(s) not written: stopped`
+line. A capped report of 100 lines or fewer still writes at once.
+
 **The shape.** The library writes the frame and this addon writes the sections, in this order:
 
 | Part | Tag | Written by | What it holds |
