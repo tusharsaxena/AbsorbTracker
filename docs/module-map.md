@@ -450,8 +450,11 @@ NS.DebugLog = lib:New({
     -- and chat line; the sections are modules/Diagnostics.lua's, asked for at report time.
     brandName   = NS.Constants.BRAND,                  -- both markers carry it
     diagnostics = function() ... end,                  -- NS.Diagnostics.Sections()
-    L = { DIAG_WRITTEN = NS.L["..."] },                -- the one chat line, localized; a plain
-                                                       -- one-key table, never NS.L itself
+    stepReports = true,                                -- LibKa0s#154: a report over 100 lines
+                                                       -- fills a step a frame; StandDown cancels
+    L = { DIAG_WRITTEN = NS.L["..."],                  -- the chat lines, localized; a plain
+          DIAG_QUEUED  = NS.L["..."],                  -- table, never NS.L itself
+          REPORT_WRITTEN = NS.L["..."] },
 })
 
 -- Bound bare, which is why all thirteen NS.Debug call sites across five files are unchanged.
@@ -492,8 +495,10 @@ NS.DebugLog:BufferSize() / :LastLine()   -- read seams over that buffer
 NS.DebugLog:FindLine(substr)             -- newest buffered line containing substr, or nil
 NS.DebugLog:IsEnabled()                  -- reads OUR flag back through the descriptor
 NS.DebugLog:RunDiagnostics()             -- the diagnostics report (debug-logging-§14): appends
-                                         -- markers, header and our sections, ungated; the stub
-                                         -- prints the library-absent line and returns 0
+                                         -- markers, header and our sections, ungated, a step a
+                                         -- frame past 100 lines (stepReports); the stub prints
+                                         -- the library-absent line and returns 0
+NS.DebugLog:CancelReport()               -- StandDown's: stops a report still filling (one line)
 NS.DebugLog.MakeCloseButton(parent, fn)  -- re-exported from LibKa0s-Core-1.0, so the console and
                                          -- the perf panel share ONE close-button factory
 ```
@@ -594,7 +599,7 @@ NS.unitDefaults      -- alias to defaults.profile.units.player — the canonical
 NS.L  -- setmetatable({}, { __index = function(_, k) return k end })
 ```
 
-English-only — a ratified row in `ARCHITECTURE.md`'s Documented deviations register (localization-§1) rather than a backlog item. The metatable returns the key itself, so untranslated strings work and a missing key never errors. A handful of strings are wrapped, and their keys are the only ones `enUS.lua` lists: the unlocked drag handle's (`modules/Bar.lua`: the six unit labels, its four tooltips' strings and its close mark's chat line, and the sim strip's two lines), the Attach module's three (`modules/Attach.lua`, AT-6), the library-absent line (`settings/Slash.lua`'s and `core/DebugLogSetup.lua`'s stubs), the diagnostics report's two (the `diagnostics` row's help text and the `DIAG_WRITTEN` chat line), the `profile`, `sim` and `skin` rows' help text (LibKa0s-Slash minor 17 for `profile`) and the perf-hold refusal (`core/Lifecycle.lua`); the register row in `ARCHITECTURE.md` lists each. The disabled-verb refusal, once wrapped, is not — it left the addon at LibKa0s v1.42.0: slash-commands-§7 makes that line the COLLECTION's wording, built by `LibKa0s-Slash-1.0` out of one exported format string, and `lib.L` does not reach it either. The settings panel's labels and tooltips, the rest of the slash output and the reset-confirm popup are still hardcoded English, and the seam is in place for a future pass.
+English-only — a ratified row in `ARCHITECTURE.md`'s Documented deviations register (localization-§1) rather than a backlog item. The metatable returns the key itself, so untranslated strings work and a missing key never errors. A handful of strings are wrapped, and their keys are the only ones `enUS.lua` lists: the unlocked drag handle's (`modules/Bar.lua`: the six unit labels, its four tooltips' strings and its close mark's chat line, and the sim strip's two lines), the Attach module's three (`modules/Attach.lua`, AT-6), the library-absent line (`settings/Slash.lua`'s and `core/DebugLogSetup.lua`'s stubs), the diagnostics report's three (the `diagnostics` row's help text and the `DIAG_WRITTEN` and `DIAG_QUEUED` chat lines), the `profile`, `sim` and `skin` rows' help text (LibKa0s-Slash minor 17 for `profile`) and the perf-hold refusal (`core/Lifecycle.lua`); the register row in `ARCHITECTURE.md` lists each. The disabled-verb refusal, once wrapped, is not — it left the addon at LibKa0s v1.42.0: slash-commands-§7 makes that line the COLLECTION's wording, built by `LibKa0s-Slash-1.0` out of one exported format string, and `lib.L` does not reach it either. The settings panel's labels and tooltips, the rest of the slash output and the reset-confirm popup are still hardcoded English, and the seam is in place for a future pass.
 
 ### Bar (`modules/Bar.lua`)
 
@@ -1078,7 +1083,7 @@ Loaded first among addon source (after libs, before `core/`) — the `NS.L` seam
 
 | # | File | Lines (as measured on 2026-12-16) | Responsibility |
 |---|------|-------|----------------|
-| 1 | `locales/enUS.lua` | 121 | Canonical locale. Sets `NS.L = setmetatable({}, { __index = function(_, k) return k end })` so a missing key returns itself and never errors. English-only, recorded in the deviations register (localization-§1). Its only live keys are the drag handle's (`modules/Bar.lua`): the six unit labels, its four tooltips' strings and the close mark's chat line; and the library-absent line (`%s is unavailable: the LibKa0s library did not load.`, keyed by its English text per localization-§2) `settings/Slash.lua`'s stub prints for each schema verb (slash-commands-§1); and the diagnostics report's two (debug-logging-§14): the `diagnostics` row's help text and the report's one chat line, which `core/DebugLogSetup.lua` hands the library as its `DIAG_WRITTEN` string; and every other report's one chat pointer (debug-logging-§15, `%s: %d lines written to the debug console. Use Copy to share it.`), handed over as `REPORT_WRITTEN` and printed by `/at profile list`. And the `profile` row's help text, the collection's one description for the verb (`List profiles, or switch to one: profile <name>`, LibKa0s-Slash minor 17); the `sim` and `skin` rows' help text; the sim strip's two lines (`modules/Bar.lua`); the Attach module's three (`modules/Attach.lua`, AT-6); and the perf-hold refusal (`core/Lifecycle.lua`). The disabled-verb refusal that used to be routed became the library's wording at LibKa0s v1.42.0, and `enUS.lua` carries no key nothing reads (localization-§3). |
+| 1 | `locales/enUS.lua` | 124 | Canonical locale. Sets `NS.L = setmetatable({}, { __index = function(_, k) return k end })` so a missing key returns itself and never errors. English-only, recorded in the deviations register (localization-§1). Its only live keys are the drag handle's (`modules/Bar.lua`): the six unit labels, its four tooltips' strings and the close mark's chat line; and the library-absent line (`%s is unavailable: the LibKa0s library did not load.`, keyed by its English text per localization-§2) `settings/Slash.lua`'s stub prints for each schema verb (slash-commands-§1); and the diagnostics report's three (debug-logging-§14): the `diagnostics` row's help text and the report's one chat line, which `core/DebugLogSetup.lua` hands the library as its `DIAG_WRITTEN` string, or as `DIAG_QUEUED` while the stepped report still has lines to write (LibKa0s#154); and every other report's one chat pointer (debug-logging-§15, `%s: %d lines written to the debug console. Use Copy to share it.`), handed over as `REPORT_WRITTEN` and printed by `/at profile list`. And the `profile` row's help text, the collection's one description for the verb (`List profiles, or switch to one: profile <name>`, LibKa0s-Slash minor 17); the `sim` and `skin` rows' help text; the sim strip's two lines (`modules/Bar.lua`); the Attach module's three (`modules/Attach.lua`, AT-6); and the perf-hold refusal (`core/Lifecycle.lua`). The disabled-verb refusal that used to be routed became the library's wording at LibKa0s v1.42.0, and `enUS.lua` carries no key nothing reads (localization-§3). |
 
 ### core/ — bootstrap, data, infrastructure
 

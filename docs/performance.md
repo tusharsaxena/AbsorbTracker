@@ -184,6 +184,8 @@ Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/` (IR-R-AbsorbTracker),
 | Item | What changed | Before -> after |
 |---|---|---|
 | LibKa0s#154 | `stepReports = true` on the debug console (`core/DebugLogSetup.lua`). `/at diagnostics` (about 130 lines, over the library's `REPORT_SYNC_LINES` of 100) writes its begin marker in the verb's frame and the rest at most 50 lines and 5 ms a step, through `LibKa0s-Stepper-1.0`; the chat line reads *Diagnostics: N lines written, M to come* while lines are still to come. `/at profile list` (2 lines) still writes at once. `StandDown` (`core/Lifecycle.lua`) calls `D:CancelReport()`, so a stand-down leaves no fill armed | `reportDiagnostics` frame: 239,673 -> 183,248 bytes, 397 -> 268 API calls (ceilings 187,000 and 274) |
+| Icon crop (skinning-§11, anti-pattern #140) | Nothing to move or crop: the addon draws no game icon art. Its textures are statusbar fills and backdrops, its own logo and LibKa0s catalog marks (the console, drag-handle and settings marks), all exempt under the rule. No zoom setting | |
+| #140, #160 (library) | Nothing to adopt: the windows' titles are the library's title bars, now bounded (a centered title slides left and ends in an ellipsis rather than running under the buttons), and General and Appearance already keep their tab bodies (`keep = true`), which the library now keeps across profile, skin and unit switches too. Both suites stayed green on v1.138.0 | |
 
 ### Reading the output
 

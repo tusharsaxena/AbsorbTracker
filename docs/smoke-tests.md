@@ -476,6 +476,15 @@ The re-vendor of 2026-12-22 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_
 - **RV138-1. A clean load on both clients.** `/reload` with BugSack (or `/console scriptErrors 1`) on Retail and on WoW Forever → no Lua error naming `LibKa0s`, `ForeverDB` or `Recipes`; `/at diagnostics` prints its report. Result:
 - **RV138-2. Settings tabs and the header title.** Open Settings → Appearance and General, click through every tab and back, then pick another skin → every tab draws, and the window title never runs under the title-bar buttons. Both clients. Result:
 
+## Item Search redesign run
+
+The run of 2026-12-22 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-AbsorbTracker; [performance.md](./performance.md#the-item-search-redesign-run-2026-12-22)). The 0.08 icon crop changes nothing here: the addon draws no game icon art, so there is no icon row.
+
+- **IR-AT-1. The diagnostics report fills a step a frame.** `/at debug on`, open the console, `/at diagnostics` → chat prints one line, *Diagnostics: N lines written, M to come* (N small, M about 130), not the *Diagnostic report written...* line. Within a moment the report finishes in order, `==== Ka0s Absorb Tracker diagnostics begin ====` first and `==== ... diagnostics end: N line(s) ====` last, with no hitch while it writes. Run it again, then press **Copy** at once → the paste carries both reports whole, end markers included. Both clients. Result:
+- **IR-AT-2. A stand-down stops a filling report.** Make a macro with two lines, `/at diagnostics` and `/at disable`, and click it → the console shows the begin marker and then one `[Diag] <n> report line(s) not written: stopped` line, no end marker, and the bars go away. `/at enable` → the bars come back, and `/at diagnostics` writes a whole report again. Result:
+- **IR-AT-3. Kept tabs survive profile, skin and unit switches (LibKa0s#160).** Settings → Appearance, Unit **Target** (unticked **Link to Player**), **Bar** tab. Switch profile on the Profiles page and come back → the Bar tab shows the new profile's values. Pick another skin on General → **Skin**, come back → Appearance draws in the new skin with no stale or doubled rows. Pick Unit **Player** then **Target** → each shows its own values. Both clients. Result:
+- **IR-AT-4. The debug console's title is bounded (LibKa0s#140).** `/at debug`, then drag the console's grip in as far as it goes → the title *Absorb Tracker* stays centered while it fits, then slides left and ends in an ellipsis; it never runs under the close or copy marks or the **Diagnostics** link. Widen it again → centered again. Open the perf panel (`/at perf`) and the sim step panel (`/at sim`) → each title sits clear of its buttons. Both clients. Result:
+
 ## Pending sign-off
 
 On 2026-10-10 the owner marked every check in this file as passed, recorded on its
