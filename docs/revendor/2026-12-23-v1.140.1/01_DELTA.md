@@ -22,7 +22,7 @@ The last payload commit's CLAUDE.md (`git log -1 -- libs/LibKa0s tests/_kit`) na
        b5490300 LN-LK-REL2: v1.140.1
        3283712e LN-LK-02: the load-time notice is the end line alone (Stepper 3)
 
-The tag is local only (`v1.140.1`, commit `23162f9d`; `git ls-remote --tags origin v1.140.1` prints nothing).
+The tag is local only (`v1.140.1`, commit `7f201247`, tag object `23162f9d`; `git ls-remote --tags origin v1.140.1` prints nothing).
 
 ## 3b. Actual version
 

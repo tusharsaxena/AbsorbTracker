@@ -1,6 +1,6 @@
 # Summary: LibKa0s v1.140.0 -> v1.140.1
 
-- **Tag:** v1.140.0 -> v1.140.1 (local tag, commit `23162f9d`), base from the CLAUDE.md provenance line; kit
+- **Tag:** v1.140.0 -> v1.140.1 (local tag, commit `7f201247`, tag object `23162f9d`), base from the CLAUDE.md provenance line; kit
   revision 81 unchanged. Moved: Stepper 2 -> 3 (the load-time notice is the end line alone). No cross-major skew,
   no span bundle, no base correction.
 - **Declarations:** `LibKa0s icons:` and `LibKa0s forever: no.` kept as they stand. The prune removed what the copy
