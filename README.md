@@ -98,7 +98,8 @@ or a **Percentage of max health**. Where Retail hides max health, in restricted 
 percentage falls back to max health. **Text position** under Text puts the number inside the bar
 (left, center or right), outside it (left or right of the bar, above or below it) or hides it, with
 X and Y offsets to nudge it. Tick **Link to Player** on Target or Focus to follow the Player bar
-live, or press **Copy from Player** for a one-time copy.
+live, or press **Copy from Player** for a one-time copy. If a bar looks stale, `/at update` repaints
+every bar.
 
 ### Visibility and fade
 
@@ -139,8 +140,8 @@ Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode** gives the
 real shields, and nothing is saved. The sim won't start in combat, inside an instance or in a group,
 and it stops if a fight starts. Unlocking or locking the bars mid-sim keeps it playing.
 
-Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens. `/at help`
-(or `/absorbtracker help`) prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens, and `/at
+help` (or `/absorbtracker help`) prints the full command list.
 
 ## How the bar works
 
