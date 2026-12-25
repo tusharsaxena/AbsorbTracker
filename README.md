@@ -43,55 +43,75 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 The first time you log in, the Player, Target and Focus bars appear stacked in the middle of the
 screen, Player at the bottom, unlocked, and a small skin picker asks which look you'd like. An
 unlocked bar draws a partial fill and a handle strip with the unit's name, so there's something to
-grab even with no shield up. That is the whole preview; there's no separate test mode. `/at lock`
-pins the bars and `/at unlock` frees them again. Entering combat locks them, and you can't unlock
-mid-fight.
+grab even with no shield up. The strip's right end has a `?` for help, a gear that opens that bar's
+settings (right-clicking the strip does the same) and an X that turns the bar off. That is the whole
+preview; there's no separate test mode. `/at lock` pins the bars and `/at unlock` frees them again.
+Entering combat locks them, and you can't unlock mid-fight.
 
-Setting up takes five steps.
+Left-click the minimap button to open the settings. Right-click it for a menu that turns the addon
+on or off (the same as `/at enable` and `/at disable`), locks or unlocks the bars, starts or stops
+the sim, and opens the settings or the skin picker. **Minimap button** on General → Master controls
+hides it.
 
-- Place the bars. Drag a bar or its handle strip where you want it, then type `/at lock`. The
-  Appearance page's **Size and position** tab has **X offset** and **Y offset** for pixel moves and
-  **Reset unit position** to put the picked bar back in the stack, and `/at resetposition` brings
-  every bar back to the middle if one ends up out of reach. Under **Attach**, type a frame's name
-  in **Attach to frame** or click **Pick a frame** and click it on screen (your player frame, say)
-  to make the bar sit on it and move with it. **Frame anchor point** and **Bar anchor point** say
-  which points meet, and the X and Y offsets then count from that frame. Attaching is refused in
-  combat, and a frame from an addon that has not loaded yet is used once it loads. **Frame strata**
-  under **Layer** sets the layer a bar draws in, Background to High, so it can sit over or under
-  other windows. The strip's right end has a `?` for help, a gear that opens that bar's settings (right-clicking the strip does the same) and an X
-  that turns the bar off.
-- Pick your bars. A new profile shows all three; an older profile keeps Target and Focus as they
-  were. Pick a bar in the **Unit** picker at the top of the Appearance page and tick or untick
-  **Enable this unit**, or type `/at toggle target` (or `player`, or `focus`). A Target or Focus bar
-  only draws while you have that unit, but it shows while unlocked so you can drag it into place.
-  The picker also lists **Player heal absorb**, **Target heal absorb** and **Focus heal absorb**:
-  bars of their own, off until you enable them (`/at toggle playerheal`, `targetheal` or
-  `focusheal`), that show heal absorbs, the effects that soak up healing before it lands. They
-  stack below the Player bar in a red-purple fill and style like the others; Target and Focus heal
-  absorb link to and copy from **Player heal absorb**.
-- Style the bars. The Unit picker also chooses the bar you're editing, with three tabs under it:
-  **Size and position**, **Bar** for the fill, background and border, and **Text** for the number.
-  The fill, background, border and text can each take a class color, always that bar's own unit's,
-  so the Target bar wears your target's class. **Border offset** under Bar's Border moves the
-  edge out past the bar or in over it, a pixel at a time, and **Fill direction** under Bar's Fill
-  makes the fill grow from the right edge instead of the left. **Bar maximum**, also under Fill,
-  sets what a full bar means: your max health (the default), a **Custom value** you type, so a
-  small shield reads as a full bar, or a **Percentage of max health**. Where Retail hides max
-  health, in restricted content, the percentage falls back to max health. **Text position** under Text puts
-  the number inside the bar (left, center or right), outside it (left or right of the bar, above or
-  below it) or hides it, with X and Y offsets to nudge it. Tick **Link to Player** on Target or Focus to follow
-  the Player bar live, or press **Copy from Player** for a one-time copy.
-- Decide when the bars show. On General → Master controls, **General visibility** picks always,
-  only in combat, only out of combat or never for every bar, next to **Master scale** and
-  **Master opacity**. Master opacity multiplies with each bar's own **Bar opacity**: 50% under 50% draws
-  at 25%.
-- Fade the bars in and out. On General → Window, **Fade windows and displays** fades each bar in
-  when it appears and out when it goes, and does the same for the debug console, the copy window,
-  the perf panel and the sim's step window. **Fade-in duration (s)** and **Fade-out duration (s)**
-  set how long each fade takes, from 0 to 1 second (0.2 by default); 0 shows or hides at once.
+### Bar position
+
+Drag a bar or its handle strip where you want it, then type `/at lock`. The Appearance page's
+**Size and position** tab has **X offset** and **Y offset** for pixel moves and **Reset unit
+position** to put the picked bar back in the stack, and `/at resetposition` brings every bar back to
+the middle if one ends up out of reach.
+
+Under **Attach**, type a frame's name in **Attach to frame** or click **Pick a frame** and click it
+on screen (your player frame, say) to make the bar sit on it and move with it. **Frame anchor
+point** and **Bar anchor point** say which points meet, and the X and Y offsets then count from that
+frame. Attaching is refused in combat, and a frame from an addon that has not loaded yet is used
+once it loads. **Frame strata** under **Layer** sets the layer a bar draws in, Background to High,
+so it can sit over or under other windows.
+
+### The six bars
+
+A new profile shows the Player, Target and Focus bars; an older profile keeps Target and Focus as
+they were. Pick a bar in the **Unit** picker at the top of the Appearance page and tick or untick
+**Enable this unit**, or type `/at toggle target` (or `player`, or `focus`). A Target or Focus bar
+only draws while you have that unit, but it shows while unlocked so you can drag it into place.
+
+The picker also lists **Player heal absorb**, **Target heal absorb** and **Focus heal absorb**: bars
+of their own, off until you enable them (`/at toggle playerheal`, `targetheal` or `focusheal`), that
+show heal absorbs, the effects that soak up healing before it lands. They stack below the Player bar
+in a red-purple fill and style like the others; Target and Focus heal absorb link to and copy from
+**Player heal absorb**.
+
+### Bar style
+
+The Unit picker also chooses the bar you're editing, with three tabs under it: **Size and
+position**, **Bar** for the fill, background and border, and **Text** for the number. The fill,
+background, border and text can each take a class color, always that bar's own unit's, so the Target
+bar wears your target's class. **Border offset** under Bar's Border moves the edge out past the bar
+or in over it, a pixel at a time, and **Fill direction** under Bar's Fill makes the fill grow from
+the right edge instead of the left. **Bar maximum**, also under Fill, sets what a full bar means:
+your max health (the default), a **Custom value** you type, so a small shield reads as a full bar,
+or a **Percentage of max health**. Where Retail hides max health, in restricted content, the
+percentage falls back to max health. **Text position** under Text puts the number inside the bar
+(left, center or right), outside it (left or right of the bar, above or below it) or hides it, with
+X and Y offsets to nudge it. Tick **Link to Player** on Target or Focus to follow the Player bar
+live, or press **Copy from Player** for a one-time copy.
+
+### Visibility and fade
+
+On General → Master controls, **General visibility** picks always, only in combat, only out of
+combat or never for every bar, next to **Master scale** and **Master opacity**. Master opacity
+multiplies with each bar's own **Bar opacity**: 50% under 50% draws at 25%.
+
+**Fade windows and displays**, on General → Window, fades each bar in when it appears and out when
+it goes, and does the same for the debug console, the copy window, the perf panel and the sim's step
+window. **Fade-in duration (s)** and **Fade-out duration (s)** set how long each fade takes, from 0
+to 1 second (0.2 by default); 0 shows or hides at once.
+
+### Skins
 
 `/at skin` opens the skin picker again whenever you want another look. Hover over a skin or select
 it and the bars show it at once; **Apply** keeps it, and closing without it puts your old skin back.
@@ -99,10 +119,12 @@ The picker unlocks the bars while it's open so you can see the skin on them (its
 and unlocks them), and puts the lock back when it closes. The General page's **Skin** tab holds the
 same choice, plus the font, the bar texture and **Font outline**: all text, only the bars' numbers
 (the default) or nothing. The same tab can keep the settings panel in the game's own look (the
-default), follow EllesmereUI's look if you run it, or copy your choice
-to your other Ka0s addons. Each bar's texture, border, font and colors follow the skin until you
-untick the matching **Use the skin's ...** box on the Appearance page. A new profile starts on Ka0s
-Default on Retail and on the WoW Forever skin on WoW Forever.
+default), follow EllesmereUI's look if you run it, or copy your choice to your other Ka0s addons.
+Each bar's texture, border, font and colors follow the skin until you untick the matching **Use the
+skin's ...** box on the Appearance page. A new profile starts on Ka0s Default on Retail and on the
+WoW Forever skin on WoW Forever.
+
+### The sim
 
 To see how a real number looks, `/at debug hold 50000` puts a 50K absorb on every visible bar for
 five seconds (add a second number for anywhere from half a second to a minute). To watch a whole
@@ -113,15 +135,9 @@ start it. Every bar you have turned on shows, even with nothing targeted or the 
 only in combat, and plays a made-up shield, or on a heal-absorb bar a made-up heal absorb, sized
 against your own health under a cyan **SIM** strip. `healabsorb` needs a heal-absorb bar turned on
 first. Click a step to jump to it, and set the pace with **Simulation step delay** on General →
-Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode**
-gives the bars back to your real shields, and nothing is saved. The sim won't start in combat,
-inside an instance or in a group, and it stops if a fight starts. Unlocking or locking the bars
-mid-sim keeps it playing.
-
-Left-click the minimap button to open the settings. Right-click it for a menu that turns the addon
-on or off (the same as `/at enable` and `/at disable`), locks or unlocks the bars, starts or stops
-the sim, and opens the settings or the skin picker. **Minimap button** on General → Master controls
-hides it.
+Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode** gives the bars back to your
+real shields, and nothing is saved. The sim won't start in combat, inside an instance or in a group,
+and it stops if a fight starts. Unlocking or locking the bars mid-sim keeps it playing.
 
 Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens. `/at help`
 (or `/absorbtracker help`) prints the full command list.
