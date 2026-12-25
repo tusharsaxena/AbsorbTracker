@@ -50,7 +50,7 @@ grab even with no shield up. That is the whole preview; there's no separate test
 pins the bars and `/at unlock` frees them again. Entering combat locks them, and you can't unlock
 mid-fight.
 
-Setting up takes four steps.
+Setting up takes five steps.
 
 - Place the bars. Drag a bar or its handle strip where you want it, then type `/at lock`. The
   Appearance page's **Size and position** tab has **X offset** and **Y offset** for pixel moves and
@@ -59,9 +59,9 @@ Setting up takes four steps.
   in **Attach to frame** or click **Pick a frame** and click it on screen (your player frame, say)
   to make the bar sit on it and move with it. **Frame anchor point** and **Bar anchor point** say
   which points meet, and the X and Y offsets then count from that frame. Attaching is refused in
-  combat, and a frame from an addon that has not loaded yet is used once it loads. **Frame strata** under it sets the
-  layer a bar draws in, from Background to High, so it can sit over or under other windows. The strip's right end has a `?` for
-  help, a gear that opens that bar's settings (right-clicking the strip does the same) and an X
+  combat, and a frame from an addon that has not loaded yet is used once it loads. **Frame strata**
+  under **Layer** sets the layer a bar draws in, Background to High, so it can sit over or under
+  other windows. The strip's right end has a `?` for help, a gear that opens that bar's settings (right-clicking the strip does the same) and an X
   that turns the bar off.
 - Pick your bars. A new profile shows all three; an older profile keeps Target and Focus as they
   were. Pick a bar in the **Unit** picker at the top of the Appearance page and tick or untick
@@ -86,8 +86,8 @@ Setting up takes four steps.
   the Player bar live, or press **Copy from Player** for a one-time copy.
 - Decide when the bars show. On General → Master controls, **General visibility** picks always,
   only in combat, only out of combat or never for every bar, next to **Master scale** and
-  **Master opacity**. Master opacity multiplies with each bar's own **Bar opacity**, so 50% under a
-  master opacity of 50% draws at 25%.
+  **Master opacity**. Master opacity multiplies with each bar's own **Bar opacity**: 50% under 50% draws
+  at 25%.
 - Fade the bars in and out. On General → Window, **Fade windows and displays** fades each bar in
   when it appears and out when it goes, and does the same for the debug console, the copy window,
   the perf panel and the sim's step window. **Fade-in duration (s)** and **Fade-out duration (s)**
@@ -98,8 +98,11 @@ it and the bars show it at once; **Apply** keeps it, and closing without it puts
 The picker unlocks the bars while it's open so you can see the skin on them (its eye button locks
 and unlocks them), and puts the lock back when it closes. The General page's **Skin** tab holds the
 same choice, plus the font, the bar texture and **Font outline**: all text, only the bars' numbers
-(the default) or nothing. A new profile starts on Ka0s Default on Retail and on the WoW Forever skin
-on WoW Forever.
+(the default) or nothing. The same tab can keep the settings panel in the game's own look (the
+default), follow EllesmereUI's look if you run it, or copy your choice
+to your other Ka0s addons. Each bar's texture, border, font and colors follow the skin until you
+untick the matching **Use the skin's ...** box on the Appearance page. A new profile starts on Ka0s
+Default on Retail and on the WoW Forever skin on WoW Forever.
 
 To see how a real number looks, `/at debug hold 50000` puts a 50K absorb on every visible bar for
 five seconds (add a second number for anywhere from half a second to a minute). To watch a whole
@@ -109,8 +112,8 @@ shield landing and breaking, or `healabsorb`, a heal absorb stacking up and bein
 start it. Every bar you have turned on shows, even with nothing targeted or the bars set to show
 only in combat, and plays a made-up shield, or on a heal-absorb bar a made-up heal absorb, sized
 against your own health under a cyan **SIM** strip. `healabsorb` needs a heal-absorb bar turned on
-first. Click a step to jump to it, and set the pace with **Simulation
-step delay** on General → Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode**
+first. Click a step to jump to it, and set the pace with **Simulation step delay** on General →
+Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode**
 gives the bars back to your real shields, and nothing is saved. The sim won't start in combat,
 inside an instance or in a group, and it stops if a fight starts. Unlocking or locking the bars
 mid-sim keeps it playing.
@@ -120,7 +123,8 @@ on or off (the same as `/at enable` and `/at disable`), locks or unlocks the bar
 the sim, and opens the settings or the skin picker. **Minimap button** on General → Master controls
 hides it.
 
-Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens, and `/at help` (or `/absorbtracker help`) prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens. `/at help`
+(or `/absorbtracker help`) prints the full command list.
 
 ## How the bar works
 
@@ -150,7 +154,7 @@ handled with the same care when the game keeps the number secret.
 | Does this replace the shield display on my unit frames? | No. These are separate movable bars. The addon leaves Blizzard's shield overlay on the player, target, and focus frames alone. Hide it in *Edit Mode* if you don't want to see both. |
 | How do I turn on the Target or Focus bar? | Appearance page → pick **Target** or **Focus** in the **Unit** picker → tick **Enable this unit** (or type `/at toggle target`). It only appears while you actually have that unit. |
 | How do I see heal absorbs? | Appearance page → pick **Player heal absorb** (or the Target or Focus one) in the **Unit** picker → tick **Enable this unit**, or type `/at toggle playerheal`. The bar tracks heal absorbs only; your shields stay on the absorb bars. |
-| Why do my bars look different after updating? | Absorb Tracker now wears a skin, like the other Ka0s addons. The update moved every bar's texture, border, font, colors and shadow onto the skin once; your sizes and class colors stay as you set them, and your own colors are kept. To get your own pick back, untick the matching **Use the skin's ...** box on the Appearance page. To try another skin, use `/at skin` or General → **Skin**. |
+| Why do my bars look different after updating? | Absorb Tracker now wears a skin, like the other Ka0s addons. The update moved every bar's texture, border, font, colors and shadow onto the skin once. Your sizes and class color choices stay as you set them, and your old picks are kept: to get one back, untick the matching **Use the skin's ...** box on the Appearance page. To try another skin, use `/at skin` or General → **Skin**. |
 | Can I have different setups? | Yes. Use the Profiles page in the settings panel, or type `/at profile Name` to switch to a saved one (`/at profile` lists them). New characters start on the shared **Default** profile, so your changes carry over until you choose a separate setup. |
 | Why is my bar empty? | The fill only shows a value when that unit has an absorb up. With no shield it sits empty, but the background and border stay where you placed them. |
 | Why won't the settings panel open in combat? | WoW doesn't let addons change settings screens while you're fighting, so `/at config` answers with a gray "cannot open settings during combat" line. Run it again out of combat. |
