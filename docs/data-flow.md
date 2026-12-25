@@ -27,7 +27,9 @@ OnInitialize (ADDON_LOADED)
     │                                    --   From skin, v8 puts colors and shadow
     │                                    --   on the skin, per profile, v9 moves a
     │                                    --   stored old default border to None,
-    │                                    --   v10 a stored Ka0s Friz pick to Ubuntu
+    │                                    --   v10 a stored Ka0s Friz pick to Ubuntu,
+    │                                    --   v11 keeps old profiles' target and focus
+    │                                    --   bars off and linked
     │
     ├─▶ NS.ApplySkinChoice()            -- core/SkinSetup.lua: the profile's skin
     │                                    --   (Skin:SetChoice), before anything paints
@@ -52,6 +54,7 @@ The flat→profile migration lives in `NS:RunMigrations` (`core/Database.lua`), 
 
    - **v9**: the shipped border style is `None` (FS-AT-GATE, LibKa0s v1.85.0). A skin's `None` hands the stored style back, so an old default would draw on every bar. On every profile a stored `Blizzard Tooltip` becomes `None`, unless that bar's `borderFromSkin` is off, which draws it. Any other pick stays. Account-wide, once: from here a stored Blizzard Tooltip is a pick.
    - **v10**: LibKa0s v1.85.0 deleted `Ka0s Friz Quadrata TT` (R3-FRIZ; LibKa0s R3-L7) and WoW Default draws `Ka0s Ubuntu`. `NS.RetireFonts` moves every stored string naming the deleted face, at any depth, to `Ka0s Ubuntu` on every profile. Blizzard's own `Friz Quadrata TT` stays.
+   - **v11**: a new profile shows all three bars, unlinked (ATF-02, the owner's call of 2026-11-23). On every profile that existed before this load (the snapshot `NS:InitDB` takes before AceDB touches the store), a target or focus bar that stores no `enabled` or no `mirror` gets the old value written in (`NS.LEGACY_UNIT_FLAGS`: off and linked), so it keeps what it showed. A value the player set stays. See [profiles.md](./profiles.md#v11-a-new-profiles-three-bars-and-what-an-existing-one-keeps).
 
 **Adding a schema version is one new row appended to `SCHEMA_STEPS`**, not another `if g.schemaVersion < N` arm — the loop already owns the ordering, the logging and the stamp.
 
@@ -74,14 +77,15 @@ OnEnable (PLAYER_LOGIN timing)
     ├─▶ self:SyncUnitEventFrames()          -- re-run on every UNITS message, not just here
     │     for each unit in NS.Units.LIST:
     │       ├─ enabled  ─▶ [that unit's private frame]
-    │       │               NS.SafeRegisterUnitEvent(frame, "UNIT_ABSORB_AMOUNT_CHANGED", rejected, <unit>)
-    │       │               NS.SafeRegisterUnitEvent(frame, "UNIT_MAXHEALTH", rejected, <unit>)
+    │       │               NS.SafeRegisterUnitEvent(frame, <amount event>, rejected, <token>)
+    │       │                 -- UNIT_ABSORB_AMOUNT_CHANGED, or UNIT_HEAL_ABSORB_AMOUNT_CHANGED on a heal-absorb bar
+    │       │               NS.SafeRegisterUnitEvent(frame, "UNIT_MAXHEALTH", rejected, <token>)
     │       └─ disabled ─▶ [that unit's private frame]:UnregisterAllEvents()
-    │           every frame shares one OnEvent stub ─▶ OnAbsorbChanged / OnMaxHealthChanged
-    │     ├─ target enabled ? NS.SafeRegisterEvent(self, "PLAYER_TARGET_CHANGED", "OnUnitSwap", rejected)
-    │     │                 : UnregisterEvent("PLAYER_TARGET_CHANGED")
-    │     └─ focus  enabled ? NS.SafeRegisterEvent(self, "PLAYER_FOCUS_CHANGED", "OnUnitSwap", rejected)
-    │                       : UnregisterEvent("PLAYER_FOCUS_CHANGED")
+    │           each frame's OnEvent closure ─▶ OnAbsorbChanged / OnHealAbsorbChanged / OnMaxHealthChanged
+    │     ├─ target or targetheal enabled ? NS.SafeRegisterEvent(self, "PLAYER_TARGET_CHANGED", "OnUnitSwap", rejected)
+    │     │                                 : UnregisterEvent("PLAYER_TARGET_CHANGED")
+    │     └─ focus or focusheal enabled ? NS.SafeRegisterEvent(self, "PLAYER_FOCUS_CHANGED", "OnUnitSwap", rejected)
+    │                                   : UnregisterEvent("PLAYER_FOCUS_CHANGED")
     ├─▶ self:RegisterLifecycleEvents()      -- LIFECYCLE_EVENTS, one { event, method } pair each:
     │     NS.SafeRegisterEvent(self, "PLAYER_ENTERING_WORLD", "OnEnterWorld", rejected)
     │     NS.SafeRegisterEvent(self, "PLAYER_REGEN_DISABLED", "OnEnterCombat", rejected)
@@ -99,14 +103,14 @@ OnEnable (PLAYER_LOGIN timing)
                                        --   skin.pickerSeen is false and the latch is up
 ```
 
-The two `UNIT_*` events go through **one private `CreateFrame` frame per unit** with `RegisterUnitEvent`, not AceEvent — the events-frames-taint-§1 unit-filter carve-out ([ARCHITECTURE.md → Event Subscriptions](./ARCHITECTURE.md#the-per-unit-frames-are-the-unit-filter-carve-out)). These events fire for *every* unit the client knows about; AceEvent-3.0 shares one frame and cannot `RegisterUnitEvent`, so a plain `RegisterEvent` would pay a C→Lua dispatch per unit only to discard all but ours. The private frames filter at the C layer instead. **A frame each, rather than packing tokens:** `RegisterUnitEvent` filters at most two unit tokens per registration, so six bars could never share one frame anyway — and with a frame each, enabling or disabling a bar is a registration change on that unit's own frame, leaving a **disabled unit registered for nothing at all**. `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` stay on AceEvent but are gated on the same flag by the same function, which is where the saving actually lands (they fire on every swap in ordinary play). `PLAYER_ENTERING_WORLD`, the combat pair and `ADDON_LOADED` (AT-6) are unconditional AceEvent subscriptions. **Every one of those eight registrations is pcalled** (events-frames-taint-§1): the file-local `safeRegister` / `safeRegisterUnit` in `core/AbsorbTracker.lua` call `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` (`LibKa0s-Core-1.0` minor 8, bound by `core/CoreSetup.lua`), which front-gate on `C_EventUtils.IsEventValid` where present and `pcall` the registration. The client raises on an unknown event name, so without the helper one name a patch retires would take every registration after it down; through it, the refused name costs only itself and lands once in `NS.State.rejectedEvents`, which `/at debug events` prints and the `[Init]` summary counts. The `if NS.CreateOptionsPanel then ... end` guard is the [forward-reference pattern](./module-map.md#forward-references) — in practice the call always succeeds because all files load synchronously before `OnEnable` fires, but the nil-check keeps the load-order coupling soft.
+The `UNIT_*` events (each bar's amount event, `UNIT_ABSORB_AMOUNT_CHANGED` or on a heal-absorb bar `UNIT_HEAL_ABSORB_AMOUNT_CHANGED`, and `UNIT_MAXHEALTH`) go through **one private `CreateFrame` frame per unit** with `RegisterUnitEvent`, not AceEvent — the events-frames-taint-§1 unit-filter carve-out ([ARCHITECTURE.md → Event Subscriptions](./ARCHITECTURE.md#the-per-unit-frames-are-the-unit-filter-carve-out)). These events fire for *every* unit the client knows about; AceEvent-3.0 shares one frame and cannot `RegisterUnitEvent`, so a plain `RegisterEvent` would pay a C→Lua dispatch per unit only to discard all but ours. The private frames filter at the C layer instead. **A frame each, rather than packing tokens:** `RegisterUnitEvent` filters at most two unit tokens per registration, so six bars could never share one frame anyway — and with a frame each, enabling or disabling a bar is a registration change on that unit's own frame, leaving a **disabled unit registered for nothing at all**. `PLAYER_TARGET_CHANGED` / `PLAYER_FOCUS_CHANGED` stay on AceEvent but are gated on the same flag by the same function, which is where the saving actually lands (they fire on every swap in ordinary play). `PLAYER_ENTERING_WORLD`, the combat pair and `ADDON_LOADED` (AT-6) are unconditional AceEvent subscriptions. **Every one of those eight registrations is pcalled** (events-frames-taint-§1): the file-local `safeRegister` / `safeRegisterUnit` in `core/AbsorbTracker.lua` call `NS.SafeRegisterEvent` / `NS.SafeRegisterUnitEvent` (`LibKa0s-Core-1.0` minor 8, bound by `core/CoreSetup.lua`), which front-gate on `C_EventUtils.IsEventValid` where present and `pcall` the registration. The client raises on an unknown event name, so without the helper one name a patch retires would take every registration after it down; through it, the refused name costs only itself and lands once in `NS.State.rejectedEvents`, which `/at debug events` prints and the `[Init]` summary counts. The `if NS.CreateOptionsPanel then ... end` guard is the [forward-reference pattern](./module-map.md#forward-references) — in practice the call always succeeds because all files load synchronously before `OnEnable` fires, but the nil-check keeps the load-order coupling soft.
 
 ### The latch gate, and what the registrations record
 
 **Everything between `GetLSM` and `CreateOptionsPanel` in the diagram above runs only while the
 lifecycle latch is up.** `OnEnable` calls **`NS.SyncEnabledHold()`** straight after `GetLSM`, and an
 addon that comes up disabled publishes nothing and registers nothing at all: it does not register
-five events and three unit frames only to tear them down in the same turn
+six events and six unit frames only to tear them down in the same turn
 ([lifecycle.md](./lifecycle.md)). `CreateOptionsPanel` sits outside that gate, because the settings
 registration is setup rather than a feature. The three publishes reach `RestoreBarPosition` /
 `UpdateBarAppearance` (Display) and `RequestRepaint` (Timer), so the login paint lands one
@@ -115,7 +119,7 @@ registration is setup rather than a feature. The three publishes reach `RestoreB
 The per-unit frames are built once, while `addon.__unitEventFrames` is nil, and reused: every later
 call (the `UNITS` message, `StandUp`) changes only their registrations. Before per-unit gating this
 was two frames, `"player", "target"` on one and `"focus"` on the other, packed against
-`RegisterUnitEvent`'s two-token cap. `StandUp` inherits all seven pcalled registrations through
+`RegisterUnitEvent`'s two-token cap. `StandUp` inherits all eight pcalled registrations through
 `RegisterLifecycleEvents` and `SyncUnitEventFrames`. A refused event name is logged under the
 `Events` debug tag, appends `, rejected events: <n>` to the `[Init]` summary when the list is
 non-empty, and prints on `/at debug events`. With the library absent, `core/CoreSetup.lua`'s stub
@@ -153,14 +157,14 @@ UNIT_ABSORB_AMOUNT_CHANGED           UNIT_MAXHEALTH          PLAYER_TARGET_CHANG
                            │                        called once per unit, looping NS.Units.LIST
         ┌──────────────────┼──────────────────┐
         ▼                  ▼                  ▼
-  UnitGetTotalAbsorbs(unit) NS.ResolveBarMax(unit) statusBar:SetValue
+  NS.Units.Amount(unit)     NS.ResolveBarMax(unit) statusBar:SetValue
                                               valueText:SetText
                                               (AbbreviateNumbers)
 ```
 
 **One coalesced repaint fans out to every bar — not one schedule per bar.** A single `REPAINT` message (however it was triggered — an absorb or heal-absorb event on any bar, a max-health change, a target/focus swap, or a zone transition) reaches `NS.RequestRepaint()` exactly once; when its one-shot AceTimer fires, `NS.UpdateAbsorbBar` runs once **per unit**, in a plain loop over `NS.Units.LIST` (the same order `NS.ForEachUnit` walks), reading each bar's own amount (`NS.Units.Amount`, on the bar's client unit) against its own bar maximum (`NS.ResolveBarMax`). There is no per-unit throttle bookkeeping — `throttleWindow` and the coalescing pending-flag are both global.
 
-**Repaints are purely event-driven — there is no polling ticker.** Producers never call the display module directly; they publish `NS.MSG.REPAINT` on the bus (architecture-§4, see [message-bus.md](./message-bus.md)). `modules/Timer.lua` owns the sole `REPAINT` subscription (on its own `NS.Timer.__ev` target) and funnels it through `NS.RequestRepaint()`, a coalescing scheduler: if a repaint is already queued, a burst of events (heavy combat stacking absorbs) collapses into that single pending repaint instead of scheduling another. The one-shot AceTimer fires once per `throttleWindow` (default 0.1s) and calls `NS.UpdateAbsorbBar()` for every unit (a direct intra-concern call, Timer → Display), then clears itself so the next event starts a fresh cycle. Idle = zero repaints. Login (`OnEnable`), profile change (`NS.OnProfileChanged`), and the `/at update` verb also publish `REPAINT` — they coalesce through the same throttle rather than painting directly. `/at toggle [player|target|focus]` publishes nothing itself: it writes `units.<unit>.enabled` through `NS.SetByPath`, and that row's `onChange` (`settings/General.lua`) publishes `UNITS` first — so the unit is already listening — then `APPEARANCE`, then, only when the bar is now on, `REPAINT`. The verb and the panel's **Enable Player/Target/Focus Bar** checkbox travel one path.
+**Repaints are purely event-driven — there is no polling ticker.** Producers never call the display module directly; they publish `NS.MSG.REPAINT` on the bus (architecture-§4, see [message-bus.md](./message-bus.md)). `modules/Timer.lua` owns the sole `REPAINT` subscription (on its own `NS.Timer.__ev` target) and funnels it through `NS.RequestRepaint()`, a coalescing scheduler: if a repaint is already queued, a burst of events (heavy combat stacking absorbs) collapses into that single pending repaint instead of scheduling another. The one-shot AceTimer fires once per `throttleWindow` (default 0.1s) and calls `NS.UpdateAbsorbBar()` for every unit (a direct intra-concern call, Timer → Display), then clears itself so the next event starts a fresh cycle. Idle = zero repaints. Login (`OnEnable`), profile change (`NS.OnProfileChanged`), and the `/at update` verb also publish `REPAINT` — they coalesce through the same throttle rather than painting directly. `/at toggle [player|target|focus|playerheal|targetheal|focusheal]` publishes nothing itself: it writes `units.<unit>.enabled` through `NS.SetByPath`, and that row's `onChange` (`settings/General.lua`) publishes `UNITS` first — so the unit is already listening — then `APPEARANCE`, then, only when the bar is now on, `REPAINT`. The verb and the Appearance page's **Enable this unit** box travel one path.
 
 **Mirror resolution sits between the schema read and the paint, not inside the repaint path itself.** `UpdateAbsorbBar` and `UpdateBarAppearance` never read `db.profile.units` directly — every appearance value comes from `NS.Units.Get(unit, key)` (`core/Units.lua`), which resolves `NS.Units.SourceUnit(unit)` (the player, if `unit` is mirrored; `unit` itself otherwise) *before* reading the config table. So a mirrored target bar's repaint reads the player's texture/color/font settings on every paint — live, not snapshotted — while its absorb value (`UnitGetTotalAbsorbs("target")`) and position stay the target's own, since neither is ever mirrored.
 

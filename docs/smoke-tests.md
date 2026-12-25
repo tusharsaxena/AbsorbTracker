@@ -24,6 +24,10 @@ These are the checks only a live client can make: real frames, the live absorb e
 | FOREVER-1–16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, an absorb on the bar, the panel and its widgets, profiles across a full restart, skins, the launcher, the sim and diagnostics, the heal-absorb event |
 | LOC-1–3 | Non-English client | What a deDE or frFR client renders |
 | PERF-1–7 | Perf and loads | The perf and loads run (2026-12-20): kept tabs on Appearance and General, a unit picked before, the [TIMING] lines, the diagnostics timing section, the long-frame watch, the idle font preload and picker warm |
+| RV138-1–2 | LibKa0s v1.138.0 re-vendor | A clean load on both clients without the library's Forever data files, and the settings tabs and header title |
+| IR-AT-1–4 | Item Search redesign run | The diagnostics report filling a step a frame, a stand-down stopping it, kept tabs across profile, skin and unit switches, and the debug console's bounded title |
+| GLYPH-1 | Help glyph | The drag handle's Phosphor help mark |
+| REL-LOAD-1 | Release load check | A clean login and `/reload` on each client before a release (releasing-§2.B7) |
 
 ## Before you start
 
