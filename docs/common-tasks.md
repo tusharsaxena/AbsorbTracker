@@ -213,7 +213,7 @@ If the dropdowns show *some* entries but not all, check that the contributing ad
 When a new retail patch ships:
 
 1. Open `AbsorbTracker.toc`.
-2. Replace the number on the `## Interface:` line with the new build (e.g. `120100` → `120101`). The value is `(major * 10000) + (minor * 100) + patch` for the current Live Servers patch.
+2. Replace the Retail number, the first on the `## Interface:` line (`120107, 16001` today; the second is WoW Forever's), with the new build (e.g. `120107` → `120200`). The value is `(major * 10000) + (minor * 100) + patch` for the current Live Servers patch. A WoW Forever patch moves the second number the same way.
 3. Test in-game on the new patch — see [smoke-tests.md](./smoke-tests.md) for the full manual QA recipe.
 4. Commit. **Don't bump the addon version** — Interface compatibility is independent of addon version. The user decides when to cut a release.
 

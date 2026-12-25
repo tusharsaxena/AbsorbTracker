@@ -289,9 +289,13 @@ toolchain at all.**
   build script, no `*.py` exists anywhere in the repo — the addon folder *is* the deliverable, which
   is why libraries are vendored. The one `*.sh` in the tree is the vendored test runner
   `tests/_kit/run-automated-tests.sh`, which runs the four out-of-game suites and builds nothing.
-- **Assets are committed, not generated.** `media/logos/` and `media/screenshots/` are checked in as
-  final files. No script in this repo reads, converts or regenerates any of them, so **no image or
-  font tooling is a dependency**. Replacing a screenshot is a matter of committing a different PNG.
+- **Assets are committed, not generated here.** `media/logos/` is checked in as final files.
+  `media/screenshots/` holds the CurseForge showcase: `showcase.json` (the shot list and slide copy),
+  the in-game captures and their cleaned and cropped cuts under `captures/`, and the rendered deck
+  under `showcase/` (the slides, the animated GIF and the social preview). The dev-copilot plugin's
+  `/dev-copilot:wow-screenshot-showcase` builds the deck with its own toolchain, and `.pkgmeta`
+  leaves the folder out of the package. No script in this repo reads, converts or regenerates any of
+  these files, so **no image or font tooling is a dependency**.
 - **The monospace face is no longer this addon's asset.** `media/fonts/JetBrainsMono-Regular.ttf`
   (with its `OFL.txt`) used to be committed here. It ships inside the vendored LibKa0s payload now
   (`libs/LibKa0s/media/fonts/`, with `JetBrainsMono-OFL.txt` beside it) and is reached through
