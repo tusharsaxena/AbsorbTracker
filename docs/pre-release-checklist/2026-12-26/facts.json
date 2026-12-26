@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AbsorbTracker",
   "addon": "AbsorbTracker",
-  "head": "d306885a7df31e94b069ca3a8cfa37d1a8d0742f",
+  "head": "59c5a0e27a12ae920c3f9e58ce01b36ac09b8409",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 39,
+  "commits_since_tag": 41,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 323,
@@ -341,9 +341,9 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.1",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.1",
+    "readme_top": "2.2.0",
     "readme_top_date": "2026-12-26"
   },
   "proposal": {
@@ -359,6 +359,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "59c5a0e27a",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "77093539db",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "d306885a7d",
         "subject": "REL: 2.1.1 row drops the library-update bullet",
@@ -1117,6 +1129,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
+      {
+        "sha": "59c5a0e27a",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
       {
         "sha": "d306885a7d",
         "date": "2026-12-26",
