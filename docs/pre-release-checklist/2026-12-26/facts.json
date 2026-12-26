@@ -1,0 +1,1289 @@
+{
+  "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AbsorbTracker",
+  "addon": "AbsorbTracker",
+  "head": "334c03094b24134358e0a6fc4f49684944dcf76b",
+  "roster": {
+    "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
+    "clients": "retail+forever",
+    "slug": "tusharsaxena/AbsorbTracker"
+  },
+  "branch": {
+    "current": "master",
+    "default": "master",
+    "dirty": [],
+    "record": [
+      "?? docs/pre-release-checklist/"
+    ],
+    "upstream": "origin/master",
+    "ahead": 1,
+    "behind": 0,
+    "note": "ahead/behind are as of the last fetch; the command fetches first"
+  },
+  "tag": {
+    "name": "2.1.0-release",
+    "version": "2.1.0",
+    "commit": "556f6e80eeac36019a3e6f35063355a8302d04a2",
+    "date": "2026-12-17",
+    "ancestor_of_head": true
+  },
+  "commits_since_tag": 37,
+  "smoke": {
+    "file": "docs/smoke-tests.md",
+    "checks": 323,
+    "since_tag": [
+      {
+        "id": "PERF-1",
+        "line": 468,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PERF-2",
+        "line": 469,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PERF-3",
+        "line": 470,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PERF-4",
+        "line": 471,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PERF-5",
+        "line": 472,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PERF-6",
+        "line": 473,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PERF-7",
+        "line": 474,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "RV138-1",
+        "line": 480,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "RV138-2",
+        "line": 481,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-AT-1",
+        "line": 487,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-AT-2",
+        "line": 488,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-AT-3",
+        "line": 489,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-AT-4",
+        "line": 490,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "REL-LOAD-1",
+        "line": 612,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25",
+            "clients": [
+              {
+                "client": "Retail",
+                "state": "cleared",
+                "date": "2026-12-25"
+              },
+              {
+                "client": "Forever",
+                "state": "cleared",
+                "date": "2026-12-25"
+              }
+            ]
+          }
+        ],
+        "why": "new since tag"
+      }
+    ],
+    "blocking": [],
+    "older_open": [
+      "INSTALL-2",
+      "PROFILE-17",
+      "PROFILE-18",
+      "BAR-17",
+      "BAR-18",
+      "BAR-24",
+      "BAR-25",
+      "BAR-27",
+      "BAR-28",
+      "BAR-29",
+      "LOOK-7",
+      "LOOK-8",
+      "LOOK-20",
+      "LOOK-21",
+      "LOOK-25",
+      "SKIN-5",
+      "SKIN-11",
+      "SKIN-17",
+      "SKIN-33",
+      "SKIN-34",
+      "SKIN-44",
+      "SKIN-45",
+      "SKIN-46",
+      "SKIN-48",
+      "SKIN-49",
+      "MIGRATE-2",
+      "MIGRATE-7",
+      "MIGRATE-8",
+      "DIAG-1",
+      "SIM-4",
+      "SIM-5",
+      "SIM-6",
+      "SIM-7",
+      "SIM-8",
+      "DIAG-52",
+      "DIAG-54",
+      "DIAG-55",
+      "DIAG-56",
+      "GLYPH-1"
+    ],
+    "note": "States are releasing-§2's (cleared, failed, retired, blank) read from each Result line's opening words. B8 blocks on blocking (every Result line cleared or retired); W1 lists older_open. A check with no Result line is no-result-line; retired_mark says its id line marks it retired, which counts only once a `Result: retired` line records it."
+  },
+  "libka0s": {
+    "vendored": "1.142.0",
+    "line": "CLAUDE.md:48",
+    "newest": "1.142.0",
+    "current": true
+  },
+  "standard": {
+    "places": {
+      "toc_x_standard": true,
+      "readme_badge": true,
+      "claude_md": true
+    },
+    "quirks": [
+      {
+        "file": "docs/midnight-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.142.0"
+      },
+      {
+        "file": "docs/forever-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.142.0"
+      }
+    ],
+    "current": "2.142.0",
+    "stamps_current": true
+  },
+  "interface": {
+    "tocs": [
+      {
+        "file": "AbsorbTracker.toc",
+        "numbers": [
+          120107,
+          16001
+        ],
+        "clients": [
+          "retail",
+          "forever"
+        ]
+      }
+    ],
+    "readme_badges": [
+      {
+        "label": "Midnight",
+        "version": "12.1.7",
+        "client": "retail"
+      },
+      {
+        "label": "Forever",
+        "version": "1.60.1",
+        "client": "forever"
+      }
+    ],
+    "badges_match": true,
+    "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
+  },
+  "version": {
+    "toc": "2.1.0",
+    "at_tag": "2.1.0",
+    "readme_top": "2.1.0",
+    "readme_top_date": "2026-12-17"
+  },
+  "proposal": {
+    "base": "2.1.0",
+    "level": "minor",
+    "version": "2.2.0",
+    "set_by": [
+      {
+        "sha": "ee5c8b27d7",
+        "subject": "README: Usage in feature sub-sections (documentation-§1 item 5)",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "334c03094b",
+        "subject": "REL: doc drift (B13): module-map kept-tabs row, Documentation map names the pre-release record",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "15e6dc86ef",
+        "subject": "TS3-1: a kept Master controls tab re-reads Sim mode and Lock frame on its return",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "ba38a192e6",
+        "subject": "REL: quirks catalogs restamped to standard v2.142.0 (releasing-§2.B3, B6)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f6d0cfebbf",
+        "subject": "REL: release blocker fixes (README How it works in player terms, /at config and /at profile named)",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "5fe4dc7441",
+        "subject": "README: review fixes on the Usage restructure",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "ee5c8b27d7",
+        "subject": "README: Usage in feature sub-sections (documentation-§1 item 5)",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "dd830be2f2",
+        "subject": "SD-FIN-10: README review (five setup steps, Skin tab scope and EllesmereUI, Layer for strata)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "9d5764af88",
+        "subject": "SD-FIN-10: sync docs with the code (LibKa0s payload facts, heal-absorb events, v11 step, perf budgets, smoke index)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b2e7293df6",
+        "subject": "SMR-06: quirks catalog stamp spelled v2.140.1 (one v)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d3d8342916",
+        "subject": "SMR-06: standard reference v2.140.1 (quirks catalogs refreshed)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9c0f6ec286",
+        "subject": "PRR3-SMOKE: owner reported pass on the checks new since 2.1.0; the release load check (releasing-§2.B7) passed on Retail and WoW Forever",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "80e5050327",
+        "subject": "PRR3-STD: standard reference v2.139.0 (quirks catalog stamps)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "1313944970",
+        "subject": "PRR2-DOC: module map and slash dispatch drift",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "5a26c8dd65",
+        "subject": "PRR2-LK: re-vendor LibKa0s v1.142.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "ea7923971f",
+        "subject": "PRR-STD: standard reference v2.138.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9d6a81288d",
+        "subject": "PRR-LK: re-vendor LibKa0s v1.141.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "14c0d1790b",
+        "subject": "LN-RV2-AbsorbTracker: name the v1.140.1 tag's commit in the re-vendor bundle",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "7758064697",
+        "subject": "LN-RV2-AbsorbTracker: re-vendor LibKa0s v1.140.1",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "bd243546d6",
+        "subject": "LN-RV-AbsorbTracker: re-vendor LibKa0s v1.140.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "ec5c757414",
+        "subject": "SD-FU: sync docs with the IR follow-ups (module-map line counts, kit revision 81)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "2df89c689f",
+        "subject": "FU-RV2-AbsorbTracker: re-vendor LibKa0s v1.139.1",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "1569de5173",
+        "subject": "FU-RV-AbsorbTracker: re-vendor LibKa0s v1.139.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "a2622ebb38",
+        "subject": "IR-FIN: sync docs module-map line counts",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0ecc0bab33",
+        "subject": "IR-R-AbsorbTracker: review fixes (0 confirmed of 0)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "cf715a3116",
+        "subject": "IR-R-AbsorbTracker: docs and smoke rows",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "ad117d64b3",
+        "subject": "IR-R-AbsorbTracker: #154: the diagnostics report fills the console a step a frame",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "36c507380f",
+        "subject": "IR-RV-AbsorbTracker: standards reference v2.137.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0fa9202f2a",
+        "subject": "IR-RV-AbsorbTracker: re-vendor LibKa0s v1.138.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "04f51dd361",
+        "subject": "PL-R-AbsorbTracker: review fixes (1 confirmed of 1)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a28838dd09",
+        "subject": "PL-R-AbsorbTracker: docs and smoke rows",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "780e4f616d",
+        "subject": "PL-R-AbsorbTracker: §14: DEPENDENCIES.md says Large data: none; the ForeverDB load gate pinned",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9de356877a",
+        "subject": "PL-R-AbsorbTracker: X-7 + X-8: the font preload and the skin picker's warm on the idle queue",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c13b4eef1d",
+        "subject": "PL-R-AbsorbTracker: MEASURE (fix 1): the open timer on settings draws, tab clicks, unit picks and the skin picker",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "a7a4984bd7",
+        "subject": "PL-R-AbsorbTracker: X-1 (rows 1-3): kept tabs on General and Appearance, the unit picker a view switch",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "583da035c0",
+        "subject": "PL-R-AbsorbTracker: frame-budget scenarios",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a2f11e8dcb",
+        "subject": "PL-RV-AbsorbTracker: standards reference v2.136.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "12c504ff6d",
+        "subject": "PL-RV-AbsorbTracker: re-vendor LibKa0s v1.137.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      }
+    ],
+    "flags": [],
+    "note": "a heuristic over commit words and defaults diffs; the command reads the diffs and may raise or lower it with a reason (releasing-§3)"
+  },
+  "hot_paths": {
+    "newest_bundle": {
+      "path": "docs/perf-analysis/20261210-115114",
+      "commit": "7147f40939af6b6c8ade8724f21c9b52acaf8012",
+      "date": "2026-12-10"
+    },
+    "base": {
+      "kind": "tag",
+      "ref": "2.1.0-release"
+    },
+    "files": [
+      {
+        "path": "core/DebugLogSetup.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "core/Lifecycle.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "unit health/power/absorb"
+        ]
+      },
+      {
+        "path": "core/SkinSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Callout.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/CalloutSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/CoreIcon.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLog.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogDiagnostics.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogTiming.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/Export.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportChat.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Feed.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/FeedInput.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/FeedModel.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/FeedPreview.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/FeedRow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ForeverDB.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/GatherNodes.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowserSources.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowserWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Options.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsFlow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsIconChooser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsIdList.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsIdSuggest.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsMedia.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsNav.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsScroll.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPicker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPickerQueue.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsTabbed.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Recipes.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/RecipesForever.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Skin.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/SkinEUI.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SkinPaintControls.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SkinPaintExtras.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SkinPaintTitle.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Stepper.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Toast.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlock.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "tooltip fill"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlockRoles.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictGear.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictScore.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowProvider.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Widgets.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsAutocomplete.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsHeader.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsLoading.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsReorder.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsReorderPool.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsSearchBox.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsVirtualBand.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsVirtualList.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "locales/enUS.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Diagnostics.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "unit health/power/absorb"
+        ]
+      },
+      {
+        "path": "settings/Appearance.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/General.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "unit health/power/absorb"
+        ]
+      },
+      {
+        "path": "settings/OptionsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/UnitPanel.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      }
+    ],
+    "note": "files changed since base, vendored libraries (libs/, shipped in the package) flagged vendored, files named for a debug or diagnostic mode flagged debug_named; whether a change touches a hot path is judged from the diff, and a handler that runs only while a debug or diagnostic mode is on is not one (releasing-§2.B11)"
+  },
+  "schema": {
+    "changed": false,
+    "head": {
+      "value": "SCHEMA_STEPS[#SCHEMA_STEPS].to",
+      "at": "core/Database.lua:466",
+      "file": "core/Database.lua",
+      "steps_max": 11
+    },
+    "at_tag": {
+      "value": "SCHEMA_STEPS[#SCHEMA_STEPS].to",
+      "at": "core/Database.lua:466",
+      "file": "core/Database.lua",
+      "steps_max": 11
+    },
+    "files_changed": [],
+    "evidence": [],
+    "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
+  },
+  "screenshots": {
+    "last_commit_date": "2026-12-12",
+    "visual_candidates": [
+      {
+        "sha": "15e6dc86ef",
+        "date": "2026-12-26",
+        "subject": "TS3-1: a kept Master controls tab re-reads Sim mode and Lock frame on its return"
+      },
+      {
+        "sha": "f6d0cfebbf",
+        "date": "2026-12-26",
+        "subject": "REL: release blocker fixes (README How it works in player terms, /at config and /at profile named)"
+      },
+      {
+        "sha": "5fe4dc7441",
+        "date": "2026-12-26",
+        "subject": "README: review fixes on the Usage restructure"
+      },
+      {
+        "sha": "ee5c8b27d7",
+        "date": "2026-12-26",
+        "subject": "README: Usage in feature sub-sections (documentation-§1 item 5)"
+      },
+      {
+        "sha": "dd830be2f2",
+        "date": "2026-12-25",
+        "subject": "SD-FIN-10: README review (five setup steps, Skin tab scope and EllesmereUI, Layer for strata)"
+      },
+      {
+        "sha": "5a26c8dd65",
+        "date": "2026-12-25",
+        "subject": "PRR2-LK: re-vendor LibKa0s v1.142.0"
+      },
+      {
+        "sha": "7758064697",
+        "date": "2026-12-23",
+        "subject": "LN-RV2-AbsorbTracker: re-vendor LibKa0s v1.140.1"
+      },
+      {
+        "sha": "bd243546d6",
+        "date": "2026-12-23",
+        "subject": "LN-RV-AbsorbTracker: re-vendor LibKa0s v1.140.0"
+      },
+      {
+        "sha": "2df89c689f",
+        "date": "2026-12-22",
+        "subject": "FU-RV2-AbsorbTracker: re-vendor LibKa0s v1.139.1"
+      },
+      {
+        "sha": "1569de5173",
+        "date": "2026-12-22",
+        "subject": "FU-RV-AbsorbTracker: re-vendor LibKa0s v1.139.0"
+      },
+      {
+        "sha": "ad117d64b3",
+        "date": "2026-12-22",
+        "subject": "IR-R-AbsorbTracker: #154: the diagnostics report fills the console a step a frame"
+      },
+      {
+        "sha": "0fa9202f2a",
+        "date": "2026-12-22",
+        "subject": "IR-RV-AbsorbTracker: re-vendor LibKa0s v1.138.0"
+      },
+      {
+        "sha": "a28838dd09",
+        "date": "2026-12-20",
+        "subject": "PL-R-AbsorbTracker: docs and smoke rows"
+      },
+      {
+        "sha": "9de356877a",
+        "date": "2026-12-20",
+        "subject": "PL-R-AbsorbTracker: X-7 + X-8: the font preload and the skin picker's warm on the idle queue"
+      },
+      {
+        "sha": "c13b4eef1d",
+        "date": "2026-12-20",
+        "subject": "PL-R-AbsorbTracker: MEASURE (fix 1): the open timer on settings draws, tab clicks, unit picks and the skin picker"
+      },
+      {
+        "sha": "a7a4984bd7",
+        "date": "2026-12-20",
+        "subject": "PL-R-AbsorbTracker: X-1 (rows 1-3): kept tabs on General and Appearance, the unit picker a view switch"
+      },
+      {
+        "sha": "12c504ff6d",
+        "date": "2026-12-20",
+        "subject": "PL-RV-AbsorbTracker: re-vendor LibKa0s v1.137.0"
+      }
+    ],
+    "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
+  },
+  "pkgmeta": {
+    "ignore": [
+      "docs",
+      "tests",
+      "_dev",
+      ".luacheckrc",
+      ".gitattributes",
+      ".gitignore",
+      ".pkgmeta",
+      "*.bak",
+      ".claude",
+      ".superpowers",
+      "media/screenshots",
+      "CLAUDE.md",
+      "DEPENDENCIES.md",
+      "media/logos/*.png",
+      "media/logos/*.jpg"
+    ],
+    "player_files_changed": [
+      "README.md",
+      "core/DebugLogSetup.lua",
+      "core/Lifecycle.lua",
+      "core/SkinSetup.lua",
+      "libs/LibKa0s/Callout.lua",
+      "libs/LibKa0s/CalloutSettings.lua",
+      "libs/LibKa0s/CoreIcon.lua",
+      "libs/LibKa0s/DebugLog.lua",
+      "libs/LibKa0s/DebugLogDiagnostics.lua",
+      "libs/LibKa0s/DebugLogTiming.lua",
+      "libs/LibKa0s/Export.lua",
+      "libs/LibKa0s/ExportChat.lua",
+      "libs/LibKa0s/ExportWindow.lua",
+      "libs/LibKa0s/Feed.lua",
+      "libs/LibKa0s/FeedInput.lua",
+      "libs/LibKa0s/FeedModel.lua",
+      "libs/LibKa0s/FeedPreview.lua",
+      "libs/LibKa0s/FeedRow.lua",
+      "libs/LibKa0s/ForeverDB.lua",
+      "libs/LibKa0s/GatherNodes.lua",
+      "libs/LibKa0s/IconBrowser.lua",
+      "libs/LibKa0s/IconBrowserSources.lua",
+      "libs/LibKa0s/IconBrowserWindow.lua",
+      "libs/LibKa0s/LibKa0s.xml",
+      "libs/LibKa0s/Options.lua",
+      "libs/LibKa0s/OptionsFlow.lua",
+      "libs/LibKa0s/OptionsIconChooser.lua",
+      "libs/LibKa0s/OptionsIdList.lua",
+      "libs/LibKa0s/OptionsIdSuggest.lua",
+      "libs/LibKa0s/OptionsMedia.lua",
+      "libs/LibKa0s/OptionsNav.lua",
+      "libs/LibKa0s/OptionsScroll.lua",
+      "libs/LibKa0s/OptionsSkinPicker.lua",
+      "libs/LibKa0s/OptionsSkinPickerQueue.lua",
+      "libs/LibKa0s/OptionsTabbed.lua",
+      "libs/LibKa0s/Recipes.lua",
+      "libs/LibKa0s/RecipesForever.lua",
+      "libs/LibKa0s/Skin.lua",
+      "libs/LibKa0s/SkinEUI.lua",
+      "libs/LibKa0s/SkinPaintControls.lua",
+      "libs/LibKa0s/SkinPaintExtras.lua",
+      "libs/LibKa0s/SkinPaintTitle.lua",
+      "libs/LibKa0s/Stepper.lua",
+      "libs/LibKa0s/Toast.lua",
+      "libs/LibKa0s/TooltipBlock.lua",
+      "libs/LibKa0s/TooltipBlockRoles.lua",
+      "libs/LibKa0s/VerdictGear.lua",
+      "libs/LibKa0s/VerdictScore.lua",
+      "libs/LibKa0s/WaypointArrow.lua",
+      "libs/LibKa0s/WaypointArrowProvider.lua",
+      "libs/LibKa0s/WaypointArrowSettings.lua",
+      "libs/LibKa0s/Widgets.lua",
+      "libs/LibKa0s/WidgetsAutocomplete.lua",
+      "libs/LibKa0s/WidgetsHeader.lua",
+      "libs/LibKa0s/WidgetsLoading.lua",
+      "libs/LibKa0s/WidgetsReorder.lua",
+      "libs/LibKa0s/WidgetsReorderPool.lua",
+      "libs/LibKa0s/WidgetsSearchBox.lua",
+      "libs/LibKa0s/WidgetsVirtualBand.lua",
+      "libs/LibKa0s/WidgetsVirtualList.lua",
+      "locales/enUS.lua",
+      "modules/Diagnostics.lua",
+      "settings/Appearance.lua",
+      "settings/General.lua",
+      "settings/OptionsSetup.lua",
+      "settings/UnitPanel.lua"
+    ],
+    "nothing_for_players": false
+  },
+  "curseforge": {
+    "project_ids": {
+      "AbsorbTracker.toc": "1450165"
+    },
+    "comments": {
+      "AbsorbTracker.toc": null
+    },
+    "published": true,
+    "note": "published = a TOC carries ## X-Curse-Project-ID (toc-file-§1); not published: releasing-§2.B14 is n/a, citing the TOC's comment"
+  }
+}

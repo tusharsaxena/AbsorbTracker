@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261226-111325`](20261226-111325/) | `334c030` | clean | 2.1.0 → 2.1.1 | 0/0 | 103 | 1296/1/1297 | pass (budgets 42/42) | 24673 | 3801 | 6.4 | 1.8 | 15 | 0 | **green** |
 | [`20261217-223030`](20261217-223030/) | `ffd8e95` | clean | 2.0.0 → 2.1.0 | 0/0 | 101 | 1278/1/1279 | pass | 24052 | 3678 | 6.4 | 1.9 | 14 | 0 | **green** |
 | [`20261210-233328`](20261210-233328/) | `9c04c27` | clean | 1.12.0 → 2.0.0 | 0/0 | 93 | 1184/1/1185 | pass | 21131 | 3287 | 6.3 | 1.8 | 14 | 0 | **green** |
 | [`20261210-022453`](20261210-022453/) | `345b386` | clean | 1.12.0 | 0/0 | 93 | 1183/1/1184 | pass | 21110 | 3283 | 6.3 | 1.8 | 14 | 0 | **green** |
@@ -69,18 +70,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1279 cases** — 1278 passed, 0 failed, 1 skipped. The generated inventory
-[`20261217-223030/test-cases.md`](20261217-223030/test-cases.md) is the authority on which cases existed at this run;
+**1297 cases** — 1296 passed, 0 failed, 1 skipped. The generated inventory
+[`20261226-111325/test-cases.md`](20261226-111325/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1185 → 1279** since the previous run.
+Moved **1279 → 1297** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 101 files** (`luacheck .`).
+**0 warnings / 0 errors over 103 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -90,25 +91,74 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **8 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261217-223030/perf.json`](20261217-223030/perf.json).
+[`20261226-111325/perf.json`](20261226-111325/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `absorbEvent` | 1000 | 0.00035 | 0.0 | 0.0 |
-| `paintBars` | 1000 | 0.03354 | 24.0 | 48.0 |
-| `repaintPass` | 1000 | 0.03014 | 24.0 | 0.0 |
-| `appearancePass` | 200 | 0.54811 | 258.0 | 51.6 |
-| `settingsRead` | 10000 | 0.00027 | 0.0 | 0.0 |
-| `bgClassSwap` | 1000 | 0.00227 | 0.0 | 0.6 |
-| `probeOverheadOff` | 1000 | 0.03706 | 24.0 | 0.0 |
-| `probeOverheadOn` | 1000 | 0.04330 | 24.0 | 0.5 |
+| `absorbEvent` | 1000 | 0.00036 | 0.0 | 0.0 |
+| `paintBars` | 1000 | 0.03101 | 24.0 | 48.0 |
+| `repaintPass` | 1000 | 0.03146 | 24.0 | 0.0 |
+| `appearancePass` | 200 | 0.53912 | 258.0 | 51.6 |
+| `settingsRead` | 10000 | 0.00045 | 0.0 | 0.0 |
+| `bgClassSwap` | 1000 | 0.00343 | 0.0 | 0.6 |
+| `probeOverheadOff` | 1000 | 0.03353 | 24.0 | 0.0 |
+| `probeOverheadOn` | 1000 | 0.03321 | 24.0 | 0.5 |
+
+**Frame budgets: 42 of 42 checks within budget** (`performance-§13`; the kit's
+`perf_budget.lua`: ms against the budget times the machine factor, the other figures against
+their ceilings).
+
+| Check | Kind | Result | Figures |
+|---|---|---|---|
+| `debugConsoleFirstOpen` | open | ok | `ms=0.442/100 bytes=145841/148800 api=54/56 frames=17/18 widgets=0/0` |
+| `debugConsoleReopen` | frame | ok | `ms=0.014/32 bytes=192/200 api=0/0 frames=0/0 widgets=0/0` |
+| `perfPanelFirstOpen` | open | ok | `ms=0.343/100 bytes=108117/110200 api=61/63 frames=13/14 widgets=0/0` |
+| `perfPanelReopen` | frame | ok | `ms=0.042/32 bytes=7104/7300 api=0/0 frames=0/0 widgets=0/0` |
+| `simPanelFirstOpen` | open | ok | `ms=1.620/100 bytes=341425/347800 api=147/150 frames=41/42 widgets=0/0` |
+| `simPanelReopen` | frame | ok | `ms=0.169/32 bytes=16452/16800 api=0/0 frames=0/0 widgets=0/0` |
+| `skinPickerFirstOpen` | open | ok | `ms=1.627/100 bytes=282237/287400 api=297/302 frames=21/22 widgets=5/6` |
+| `skinPickerReopen` | frame | ok | `ms=0.375/32 bytes=78629/79100 api=24/25 frames=0/0 widgets=5/6` |
+| `aboutPageFirstOpen` | open | ok | `ms=0.456/100 bytes=265983/271100 api=3/4 frames=0/0 widgets=26/27` |
+| `generalPageFirstOpen` | open | ok | `ms=0.513/100 bytes=290244/295700 api=11/12 frames=6/7 widgets=22/23` |
+| `generalPageReshow` | repaint | ok | `ms=0.033/32 bytes=1824/1900 api=1/2 frames=0/0 widgets=0/0` |
+| `generalTabBehavior` | transition | ok | `ms=0.461/32 bytes=140932/143800 api=4/5 frames=0/0 widgets=12/13` |
+| `generalTabBehaviorBack` | transition | ok | `ms=0.225/32 bytes=23260/23800 api=4/5 frames=0/0 widgets=0/0` |
+| `generalTabWindow` | transition | ok | `ms=0.441/32 bytes=97886/99100 api=4/5 frames=0/0 widgets=7/8` |
+| `generalTabWindowBack` | transition | ok | `ms=0.270/32 bytes=23100/23600 api=4/5 frames=0/0 widgets=0/0` |
+| `generalTabSkin` | transition | ok | `ms=1.030/32 bytes=515387/531500 api=4/5 frames=0/0 widgets=48/49` |
+| `generalTabSkinBack` | transition | ok | `ms=0.204/32 bytes=25500/26000 api=4/5 frames=0/0 widgets=0/0` |
+| `generalTabMastercontrols` | transition | ok | `ms=0.815/32 bytes=256423/257300 api=4/5 frames=0/0 widgets=20/21` |
+| `generalTabMastercontrolsBack` | transition | ok | `ms=0.225/32 bytes=24540/25100 api=4/5 frames=0/0 widgets=0/0` |
+| `appearancePageFirstOpen` | open | ok | `ms=1.164/100 bytes=449579/462100 api=10/11 frames=5/6 widgets=39/40` |
+| `appearancePageReshow` | repaint | ok | `ms=0.014/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0` |
+| `appearanceTabBar` | transition | ok | `ms=1.752/32 bytes=567716/574300 api=18/19 frames=0/0 widgets=55/57` |
+| `appearanceTabBarBack` | transition | ok | `ms=0.506/32 bytes=58916/60100 api=16/17 frames=0/0 widgets=3/4` |
+| `appearanceTabText` | transition | ok | `ms=1.115/32 bytes=385906/388600 api=8/9 frames=0/0 widgets=29/30` |
+| `appearanceTabTextBack` | transition | ok | `ms=0.425/32 bytes=58260/59500 api=8/9 frames=0/0 widgets=3/4` |
+| `appearanceTabSizeandposition` | transition | ok | `ms=1.307/32 bytes=412294/417400 api=4/5 frames=0/0 widgets=37/38` |
+| `appearanceTabSizeandpositionBack` | transition | ok | `ms=0.402/32 bytes=59420/60600 api=4/5 frames=0/0 widgets=3/4` |
+| `unitPickTarget` | transition | ok | `ms=1.559/32 bytes=390752/395400 api=3/4 frames=0/0 widgets=39/40` |
+| `unitPickTargetBack` | transition | ok | `ms=0.354/32 bytes=78307/78600 api=3/4 frames=0/0 widgets=5/6` |
+| `unitPickFocus` | transition | ok | `ms=0.900/32 bytes=390189/390300 api=3/4 frames=0/0 widgets=39/40` |
+| `unitPickFocusBack` | transition | ok | `ms=0.677/32 bytes=78307/78600 api=3/4 frames=0/0 widgets=5/6` |
+| `unitPickPlayerheal` | transition | ok | `ms=1.204/32 bytes=534594/540800 api=3/4 frames=0/0 widgets=37/38` |
+| `unitPickPlayerhealBack` | transition | ok | `ms=0.636/32 bytes=58836/60000 api=3/4 frames=0/0 widgets=3/4` |
+| `unitPickTargetheal` | transition | ok | `ms=1.256/32 bytes=390474/390500 api=3/4 frames=0/0 widgets=39/40` |
+| `unitPickTargethealBack` | transition | ok | `ms=0.595/32 bytes=78445/78700 api=3/4 frames=0/0 widgets=5/6` |
+| `unitPickFocusheal` | transition | ok | `ms=1.533/32 bytes=472239/477200 api=3/4 frames=0/0 widgets=39/40` |
+| `unitPickFocushealBack` | transition | ok | `ms=0.748/32 bytes=78445/78700 api=3/4 frames=0/0 widgets=5/6` |
+| `reportDiagnostics` | frame | ok | `ms=4.287/32 bytes=183596/187000 api=268/274 frames=1/2 lines=131/135 widgets=0/0` |
+| `reportList` | frame | ok | `ms=2.573/32 bytes=187574/191400 api=0/0 frames=0/0 lines=286/292 widgets=0/0` |
+| `reportProfileList` | frame | ok | `ms=0.102/32 bytes=3672/3700 api=2/3 frames=0/0 lines=1/2 widgets=0/0` |
+| `previewStart` | transition | ok | `ms=1.521/32 bytes=14874/15400 api=244/249 frames=0/0 widgets=0/0` |
+| `simStart` | transition | ok | `ms=0.944/32 bytes=67825/69200 api=21/22 frames=0/0 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261217-223030`](20261217-223030/) — **this run's measurement, not its diff.** Max CCN **14** across 3678
+Current as of [`20261226-111325`](20261226-111325/) — **this run's measurement, not its diff.** Max CCN **15** across 3801
 functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -128,8 +178,8 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `tests/test_display.lua` | 1184 | **Accepted — watch, carried forward (second release run: 2.0.0, 2.1.0).** Crossed at [`20261209-184144`](20261209-184144/). At [`20261217-223030`](20261217-223030/) it measures 1184 LOC, 243 functions, avg CCN 1.2, max 7: one subject, the display paint path, so the length is case count, not tangle. Re-check at 1300; a third release run in the band owes a fix or a tracked deviation ID. |
-| 1000–1500 (on notice) | `tests/test_schema.lua` | 1127 | **Accepted — watch, carried forward (second release run: 2.0.0, 2.1.0).** Crossed at [`20261031-202021`](20261031-202021/). At [`20261217-223030`](20261217-223030/) it measures 1127 LOC, 83 functions, avg CCN 2.4, max 13: one subject, schema integrity, so the length is case count, not tangle. Re-check at 1300; a third release run in the band owes a fix or a tracked deviation ID. |
+| 1000–1500 (on notice) | `tests/test_display.lua` | 1184 | **Accepted — watch, carried forward (third release run: 2.0.0, 2.1.0, 2.1.1); now owed a fix or a tracked deviation ID (anti-pattern #53).** Unchanged in size at [`20261226-111325`](20261226-111325/). Crossed at [`20261209-184144`](20261209-184144/). At [`20261217-223030`](20261217-223030/) it measures 1184 LOC, 243 functions, avg CCN 1.2, max 7: one subject, the display paint path, so the length is case count, not tangle. Re-check at 1300. |
+| 1000–1500 (on notice) | `tests/test_schema.lua` | 1127 | **Accepted — watch, carried forward (third release run: 2.0.0, 2.1.0, 2.1.1); now owed a fix or a tracked deviation ID (anti-pattern #53).** Unchanged in size at [`20261226-111325`](20261226-111325/). Crossed at [`20261031-202021`](20261031-202021/). At [`20261217-223030`](20261217-223030/) it measures 1127 LOC, 83 functions, avg CCN 2.4, max 13: one subject, schema integrity, so the length is case count, not tangle. Re-check at 1300. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
