@@ -254,37 +254,37 @@
   "published": {
     "curseforge": {
       "projectId": 1450165,
-      "date": "2026-12-12",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2383456,
-          "file": "showcase.gif",
+          "id": 2505122,
+          "file": "showcase.webp",
           "title": "Absorb Tracker: Your absorb shields at a glance",
-          "url": "https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/122/absorbtracker-showcase-webp.webp"
         },
         {
-          "id": 2383457,
+          "id": 2505123,
           "file": "01-hero.jpg",
           "title": "Every shield, one number",
-          "url": "https://media.forgecdn.net/attachments/2383/457/absorbtracker-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/123/absorbtracker-showcase-01-jpg.jpg"
         },
         {
-          "id": 2383458,
+          "id": 2505124,
           "file": "02-placement.jpg",
           "title": "Three bars, each its own",
-          "url": "https://media.forgecdn.net/attachments/2383/458/absorbtracker-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/124/absorbtracker-showcase-02-jpg.jpg"
         },
         {
-          "id": 2383459,
+          "id": 2505125,
           "file": "03-style.jpg",
           "title": "Style each bar, or link them",
-          "url": "https://media.forgecdn.net/attachments/2383/459/absorbtracker-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/125/absorbtracker-showcase-03-jpg.jpg"
         },
         {
-          "id": 2383461,
+          "id": 2505126,
           "file": "04-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2383/461/absorbtracker-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/126/absorbtracker-showcase-04-jpg.jpg"
         }
       ]
     }
