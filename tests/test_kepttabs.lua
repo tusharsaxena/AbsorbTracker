@@ -159,3 +159,68 @@ test("General: a click back onto a visited tab builds nothing", function()
   hide(panel)
   if not ok then error(err, 0) end
 end)
+
+-- The checkbox labeled `label` on the scroll (General's Master controls draws one each).
+local function boxLabeled(ctx, label)
+  local found
+  local function walk(w)
+    for _, child in ipairs(w.children or {}) do
+      if not found and child.type == "CheckBox" and child.labelText == label then found = child end
+      walk(child)
+    end
+  end
+  walk(ctx.scroll)
+  return found
+end
+
+local function ticked(box) return box:GetValue() and true or false end
+
+test("General: a kept Master controls tab re-reads Sim mode and Lock frame on its return", function()
+  -- red under: the Sim mode or locked row built without its refresher (a kept body showing its first
+  -- values). docs/test-sim/2026-12-26 TS-1: the mode boxes follow a session started, or a lock flipped,
+  -- while the tab was kept hidden.
+  local panel = T.mocks.__subcategories["General"]
+  local savedLocked = NS.GetSetting("locked")
+  local addon = NS.addon
+  local realSchedule = addon.ScheduleTimer
+  -- the mock fires every queued timer whatever its delay: drop the session's 6 h hold expiry, as
+  -- tests/test_sim.lua does
+  addon.ScheduleTimer = function(self, fn, delay, ...)
+    if delay and delay >= 3600 then return {} end
+    return realSchedule(self, fn, delay, ...)
+  end
+  NS.SetByPath("locked", true)
+  show(panel)
+  local ctx = generalCtx()
+  local ok, err = pcall(function()
+    tabButtons(ctx)[1]:__fire("OnClick")
+    local sim, lock = boxLabeled(ctx, "Sim mode"), boxLabeled(ctx, "Lock frame")
+    assertTrue(sim ~= nil and lock ~= nil, "Master controls draws Sim mode and Lock frame")
+    assertEqual(ticked(sim), false, "no session yet")
+    assertEqual(ticked(lock), true, "locked")
+    tabButtons(ctx)[2]:__fire("OnClick")   -- Behavior; Master controls kept hidden
+    NS.Slash:OnSlash("sim start fight")
+    assertTrue(NS.Sim:IsActive(), "the session started")
+    NS.SetByPath("locked", false)
+    tabButtons(ctx)[1]:__fire("OnClick")
+    assertTrue(boxLabeled(ctx, "Sim mode") == sim, "the same kept widget is back")
+    assertEqual(ticked(sim), true, "Sim mode reads the session started while away")
+    assertEqual(ticked(lock), false, "Lock frame reads the unlock made while away")
+    tabButtons(ctx)[2]:__fire("OnClick")
+    -- Sim mode is on while a session runs or its step window shows (NS.IsSimOn): stop and close both
+    NS.Slash:OnSlash("sim stop")
+    NS.Sim.HidePanel()
+    assertTrue(not NS.IsSimMode(), "sim mode off")
+    NS.SetByPath("locked", true)
+    tabButtons(ctx)[1]:__fire("OnClick")
+    assertEqual(ticked(sim), false, "Sim mode reads the stop made while away")
+    assertEqual(ticked(lock), true, "Lock frame reads the re-lock made while away")
+  end)
+  hide(panel)
+  addon.ScheduleTimer = realSchedule
+  if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+  NS.ClearPreview()
+  NS.Sim.HidePanel()
+  NS.SetByPath("locked", savedLocked)
+  if not ok then error(err, 0) end
+end)

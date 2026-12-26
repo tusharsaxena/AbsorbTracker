@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1295%2F1295_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1296%2F1296_passing-green)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2383/456/absorbtracker-showcase-gif.gif)
 
@@ -57,6 +57,9 @@ Left-click the minimap button to open the settings. Right-click it for a menu th
 on or off (the same as `/at enable` and `/at disable`), locks or unlocks the bars, starts or stops
 the sim, and opens the settings or the skin picker. **Minimap button** on General → Master controls
 hides it.
+
+Your settings belong to a profile, kept on the Profiles page. `/at profile` lists your profiles, and
+`/at profile Name` switches to one.
 
 ### Bar position
 
@@ -140,15 +143,15 @@ Behavior. `/at sim stop`, Stop in the window or unticking **Sim mode** gives the
 real shields, and nothing is saved. The sim won't start in combat, inside an instance or in a group,
 and it stops if a fight starts. Unlocking or locking the bars mid-sim keeps it playing.
 
-Everything else is on the addon's page under Settings → AddOns, which a bare `/at` opens, and `/at
-help` (or `/absorbtracker help`) prints the full command list.
+Everything else is on the addon's page under Settings → AddOns, which a bare `/at` (or `/at config`)
+opens, and `/at help` (or `/absorbtracker help`) prints the full command list.
 
 ## How the bar works
 
-The number comes from the game's `UnitGetTotalAbsorbs`, which adds up every absorb shield on a
-unit. In combat the game can hand that number back as a secret: an addon can pass it to a bar or
-format it for display, but it can't read it or compare it to anything. So Absorb Tracker never
-does math on your shield. It gives the game's number straight to the bar and lets the game draw it.
+The game adds up every absorb shield on a unit and hands Absorb Tracker that one total. In combat
+the game can hand that number back as a secret: an addon can pass it to a bar or format it for
+display, but it can't read it or compare it to anything. So Absorb Tracker never does math on your
+shield. It gives the game's number straight to the bar and lets the game draw it.
 
 - A tracked unit gains or loses a shield (Power Word: Shield, Ice Barrier, a trinket proc,
   whatever else is up), and the game reports the new total.
@@ -159,9 +162,9 @@ does math on your shield. It gives the game's number straight to the bar and let
 
 At any moment, then, the bar shows how much a unit can take before its health starts dropping.
 
-A heal-absorb bar works the same way with the game's `UnitGetTotalHealAbsorbs`: the total healing
-a unit's heal absorbs will eat before healing lands, filled against that unit's maximum health and
-handled with the same care when the game keeps the number secret.
+A heal-absorb bar works the same way, showing how much healing a unit's heal absorbs will eat
+before any healing lands. It fills against that unit's maximum health and gets the same care when
+the game keeps the number secret.
 
 ## FAQ
 

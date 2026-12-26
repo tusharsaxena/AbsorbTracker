@@ -1268,13 +1268,14 @@ Total.
 - Skin notice: a profile that has seen the picker still keeps the notice's combat wait
 - Skin notice: out of combat it is claimed once
 
-### test_kepttabs.lua (5)
+### test_kepttabs.lua (6)
 
 - Appearance: a click back onto a visited tab re-shows its rows and builds only the unit block
 - Appearance: a kept tab re-reads its values when it is shown again
 - Appearance: picking a unit visited before re-shows that unit's rows
 - Appearance: a structural refresh lets the kept tabs go
 - General: a click back onto a visited tab builds nothing
+- General: a kept Master controls tab re-reads Sim mode and Lock frame on its return
 
 ### test_timing.lua (5)
 
@@ -1582,7 +1583,7 @@ Total.
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
-| test_kepttabs.lua | 5 |
+| test_kepttabs.lua | 6 |
 | test_timing.lua | 5 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 7 |
@@ -1605,4 +1606,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1295** |
+| **Total** | **1296** |
