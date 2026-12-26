@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AbsorbTracker",
   "addon": "AbsorbTracker",
-  "head": "334c03094b24134358e0a6fc4f49684944dcf76b",
+  "head": "d306885a7df31e94b069ca3a8cfa37d1a8d0742f",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,11 +11,9 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
-    "ahead": 1,
+    "ahead": 0,
     "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
@@ -26,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 37,
+  "commits_since_tag": 39,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 323,
@@ -343,10 +341,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.1.1",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.1.1",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -361,6 +359,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "d306885a7d",
+        "subject": "REL: 2.1.1 row drops the library-update bullet",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "7582b2cca8",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "334c03094b",
         "subject": "REL: doc drift (B13): module-map kept-tabs row, Documentation map names the pre-release record",
@@ -617,6 +627,13 @@
         "markers_in_file": [
           "unit health/power/absorb"
         ]
+      },
+      {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
       },
       {
         "path": "core/SkinSetup.lua",
@@ -1101,6 +1118,16 @@
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
       {
+        "sha": "d306885a7d",
+        "date": "2026-12-26",
+        "subject": "REL: 2.1.1 row drops the library-update bullet"
+      },
+      {
+        "sha": "7582b2cca8",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
+      {
         "sha": "15e6dc86ef",
         "date": "2026-12-26",
         "subject": "TS3-1: a kept Master controls tab re-reads Sim mode and Lock frame on its return"
@@ -1207,9 +1234,11 @@
       "media/logos/*.jpg"
     ],
     "player_files_changed": [
+      "AbsorbTracker.toc",
       "README.md",
       "core/DebugLogSetup.lua",
       "core/Lifecycle.lua",
+      "core/Namespace.lua",
       "core/SkinSetup.lua",
       "libs/LibKa0s/Callout.lua",
       "libs/LibKa0s/CalloutSettings.lua",
