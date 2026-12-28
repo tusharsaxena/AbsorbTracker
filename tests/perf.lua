@@ -524,13 +524,24 @@ end
 -- among the files a tab switch draws through) costs the General tab's Behavior switch 32 bytes more:
 -- generalTabBehavior 140,900 -> 143,800 (measured 140,932), the measured figure plus 2%, identical
 -- on both kit profiles. No widget, frame or API ceiling moved.
+--
+-- LIBKA0S v1.148.0 (2026-12-28, RV-AT). Two causes, told apart by a run without the new row. The
+-- library: each composed row's tooltip works out its default at the hover (160 bytes a row) and its
+-- windows read the tool window scale as they show, which moved debugConsoleReopen, simPanelReopen,
+-- generalTabMastercontrols, unitPickFocus, reportDiagnostics (4,349 bytes) and reportProfileList. The
+-- Window tab's fourth row, Tool window scale: generalTabWindow (97,886 -> 108,726), and it moves a
+-- growth of a mock table onto three checks it has nothing to do with, appearancePageFirstOpen
+-- (449,579 -> 471,563), appearanceTabTextBack (58,260 -> 91,028) and unitPickTargetheal (390,474 ->
+-- 456,336); without the row those three read 449,579 + 2 KB, 58,260 and 390,954. Each ceiling is the
+-- measured figure plus 2%, identical on both kit profiles but reportDiagnostics (the larger). No
+-- widget, frame or API ceiling moved.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
-  debugConsoleReopen               = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  debugConsoleReopen               = { bytes = 400, api = 0, widgets = 0, frames = 0 },
   perfPanelFirstOpen               = { bytes = 110200, api = 63, widgets = 0, frames = 14 },
   perfPanelReopen                  = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
   simPanelFirstOpen                = { bytes = 347800, api = 150, widgets = 0, frames = 42 },
-  simPanelReopen                   = { bytes = 16800, api = 0, widgets = 0, frames = 0 },
+  simPanelReopen                   = { bytes = 17200, api = 0, widgets = 0, frames = 0 },
   skinPickerFirstOpen              = { bytes = 287400, api = 302, widgets = 6, frames = 22 },
   skinPickerReopen                 = { bytes = 79100, api = 25, widgets = 6, frames = 0 },
   aboutPageFirstOpen               = { bytes = 271100, api = 4, widgets = 27, frames = 0 },
@@ -538,33 +549,33 @@ local BUDGET_CEIL = {
   generalPageReshow                = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
   generalTabBehavior               = { bytes = 143800, api = 5, widgets = 13, frames = 0 },
   generalTabBehaviorBack           = { bytes = 23800, api = 5, widgets = 0, frames = 0 },
-  generalTabWindow                 = { bytes = 99100, api = 5, widgets = 8, frames = 0 },
+  generalTabWindow                 = { bytes = 111000, api = 5, widgets = 8, frames = 0 },
   generalTabWindowBack             = { bytes = 23600, api = 5, widgets = 0, frames = 0 },
   generalTabSkin                   = { bytes = 531500, api = 5, widgets = 49, frames = 0 },
   generalTabSkinBack               = { bytes = 26000, api = 5, widgets = 0, frames = 0 },
-  generalTabMastercontrols         = { bytes = 257300, api = 5, widgets = 21, frames = 0 },
+  generalTabMastercontrols         = { bytes = 263600, api = 5, widgets = 21, frames = 0 },
   generalTabMastercontrolsBack     = { bytes = 25100, api = 5, widgets = 0, frames = 0 },
-  appearancePageFirstOpen          = { bytes = 462100, api = 11, widgets = 40, frames = 6 },
+  appearancePageFirstOpen          = { bytes = 481000, api = 11, widgets = 40, frames = 6 },
   appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   appearanceTabBar                 = { bytes = 574300, api = 19, widgets = 57, frames = 0 },
   appearanceTabBarBack             = { bytes = 60100, api = 17, widgets = 4, frames = 0 },
   appearanceTabText                = { bytes = 388600, api = 9, widgets = 30, frames = 0 },
-  appearanceTabTextBack            = { bytes = 59500, api = 9, widgets = 4, frames = 0 },
+  appearanceTabTextBack            = { bytes = 92900, api = 9, widgets = 4, frames = 0 },
   appearanceTabSizeandposition     = { bytes = 417400, api = 5, widgets = 38, frames = 0 },
   appearanceTabSizeandpositionBack = { bytes = 60600, api = 5, widgets = 4, frames = 0 },
   unitPickTarget                   = { bytes = 395400, api = 4, widgets = 40, frames = 0 },
   unitPickTargetBack               = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
-  unitPickFocus                    = { bytes = 390300, api = 4, widgets = 40, frames = 0 },
+  unitPickFocus                    = { bytes = 398500, api = 4, widgets = 40, frames = 0 },
   unitPickFocusBack                = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
   unitPickPlayerheal               = { bytes = 540800, api = 4, widgets = 38, frames = 0 },
   unitPickPlayerhealBack           = { bytes = 60000, api = 4, widgets = 4, frames = 0 },
-  unitPickTargetheal               = { bytes = 390500, api = 4, widgets = 40, frames = 0 },
+  unitPickTargetheal               = { bytes = 465500, api = 4, widgets = 40, frames = 0 },
   unitPickTargethealBack           = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
   unitPickFocusheal                = { bytes = 477200, api = 4, widgets = 40, frames = 0 },
   unitPickFocushealBack            = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
-  reportDiagnostics                = { bytes = 187000, api = 274, widgets = 0, frames = 2, lines = 135 },
+  reportDiagnostics                = { bytes = 191900, api = 274, widgets = 0, frames = 2, lines = 135 },
   reportList                       = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
-  reportProfileList                = { bytes = 3700, api = 3, widgets = 0, frames = 0, lines = 2 },
+  reportProfileList                = { bytes = 3900, api = 3, widgets = 0, frames = 0, lines = 2 },
   previewStart                     = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
   simStart                         = { bytes = 69200, api = 22, widgets = 0, frames = 0 },
 }

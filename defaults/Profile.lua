@@ -158,7 +158,10 @@ NS.defaults.profile = {
     -- The fade (LibKa0s#98; General > Window): the six bars and the library's windows fade in on
     -- show and out on hide. The library's defaults (W.FADE_DEFAULTS): on, 0.2 s in, 0.2 s out;
     -- 0 s is no fade. Profile-scoped and additive, so no schema step: AceDB fills the block in.
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+    general = {
+        fade = true, fadeIn = 0.2, fadeOut = 0.2,
+        toolScale = 1,   -- the scale of the library's own windows (Tool window scale)
+    },
 
     -- The simulator's pace (SG-AT-1; General > Behavior > Simulator): the seconds `/at sim` waits
     -- between two steps while the stepper plays. 0.5 to 10 in halves, as every Ka0s simulator's.

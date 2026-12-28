@@ -98,9 +98,9 @@ test("the page -> tab -> row-count partition is the designed one", function()
     -- rework 2026-12-09, D2).
     -- Appearance is the Skin tab's group (AT-01): seven skip-render rows the library's
     -- O.AppearanceTab draws as its own controls, the host tab keyed by this group's name.
-    -- Window is the fade's three (FF-2, LibKa0s#98): the library's O.FadeRows.
+    -- Window is the fade's three (FF-2, LibKa0s#98) and Tool window scale (LibKa0s#167): the library's O.FadeRows.
     { page = "general", unit = nil,
-      tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Window", 3 }, { "Appearance", 9 } } },
+      tabs = { { "Master controls", 8 }, { "Behavior", 2 }, { "Window", 4 }, { "Appearance", 9 } } },
     -- Unit is the player's enable (skipRender, drawn in the band, no tab). Size and position is
     -- Size 2 + Position 2 (ATF-03; settings rework D1) + Attach 3 (AT-6) + Layer 1 (AT-9), Bar is Fill 9 + Background 3 + Border 6
     -- (item 020; Border offset, AT-3; Fill direction, AT-4; Bar maximum and its two value rows,

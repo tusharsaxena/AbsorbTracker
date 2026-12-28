@@ -93,7 +93,7 @@ them — a row's `page` is where it is *edited*, never where it is *stored*.
 
 The parent and every sub-page register as **canvas-layout categories**: a custom Blizzard `Frame` is registered with `Settings.RegisterCanvasLayoutCategory` (parent) / `Settings.RegisterCanvasLayoutSubcategory` (each sub-page) and Blizzard renders it in its own settings panel slot. The schema-driven sub-pages (General / Appearance) lay out their schema rows as **AceGUI widgets** (`CheckBox` / `Slider` / `Dropdown` / `ColorPicker`) inside an AceGUI `ScrollFrame` parented to the page's `body` frame, under a pinned **chrome band** holding the page's tab strip and, on Appearance, the chrome block above it.
 
-**Appearance is per-unit; General and About are not.** Appearance renders through `Helpers.RenderUnitPanel(ctx, pageKey)` (`settings/UnitPanel.lua`), which draws the **Unit** picker (Player/Target/Focus and their three heal-absorb bars) in its chrome block and filters the rows to the selected unit. General has no Unit picker — its thirteen drawn unit-agnostic rows (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `state.sim`, `state.debugConsole`, `global.minimap.shown`, `throttleWindow`, `sim.stepDelay`, and the Window tab's `general.fade`, `general.fadeIn`, `general.fadeOut`) and the seven `skin.*` rows its Skin tab draws apply to the addon as a whole, and it holds no per-unit row: the three `units.<unit>.enabled` rows are stamped to Appearance, as the skipRender `Unit` group, and the band draws the picked unit's (below) — and About has no settings at all.
+**Appearance is per-unit; General and About are not.** Appearance renders through `Helpers.RenderUnitPanel(ctx, pageKey)` (`settings/UnitPanel.lua`), which draws the **Unit** picker (Player/Target/Focus and their three heal-absorb bars) in its chrome block and filters the rows to the selected unit. General has no Unit picker — its fourteen drawn unit-agnostic rows (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `state.sim`, `state.debugConsole`, `global.minimap.shown`, `throttleWindow`, `sim.stepDelay`, and the Window tab's `general.fade`, `general.fadeIn`, `general.fadeOut`, `general.toolScale`) and the seven `skin.*` rows its Skin tab draws apply to the addon as a whole, and it holds no per-unit row: the three `units.<unit>.enabled` rows are stamped to Appearance, as the skipRender `Unit` group, and the band draws the picked unit's (below) — and About has no settings at all.
 
 Profiles is the only page that still uses AceConfig — it routes `AceConfigDialog:Open("AbsorbTracker-Profiles", container)` into an AceGUI `SimpleGroup` parented to the canvas body, so the AceDBOptions UI lands inside our shell with the same header.
 
@@ -228,13 +228,16 @@ Window           [Fade windows and displays]
 Skin             the library's tab (O.AppearanceTab), drawing the nine skin.* rows itself
 ```
 
-**The Window tab is the library's three fade rows** (LibKa0s#98, FF-2): `H.FadeRows{ base = "general" }`
-answers `general.fade`, `general.fadeIn` and `general.fadeOut` with the library's labels, range (0 to 1 s
+**The Window tab is the library's three fade rows and its Tool window scale** (LibKa0s#98, FF-2; LibKa0s#167):
+`H.FadeRows{ base = "general", toolScale = true }` answers `general.fade`, `general.fadeIn` and `general.fadeOut` with the library's labels, range (0 to 1 s
 in 0.05 steps) and defaults (on, 0.2 s, 0.2 s), and `settings/General.lua` registers them after Behavior,
 so the tab sits after the page's schema-drawn tabs and before Skin, the place standard v2.133.0 gives it.
 The library reads the three values at every show and hide, through the getter `modules/Display.lua`
 registers, for the six bars and for its own windows (debug console, copy window, perf panel, sim step
-panel); so each row's `onChange` is a declared no-op. With no library the stub's `FadeRows` answers no
+panel); so each fade row's `onChange` is a declared no-op. **Tool window scale** (`general.toolScale`, 0.5 to 2 in
+0.05 steps, default 1) scales the debug console, copy, performance, simulation step and skin picker windows,
+separate from Master scale; the row's `onChange` is the library's and resizes the open ones at once, each around
+its own center, and the fade switch does not gray it. With no library the stub's `FadeRows` answers no
 rows, and the tab is not drawn.
 
 **Lock frame's tooltip is the composer's `lockIsPreview` sentence** (compose minor 9) — unlocking shows
