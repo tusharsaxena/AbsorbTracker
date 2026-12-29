@@ -331,10 +331,11 @@ Total.
 - seam: SessionCounters returns a copy of the since-combat-start counters
 - seam: the diagnostics accessors answer on a library-less load too
 
-### test_fade.lua (14)
+### test_fade.lua (15)
 
 - fade: General carries a Window tab with the three fade rows, after Behavior and before Skin
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - fade: the profile defaults are on, 0.2 s in, 0.2 s out
 - fade: the library reads this addon's fade from the active profile
@@ -1549,7 +1550,7 @@ Total.
 | test_timer.lua | 13 |
 | test_perf.lua | 33 |
 | test_visibility.lua | 27 |
-| test_fade.lua | 14 |
+| test_fade.lua | 15 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
 | test_display.lua | 67 |
@@ -1610,4 +1611,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1300** |
+| **Total** | **1301** |

@@ -229,7 +229,7 @@ Skin             the library's tab (O.AppearanceTab), drawing the nine skin.* ro
 ```
 
 **The Window tab is the library's three fade rows and its Tool window scale** (LibKa0s#98, FF-2; LibKa0s#167):
-`H.FadeRows{ base = "general", toolScale = true }` answers `general.fade`, `general.fadeIn` and `general.fadeOut` with the library's labels, range (0 to 1 s
+`H.FadeRows{ base = "general", toolScale = { windows = {...}, masterScale = true } }` answers `general.fade`, `general.fadeIn` and `general.fadeOut` with the library's labels, range (0 to 1 s
 in 0.05 steps) and defaults (on, 0.2 s, 0.2 s), and `settings/General.lua` registers them after Behavior,
 so the tab sits after the page's schema-drawn tabs and before Skin, the place standard v2.133.0 gives it.
 The library reads the three values at every show and hide, through the getter `modules/Display.lua`
@@ -237,7 +237,9 @@ registers, for the six bars and for its own windows (debug console, copy window,
 panel); so each fade row's `onChange` is a declared no-op. **Tool window scale** (`general.toolScale`, 0.5 to 2 in
 0.05 steps, default 1) scales the debug console, copy, performance, simulation step and skin picker windows,
 separate from Master scale; the row's `onChange` is the library's and resizes the open ones at once, each around
-its own center, and the fade switch does not gray it. With no library the stub's `FadeRows` answers no
+its own center, and the fade switch does not gray it. Its tooltip is composed from the windows the file's
+`TOOL_SCALE` names (LibKa0s#179): "Scales this addon's debug console, copy, simulator, performance and skin picker
+windows. Separate from Master scale." With no library the stub's `FadeRows` answers no
 rows, and the tab is not drawn.
 
 **Lock frame's tooltip is the composer's `lockIsPreview` sentence** (compose minor 9) — unlocking shows
