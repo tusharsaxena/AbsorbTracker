@@ -39,7 +39,7 @@ local SIM_STRIP_ROOM = NS.Widgets.TEST_STRIP.HEIGHT + DRAG.GAP
 
 -- The fade (LibKa0s#98, FF-2). The library reads this addon's three Window-tab settings
 -- (`general.fade`, `general.fadeIn`, `general.fadeOut`, settings/General.lua) at every show and
--- hide, for the bars here and for its own windows (debug console, copy window, perf panel, sim
+-- hide (and `general.toolScale`, the size of its own windows, LibKa0s#167), for the bars here and for its own windows (debug console, copy window, perf panel, sim
 -- step panel), which fade under the same owner name. A function source, so a profile switch or a
 -- write needs nothing else, and so it is safe at file load: before InitDB it answers nil and the
 -- library reads its own defaults, which are this addon's.

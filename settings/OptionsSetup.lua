@@ -398,7 +398,7 @@ if not lib then
     -- options-ui-§2), owed by every Options stub. No library means no panel and no lock, so
     -- nothing is refused: false, the live answer out of combat.
     Helpers.RefuseInCombat     = function() return false end
-    -- The General > Window tab's three fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9),
+    -- The General > Window tab's rows (the fade and Tool window scale, OptionsWindowTab),
     -- owed by every Options stub. No library means no fader for the rows to configure, so the
     -- stub answers no rows (settings/General.lua concatenates what it gets).
     Helpers.FadeRows           = function() return {} end

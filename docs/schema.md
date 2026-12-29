@@ -73,7 +73,7 @@ The array itself and its helpers live in `settings/Schema.lua` (`NS.Schema`). Th
 
 ## Registration
 
-`settings/General.lua` registers `H.MasterControls`'s composed block **first**, then loops `NS.Units.LIST` for one `units.<unit>.enabled` toggle per unit (declared here but stamped to the **Appearance** page, group `Unit`, since the settings rework of 2026-12-09, so the page that draws them resets them; options-ui-§14), then the throttle and the step delay, then the Window tab's three fade rows, then the nine `skin.*` rows of the Skin tab. That order is load-bearing rather than tidy: options-ui-§15 requires `Master controls` to be the **first** tab, and the strip's order is the order each group's first row was registered. `settings/Appearance.lua` instead defines an `addUnitRows(unit)` function and calls it once per tracked unit:
+`settings/General.lua` registers `H.MasterControls`'s composed block **first**, then loops `NS.Units.LIST` for one `units.<unit>.enabled` toggle per unit (declared here but stamped to the **Appearance** page, group `Unit`, since the settings rework of 2026-12-09, so the page that draws them resets them; options-ui-§14), then the throttle and the step delay, then the Window tab's three fade rows and Tool window scale, then the nine `skin.*` rows of the Skin tab. That order is load-bearing rather than tidy: options-ui-§15 requires `Master controls` to be the **first** tab, and the strip's order is the order each group's first row was registered. `settings/Appearance.lua` instead defines an `addUnitRows(unit)` function and calls it once per tracked unit:
 
 ```lua
 local _, NS = ...
@@ -489,6 +489,7 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 | `general.fade` | bool | `true` | — | The fade (LibKa0s#98, FF-2): the six bars and the library's windows (debug console, copy window, perf panel, sim step panel) fade in on show and out on hide; off shows and hides them at once. The library's row (`H.FadeRows`), label "Fade windows and displays". Read by the library at every show and hide through the getter `modules/Display.lua` registers, so the `onChange` is a declared no-op. **Window** tab, order 10. |
 | `general.fadeIn` | number | `0.2` | 0 - 1 s (step 0.05) | How long a fade-in takes; 0 shows at once. Label "Fade-in duration (s)", grayed while `general.fade` is off. **Window** tab, order 20. |
 | `general.fadeOut` | number | `0.2` | 0 - 1 s (step 0.05) | How long a fade-out takes; 0 hides at once. Label "Fade-out duration (s)", grayed while `general.fade` is off. **Window** tab, order 30. |
+| `general.toolScale` | number | `1` | 0.5 - 2 (step 0.05) | Tool window scale (LibKa0s#167): the size of the library's own windows for this addon (debug console, copy, performance, simulation step panel, skin picker), separate from Master scale (`scale`). Read through the same `modules/Display.lua` getter; the library's own `onChange` resizes the open windows at once, each around its center. Never grayed. **Window** tab, order 40. |
 
 ### Appearance page (per-unit, path = `units.<unit>.<key>`)
 

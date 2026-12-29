@@ -331,9 +331,11 @@ Total.
 - seam: SessionCounters returns a copy of the since-combat-start counters
 - seam: the diagnostics accessors answer on a library-less load too
 
-### test_fade.lua (12)
+### test_fade.lua (14)
 
 - fade: General carries a Window tab with the three fade rows, after Behavior and before Skin
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: the profile defaults are on, 0.2 s in, 0.2 s out
 - fade: the library reads this addon's fade from the active profile
 - fade: the debug console follows the Window tab (fade off opens it at once)
@@ -1058,7 +1060,7 @@ Total.
 - sample names: no sample-name literal outside tests/, libs/ and the frozen bundles
 - sample names: the unlocked preview and the sim draw no real name or realm (LibKa0s#138)
 
-### test_widgets.lua (46)
+### test_widgets.lua (47)
 
 - NS.AceGUI is stashed once by CreateOptionsPanel, not re-fetched per builder
 - a bool row renders a CheckBox labeled from the schema
@@ -1106,6 +1108,7 @@ Total.
 - a pairWith partner is attached to the named row and is one-shot
 - RenderSchema runs a layout pass at the end
 - EnsureScroll is lazy, created once, and patched for an always-visible scrollbar
+- a composed row's tooltip says its default once
 
 ### test_realpages.lua (14)
 
@@ -1472,12 +1475,13 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -1545,7 +1549,7 @@ Total.
 | test_timer.lua | 13 |
 | test_perf.lua | 33 |
 | test_visibility.lua | 27 |
-| test_fade.lua | 12 |
+| test_fade.lua | 14 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
 | test_display.lua | 67 |
@@ -1573,7 +1577,7 @@ Total.
 | test_sim_strip.lua | 12 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
-| test_widgets.lua | 46 |
+| test_widgets.lua | 47 |
 | test_realpages.lua | 14 |
 | test_skinsetup.lua | 17 |
 | test_skin_hud.lua | 20 |
@@ -1599,11 +1603,11 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 18 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1296** |
+| **Total** | **1300** |

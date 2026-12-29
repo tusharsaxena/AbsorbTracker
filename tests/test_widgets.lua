@@ -706,3 +706,29 @@ test("EnsureScroll is lazy, created once, and patched for an always-visible scro
   assertEqual(first.content.width, first.content.original_width - 20,
     "the content is inset by the scrollbar gutter so every page's right edge lines up")
 end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("a composed row's tooltip says its default once", function()
+  -- red under: a default typed into a composed row's words, or a schema that rebuilds rows without defaultAfter
+  local function hover(path)
+    local w = (render(path, 0.5))
+    local tip, said = T.mocks.GameTooltip, nil
+    local saved = rawget(tip, "AddLine")
+    rawset(tip, "AddLine", function(_, text) said = said or text end)
+    w:__fire("OnEnter")
+    rawset(tip, "AddLine", saved)
+    return tostring(said)
+  end
+  for path, want in pairs({
+    ["scale"] = "Default: 1.",
+    ["units.player.fontSize"] = "Default: 12.",
+    ["general.fadeIn"] = "Default: 0.2 seconds.",
+    ["general.toolScale"] = "Default: 1.",
+  }) do
+    local said = hover(path)
+    local _, said1 = said:gsub("Default: ", "")
+    assertEqual(said1, 1, path .. ": " .. said)
+    assertTrue(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+  end
+end)

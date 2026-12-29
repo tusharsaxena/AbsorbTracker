@@ -1,11 +1,13 @@
 local T = _G.AT_TEST
 local NS = T.NS
-local test, assertTrue, assertFalse, assertEqual = T.test, T.assertTrue, T.assertFalse, T.assertEqual
+local test, assertTrue, assertFalse, assertEqual, assertNil =
+  T.test, T.assertTrue, T.assertFalse, T.assertEqual, T.assertNil
 
 -- The fade (LibKa0s#98, LibKa0s v1.134.0's WidgetsFade; Ka0sAddonsCommonTasks
 -- docs/2026-12-15-FADE_AND_FOLDED_MARKER, calls C1-C5 and C8, item FF-2).
 --
--- Three things are this addon's: the General > Window tab's three rows and their defaults, the
+-- Three things are this addon's: the General > Window tab's rows (the three fade rows and, from
+-- LibKa0s v1.148.0, Tool window scale) and their defaults, the
 -- config getter that makes the library's own windows (debug console, copy window, perf panel, sim
 -- step panel) follow those rows, and the one display family it builds, the six absorb bars, routed
 -- through the fader by NS.ApplyVisibility (modules/Display.lua). The fill, the text and the drag
@@ -76,7 +78,7 @@ test("fade: General carries a Window tab with the three fade rows, after Behavio
   for _, r in ipairs(NS.SchemaForPage("general")) do
     if r.group == "Window" then rows[#rows + 1] = r end
   end
-  assertEqual(#rows, 3, "the Window tab holds three rows")
+  assertEqual(#rows, 4, "the three fade rows, then Tool window scale (below)")
   for i, w in ipairs(want) do
     local r = rows[i]
     assertEqual(r and r.path, w[1], "Window row " .. i)
@@ -96,6 +98,42 @@ test("fade: General carries a Window tab with the three fade rows, after Behavio
   end
   assertEqual(table.concat(order, ","), "Master controls,Behavior,Window,Appearance",
     "the General strip's schema groups, in order (Appearance is the Skin tab's key)")
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+  -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+  local rows = {}
+  for _, r in ipairs(NS.SchemaForPage("general")) do
+    if r.group == "Window" then rows[#rows + 1] = r end
+  end
+  assertEqual(#rows, 4, "the Window tab holds four rows")
+  local row = rows[4]
+  assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+  assertEqual(row.label, "Tool window scale")
+  assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+  assertNil(row.disabledIf, "the fade switch does not dim it")
+  assertEqual(NS.db.profile.general.toolScale, 1, "stored in the profile")
+  assertEqual(W.ToolScale(OWNER), 1, "the fade source answers it")
+  NS.SetByPath("general.toolScale", 1.5)
+  assertEqual(W.ToolScale(OWNER), 1.5, "a write reaches the library")
+  NS.SetByPath("general.toolScale", 1)
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+  -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+  NS.DebugLog:Show()
+  local f = NS.DebugLog._frameForTest
+  assertTrue(f ~= nil and f:IsShown(), "the console is open")
+  local got, setScale, getScale = {}, rawget(f, "SetScale"), rawget(f, "GetScale")
+  f.SetScale = function(_, s) got[#got + 1] = s end
+  f.GetScale = function() return got[#got] or 1 end
+  NS.SetByPath("general.toolScale", 1.5)
+  assertEqual(#got, 1, "resized while open"); assertEqual(got[1], 1.5, "the new scale")
+  NS.SetByPath("general.toolScale", 1)
+  assertEqual(#got, 2, "and back"); assertEqual(got[2], 1, "the default")
+  f.SetScale, f.GetScale = setScale, getScale
+  NS.DebugLog:Hide()
 end)
 
 test("fade: the profile defaults are on, 0.2 s in, 0.2 s out", function()
