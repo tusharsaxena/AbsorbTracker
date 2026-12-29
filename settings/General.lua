@@ -450,8 +450,16 @@ NS.RegisterSchemaRows({
 -- (modules/Display.lua registers the getter), so a write needs no repaint. Tool window scale's own onChange
 -- resizes the library's open windows first, then calls the no-op. The `order`s are stamped
 -- here because NS.SchemaForPage sorts a group by order and the library's rows carry none.
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens and
+-- no others, so an export window or an icon browser added here one day joins the list. masterScale because
+-- Master controls hold a Master scale row.
 do
-    local windowRows = H.FadeRows({ base = "general", toolScale = true, onChange = function() end })
+    local TOOL_SCALE = {
+        windows = { "debugConsole", "copy", "simulator", "performance", "skinPicker" },
+        masterScale = true,
+    }
+    local windowRows = H.FadeRows({ base = "general", toolScale = TOOL_SCALE, onChange = function() end })
     for i, row in ipairs(windowRows) do row.order = i * 10 end
     NS.RegisterSchemaRows(windowRows)
 end
