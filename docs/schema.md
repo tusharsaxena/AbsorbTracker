@@ -19,12 +19,12 @@ The array itself and its helpers live in `settings/Schema.lua` (`NS.Schema`). Th
     page    = "appearance",      -- which settings/<page>.lua renders it
     unit    = "player",          -- per-unit rows only: which unit this row belongs to (nil for
                                   -- unit-agnostic rows, e.g. General's addon-wide rows)
-    group   = "Bar",             -- the page's TAB this row belongs to; tabs are drawn in the
+    group   = "Size and position",  -- the page's TAB this row belongs to; tabs are drawn in the
                                   -- order each group's FIRST row was registered
     order   = 10,                -- render order within the group
 
     type    = "bool" | "number" | "string" | "color",
-    group   = "Bar",             -- the page's TAB this row belongs to (options-ui-§13). EVERY row
+                                  -- `group` is mandatory (options-ui-§13): EVERY row
                                   -- carries one; a page whose rows declare none cannot draw a strip
     subgroup = "Size",           -- a heading drawn INSIDE a tab, for a tab that mixes control
                                   -- KINDS (options-ui-§7). Never repeats its tab's own name
@@ -82,7 +82,7 @@ local unitDefaults = NS.unitDefaults
 local function addUnitRows(unit)
     local p = "units." .. unit .. "."
     local rows = {
-        { path = p .. "barWidth", page = "appearance", unit = unit, group = "Bar",
+        { path = p .. "barWidth", page = "appearance", unit = unit, group = "Size and position",
           subgroup = "Size", order = 10,
           type = "number", label = "Bar width (px)", default = unitDefaults.barWidth,
           min = 50, max = 500, step = 1, fmt = "%d px" },
@@ -96,7 +96,7 @@ for _, unit in ipairs(NS.Units.LIST) do addUnitRows(unit) end
 
 Each call generates six rows per appearance key — one per `NS.Units.LIST` entry, the three heal-absorb bars (AT-8) included — with the path prefixed `units.<unit>.` and tagged `unit = unit`, so `NS.SchemaForPage(page, unit)` can filter the page down to whichever unit is selected in the panel's Unit picker.
 
-**Defaults reference `unitDefaults` (per-unit pages) or `flatDefaults` (General's globals).** `defaults/Profile.lua` is the single place to change a default — the schema rows just point at it. `NS.flatDefaults` is an alias of `NS.defaults.profile` (the six flat globals, `skin` and `units`); `NS.unitDefaults` is an alias of `NS.defaults.profile.units.player`, the canonical per-row default source shared by every unit (a color picker's default doesn't change based on which unit is selected). The one exception is the heal-absorb bars' fill (AT-8): `barColor` and `barColorFromSkin` read the unit's own `NS.defaults.profile.units[unit]`, which ships them a red-purple swatch with the skin companion off. Don't hard-code default values in schema rows.
+**Defaults reference `unitDefaults` (per-unit pages) or `flatDefaults` (General's globals).** `defaults/Profile.lua` is the single place to change a default — the schema rows just point at it. `NS.flatDefaults` is an alias of `NS.defaults.profile` (the six flat globals, `general`, `sim`, `skin` and `units`); `NS.unitDefaults` is an alias of `NS.defaults.profile.units.player`, the canonical per-row default source shared by every unit (a color picker's default doesn't change based on which unit is selected). The one exception is the heal-absorb bars' fill (AT-8): `barColor` and `barColorFromSkin` read the unit's own `NS.defaults.profile.units[unit]`, which ships them a red-purple swatch with the skin companion off. Don't hard-code default values in schema rows.
 
 ## How the row drives both surfaces
 
@@ -213,7 +213,7 @@ for you; a hand-written pair must set it itself.
 
 ### `sessionOnly = true` (any type)
 
-The row's value is **not** in the profile and must never reach it. `core/Data.lua` keeps a small
+The row's value is **not** in the profile and must never reach it. What answers it is the
 **row's own `get` / `set`** — stamped onto the composed row by `settings/General.lua`, and consulted
 by `LibKa0s-Schema-1.0` before it touches `db.profile` — so the panel widget, `/at get` and `/at set`
 all reach the live value down the same path every other row takes. There is one such row,
@@ -298,7 +298,7 @@ This is exercised headlessly by `tests/test_schema.lua`, which asserts the live 
 
 ## With LibKa0s absent: hollow composers and the write-through list
 
-On a library-less load `settings/Schema.lua` falls back to its write-completing, log-silent stub, and `settings/OptionsSetup.lua`'s stub answers each of the five composers (`MasterControls`, `BarGroup`, `BorderGroup`, `FontGroup`, `ColorPair`) with an **empty block** (options-ui-§1; a host copy of a composer is anti-pattern #73). So the degraded schema is the **hand-written rows alone** — 23 of the 87 — and the 64 composed rows are the one named gap: Master controls 7, and per unit Bar 5, Background 2, Border 5, Text 7 (each composer's *Use the skin's ...* companion is one composed row). `tests/test_perf.lua` pins all three figures and the per-tab attribution.
+On a library-less load `settings/Schema.lua` falls back to its write-completing, log-silent stub, and `settings/OptionsSetup.lua`'s stub answers each of the five composers (`MasterControls`, `BarGroup`, `BorderGroup`, `FontGroup`, `ColorPair`) with an **empty block** (options-ui-§1; a host copy of a composer is anti-pattern #73). So the degraded schema is the **hand-written rows alone** — 63 of the 279 — and the 216 composed rows are the one named gap: Master controls 8, Window 4, and per unit Position 2, Bar 20 (Fill 10, Background 3, Border 7) and Text 12 (each composer's *Use the skin's ...* companion is one composed row). `tests/test_perf.lua` pins all three figures and the per-tab attribution.
 
 Two composed paths are still written by host code on that load: `enabled` (`/at enable`, `/at disable`) and `locked` (`/at lock`, `/at unlock`, the combat re-lock, the launcher menu's Locked entry — which runs `/at lock` / `/at unlock` itself). They are declared in `settings/Schema.lua`'s `WRITE_THROUGH = { "enabled", "locked" }`, handed to `SchemaLib:New` as `writeThrough` (LibKa0s-Schema-1.0 minor 2, options-ui-§1 route (a)) on both the live instance and the stub. A write to a listed path with no row is stored raw and announced with a synthetic `{ path, writeThrough = true }` row. The `announce` sees `row.writeThrough` and dispatches the host's own reaction from `NS.MasterReactions` (the `masterOnChange` table `settings/General.lua` publishes), so the enable edge still moves the stand-down latch and an in-combat unlock is still refused. A path with a row always takes the row, so on a full load the list changes nothing. Any other row-less path is still refused. Reads need no row: `NS.GetSetting` walks the store and falls back to the shipped defaults.
 
@@ -308,7 +308,7 @@ The slash surface is `settings/Slash.lua`, registered via AceConsole (`NS.addon:
 
 | Command | What it does |
 |---------|--------------|
-| `/at list` | Walks the descriptor's `allRows` — page by page (general, appearance), with Appearance listed **once per unit** (`appearance / player`, `appearance / target`, `appearance / focus` — `PER_UNIT_PAGES` in `settings/Slash.lua`) — and prints each row's full dotted path with the current value, rendered by `lib.FormatValue` and paired by `lib.FormatKV`. |
+| `/at list` | Walks the descriptor's `allRows` — page by page (general, appearance), with Appearance listed **once per unit** (`appearance / player`, `appearance / target`, `appearance / focus` and the three heal-absorb bars' — `PER_UNIT_PAGES` in `settings/Slash.lua`) — and prints each row's full dotted path with the current value, rendered by `lib.FormatValue` and paired by `lib.FormatKV`. |
 | `/at get <path>` | Looks up one row via `FindSchemaRow` (the path must be the full dotted form, e.g. `units.target.barWidth`) and prints the same formatted pair. |
 | `/at set <path> <value>` | Calls `lib.ParseValue(row, text)` (LibKa0s-Slash-1.0) to coerce the tail into the typed value, then `SetByPath` to write + fire `onChange`, then `RefreshOptionsPanel`. Invalid input prints a type-specific error (`expected true/false/on/off/1/0/yes/no`, `expected a number`, `allowed values: A, B, C`, `expected: r g b [a] (each 0-1 or 0-255)`). **Fully-qualified paths only** — `/at set units.target.barWidth 250` works, `/at set barWidth 250` does not (the unqualified pre-1.9 form is gone; `FindSchemaRow` has no per-unit rows registered under the bare key). |
 | `/at reset <path>` | Resolves one row via `FindSchemaRow(path)` and calls `ApplyDefault` on it, then `RefreshOptionsPanel`. One setting, not a page — a whole page across every bar is that page's **Defaults** button (`NS.Helpers.RestoreDefaults`). |
@@ -346,7 +346,8 @@ Two consequences worth remembering:
 ## No structural registry
 
 **This addon holds no structural registry** in architecture-§5's sense: the tracked units
-are the fixed `Units.LIST` (`player`, `target`, `focus`, `core/Units.lua`), which the player
+are the fixed `Units.LIST` (`player`, `target`, `focus` and their three heal-absorb peers,
+`core/Units.lua`), which the player
 cannot add to or remove from, and `units.<unit>.*` is a fixed-key map the schema rows address
 directly. So there is no registry writer and no registry load pass to name here. The seeding of
 `units[unit]` in `core/Database.lua` (`MigrateProfileToV3`, `backfillUnitKeys`) is savedvariables-§1
@@ -383,7 +384,7 @@ that reaches it:
   (`settings/UnitPanel.lua`) set the anchor to the center and apply both rows' defaults, in one
   `reset` bracket, then publish `POSITION` once. Four acts reach them: `/at resetposition`
   (`settings/Slash.lua`), the General page's **Reset Position** button (`settings/General.lua`), the
-  Appearance page's **Defaults** (all three units) and its Position block's **Reset unit position** (the
+  Appearance page's **Defaults** (all six bars) and its Position block's **Reset unit position** (the
   unit the page edits; the composer's `resetText`). With no rows they clear the table through `Units.SetPosition(unit, nil)`.
 
 Nothing else writes it at runtime. Reset All Settings (`/at resetall`, the descriptor's
@@ -454,7 +455,7 @@ Defaults live in `defaults/Profile.lua`'s `NS.defaults.profile`. The six globals
 |------|-----|------|
 | General | Master controls | 8 |
 | General | Behavior | 2 (Performance 1, Simulator 1) |
-| General | Window | 3 (the fade's three) |
+| General | Window | 4 (the fade's three, then Tool window scale) |
 | General | Skin (group `Appearance`) | 9 (all `skipRender`: the library's tab draws them) |
 | Appearance | *(group `Unit`, no tab)* | 1 (`skipRender`: the band's Enable this unit box) |
 | Appearance | Size and position | 8 (Size 2, Position 2, Attach 3, Layer 1) |
@@ -467,10 +468,10 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 
 | Path | Type | Default | Range / Values | Description |
 |------|------|---------|----------------|-------------|
-| `enabled` | bool | `true` | — | **New.** The addon-wide switch (options-ui-§15) — "turn this off without unloading it". **Not a draw gate** (slash-commands-§7): its `onChange` is `NS.SyncEnabledHold()`, which takes or releases the `disabled` hold on the lifecycle latch (`core/Lifecycle.lua`), and standing down unregisters every event, bus subscription and timer in the same turn. `NS.ShouldShowBar` reads the latch, never this value. It sits above the three per-unit flags and does **not** replace them: those are *which bars exist*, this is *whether the addon runs at all*, and §15 forbids conflating an addon-wide row with a per-instance one. Label "Enable Absorb Tracker". **Master controls** tab, order 0. |
+| `enabled` | bool | `true` | — | **New.** The addon-wide switch (options-ui-§15) — "turn this off without unloading it". **Not a draw gate** (slash-commands-§7): its `onChange` is `NS.SyncEnabledHold()`, which takes or releases the `disabled` hold on the lifecycle latch (`core/Lifecycle.lua`), and standing down unregisters every event, bus subscription and timer in the same turn. `NS.ShouldShowBar` reads the latch, never this value. It sits above the six per-unit flags and does **not** replace them: those are *which bars exist*, this is *whether the addon runs at all*, and §15 forbids conflating an addon-wide row with a per-instance one. Label "Enable Absorb Tracker". **Master controls** tab, order 0. |
 | `visibility` | string | `"always"` | `always` / `inCombat` / `outOfCombat` / `never` | **New, and it replaced a boolean.** When the addon's display is shown at all. `showOnlyInCombat` could only ever answer two of the four, so the row's stored *type* changed — carried across by `core/Database.lua`'s **v5** step (`true` → `"inCombat"`, `false` → `"always"`, on every profile in the store). `onChange` publishes `NS.MSG.VISIBILITY` (and `REPAINT` when the change makes a bar visible). Label "General visibility". **Master controls** tab, order 10. |
 | `scale` | number | `1.0` | 0.5 – 2 (step 0.05) | **New.** Addon-wide scale, applied as `bar:SetScale` in `NS.UpdateBarAppearance` — in the appearance pass rather than once at `CreateBar`, because it is a setting and a restyle has to re-apply it. Label "Master scale". **Master controls** tab, order 20. |
-| `alpha` | number | `1.0` | 0 – 1 (step 0.05) | **New.** Addon-wide opacity. **Not** the per-unit `barAlpha`: this one dims all three bars, and `NS.GetBarAlpha` **multiplies** the two so all three paint sites take the product. Label "Master opacity" (compose minor 9; the stored leaf stays `alpha`). **Master controls** tab, order 30. |
+| `alpha` | number | `1.0` | 0 – 1 (step 0.05) | **New.** Addon-wide opacity. **Not** the per-unit `barAlpha`: this one dims all six bars, and `NS.GetBarAlpha` **multiplies** the two so all three paint sites take the product. Label "Master opacity" (compose minor 9; the stored leaf stays `alpha`). **Master controls** tab, order 30. |
 | `locked` | bool | `false` | — | **The addon's one preview switch** (options-ui-§15, which exempts an addon whose unlocked view already is its preview from a Test mode row). If true, no bar is movable, the per-bar unit labels are hidden, and the bars show live data under the ordinary `visibility` / `UnitExists` rungs. If false, every bar is movable, every enabled bar paints the placeholder fill, live repaints stand down, and **rungs 3 and 4 of `NS.ShouldShowBar` are skipped**, so a target or focus bar shows with nothing targeted and under any `visibility` — the capability the removed Test mode row used to carry. `/at lock` / `/at unlock` flip this, entering combat forces it true (`OnEnterCombat`), and unlocking is refused in combat. Governs every unit. Label "Lock frame"; tooltip the composer's `lockIsPreview` sentence plus `notes.locked` ("Unlocking is refused in combat, and entering combat locks the bars again."). **Master controls** tab, order 40. **One write bypasses `NS.SetByPath`**: when a profile switch lands while the skin picker's preview holds the bars unlocked, `previewFor`'s `move` in `core/SkinSetup.lua` puts back the lock of the profile the picker opened on by writing `db.sv.profiles[<home>].locked` raw, because the seam addresses only the active profile; ratified as the `architecture-§5` row in [ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations). |
 | `state.debugConsole` | bool | *(none)* | — | **New as a row**, and `sessionOnly` — the value is the console *window's* visibility, answered by `NS.DebugLog:ConsoleCheckbox()` as the row's own `get` / `set` (stamped by `settings/General.lua`), never by `db.profile`. It was a bespoke `SessionCheckbox` injected via `pairWith`; being a row is what lets `/at get state.debugConsole` and `/at set state.debugConsole true` reach it. Carries no `default`: there is nothing for a reset to restore a window's visibility *to*. Label "Debug console". **Master controls** tab, order 50. |
 | `state.sim` | bool | `false` | — | **New (R6-SIM, `OptionsCompose` minor 19)**, and `sessionOnly`: the Sim mode box, whether the step window is shown or the simulation runs (R7-SIM). The composer's row, fed `isSimMode = NS.IsSimMode` / `toggleSim = NS.ToggleSimMode`, the launcher descriptor's own pair; its `get` is `NS.IsSimMode()`, and its `set(v)` calls `NS.ToggleSimMode()` only when `v` differs: from off the bare `/at sim` (the window opens idle, so the box stays ticked), from on a stop of a running sim and the window closed. Nothing is stored. Its `default` is false, so Reset all settings stops a running sim and never starts one. `onChange` a declared no-op. Label "Sim mode", beside Lock frame (no Test mode row). **Master controls** tab. |
@@ -496,8 +497,8 @@ Appearance counts are **per unit** (the page renders one unit at a time behind t
 | Key | Type | Default | Range / Values | Description |
 |-----|------|---------|----------------|-------------|
 | `mirror` | bool | `false` (target, focus, targetheal, focusheal only — player and playerheal have no row, they are the mirror sources; unlinked for a new profile since ATF-02) | — | Live-mirror every appearance key from the player. `alwaysPerUnit = true`, `skipRender = true` — not drawn by `RenderRows`; `Helpers.RenderUnitPanel` draws it as the band's "Link to Player" checkbox instead, with this row's label and tooltip. It carries `group = "Link"` because options-ui-§13 wants every row attributable to a section, and draws no tab because `H.RenderTabbedSchema`'s `untabbedSkipRender` (OptionsTabs minor 8) keeps the all-`skipRender` Link group off the strip. |
-| `barWidth` | number | `200` | 50 – 500 px | Bar width. Label "Bar width (px)". Hint `"%d px"`. **Bar** tab, *Size* subsection. |
-| `barHeight` | number | `20` | 10 – 100 px | Bar height. Label "Bar height (px)". Hint `"%d px"`. **Bar** tab, *Size* subsection. |
+| `barWidth` | number | `200` | 50 – 500 px | Bar width. Label "Bar width (px)". Hint `"%d px"`. **Size and position** tab, *Size* subsection. |
+| `barHeight` | number | `20` | 10 – 100 px | Bar height. Label "Bar height (px)". Hint `"%d px"`. **Size and position** tab, *Size* subsection. |
 | `barTexture` | string | `"Ka0s Default"` | LSM `statusbar` catalog | Status-bar fill texture. `dialogControl = "Ka0sMedia_Statusbar"`, `startsLine`. Not read while `barTextureFromSkin` is on. Composed by `H.BarGroup`. **Bar** tab, *Fill* subsection. |
 | `barAlpha` | number | `1.0` | 0 – 1 (step 0.05) | Opacity of the whole frame — fill, background, border and text together, which is what makes it a different question from the three swatches' alpha channels. Promoted out of `modules/Display.lua`, where it was the literal `1` passed to `bar:SetAlpha` at two paint sites; the default IS that 1. The floor moved from 0.1 to 0 with the canonical bar block (options-ui-§16). `NS.GetBarAlpha` clamps it — the stored value comes from SavedVariables — and multiplies it by the addon-wide `alpha`. Composed by `H.BarGroup`, label "Bar opacity"; its tooltip is the host's through the composer's `tooltips` seam (compose minor 10), because the canonical words describe only the fill. **Bar** tab, *Fill* subsection. |
 | `barColor` | color | `{r=0.4, g=0.7, b=1.0, a=0.8}` | 0 – 1 each | Bar-fill color. `hasAlpha = true`, `startsLine = true`, `classColorSource = "unit"`. Stays live under either class-color mode. Composed by `H.BarGroup`. **Bar** tab, *Fill* subsection. |

@@ -31,7 +31,7 @@ untracked-target stub `options-ui-§1` names (see
 ## Fan-out, and why the messages carry no payload
 
 Each Display handler fans out over `NS.ForEachUnit`, repainting/re-appearancing/re-positioning all
-three bars per message — this is what keeps the bus messages payload-free (no "which unit" to
+six bars per message — this is what keeps the bus messages payload-free (no "which unit" to
 carry).
 
 Each message has exactly one sender concept and one consuming module. The display functions

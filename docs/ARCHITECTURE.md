@@ -89,7 +89,7 @@ schema row. **Twenty-three** rows carry an absolute path, all on General: the si
 the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **256** are unit-relative (`units.<unit>.<key>`): the six
 `units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 250 (forty-one rows × six
 units, the thirty-six appearance keys, the Position block's `position.x` / `position.y` and the Attach block's `position.relativeTo` / `position.relPoint` / `position.point` (AT-6), and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in
-declaration order, and 215 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
+declaration order, and 216 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
 The runtime is **`LibKa0s-Schema-1.0`**, instanced in `settings/Schema.lua` as `NS.SchemaRuntime`.
@@ -99,7 +99,7 @@ which the descriptor's `writeThrough` list stores. A bulk copy or reset logs one
 through the `NS.Bulk` bracket.
 
 This addon holds **no structural registry** (architecture-§5): the tracked units are the fixed
-`Units.LIST`. It holds two pieces of **named non-setting state**:
+`Units.LIST`. It holds three pieces of **named non-setting state**:
 
 - **The anchor of `units.<unit>.position`** (`point`, `relPoint`): owner `core/Units.lua`
   (`Units.SetAnchor`). Writers: the bar's drag-stop (`modules/Bar.lua`) and the position resets
@@ -109,6 +109,7 @@ This addon holds **no structural registry** (architecture-§5): the tracked unit
   lists every writer.
 - **`AbsorbTrackerPerfDB`**: owner `core/PerfSetup.lua`. Its one writer is `LibKa0s-Perf-1.0`'s
   `P.Save`, reached only by `/at perf finish`.
+- **`db.global.skinNotice`**: owner `core/SkinSetup.lua` ([schema.md](./schema.md#dbglobalskinnotice)).
 
 The runtime binding, the bulk bracket, the validator, the full writer list for each named state and
 the row grammar are in [schema.md](./schema.md).
@@ -152,7 +153,7 @@ A bare `/at`, empty or whitespace-only, runs the
 
 **Schema paths are fully qualified.** `/at set units.target.barWidth 250` works; the pre-1.9
 `/at set barWidth 250` is rejected, because `FindSchemaRow` has no bare-key row for a per-unit
-setting. Only the twenty-two absolute rows under [Settings Schema](#settings-schema) take a bare path.
+setting. Only the twenty-three absolute rows under [Settings Schema](#settings-schema) take a bare path.
 
 **`/at enable` and `/at disable` are ALIASES, not a second switch** (slash-commands-§2). Both write
 the `enabled` path the Master controls tab's Enable checkbox writes, through the same `NS.SetByPath`
@@ -350,7 +351,7 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 - **Retail and WoW Forever** (Interface 120107, 16001), one codebase and no client branching: every
   feature serves both clients ([module-map.md → Per-client features](./module-map.md#per-client-features)). No Classic flavor.
 - **English only** — a ratified decision, not an unfinished job. The `NS.L` seam is exported and
-  routes only the drag handle's strings; the row, and why it is compliant, is `localization-§1` in
+  routes only a short list of strings; the row that names them, and why it is compliant, is `localization-§1` in
   [Documented deviations](#documented-deviations) below, its single home.
 - **Three units — player, target, focus**, each with an absorb bar and a heal-absorb bar (AT-8).
   Group / raid / arena / boss units are out of scope
@@ -455,8 +456,7 @@ The four rows retired on 2026-08-05 and the `savedvariables-§1` per-profile-sta
 retired on 2026-12-08 when its own trigger fired, and four choices recorded
 because an audit would otherwise surface them cold (the `Helpers.__lastUnitCtx` test seam, the fixed
 debug font and logo, no host window, the bootstrap spelling) are in
-[recorded-decisions.md](./recorded-decisions.md), with the LibKa0s adoption record (Widgets adopted,
-issue #26 stale). None of them is a deviation.
+[recorded-decisions.md](./recorded-decisions.md), with the LibKa0s adoption record (Widgets adopted). None of them is a deviation.
 
 ### Files over the 1500-line cap
 
@@ -477,7 +477,7 @@ crossed the cap, its value-hold cases later moved to `tests/test_debughold.lua` 
 
 The addon is purely reactive — **no `OnUpdate`, no repeating ticker, no combat-log parsing, no
 hot-path hooks**. Its whole runtime cost is a C-filtered `UNIT_*` event, a coalescing one-shot
-repaint timer, and one bar update fanned across the three units.
+repaint timer, and one bar update fanned across the six bars.
 
 The settings pages keep their tabs (LibKa0s OptionsTabbed 4's `keep`; the Unit picker runs under
 `Helpers.ViewSwitch`), so a click back onto a tab or a unit already shown re-shows its widgets instead of

@@ -65,7 +65,7 @@ table, and a refusal line of this addon's own routed through `NS.L`. Both were a
 implementation of a rule the dispatcher now applies, and the second one is the one that drifts.
 
 **The refusal line is the collection's, not this addon's.** `lib.DISABLED_LINE_FORMAT` is one
-spelling for eleven addons — plain-text brand, an em dash with a single space either side,
+spelling for the whole collection — plain-text brand, an em dash with a single space either side,
 `enable it with` and the command in gold with its leading slash, no trailing period and no second
 line. It is **not** routed through `NS.L`: a translated override here would give a player running
 four Ka0s addons four different answers to the same question. `NS.Slash:DisabledLine()` publishes
@@ -153,7 +153,7 @@ word that is not a sub-verb is not lowercased at all: the whole remainder goes t
 `CliProfile` as a profile name.
 
 **Schema paths are fully qualified.** The pre-1.9 unqualified `/at set barWidth 250` is rejected:
-`FindSchemaRow` has no bare-key row for a per-unit setting. Only the twenty-two unit-agnostic rows —
+`FindSchemaRow` has no bare-key row for a per-unit setting. Only the twenty-three unit-agnostic rows —
 `enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`, the simulator's
 `sim.stepDelay`, the Window tab's `general.fade`, `general.fadeIn`, `general.fadeOut` and `general.toolScale`, the
 session-only `state.debugConsole` and `state.sim`, the global-store

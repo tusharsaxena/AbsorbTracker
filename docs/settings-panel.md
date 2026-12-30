@@ -4,7 +4,7 @@ How the addon registers its multi-page Blizzard Settings UI. The schema-driven c
 
 ## Source layout
 
-**The shell is not this addon's code any more.** `LibKa0s-Options-1.0` — four vendored files, one major — owns the canvas panel factory, the unified header, the page registry, the widget makers, the chrome band, the schema composers and the two-column flow engine, plus the always-visible scrollbar patch. What stays here is the part that is ours: where a value lives, which rows belong to which page, what a color looks like on disk, and the two pieces that did not generalize.
+**The shell is not this addon's code any more.** `LibKa0s-Options-1.0` — the twenty-six vendored `Options*.lua` files, one major; the table names the ones this page leans on — owns the canvas panel factory, the unified header, the page registry, the widget makers, the chrome band, the schema composers and the two-column flow engine, plus the always-visible scrollbar patch. What stays here is the part that is ours: where a value lives, which rows belong to which page, what a color looks like on disk, and the two pieces that did not generalize.
 
 | File | Role |
 |------|------|
@@ -61,7 +61,7 @@ The stub's composers are **hollow**: each answers `{}` (`MasterControls` answers
 
 The six members LibKa0s v1.35.0 added — `ChoiceGrid`, `IdInput`, `IdList`, `ResolveId`, `UnnamedCandidates` and the `ID_NAME_HINT` table — are in the stub even though no file here calls them: the owner asked for them inert on every consumer's stub, so the three widget makers are no-ops, the two resolvers answer nil and the hint is an empty table. `tests/test_surface_parity.lua` records why they are not on its `ignore` list.
 
-Note what is also not here: no copy of a widget maker, no copy of the flow engine, no copy of the header. Hand-copying the code whose drift the extraction exists to end is the one duplicate [testing.md](./testing.md) §8 most specifically forbids. The guard is `tests/test_perf.lua`'s `loadDegraded()`, which loads the whole TOC without the library and pins the degraded row count, and the gap to the fully-loaded count, per composed tab. That case is the only thing standing between this stub and a silent half-load.
+Note what is also not here: no copy of a widget maker, no copy of the flow engine, no copy of the header. Hand-copying the code whose drift the extraction exists to end is the one duplicate the standard's `testing-§8` most specifically forbids. The guard is `tests/test_perf.lua`'s `loadDegraded()`, which loads the whole TOC without the library and pins the degraded row count, and the gap to the fully-loaded count, per composed tab. That case is the only thing standing between this stub and a silent half-load.
 
 ## Three pages plus an about page
 
@@ -93,7 +93,7 @@ them — a row's `page` is where it is *edited*, never where it is *stored*.
 
 The parent and every sub-page register as **canvas-layout categories**: a custom Blizzard `Frame` is registered with `Settings.RegisterCanvasLayoutCategory` (parent) / `Settings.RegisterCanvasLayoutSubcategory` (each sub-page) and Blizzard renders it in its own settings panel slot. The schema-driven sub-pages (General / Appearance) lay out their schema rows as **AceGUI widgets** (`CheckBox` / `Slider` / `Dropdown` / `ColorPicker`) inside an AceGUI `ScrollFrame` parented to the page's `body` frame, under a pinned **chrome band** holding the page's tab strip and, on Appearance, the chrome block above it.
 
-**Appearance is per-unit; General and About are not.** Appearance renders through `Helpers.RenderUnitPanel(ctx, pageKey)` (`settings/UnitPanel.lua`), which draws the **Unit** picker (Player/Target/Focus and their three heal-absorb bars) in its chrome block and filters the rows to the selected unit. General has no Unit picker — its fourteen drawn unit-agnostic rows (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `state.sim`, `state.debugConsole`, `global.minimap.shown`, `throttleWindow`, `sim.stepDelay`, and the Window tab's `general.fade`, `general.fadeIn`, `general.fadeOut`, `general.toolScale`) and the seven `skin.*` rows its Skin tab draws apply to the addon as a whole, and it holds no per-unit row: the three `units.<unit>.enabled` rows are stamped to Appearance, as the skipRender `Unit` group, and the band draws the picked unit's (below) — and About has no settings at all.
+**Appearance is per-unit; General and About are not.** Appearance renders through `Helpers.RenderUnitPanel(ctx, pageKey)` (`settings/UnitPanel.lua`), which draws the **Unit** picker (Player/Target/Focus and their three heal-absorb bars) in its chrome block and filters the rows to the selected unit. General has no Unit picker — its fourteen drawn unit-agnostic rows (`enabled`, `visibility`, `scale`, `alpha`, `locked`, `state.sim`, `state.debugConsole`, `global.minimap.shown`, `throttleWindow`, `sim.stepDelay`, and the Window tab's `general.fade`, `general.fadeIn`, `general.fadeOut`, `general.toolScale`) and the nine `skin.*` rows its Skin tab draws apply to the addon as a whole, and it holds no per-unit row: the six `units.<unit>.enabled` rows are stamped to Appearance, as the skipRender `Unit` group, and the band draws the picked unit's (below) — and About has no settings at all.
 
 Profiles is the only page that still uses AceConfig — it routes `AceConfigDialog:Open("AbsorbTracker-Profiles", container)` into an AceGUI `SimpleGroup` parented to the canvas body, so the AceDBOptions UI lands inside our shell with the same header.
 
@@ -283,7 +283,7 @@ listener and from the descriptor's `panel.onShown`, which the library calls on e
 step window's shown flag (Sim minor 7, ABT-13), so a sim started or stopped by any
 route (the verb, the launcher, the step window, or one that ends itself) and the window closed by its
 close button or Escape show on an open page at once. The row's `onChange` is a declared no-op: the
-session paints the bars itself, and the schema's `announce` would otherwise restyle all three.
+session paints the bars itself, and the schema's `announce` would otherwise restyle all six.
 
 **The row says SHOWN and what it stores says HIDDEN.** It is emitted by naming `minimapPath` on the
 `H.MasterControls` call, and the path is taken **verbatim and unprefixed** because the table it
@@ -350,9 +350,9 @@ one). Contrast the tab rename: adopting the name `Master controls` moves a `grou
 stored path and needs no migration at all.
 
 **Master opacity is not `barAlpha`.** The per-unit `barAlpha` (*Bar opacity*) on the Appearance page
-dims **one** bar; Master opacity (stored leaf `alpha`) dims all three, and options-ui-§15 forbids
+dims **one** bar; Master opacity (stored leaf `alpha`) dims all six, and options-ui-§15 forbids
 conflating an addon-wide row with a per-instance one. `NS.GetBarAlpha` multiplies them, so all three paint sites take the product without
-any of them knowing there are two numbers. The three per-unit `enabled` toggles are the same shape of
+any of them knowing there are two numbers. The six per-unit `enabled` toggles are the same shape of
 distinction against the addon-wide `Enable` row: those are *which bars exist*.
 
 **Behavior draws two sliders** (item 020, ABS-L-new1, XC-22/XC-23; SG-AT-1). The tab was *Bars*:

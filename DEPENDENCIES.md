@@ -161,7 +161,7 @@ compensate.
 
 ### git — required by the test suite, not just by you
 
-Eight gates read the tracked file set through `git`, and each one **fails**, rather than skips,
+Nine gates read the tracked file set through `git`, and each one **fails**, rather than skips,
 when it cannot run it:
 
 ```
@@ -173,6 +173,7 @@ tests/_kit/toc_paths.lua        collect        io.popen("git -C '<root>' ls-file
 tests/_kit/glyphs.lua           tracked        io.popen("git ls-files -z -- '*.lua' 2>/dev/null")
 tests/_kit/client_globals.lua   collect        io.popen("git -C '<root>' ls-files '*.lua' '*.toc' 2>/dev/null")
 tests/_kit/skin_values.lua      collect        io.popen("git -C '<root>' ls-files <patterns> 2>/dev/null")
+tests/_kit/foreverdb_loads.lua  collect        io.popen("git -C '<root>' ls-files '*.lua' 2>/dev/null")
 ```
 
 So `lua tests/run.lua` is not green outside a git checkout, or on a machine without `git`.
@@ -292,7 +293,7 @@ toolchain at all.**
 - **Assets are committed, not generated here.** `media/logos/` is checked in as final files.
   `media/screenshots/` holds the CurseForge showcase: `showcase.json` (the shot list and slide copy),
   the in-game captures and their cleaned and cropped cuts under `captures/`, and the rendered deck
-  under `showcase/` (the slides, the animated GIF and the social preview). The dev-copilot plugin's
+  under `showcase/` (the slides, the animated WebP and GIF and the social preview). The dev-copilot plugin's
   `/dev-copilot:wow-screenshot-showcase` builds the deck with its own toolchain, and `.pkgmeta`
   leaves the folder out of the package. No script in this repo reads, converts or regenerates any of
   these files, so **no image or font tooling is a dependency**.

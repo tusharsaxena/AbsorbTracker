@@ -71,14 +71,14 @@ CPU never does. Exit code is non-zero on an assertion failure.
 |----------|----------|
 | coalescing | Do 1,000 absorb events collapse into exactly one repaint? |
 | `absorbEvent` | What does one absorb event cost with the throttle already armed? |
-| `paintBars` | What does the bar-level paint cost — `NS.UpdateAbsorbBar` over three bars from a test closure, without the scheduler? |
+| `paintBars` | What does the bar-level paint cost — `NS.UpdateAbsorbBar` over all six bars from a test closure, without the scheduler? |
 | `repaintPass` | What does the **shipped** coalesced pass cost — `modules/Timer.lua`'s `doRepaint`, reached through the test seam `NS.Timer.__doRepaint`? |
 | `appearancePass` | What does a full restyle cost (`SetBackdrop` ×4, the LSM fetches, and the border, overlay and drag-strip re-level per bar)? |
 | `settingsRead` | Does the `Units.Get` hot read path allocate? |
 | `bgClassSwap` | Does the class-color background allocate on a target swap? The dimmed color is memoized per class (ABT-19); held under 16 bytes per swap, and it measured 0.6 on 2026-12-08 (224.0 before the memo). |
 | `probeOverheadOff` / `On` | Is the instrumentation itself free when capture is off? Both arms run the shipped `doRepaint`, so the outer `repaintPass` bracket and every `paintBar` bracket are on the measured path. |
 
-`paintBars` and `repaintPass` both assert 12 API calls per pass (4 per bar × 3 bars). As of
+`paintBars` and `repaintPass` both assert 24 API calls per pass (4 per bar × 6 bars, the three heal-absorb bars included since AT-8; it was 12 over three). As of
 2026-10-07, `repaintPass` and `probeOverheadOff` allocate 0.0 bytes per pass: `doRepaint` walks
 `NS.Units.LIST` with a plain loop, so a coalesced pass allocates nothing. Before that change they
 allocated 144.0, all of it the per-pass `function(unit)` closure `doRepaint` handed to
@@ -87,16 +87,19 @@ test closure, not the bars. The dormant arm is held under `PROBE_OFF_BYTES_CEILI
 measurement plus 24 bytes of headroom, less than the 64 bytes one empty table costs).
 `tests/perf.lua` records how that ceiling was derived.
 
-`appearancePass` asserts 126 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (205: the
-181.3 bytes it measured on the Forever kit profile on 2026-12-14, plus 24; Retail measured 180.2). The
+`appearancePass` asserts 258 API calls per pass and is held under `APPEARANCE_BYTES_CEILING` (88: the
+63.7 bytes it measured on the Forever kit profile on 2026-12-17, plus 24; Retail measured 62.6). The
 count was 81 until its 2026-11-01 re-derivation (FS-AT-FIX): `S.BarGloss` and `S.HudFont` each ask
 their target's `GetObjectType` first, 2 calls × 3 bars. It went from 87 to 90 on 2026-12-10 (S-8),
 when the counting layer started wrapping the strip's gear mark, and from 90 to 126 on 2026-12-14
 (AT-2), as the 2026-12-13 issue batch's four per-bar settings each placed something per bar: Frame
 strata (AT-9, +3), Border offset (AT-3, +12), Fill direction (AT-4, +3) and Text position (AT-2, +18).
 The bytes rose with the calls and none of it is per pass: at 20000 passes the figure stayed at 49.3,
-so the rise is the counting wrapper's one-off memo of each new method. `tests/perf.lua` records the
-derivation.
+so the rise is the counting wrapper's one-off memo of each new method. The three heal-absorb bars
+(AT-8) doubled it to 252 the same day, and the fade (FF-2) added one call per bar on 2026-12-17, the
+fader's `IsProtected` check, for 258. That last re-pin also gave the runner a warm-up pass, which took
+the one-off memo out of the measurement and the bytes from about 300 to about 63. `tests/perf.lua`
+records the derivation.
 
 **The 2026-12-10 re-pin (S-8).** The ceiling had been 442 since 2026-10-31, while the pass measured
 about 146 from early November (LibKa0s DragHandle minor 9 dropped the table per `ApplyLevel`). At run
@@ -466,7 +469,7 @@ carries the one-paragraph summary and links here.
 The addon is purely reactive — **no `OnUpdate`, no repeating ticker, no combat-log parsing, no
 hot-path hooks.** Its entire runtime cost is: a player/target/focus `UNIT_*` event (C-filtered) →
 `OnAbsorbChanged` / `OnMaxHealthChanged` → `NS.RequestRepaint` (coalescing one-shot AceTimer,
-`throttleWindow` default 0.1 s) → `NS.UpdateAbsorbBar` (fanned out over all three units). The
+`throttleWindow` default 0.1 s) → `NS.UpdateAbsorbBar` (fanned out over all six bars). The
 measurements below predate the multi-unit-bars feature (player-only at the time) and have not been
 re-run; after Finding 1 (above) the real cost was ~1.8 ms/s ≈ 0.18 % of one core for the single-bar
 build.
@@ -501,8 +504,8 @@ The instrumentation harness was the first thing to leave this addon for a shared
 one of five. `LibKa0s` is a Ka0s-owned library, vendored into `libs/LibKa0s/` the same way Ace3 is —
 copied in, not depended on at runtime. The payload now ships **thirty majors**, across the files
 load-ordered by `libs/LibKa0s/LibKa0s.xml`; the five that take a descriptor are carried by
-`Core.lua` (+ `CorePixel.lua` and `CoreIcon.lua`), `DebugLog.lua`, `Slash.lua`, `Options.lua` (+ twenty-three attach files, `OptionsRegistry.lua`
-through `OptionsIconChooser.lua`) and `Perf.lua` (+ `PerfSampler.lua`, `PerfCommands.lua` and `PerfPanel.lua`); `Lifecycle.lua`
+`Core.lua` (+ `CorePixel.lua` and `CoreIcon.lua`), `DebugLog.lua`, `Slash.lua`, `Options.lua` (+ twenty-five attach files, `OptionsRegistry.lua`
+through `OptionsWindowTab.lua`) and `Perf.lua` (+ `PerfSampler.lua`, `PerfCommands.lua` and `PerfPanel.lua`); `Lifecycle.lua`
 and `Launcher.lua` take a descriptor too, and arrived after the five extractions this section is named for.
 `LibKa0s-Core-1.0` is the root; every other major but `Tooltip` and `TooltipBlock` (which read Core only at call time) and `Export` (a pure serializer) declares a `NEEDS_CORE` guard and, if Core is absent or too old, `return`
 before `LibStub:NewLibrary` — the major is simply never registered, which is what the addon's setup
