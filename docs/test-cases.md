@@ -732,6 +732,14 @@ Total.
 - attach rows: the Size and position tab draws Attach to frame with Pick a frame beside it
 - attach: clearing Attach to frame on a bar on the screen stores nothing
 
+### test_savebox.lua (5)
+
+- save box: Attach to frame stores on Enter alone, and says so
+- save box: a refused name stays in the box, unsaved
+- save box: unsaved text survives a redraw and a moved bar, on its own bar alone
+- save box: a profile switched, copied or reset forgets unsaved text
+- save box: a picked frame and a position reset replace unsaved text
+
 ### test_launcher.lua (34)
 
 - launcher: Register builds ONE broker object and hands that same object to LibDBIcon
@@ -1566,6 +1574,7 @@ Total.
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
 | test_attach.lua | 14 |
+| test_savebox.lua | 5 |
 | test_launcher.lua | 34 |
 | test_launcher_skin_entry.lua | 1 |
 | test_optionssetup.lua | 24 |
@@ -1611,4 +1620,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1301** |
+| **Total** | **1306** |

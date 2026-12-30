@@ -470,6 +470,9 @@ local function attachRows(unit, p)
             group = "Size and position", subgroup = "Attach", order = 70, startsLine = true,
             type = "string", widget = "EditBox", dialogControl = "EditBox",
             maxLetters = NS.Attach.MAX_NAME, default = "",
+            -- What unsaved text was typed for (LibKa0s's save box): this bar, on this profile. Without
+            -- it the library takes the position table, which every move and every save replaces.
+            draftKey = function() return NS.Units.Config(unit) end,
             label = "Attach to frame",
             desc = "The name of the frame this bar sits on, such as PlayerFrame, or use Pick a frame "
                 .. "beside it. Empty puts the bar back on the screen. The bar stays where it is, and "

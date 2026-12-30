@@ -457,6 +457,10 @@ local function adoptProfile(tag, fmt, ...)
     -- pair, exceptions and overrides with it, is the last skin written. A new or reset profile still
     -- shows it, fresh, further down.
     if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- Text typed into a settings box and never saved belonged to the profile it was typed on: the
+    -- library keeps it through a redraw and leaves forgetting it here to the host (O.DropSaveDrafts,
+    -- LibKa0s v1.151.0). Before the page refresh below, which then shows the new profile's own text.
+    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     -- The new profile's skin (core/SkinSetup.lua), before anything repaints from it: a switch, a
     -- copy and a reset each hand over a profile with its own `skin` block, and AceDB replaced it
     -- with no row's onChange firing. Skin:SetChoice repaints every frame recorded for this owner

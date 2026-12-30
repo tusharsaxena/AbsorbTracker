@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1301%2F1301_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1306%2F1306_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2505/122/absorbtracker-showcase-webp.webp)
 

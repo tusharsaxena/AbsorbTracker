@@ -234,6 +234,14 @@ end
 -- The pick
 -- ---------------------------------------------------------------------------
 
+--- Forget text typed into `unit`'s Attach to frame box and not saved: a pick and a position reset
+--- (settings/UnitPanel.lua) each decide what the box holds.
+function Attach.DropDraft(unit)
+    local H = NS.Helpers
+    if not (H and H.DropSaveDrafts) then return end
+    H.DropSaveDrafts({ NS.FindSchemaRow("units." .. unit .. ".position.relativeTo") })
+end
+
 --- Start a frame pick for `unit`'s bar: the settings window closes so the frames behind it can be
 --- clicked, and the pick's end reopens this bar's settings. Answers whether the pick started; the
 --- library refuses in combat and says so on the error line.
@@ -247,6 +255,7 @@ function Attach.Pick(unit)
         onPick   = function(name)
             local ok, err, why = NS.SetByPath("units." .. unit .. ".position.relativeTo", name)
             if ok then
+                Attach.DropDraft(unit)
                 NS.Print(format(L["%s bar attached to %s."], L[NS.Units.LABEL[unit] or unit], name))
             else
                 NS.Print(why or err)

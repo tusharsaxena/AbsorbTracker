@@ -314,6 +314,10 @@ if not lib then
         -- block, so the picker is built inside PageHeader's frame and PageBanner has no call site in
         -- this addon at all. A stub member with no caller is a copy waiting to go stale.
         "SetChromeHeight", "TabStrip", "PageHeader", "RenderTabbedSchema",
+        -- The save box (LibKa0s v1.151.0, OptionsSaveBox): owed by every Options stub. All three act
+        -- on a box a page drew, and no page is drawn here. SaveBoxState answers nil, as the live one
+        -- does for a widget that is no save box.
+        "SaveBox", "SaveBoxState", "DropSaveDrafts",
         -- RenderUnitPanel is deliberately absent: settings/UnitPanel.lua loads after this file and
         -- publishes the real one either way, and it already bails on a nil NS.AceGUI. A no-op here
         -- would read as though the degraded build had its own, which it does not.
