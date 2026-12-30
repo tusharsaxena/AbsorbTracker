@@ -242,17 +242,23 @@ function Attach.DropDraft(unit)
     H.DropSaveDrafts({ NS.FindSchemaRow("units." .. unit .. ".position.relativeTo") })
 end
 
+-- Whether the pick in progress is this addon's: the library's picker is one overlay shared by every
+-- addon on the same LibKa0s copy.
+local picking = false
+
 --- Start a frame pick for `unit`'s bar: the settings window closes so the frames behind it can be
 --- clicked, and the pick's end reopens this bar's settings. Answers whether the pick started; the
 --- library refuses in combat and says so on the error line.
 function Attach.Pick(unit)
     if not Widgets.FramePick then return false end
     local function reopen()
+        picking = false
         if NS.OpenUnitSettings then NS.OpenUnitSettings(unit) end
     end
     local started = Widgets.FramePick({
         owner    = addonName,
         onPick   = function(name)
+            picking = false
             local ok, err, why = NS.SetByPath("units." .. unit .. ".position.relativeTo", name)
             if ok then
                 Attach.DropDraft(unit)
@@ -265,10 +271,19 @@ function Attach.Pick(unit)
         onCancel = reopen,
         L        = { COMBAT = L["Can't attach a bar in combat."] },
     })
+    if started then picking = true end
     if started and SettingsPanel and SettingsPanel.Close then
         pcall(SettingsPanel.Close, SettingsPanel, true)
     end
     return started
+end
+
+--- Stop this addon's pick, if one is in progress, with nothing written and no settings reopened: the
+--- stand-down's call (core/Lifecycle.lua, slash-commands-§7). The overlay's OnUpdate goes with it.
+function Attach.CancelPick()
+    if not picking then return end
+    picking = false
+    Widgets.FramePickStop()
 end
 
 -- ---------------------------------------------------------------------------

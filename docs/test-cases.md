@@ -1380,11 +1380,14 @@ Total.
 - events: /at debug events lists the rejected names, and 'none' once they are gone
 - events: OnEnable while in combat on an unlocked profile re-locks
 
-### test_disabled.lua (23)
+### test_disabled.lua (26)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 3: writing the enable path leaves NOTHING registered
 - disabled 4: no timer, ticker or OnUpdate is left armed
+- disabled 4: a frame pick in progress is stopped, writing and reopening nothing
+- disabled 4: the perf hold stops a frame pick in progress too
+- disabled 4: another addon's frame pick is left running
 - disabled 5: every frame that was on screen is hidden, and stays hidden
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
 - disabled 6: every baseline event's handler is still reachable, so the silence is earned
@@ -1607,7 +1610,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 26 |
 | test_diagnostics.lua | 16 |
 | test_debugcoverage.lua | 23 |
 | test_diagnostics_contract.lua | 8 |
@@ -1620,4 +1623,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1306** |
+| **Total** | **1309** |

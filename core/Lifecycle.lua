@@ -90,6 +90,8 @@ local function StandDown()
     -- gone.
     local dropped = NS.CancelPendingRepaint and NS.CancelPendingRepaint()
     if NS.ClearPreview then NS.ClearPreview() end
+    -- A frame pick in progress runs an OnUpdate, and its next click would attach a bar (AT-100).
+    if NS.Attach and NS.Attach.CancelPick then NS.Attach.CancelPick() end
     -- The first-run skin picker is a window this addon shows; it goes down unmarked (its pending
     -- preview put back, a held combat start dropped), so it comes back on the next login the addon
     -- stands up for (core/SkinSetup.lua).

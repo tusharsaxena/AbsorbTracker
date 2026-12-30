@@ -163,6 +163,61 @@ test("disabled 4: no timer, ticker or OnUpdate is left armed", function()
   enable()
 end)
 
+--- Start a real pick on `unit`'s bar, run `down` with the settings window's reopen counted, and
+--- answer how many times it reopened. The pick is stopped either way, so a red case leaves nothing.
+local function pickThrough(unit, down)
+  local W, realOpen, opened = NS.Widgets, NS.OpenUnitSettings, 0
+  NS.OpenUnitSettings = function() opened = opened + 1 end
+  local ok, err = pcall(function()
+    assertTrue(NS.Attach.Pick(unit), "precondition: the pick started")
+    assertTrue(W.FramePickActive(), "precondition: the overlay is up")
+    assertTrue(#M.__timers() > 0, "precondition: the overlay's OnUpdate is running")
+    down()
+    assertFalse(W.FramePickActive(), "the picker's overlay is still on screen")
+    assertEqual(#M.__timers(), 0, "the overlay's OnUpdate outlived the stand-down")
+  end)
+  W.FramePickStop()
+  NS.OpenUnitSettings = realOpen
+  if not ok then error(err, 0) end
+  return opened
+end
+
+-- AT-100 (docs/audits/2026-12-30): a pick in progress is armed work, and its next click would attach
+-- the bar and reopen the settings of an addon that is off. Nothing is written and nothing reopens.
+-- red under: a StandDown that leaves the pick running, or one that ends it through onCancel.
+test("disabled 4: a frame pick in progress is stopped, writing and reopening nothing", function()
+  bringUp()
+  local before = NS.Units.Position("target")
+  assertEqual(pickThrough("target", disable), 0, "the settings reopened on a disabled addon")
+  assertEqual(NS.Units.Position("target"), before, "a position was written")
+  enable()
+end)
+
+-- red under: a stop hung on the `enabled` row's onChange instead of the one StandDown.
+test("disabled 4: the perf hold stops a frame pick in progress too", function()
+  bringUp()
+  local ok, err = pcall(pickThrough, "target", function() NS.lifecycle:Hold("perf") end)
+  NS.lifecycle:Release("perf")
+  if not ok then error(err, 0) end
+end)
+
+-- The picker is one overlay shared by every addon on the same LibKa0s copy.
+-- red under: a CancelPick that calls FramePickStop without asking whose pick is running.
+test("disabled 4: another addon's frame pick is left running", function()
+  bringUp()
+  local W = NS.Widgets
+  assertTrue(NS.Attach.Pick("target"), "precondition: this addon picked first")
+  local realOpen = NS.OpenUnitSettings
+  NS.OpenUnitSettings = function() end
+  W.FramePick({ owner = "SomeOtherAddon", onPick = function() end })
+  NS.OpenUnitSettings = realOpen
+  disable()
+  local active = W.FramePickActive()
+  W.FramePickStop()
+  enable()
+  assertTrue(active, "the other addon's pick was stopped")
+end)
+
 -- ── 5. every frame that was shown is hidden ────────────────────────────────────────────────────
 
 test("disabled 5: every frame that was on screen is hidden, and stays hidden", function()
