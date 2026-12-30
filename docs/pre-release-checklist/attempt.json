@@ -512,6 +512,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README mention the Tool window scale setting, which is new since 2.2.0?",
+      "evidence": "README.md:113; settings/General.lua:462",
+      "before": "Usage > Visibility and fade covers the other three settings on General > Window. Tool window scale is named nowhere in the README.",
+      "after": "One sentence at the end of Visibility and fade: \"**Tool window scale**, on the same tab, sizes the debug console, the copy window, the perf panel, the sim's step window and the skin picker, from 0.5 to 2 (1 by default). It leaves the bars alone; those follow **Master scale**.\"",
+      "recommendation": "Yes. It is a new setting players can see, and Usage stays inside its word limits.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
