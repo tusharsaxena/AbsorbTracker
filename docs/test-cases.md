@@ -992,7 +992,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (42)
+### test_sim.lua (43)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -1022,6 +1022,7 @@ Total.
 - sim box: a sim running with its window hidden reads ticked
 - sim box: the untick with the window open and idle closes it
 - sim box: the step window's show and hide refresh the open page
+- sim box: the step window cannot be closed while a session runs, and can again when idle
 - sim box: the instance's ShowPanel is the library's own member
 - sim box: every ShowPanel and HidePanel refreshes the page exactly once
 - sim box: the row's write publishes no appearance pass
@@ -1589,7 +1590,7 @@ Total.
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 42 |
+| test_sim.lua | 43 |
 | test_sim_strip.lua | 12 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
@@ -1626,4 +1627,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1312** |
+| **Total** | **1313** |

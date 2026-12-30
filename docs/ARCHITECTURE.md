@@ -178,7 +178,8 @@ window. Every start of a session opens the window (LibKa0s v1.113.0, Sim minor 5
 Start shows it after `prepare`, so `Host.Prepare` opens none of its own; FB2-AT-01). The window's
 own `OnShow` and `OnHide` refresh an open page. While a sim runs every bar
 carries the cyan **SIM** strip on its top edge, outside it (preview-mode, *Where the strip sits*;
-`modules/Bar.lua`), and the step window stays on screen as well. There is no amber test strip,
+`modules/Bar.lua`), and the step window stays on screen as well: it has no close mark and ignores Escape until the
+session ends (`close = "session"`, AT-102). There is no amber test strip,
 because there is no test mode, and no mode word, because the bars have no header.
 
 The verb table, the sub-verb trees, the mirror note, the help convention and the degraded arm are in

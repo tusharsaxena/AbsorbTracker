@@ -282,7 +282,8 @@ and never starts one. `modules/Sim.lua` calls `NS.Helpers.RefreshScalars()` from
 listener and from the descriptor's `panel.onShown`, which the library calls on every change of the
 step window's shown flag (Sim minor 7, ABT-13), so a sim started or stopped by any
 route (the verb, the launcher, the step window, or one that ends itself) and the window closed by its
-close button or Escape show on an open page at once. The row's `onChange` is a declared no-op: the
+close button or Escape show on an open page at once. The window has neither while a session runs
+(`close = "session"`, AT-102), so it is always there to say that a simulation is on. The row's `onChange` is a declared no-op: the
 session paints the bars itself, and the schema's `announce` would otherwise restyle all six.
 
 **The row says SHOWN and what it stores says HIDDEN.** It is emitted by naming `minimapPath` on the

@@ -478,6 +478,40 @@ test("sim box: the step window's show and hide refresh the open page", function(
   reset()
 end)
 
+-- AT-102 (docs/audits/2026-12-30) and TS-1 (docs/test-sim/2026-12-30): with every bar turned off
+-- mid-session the step window is the one thing left on screen that says a simulation is running, so
+-- the player cannot close it until the session ends (preview-mode, The in-game simulator).
+-- red under: a descriptor with no `close`, or `close = false`, which would pin the idle window too.
+test("sim box: the step window cannot be closed while a session runs, and can again when idle", function()
+  reset()
+  NS.Sim:HidePanel()
+  local function onEscapeList()
+    local n = 0
+    for _, name in ipairs(M.UISpecialFrames) do
+      if name == "AbsorbTrackerSimPanel" then n = n + 1 end
+    end
+    return n
+  end
+  local ok, err = pcall(function()
+    slash("sim")
+    local frame
+    for _, f in ipairs(M.__shownFrames()) do if f.__name == "AbsorbTrackerSimPanel" then frame = f end end
+    assertTrue(frame ~= nil and frame.closeButton ~= nil, "precondition: the window has a close mark")
+    assertEqual(onEscapeList(), 1, "idle: Escape closes it")
+    assertTrue(frame.closeButton:IsShown(), "idle: the close mark is there")
+    slash("sim start fight")
+    assertTrue(NS.Sim:IsActive(), "precondition: a session runs")
+    assertEqual(onEscapeList(), 0, "running: Escape would close it")
+    assertFalse(frame.closeButton:IsShown(), "running: the close mark is still there")
+    slash("sim stop")
+    assertEqual(onEscapeList(), 1, "stopped: Escape closes it again, once")
+    assertTrue(frame.closeButton:IsShown(), "stopped: the close mark is back")
+  end)
+  reset()
+  NS.Sim:HidePanel()
+  if not ok then error(err, 0) end
+end)
+
 -- ABT-13 (preview-mode: no host member written onto the library instance). The show notification is
 -- the library's, so the instance's ShowPanel is the library's own function.
 -- red under: modules/Sim.lua assigning a wrapper onto NS.Sim.ShowPanel.

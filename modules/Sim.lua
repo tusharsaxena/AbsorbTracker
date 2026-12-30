@@ -318,6 +318,10 @@ if Lib then
         panel = {
             title = function() return "Absorb Tracker - SIM" end,
             anchorTo = function() return Host.PanelAnchor() end,
+            -- No close mark and no Escape while a session runs, both back when it is idle (AT-102, Sim
+            -- minor 8): with every bar turned off mid-session the bars' strips go with them, and this
+            -- window is the one marker left (preview-mode, *The in-game simulator*).
+            close = "session",
             -- Every change of the step window's own shown flag (R7-SIM): ShowPanel from any route,
             -- HidePanel, and the close mark and Escape, which hide the frame directly. The session's
             -- listener below does not fire for a window alone, so this is what re-reads the Sim
