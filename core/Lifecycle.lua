@@ -90,6 +90,9 @@ local function StandDown()
     -- gone.
     local dropped = NS.CancelPendingRepaint and NS.CancelPendingRepaint()
     if NS.ClearPreview then NS.ClearPreview() end
+    -- The sim's step window is a frame like any other, and NS.ClearPreview's NS.SimStop reaches only a
+    -- running session: hidden here, playing or not, which also unticks the Sim mode box (AT-101).
+    if NS.IsSimWindowShown and NS.IsSimWindowShown() then NS.Sim:HidePanel() end
     -- A frame pick in progress runs an OnUpdate, and its next click would attach a bar (AT-100).
     if NS.Attach and NS.Attach.CancelPick then NS.Attach.CancelPick() end
     -- The first-run skin picker is a window this addon shows; it goes down unmarked (its pending

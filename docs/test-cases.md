@@ -1380,7 +1380,7 @@ Total.
 - events: /at debug events lists the rejected names, and 'none' once they are gone
 - events: OnEnable while in combat on an unlocked profile re-locks
 
-### test_disabled.lua (26)
+### test_disabled.lua (29)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 3: writing the enable path leaves NOTHING registered
@@ -1389,6 +1389,9 @@ Total.
 - disabled 4: the perf hold stops a frame pick in progress too
 - disabled 4: another addon's frame pick is left running
 - disabled 5: every frame that was on screen is hidden, and stays hidden
+- disabled 5: the simulator's idle step window closes, and the Sim mode box unticks
+- disabled 5: the perf hold closes the idle step window too
+- disabled 5: a debug hold leaves the idle step window open
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
 - disabled 6: every baseline event's handler is still reachable, so the silence is earned
 - disabled 6: a skin switch and the sim window's OnShow while down write, say and show nothing
@@ -1610,7 +1613,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
-| test_disabled.lua | 26 |
+| test_disabled.lua | 29 |
 | test_diagnostics.lua | 16 |
 | test_debugcoverage.lua | 23 |
 | test_diagnostics_contract.lua | 8 |
@@ -1623,4 +1626,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1309** |
+| **Total** | **1312** |

@@ -75,6 +75,9 @@ one was written.
   ([ARCHITECTURE.md → Known Limitations](./ARCHITECTURE.md#known-limitations)).
 - **Every timer**: the coalescing repaint (`NS.CancelPendingRepaint`) and the `/at debug hold` preview
   hold (`NS.ClearPreview`).
+- **The simulator's step window** (AT-101), whether or not a session is playing. A running session
+  ends through `NS.ClearPreview`; `StandDown` then hides the window itself, and the *Sim mode* box
+  unticks with it.
 - **A frame pick in progress** (*Pick a frame*, AT-100). `StandDown` calls `NS.Attach.CancelPick()`,
   which stops the library's picker with no callback: the overlay and its `OnUpdate` go, nothing is
   written and the settings do not reopen. The picker is shared by every addon on the same LibKa0s
