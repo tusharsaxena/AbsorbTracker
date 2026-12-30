@@ -480,6 +480,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-30:TS-1",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the simulator's step window lose its close mark and Escape while a simulation runs? This is the same change as AT-102, so one answer covers both; it is asked again because this check grades it as blocking.",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:8",
+      "before": "The window can be closed mid-simulation. With every bar turned off as well, a simulation runs with nothing on screen to say so.",
+      "after": "No close mark and no Escape during a run, both back when idle. Stop, /at sim stop and unticking Sim mode still end it. SIM-3 and SIM-5 are reworded and run again.",
+      "recommendation": "Yes. It is one line, and the library already supports it.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SIM:2026-12-30:TS-4",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should a bar that is turned on, or given another Bar maximum, during a simulation show the current step at once?",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:11",
+      "before": "The bar appears under its SIM strip but is not painted until the next step. While the simulation is paused or on its last step it stays wrong, for example a full bar with no number.",
+      "after": "The bar shows the current step's value as soon as it appears or its maximum changes. One test and one new smoke row.",
+      "recommendation": "Yes, but it can wait: it lasts about a second unless the simulation is paused or finished.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
