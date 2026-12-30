@@ -13,8 +13,8 @@
       "recommendation": "Yes. The library already has the call for this.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -29,8 +29,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -45,8 +45,8 @@
       "recommendation": "Yes. It changes what the player can click, so SIM-3 and SIM-5 need a new run.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -61,8 +61,8 @@
       "recommendation": "Yes, or 'not now' to track it under AT-103.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -77,8 +77,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -93,8 +93,8 @@
       "recommendation": "Yes, after the code rows.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -109,8 +109,8 @@
       "recommendation": "Not now is reasonable: it is a SHOULD and nothing depends on it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "not now",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -125,8 +125,8 @@
       "recommendation": "Yes, all 11 rows.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -141,8 +141,8 @@
       "recommendation": "Yes. The settings already exist and work; the page only hides them.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -157,8 +157,8 @@
       "recommendation": "Leave for this release. It depends on a Retail check in combat that nobody has made yet.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -173,8 +173,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -189,8 +189,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -205,8 +205,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -221,8 +221,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -237,8 +237,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -253,8 +253,8 @@
       "recommendation": "Yes. Wording only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -269,8 +269,8 @@
       "recommendation": "Yes, report it. It does not block this release.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -285,8 +285,8 @@
       "recommendation": "Yes, one issue for both addons.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -301,8 +301,8 @@
       "recommendation": "Yes. No visible change.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -317,8 +317,8 @@
       "recommendation": "Yes. No visible change.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -333,8 +333,8 @@
       "recommendation": "Yes. Without it nobody can tell from a log why settings changed after an update.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -349,8 +349,8 @@
       "recommendation": "Yes. Switch, copy and reset already have a line.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -365,8 +365,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -381,8 +381,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -397,8 +397,8 @@
       "recommendation": "Yes. Today's line points at the wrong cause.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -413,8 +413,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -429,8 +429,8 @@
       "recommendation": "Yes, for the player only. Target and focus would write a line at every swap.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -445,8 +445,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -461,8 +461,8 @@
       "recommendation": "Yes, one low-severity issue for all addons. Nothing changes in this addon.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -477,8 +477,8 @@
       "recommendation": "Yes, one low-severity issue for all addons. Nothing changes in this addon.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -493,8 +493,8 @@
       "recommendation": "Yes. It is one line, and the library already supports it.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -509,8 +509,8 @@
       "recommendation": "Yes, but it can wait: it lasts about a second unless the simulation is paused or finished.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -525,8 +525,8 @@
       "recommendation": "Yes. It is a new setting players can see, and Usage stays inside its word limits.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
