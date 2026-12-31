@@ -350,10 +350,10 @@ local ENABLE_WHAT = {
 }
 
 local function enableDesc(unit, default)
-    return ("Turn the %s bar on: %s While it is off, the bar is hidden and nothing is tracked for it. Default: %s.%s")
+    return ("Turn the %s bar on: %s While it is off, the bar is hidden and nothing is tracked for it.%s Default: %s.")
         :format(NS.Units.LABEL[unit], ENABLE_WHAT[unit] or "it shows the absorbs on that unit.",
-            default and "on" or "off",
-            NS.Units.Kind(unit) == "healAbsorb" and " Watch one with /at sim start healabsorb." or "")
+            NS.Units.Kind(unit) == "healAbsorb" and " Watch one with /at sim start healabsorb." or "",
+            default and "on" or "off")
 end
 --
 -- These are the per-BAR visibility switch, a different setting from the Master controls tab's

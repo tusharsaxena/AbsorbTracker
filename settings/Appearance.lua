@@ -490,7 +490,7 @@ local function attachRows(unit, p)
                 .. "beside it. Empty puts the bar back on the screen. The bar stays where it is, and "
                 .. "the offsets above become relative to the frame. A frame that is not loaded yet "
                 .. "is used once it loads; until then the bar sits on the screen. /fstack shows "
-                .. "frame names. Default: empty, the screen. Not in combat.",
+                .. "frame names. Can't be changed in combat. Default: empty, the screen.",
             validate = function(v)
                 if InCombatLockdown() then return false, "Can't attach a bar in combat." end
                 return NS.Attach.ValidName(v)
@@ -595,8 +595,8 @@ local function addUnitRows(unit)
     -- ── Size and position > Layer (AT-9, issue #9) ───────────────────────────
     --
     -- options-ui-§16's strata row: labeled Frame strata, frame-layering-§1's BACKGROUND to HIGH,
-    -- and the library's one strata tooltip over the row's own values, with only a host sentence
-    -- before it. On a Size and position tab it sits under Layer, which stays even with this one
+    -- and the library's one strata tooltip over the row's own values, with a host sentence before
+    -- it and the default after it (options-ui-§32). On a Size and position tab it sits under Layer, which stays even with this one
     -- row (the standing exception to options-ui-§7's one-row merge). There is no Frame level row:
     -- the bars are toplevel peers, so their order inside a strata is the last one grabbed.
     -- Orders 80+, after Position's 50-60 and Attach's 70-72, so the four subsections stay runs.
@@ -612,9 +612,9 @@ local function addUnitRows(unit)
         order    = 80,
         type    = "string",
         label   = "Frame strata",
-        desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's. Default: Medium."):format(
+        desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's."):format(
             strataSource, strataSource)
-            .. (strataTip ~= "" and (" " .. strataTip) or ""),
+            .. (strataTip ~= "" and (" " .. strataTip) or "") .. " Default: Medium.",
         default = unitDefaults.strata,
         shownWhen = whenUnlinked,
         values  = STRATA_VALUES,

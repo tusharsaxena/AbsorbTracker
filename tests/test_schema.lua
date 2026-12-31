@@ -651,6 +651,31 @@ test("every Size and position row this addon writes names its default", function
   end
 end)
 
+-- D-1 of the settings review of 2026-12-31, second run (options-ui-§32): what a setting does comes
+-- first and its default closes the text, with only the Multiplied by tail behind it.
+-- red under: any sentence after the default, as Frame strata, Attach to frame and the heal absorb
+-- bars' Enable this unit had.
+test("no tooltip goes on after its default, except with the Multiplied by tail", function()
+  local seen = 0
+  for _, row in ipairs(NS.Schema) do
+    local text = row.tooltip or row.desc or ""
+    local _, at = text:find("Default: ", 1, true)
+    if at then
+      seen = seen + 1
+      local rest = text:sub(at + 1):gsub(" Multiplied by Master %a+ on General > Master controls%.$", "")
+      assertEqual(rest:find(". ", 1, true), nil, row.path .. " goes on after its default: " .. rest)
+      assertEqual(rest:sub(-1), ".", row.path .. " ends its default with a period")
+    end
+  end
+  assertTrue(seen >= #NS.Units.LIST * 3, "the walk reached the rows that name a default: " .. seen)
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    assertEqual(NS.FindSchemaRow(p .. "strata").desc:sub(-17), " Default: Medium.")
+    local ending = " Can't be changed in combat. Default: empty, the screen."
+    assertEqual(NS.FindSchemaRow(p .. "position.relativeTo").desc:sub(-#ending), ending, unit)
+  end
+end)
+
 test("every Bar row this addon writes names its default, and a skin color says class color wins", function()
   for _, unit in ipairs(NS.Units.LIST) do
     local p = "units." .. unit .. "."

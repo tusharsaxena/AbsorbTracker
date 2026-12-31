@@ -26,7 +26,7 @@ Total.
 - loadorder: LibStub returns nil for a missing major with the silent flag
 - loadorder: LibStub keeps the higher minor when a major registers twice
 
-### test_schema.lua (52)
+### test_schema.lua (53)
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
@@ -64,6 +64,7 @@ Total.
 - the Behavior tab draws the throttle under Performance and the step delay under Simulator
 - item 020: the Appearance and Master controls words
 - every Size and position row this addon writes names its default
+- no tooltip goes on after its default, except with the Multiplied by tail
 - every Bar row this addon writes names its default, and a skin color says class color wins
 - every Text row this addon writes names its default, and the skin's color says class color wins
 - the mirror row exists for target and focus but not the player
@@ -551,7 +552,7 @@ Total.
 - the appearance pass sets the bar's stored strata, then re-bases its levels
 - a stored strata that is not a choice draws at the HUD default
 - a bar linked to Player draws in the Player bar's strata
-- the Frame strata row: per unit, Size and position > Layer, the library's tooltip last
+- the Frame strata row: per unit, Size and position > Layer, the library's tooltip before the default
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
@@ -1577,7 +1578,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 15 |
-| test_schema.lua | 52 |
+| test_schema.lua | 53 |
 | test_schema_integrity.lua | 13 |
 | test_layoutguard.lua | 1 |
 | test_database.lua | 40 |
@@ -1653,4 +1654,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1335** |
+| **Total** | **1336** |
