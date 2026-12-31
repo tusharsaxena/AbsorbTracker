@@ -283,7 +283,7 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
     btn:SetCallback("OnClick", function()
         -- No APPEARANCE publish of our own any more. CopyFromPlayer writes through NS.SetByPath,
         -- and the schema's default onChange broadcasts APPEARANCE per row, so a publish here was a
-        -- twenty-first restyle after twenty that had already run.
+        -- thirty-seventh restyle after thirty-six that had already run.
         NS.Units.CopyFromPlayer(ctx.unit)
         Helpers.RenderUnitPanel(ctx, pageKey)
     end)

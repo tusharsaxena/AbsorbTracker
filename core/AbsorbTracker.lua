@@ -412,8 +412,8 @@ function addon:OnEnterCombat()
     -- EITHER/OR, not both. The re-lock goes through NS.SetByPath, whose `locked` onChange already
     -- publishes APPEARANCE and REPAINT -- and the appearance pass calls NS.ApplyVisibility itself
     -- (NS.UpdateBarAppearance), so visibility is re-evaluated on that path too. Publishing again
-    -- here would run the whole ladder over all three bars a second time on every pull that started
-    -- unlocked: six ApplyVisibility calls where three is the answer.
+    -- here would run the whole ladder over all six bars a second time on every pull that started
+    -- unlocked: twelve ApplyVisibility calls where six is the answer.
     --
     -- A running sim stops FIRST (TS-1, docs/test-sim/2026-12-09; the Sim document's H6 names combat as
     -- a host reason to Stop). The re-lock is a no-op on locked bars, so without this a locked sim's
