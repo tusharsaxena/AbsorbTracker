@@ -996,3 +996,33 @@ test("coverage: with logging off a refused value still says why in chat, and wri
     assertEqual(#NS.DebugLog.buffer, before, "nothing logged")
   end)
 end)
+
+test("coverage: /at reset of a setting that refuses it says why, in the log and in chat", function()
+  -- red under: the Slash descriptor's `applyDefault` dropping the seam's answer (settings/Slash.lua):
+  -- the bar stays attached, the old value is echoed and nothing says why.
+  local COMBAT = "Can't attach a bar in combat."
+  withPosition("target", attached(), function()
+    local lines
+    local function reset() NS.Slash:OnSlash("reset " .. TARGET_PATH) end
+    local chat = chatOf(function()
+      lines = debugLines(function() inLockdown(reset) end)
+    end)
+    assertEqual(count(lines, "[Cmd] refused reset " .. TARGET_PATH .. ": " .. COMBAT), 1, joined(lines))
+    assertEqual(#lines, 1, "one line: " .. joined(lines))
+    local why, value = chat:find(COMBAT, 1, true), chat:find(FRAME, 1, true)
+    assertTrue(why ~= nil and value ~= nil and why < value, "the reason above the value that stayed: " .. chat)
+    assertEqual(NS.Attach.Target("target"), FRAME, "still attached")
+
+    -- With logging off chat still says why, and nothing is formatted or written for the log.
+    local before = #NS.DebugLog.buffer
+    chat = chatOf(function() inLockdown(reset) end)
+    assertTrue(chat:find(COMBAT, 1, true) ~= nil, chat)
+    assertEqual(#NS.DebugLog.buffer, before, "nothing logged")
+
+    chat = chatOf(function() lines = debugLines(reset) end)
+    assertEqual(count(lines, "[Set] " .. TARGET_PATH), 1, joined(lines))
+    assertEqual(count(lines, "refused"), 0, joined(lines))
+    assertTrue(chat:find(COMBAT, 1, true) == nil, chat)
+    assertEqual(NS.Attach.Target("target"), nil, "detached")
+  end)
+end)

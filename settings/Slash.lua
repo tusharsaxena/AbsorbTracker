@@ -842,8 +842,16 @@ cli = SlashLib:New({
         return ok, err, why
     end,
     findRow      = NS.SchemaRuntime.FindRow,
+    -- A row that refuses its own default (Attach to frame, in combat) says why here, in chat and in
+    -- the log, and answers nothing, so the library echoes the value that stayed. Handing it the
+    -- `false` would print "no default", which is not the reason.
     applyDefault = function(row)
-        NS.ApplyDefault(row)
+        local ok, err, why = NS.ApplyDefault(row)
+        local reason = why or err
+        if ok == false and reason then
+            NS.Debug("Cmd", "refused reset %s: %s", row.path, reason)
+            print(reason)
+        end
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
     end,
     allRows      = allRows,
