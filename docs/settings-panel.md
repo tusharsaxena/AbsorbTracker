@@ -220,7 +220,7 @@ Master controls  [Enable Absorb Tracker]  [General visibility]
                  [Debug console]          [Minimap button]
                  [Reset position]         [Reset all settings]  <- afterGroup, the composer's tail
 Behavior         Performance
-                 [Update throttle (seconds)]
+                 [Bar update interval (seconds)]
                  Simulator
                  [Simulation step delay (seconds)]
 Window           [Fade windows and displays]

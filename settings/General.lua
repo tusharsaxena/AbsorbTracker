@@ -21,7 +21,7 @@ local H = NS.Helpers
 --                      [Debug console]          [Minimap button]          pairs with the lock
 --                      [Reset position]         [Reset all settings]   <- button pair, afterGroup
 --     Behavior         -- Performance --
---                      [Update throttle (seconds)]
+--                      [Bar update interval (seconds)]
 --                      -- Simulator --
 --                      [Simulation step delay (seconds)]
 --     Window           [Fade windows and displays]
@@ -407,9 +407,10 @@ NS.RegisterSchemaRows({
         order    = 40,
         type    = "number",
         -- options-ui-§21 units: "(seconds)" in the label; the `fmt` readout is not a label.
-        label   = "Update throttle (seconds)",
-        desc    = "Fastest the bars repaint during a burst of changes. Applies to every bar. "
-            .. "Lower = snappier but more CPU.",
+        label   = "Bar update interval (seconds)",
+        desc    = "The shortest time between two repaints of the bars during a burst of changes. "
+            .. "Applies to every bar. A lower value follows changes faster and uses more CPU. "
+            .. "Default: 0.1 seconds.",
         default = flatDefaults.throttleWindow,
         min = 0.05, max = 1, step = 0.05, fmt = "%.2f sec",
         -- Same declared no-op, same reason, and here the cost is per SLIDER STEP: a drag from 0.05
@@ -431,7 +432,7 @@ NS.RegisterSchemaRows({
         type     = "number",
         label    = "Simulation step delay (seconds)",
         desc     = "Paces /at sim: how many seconds the simulator waits between steps as it plays. "
-            .. "A change takes effect from the next step.",
+            .. "A change takes effect from the next step. Default: 1 second.",
         default  = NS.defaults.profile.sim.stepDelay,
         min = NS.SimHost.STEP_DELAY_MIN, max = NS.SimHost.STEP_DELAY_MAX, step = NS.SimHost.STEP_DELAY_STEP,
         validate = function(v) return NS.SimHost.ValidStepDelay(v) end,

@@ -136,7 +136,7 @@ end)
 -- whose subject contains it.
 --
 -- NO TAB IS EXEMPT. General > Behavior was, by the owner's item 020 ruling, while it drew the one
--- Update throttle (seconds) slider; the Simulator's step delay (SG-AT-1, dcd01cb) is its second
+-- Bar update interval (seconds) slider; the Simulator's step delay (SG-AT-1, dcd01cb) is its second
 -- drawn row, so the exemption fell away with its trigger and docs/recorded-decisions.md retires the
 -- row (ABT-8). The Appearance page's bespoke chrome -- the Unit banner, the enable box, and the link
 -- checkbox and "Copy from Player" button -- sits in the band above the strip, so none of it props up
@@ -545,7 +545,7 @@ test("Reset all settings returns the lock to its shipped default", function()
 end)
 
 test("the Behavior tab draws the throttle under Performance and the step delay under Simulator", function()
-  -- The Update throttle (seconds) slider is the addon-wide performance knob XC-23 sends to a
+  -- The Bar update interval (seconds) slider is the addon-wide performance knob XC-23 sends to a
   -- General tab named Behavior; the Simulator's step delay follows under its own heading (SG-AT-1).
   -- The throttle sits under a Performance heading (settings rework 2026-12-09): options-ui-§7 lets
   -- only a leading master switch sit unheaded. The three per-unit enables rode here as skipRender
@@ -567,9 +567,14 @@ test("the Behavior tab draws the throttle under Performance and the step delay u
     assertEqual(got[i].subgroup, spec[3], "Behavior row " .. i .. " subgroup")
   end
   local throttle = NS.FindSchemaRow("throttleWindow")
-  assertEqual(throttle.label, "Update throttle (seconds)")   -- options-ui-§21 units, XC-08
-  assertEqual(throttle.desc, "Fastest the bars repaint during a burst of changes. Applies to every "
-    .. "bar. Lower = snappier but more CPU.")
+  assertEqual(throttle.label, "Bar update interval (seconds)")   -- options-ui-§21 units, §33 (Interval)
+  assertEqual(throttle.desc, "The shortest time between two repaints of the bars during a burst of "
+    .. "changes. Applies to every bar. A lower value follows changes faster and uses more CPU. "
+    .. "Default: 0.1 seconds.")
+  assertEqual(throttle.default, 0.1, "the default the tooltip names")
+  local delay = NS.FindSchemaRow("sim.stepDelay")
+  assertEqual(delay.desc:sub(-19), " Default: 1 second.", "the step delay names its default")
+  assertEqual(delay.default, 1)
   assertEqual(throttle.fmt, "%.2f sec", "the readout is not the label and stays")
 end)
 

@@ -207,7 +207,7 @@ test("the General page draws its groups as a tab strip, Master controls first, S
   end
   walk(ctx.scroll)
   assertTrue(labels["Enable Absorb Tracker"], "the Master controls tab shows its own rows")
-  assertTrue(not labels["Update throttle (seconds)"], "and not the other tab's")
+  assertTrue(not labels["Bar update interval (seconds)"], "and not the other tab's")
 
   -- No section headings: a `group` is the tab now, and RenderTabbedSchema passes `noHeadings`
   -- down. A Heading under a strip means the page silently fell back to RenderSchema.
@@ -235,7 +235,7 @@ test("clicking Window draws the fade's three rows (FF-2)", function()
     assertTrue(labels["Fade windows and displays"], "the fade switch is on screen")
     assertTrue(labels["Fade-in duration (s)"], "the fade-in slider is on screen")
     assertTrue(labels["Fade-out duration (s)"], "the fade-out slider is on screen")
-    assertTrue(not labels["Update throttle (seconds)"], "and Behavior's row is not")
+    assertTrue(not labels["Bar update interval (seconds)"], "and Behavior's row is not")
   end)
   tabButtons(ctx)[1]:__fire("OnClick")
   if not ok then error(err, 0) end
@@ -256,7 +256,7 @@ test("clicking Behavior swaps the rows and leaves the button pair on Master cont
     end
   end
   walk(ctx.scroll)
-  assertTrue(labels["Update throttle (seconds)"], "the Behavior tab's row is on screen")
+  assertTrue(labels["Bar update interval (seconds)"], "the Behavior tab's row is on screen")
   assertTrue(not labels["Enable this unit"],
     "and its skipRender enables are not: the Appearance band draws those")
   assertTrue(not labels["Enable Absorb Tracker"],
