@@ -272,6 +272,10 @@ test("a mirror-state change DOES re-render -- the two-tier refresher keeps both 
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 end)
 
+-- What a linked unit's tabs say (D-2 of the settings review of 2026-12-30).
+local MIRROR_HINT = "Linked to Player. Size, layer, bar and text come from the Player bar. "
+  .. "Untick Link to Player above to give this unit its own look."
+
 -- Every label and every text in the scroll, depth-first.
 local function scrollContent(ctx)
   local labels, texts = {}, {}
@@ -304,7 +308,7 @@ test("after a tab click the two-tier refresher is still registered", function()
   tabButtons(ctx)[3]:__fire("OnClick")
   assertEqual(ctx.activeTab, "Text", "the click retargets the page to the third tab")
   local _, texts = scrollContent(ctx)
-  assertTrue(texts["Linked to Player. Untick Link to Player above to give this unit its own look."],
+  assertTrue(texts[MIRROR_HINT],
     "precondition: the linked unit's Text tab shows the hint")
 
   NS.Helpers.RestoreDefaults("appearance", ctx)
@@ -314,7 +318,7 @@ test("after a tab click the two-tier refresher is still registered", function()
   assertFalse(chromeLabel(ctx, "Link to Player").value,
     "the block's checkbox follows the reset after a tab click")
   assertTrue(labels["Font size"], "the now-unlinked unit's Text rows are drawn")
-  assertFalse(texts["Linked to Player. Untick Link to Player above to give this unit its own look."], "and the hint is gone")
+  assertFalse(texts[MIRROR_HINT], "and the hint is gone")
 
   ctx.unit, ctx.activeTab = "player", nil
   NS.Helpers.RenderUnitPanel(ctx, "appearance")

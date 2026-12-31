@@ -664,7 +664,7 @@ Total.
 - clicking a tab switches the page to that tab's rows and nothing else's
 - a tab click keeps the chrome block, and never grows a second copy of it
 - a mirrored unit STILL gets its tab strip, with the mirrored state as content
-- a mirrored unit shows only its chrome block, no appearance rows
+- a mirrored unit shows its chrome block and none of the linked rows
 - unchecking the mirror reveals the appearance rows
 - the copy button snapshots the player's styling and clears the mirror
 - a page Defaults button resets that page across every unit
@@ -715,7 +715,7 @@ Total.
 - position rows: dragging the bar moves its sliders
 - position rows: Reset unit position puts this bar back in the stack, and only this one
 - position rows: the page's Defaults puts every bar back in the stack
-- position rows: a linked unit's Size and position tab shows the hint, Position rows included
+- position rows: a linked unit's Size and position tab keeps Position and its reset, without Size
 - position rows: /at set moves a bar
 - position rows: a write back onto the stacked default clears the position
 - position rows: a drag writes its offsets through the schema seam
@@ -1129,7 +1129,7 @@ Total.
 - EnsureScroll is lazy, created once, and patched for an always-visible scrollbar
 - a composed row's tooltip says its default once
 
-### test_realpages.lua (14)
+### test_realpages.lua (15)
 
 - every schema page registered a real Blizzard subcategory at build time
 - the Profiles page self-skips when AceDBOptions is unavailable
@@ -1141,7 +1141,8 @@ Total.
 - clicking Window draws the fade's three rows (FF-2)
 - clicking Behavior swaps the rows and leaves the button pair on Master controls
 - every unit's Appearance strip is its schema's groups, and each tab draws that group's rows
-- a mirrored unit's every tab draws the hint and none of the appearance rows
+- a mirrored unit's every tab draws the hint, and only its own place under it
+- a linked unit's X offset is live, and writes that unit's own position
 - showing every page builds it without error
 - the main page's About content renders on its first OnShow
 - re-rendering the About page replaces its body rather than stacking a second copy
@@ -1290,11 +1291,12 @@ Total.
 - Skin notice: a profile that has seen the picker still keeps the notice's combat wait
 - Skin notice: out of combat it is claimed once
 
-### test_kepttabs.lua (6)
+### test_kepttabs.lua (7)
 
 - Appearance: a click back onto a visited tab re-shows its rows and builds only the unit block
 - Appearance: a kept tab re-reads its values when it is shown again
 - Appearance: picking a unit visited before re-shows that unit's rows
+- Appearance: a tab kept while a unit was linked is not re-shown once it is unlinked
 - Appearance: a structural refresh lets the kept tabs go
 - General: a click back onto a visited tab builds nothing
 - General: a kept Master controls tab re-reads Sim mode and Lock frame on its return
@@ -1606,7 +1608,7 @@ Total.
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
 | test_widgets.lua | 47 |
-| test_realpages.lua | 14 |
+| test_realpages.lua | 15 |
 | test_skinsetup.lua | 17 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
@@ -1615,7 +1617,7 @@ Total.
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
-| test_kepttabs.lua | 6 |
+| test_kepttabs.lua | 7 |
 | test_timing.lua | 5 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 7 |
@@ -1638,4 +1640,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1316** |
+| **Total** | **1318** |

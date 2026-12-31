@@ -331,7 +331,8 @@ local function scrollLabels(ctx)
   return labels, texts
 end
 
-local MIRROR_HINT = "Linked to Player. Untick Link to Player above to give this unit its own look."
+local MIRROR_HINT = "Linked to Player. Size, layer, bar and text come from the Player bar. "
+  .. "Untick Link to Player above to give this unit its own look."
 
 -- Render the Appearance page for `unit` with its mirror flag forced to `mirrored`, recording the
 -- spec every H.TabStrip call is handed. Restores the flag, the unit and the page afterwards.
@@ -395,27 +396,71 @@ test("every unit's Appearance strip is its schema's groups, and each tab draws t
   end
 end)
 
-test("a mirrored unit's every tab draws the hint and none of the appearance rows", function()
-  -- red under: renderUnitPanelBody ignoring NS.Units.IsMirrored (the rows come back under the
-  -- strip), or drawing the rows disabled under the hint as RenderTabbedSchema's disabledFor does.
+-- The labels a linked unit draws on `group`: its `alwaysPerUnit` rows, which are never part of the
+-- link (core/Units.lua). Read off that flag and not off `shownWhen`, so a row that loses its
+-- `shownWhen` fails here.
+local function ownLabels(unit, group)
+  local own = {}
+  for _, row in ipairs(NS.SchemaForPage("appearance", unit)) do
+    if row.group == group and row.alwaysPerUnit and not row.skipRender then own[row.label] = true end
+  end
+  return own
+end
+
+test("a mirrored unit's every tab draws the hint, and only its own place under it", function()
+  -- D-2 of the settings review of 2026-12-30: position and the attached frame are never linked, so
+  -- Size and position draws them, live, and Bar and Text draw the hint alone.
+  -- red under: renderUnitPanelBody ignoring NS.Units.IsMirrored (the linked rows come back under the
+  -- strip), drawing the rows disabled under the hint as RenderTabbedSchema's disabledFor does, or
+  -- the hint alone on Size and position.
   for _, unit in ipairs({ "target", "focus" }) do
     withAppearance(unit, true, function(ctx)
-      local groups, rowLabels = appearanceGroups(unit)
+      local groups = appearanceGroups(unit)
       assertEqual(#tabButtons(ctx), #groups, unit .. ": the mirrored page keeps its whole strip")
+      local all = {}
+      for _, row in ipairs(NS.SchemaForPage("appearance", unit)) do
+        if row.label then all[row.label] = true end
+      end
       for i, group in ipairs(groups) do
         tabButtons(ctx)[i]:__fire("OnClick")
         local shown, texts = scrollLabels(ctx)
         assertTrue(texts[MIRROR_HINT], unit .. " / " .. group .. ": the hint is drawn")
-        for g, set in pairs(rowLabels) do
-          for label in pairs(set) do
-            assertFalse(shown[label], ("%s / %s: %s row %q is not drawn"):format(unit, group, g, label))
-          end
+        local own = ownLabels(unit, group)
+        for label in pairs(all) do
+          assertEqual(shown[label] == true, own[label] == true,
+            ("%s / %s: row %q is drawn only when it is the bar's own"):format(unit, group, label))
         end
+        assertEqual(own["X offset"], group == "Size and position" or nil, "the case sees the Position rows")
+        assertEqual(texts["Reset unit position"], group == "Size and position" or nil,
+          unit .. " / " .. group .. ": the reset button")
+        assertEqual(texts["Pick a frame"], group == "Size and position" or nil,
+          unit .. " / " .. group .. ": the frame picker's button")
         assertTrue(ctx.chromeHeight >= ctx.__bannerHeight and ctx.__bannerHeight > 0,
           unit .. " / " .. group .. ": the band still reserves the chrome block")
       end
     end)
   end
+end)
+
+test("a linked unit's X offset is live, and writes that unit's own position", function()
+  -- red under: the page grayed for a linked unit (disabledFor true on Size and position).
+  local cfg = NS.db.profile.units.focus
+  local savedPosition = cfg.position
+  withAppearance("focus", true, function(ctx)
+    local slider
+    local function walk(w)
+      for _, child in ipairs(w.children or {}) do
+        if child.labelText == "X offset" then slider = child end
+        walk(child)
+      end
+    end
+    walk(ctx.scroll)
+    assertTrue(slider ~= nil, "X offset is drawn for a linked unit")
+    assertFalse(slider.disabled == true, "and is not grayed")
+    NS.SetByPath("units.focus.position.x", 40)
+    assertEqual(NS.Units.Position("focus").x, 40, "the linked bar moves on its own")
+  end)
+  cfg.position = savedPosition
 end)
 
 test("showing every page builds it without error", function()

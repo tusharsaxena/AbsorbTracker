@@ -530,6 +530,10 @@ NS.PositionResetHooks = {}
 
 local function addUnitRows(unit)
     local p = "units." .. unit .. "."
+    -- Size and Layer come with the link, so a linked unit's Size and position tab leaves them out and
+    -- draws its own Position and Attach alone, under the hint settings/UnitPanel.lua puts there (D-2
+    -- of the settings review of 2026-12-30; options-ui-§22). Nil for the two sources, which have no link.
+    local whenUnlinked = NS.Units.LinkSource(unit) and { path = p .. "mirror", equals = false } or nil
     -- The unit's own shipped defaults, for the two a heal-absorb bar ships differently (AT-8): its
     -- fill color and that color's skin companion, off. Every other default is every unit's.
     local own = NS.defaults.profile.units[unit] or unitDefaults
@@ -555,6 +559,7 @@ local function addUnitRows(unit)
             label   = "Bar width (px)",
             desc    = "Width of this bar, in pixels. Multiplied by Master scale on General > Master controls.",
             default = unitDefaults.barWidth,
+            shownWhen = whenUnlinked,
             min = 50, max = 500, step = 1, fmt = "%d px",
         },
         {
@@ -568,6 +573,7 @@ local function addUnitRows(unit)
             label   = "Bar height (px)",
             desc    = "Height of this bar, in pixels. Multiplied by Master scale on General > Master controls.",
             default = unitDefaults.barHeight,
+            shownWhen = whenUnlinked,
             min = 10, max = 100, step = 1, fmt = "%d px",
         },
     }
@@ -602,6 +608,7 @@ local function addUnitRows(unit)
             strataSource, strataSource)
             .. (strataTip ~= "" and (" " .. strataTip) or ""),
         default = unitDefaults.strata,
+        shownWhen = whenUnlinked,
         values  = STRATA_VALUES,
     }
 
