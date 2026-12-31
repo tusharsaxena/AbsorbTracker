@@ -598,10 +598,10 @@ test("item 020: the Appearance and Master controls words", function()
     local p = "units." .. unit .. "."
     assertEqual(row(p .. "barWidth").label, "Bar width (px)")
     assertEqual(row(p .. "barWidth").desc,
-      "Width of this bar, in pixels. Multiplied by Master scale on General > Master controls.")
+      "Width of this bar, in pixels. Default: 200 px. Multiplied by Master scale on General > Master controls.")
     assertEqual(row(p .. "barHeight").label, "Bar height (px)")
     assertEqual(row(p .. "barHeight").desc,
-      "Height of this bar, in pixels. Multiplied by Master scale on General > Master controls.")
+      "Height of this bar, in pixels. Default: 20 px. Multiplied by Master scale on General > Master controls.")
     assertEqual(row(p .. "barWidth").fmt, "%d px", "the readout stays")
     assertEqual(row(p .. "bgTexture").label, "Background texture")
     assertEqual(row(p .. "bgTexture").desc, "Texture drawn behind the fill, across the whole bar. "
@@ -628,6 +628,27 @@ test("item 020: the Appearance and Master controls words", function()
     .. "display shows placeholder content, or your own content, so it can be seen and placed; this "
     .. "is the addon's test mode. Unlocking is refused in combat, and entering combat locks the bars "
     .. "again.")
+end)
+
+-- The settings review of 2026-12-30, D-7 to D-9 (options-ui-§32): a tooltip names its default, and
+-- the default it names is the row's.
+local function namesDefault(path, value, sentence)
+  local row = assert(NS.FindSchemaRow(path), "no row " .. path)
+  assertEqual(row.default, value, path .. ": the default the tooltip names")
+  assertTrue((row.tooltip or row.desc):find("Default: " .. sentence .. ".", 1, true) ~= nil,
+    path .. " names its default: " .. tostring(row.tooltip or row.desc))
+end
+
+test("every Size and position row this addon writes names its default", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    namesDefault(p .. "barWidth", 200, "200 px")
+    namesDefault(p .. "barHeight", 20, "20 px")
+    namesDefault(p .. "position.relativeTo", "", "empty, the screen")
+    namesDefault(p .. "position.relPoint", "CENTER", "Center")
+    namesDefault(p .. "position.point", "CENTER", "Center")
+    namesDefault(p .. "strata", "MEDIUM", "Medium")
+  end
 end)
 
 test("the mirror row exists for target and focus but not the player", function()

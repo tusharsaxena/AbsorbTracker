@@ -484,7 +484,7 @@ local function attachRows(unit, p)
                 .. "beside it. Empty puts the bar back on the screen. The bar stays where it is, and "
                 .. "the offsets above become relative to the frame. A frame that is not loaded yet "
                 .. "is used once it loads; until then the bar sits on the screen. /fstack shows "
-                .. "frame names. Not in combat.",
+                .. "frame names. Default: empty, the screen. Not in combat.",
             validate = function(v)
                 if InCombatLockdown() then return false, "Can't attach a bar in combat." end
                 return NS.Attach.ValidName(v)
@@ -496,10 +496,10 @@ local function attachRows(unit, p)
         },
         anchorPointRow(unit, p, "relPoint", 71, "Frame anchor point",
             "The point of the frame this bar is attached to (the screen, when it is not) that the "
-                .. "bar is anchored to. The offsets above are measured from it."),
+                .. "bar is anchored to. The offsets above are measured from it. Default: Center."),
         anchorPointRow(unit, p, "point", 72, "Bar anchor point",
             "The point of this bar that sits on the frame anchor point, moved by the offsets "
-                .. "above. Dragging a bar that is not attached sets both points too."),
+                .. "above. Dragging a bar that is not attached sets both points too. Default: Center."),
     }
 end
 
@@ -557,7 +557,8 @@ local function addUnitRows(unit)
             order    = 10,
             type    = "number",
             label   = "Bar width (px)",
-            desc    = "Width of this bar, in pixels. Multiplied by Master scale on General > Master controls.",
+            desc    = "Width of this bar, in pixels. Default: 200 px. "
+                .. "Multiplied by Master scale on General > Master controls.",
             default = unitDefaults.barWidth,
             shownWhen = whenUnlinked,
             min = 50, max = 500, step = 1, fmt = "%d px",
@@ -571,7 +572,8 @@ local function addUnitRows(unit)
             order    = 20,
             type    = "number",
             label   = "Bar height (px)",
-            desc    = "Height of this bar, in pixels. Multiplied by Master scale on General > Master controls.",
+            desc    = "Height of this bar, in pixels. Default: 20 px. "
+                .. "Multiplied by Master scale on General > Master controls.",
             default = unitDefaults.barHeight,
             shownWhen = whenUnlinked,
             min = 10, max = 100, step = 1, fmt = "%d px",
@@ -604,7 +606,7 @@ local function addUnitRows(unit)
         order    = 80,
         type    = "string",
         label   = "Frame strata",
-        desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's."):format(
+        desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's. Default: Medium."):format(
             strataSource, strataSource)
             .. (strataTip ~= "" and (" " .. strataTip) or ""),
         default = unitDefaults.strata,
