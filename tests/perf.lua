@@ -476,8 +476,8 @@ end
 -- settings pages are its own building: General (first draw, re-show, each tab), Appearance (first
 -- draw, re-show, each tab, the unit picker to each unit) and the main About page. The report verbs
 -- that walk SavedVariables or the schema: `/at diagnostics`, `/at list` and `/at profile list`. The
--- two mode starts: `/at unlock` (this addon's preview, preview-mode's unlock exception) and
--- `/at sim start fight`. Not here: the Profiles page (AceDBOptions' rows, not mocked, so it
+-- two modes, on and off: `/at unlock` (this addon's preview, preview-mode's unlock exception) and
+-- `/at lock`, `/at sim start fight` and `/at sim stop`. Not here: the Profiles page (AceDBOptions' rows, not mocked, so it
 -- self-skips offline) and the FramePick overlay (the library's hover OnUpdate, nothing built per
 -- open). Nothing in the addon is stepped, so there is no B:stepped check.
 --
@@ -535,6 +535,12 @@ end
 -- 456,336); without the row those three read 449,579 + 2 KB, 58,260 and 390,954. Each ceiling is the
 -- measured figure plus 2%, identical on both kit profiles but reportDiagnostics (the larger). No
 -- widget, frame or API ceiling moved.
+--
+-- MODE ENDS (2026-12-31, AT-104, performance-§13). previewStop (measured 16,730 bytes, 250 API calls)
+-- and simStop (59,323 and 19) join the two starts, each at the larger profile's figure plus 2%. simStart's api ceiling moved 22 -> 24 (measured 21 -> 23): AT-102's
+-- `close = "session"` takes the step window's close mark away as a session starts and gives it back
+-- at the stop. Its bytes ceiling came DOWN, 69,200 -> 63,100 (measured 68,213 -> 61,625): the pin
+-- added about 1 KB, and a growth of a mock table that fell on simStart now falls on a mode end.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 400, api = 0, widgets = 0, frames = 0 },
@@ -577,7 +583,9 @@ local BUDGET_CEIL = {
   reportList                       = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
   reportProfileList                = { bytes = 3900, api = 3, widgets = 0, frames = 0, lines = 2 },
   previewStart                     = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
-  simStart                         = { bytes = 69200, api = 22, widgets = 0, frames = 0 },
+  previewStop                      = { bytes = 17100, api = 255, widgets = 0, frames = 0 },
+  simStart                         = { bytes = 63100, api = 24, widgets = 0, frames = 0 },
+  simStop                          = { bytes = 60600, api = 20, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -759,10 +767,13 @@ do
     counters = { lines = function() return reportLines end } }))
   NS.DebugLog:Hide()
 
-  -- ── mode starts (performance-§13: test and sim starts are transitions) ──
+  -- ── mode starts and ends (performance-§13: turning test or sim mode on or off is a transition) ──
   -- The preview: `/at unlock` from locked paints every enabled bar's placeholder.
   B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
     iters = 10, setup = function() slash("lock") end }))
+  -- And off: `/at lock` restyles every bar without its handle and hands them back to live data.
+  B:transition("previewStop", function() slash("lock") end, spec("previewStop", {
+    iters = 10, setup = function() slash("unlock") end }))
   slash("lock")
   -- The sim: `/at sim start fight` holds the bars, opens the step window and plays step one. The
   -- mock fires every queued timer whatever its delay, so the session's 6 h hold expiry is dropped
@@ -781,6 +792,10 @@ do
     end
     B:transition("simStart", function() slash("sim start fight") end, spec("simStart", {
       iters = 10, setup = stop }))
+    -- `/at sim stop` mid-session: the hold and the strips go and live data returns. The step window
+    -- stays open, as in the client.
+    B:transition("simStop", function() slash("sim stop") end, spec("simStop", {
+      iters = 10, setup = function() stop(); slash("sim start fight") end }))
     stop()
     addon.ScheduleTimer = realSchedule
   end
