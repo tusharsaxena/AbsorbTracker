@@ -528,6 +528,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:settings/Slash.lua:set",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "When a setting refuses a value, such as one of Absorb Tracker's own frames in Attach to frame, neither the log nor chat says so: should both name the refusal and its reason, from /at set and from the settings page?",
+      "evidence": "settings/Slash.lua:838",
+      "before": "Nothing in the log. /at set answers with the old value as if it had worked, and the page's box only stays orange.",
+      "after": "One log line per refusal, for example [Set] units.target.position.relativeTo refused: A bar can't be attached to Absorb Tracker's own frames. The verb uses the library's own [Cmd] refused line. Chat gives the reason in both cases.",
+      "recommendation": "Yes. The verb only has to pass the answer on to the library, which already has the lines; the page needs one line and one chat message.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:LibKa0s/Slash.lua:emitRefusal",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "other",
+      "question": "The library's log line for a refused /at set says that the value was refused but not why, though chat gets the reason: report it on LibKa0s?",
+      "evidence": "libs/LibKa0s/Slash.lua:702",
+      "before": "[Cmd] refused set <path>: write refused (Invalid value for <path>)",
+      "after": "[Cmd] refused set <path>: write refused (<the setting's own reason>)",
+      "recommendation": "Yes, report it as a low-severity LibKa0s issue. Nothing changes in this addon.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
