@@ -787,7 +787,7 @@ NS.SimSeam            -- the session's seam (Lib:NewSeam), wrapping nothing.
 NS.SimHost            -- SCENARIOS (fight/drain/refresh/healabsorb), SCENARIO_FRACTIONS (each step's share of
                        -- the bar's maximum, AT-15), FALLBACK_SCALE, ReadScale() (the session's max
                        -- health), ShareOf() (what the step labels name), StepWords(step) (a step's label now, the
-                       -- descriptor's panel.stepLabel), STEP_DELAY*, ValidStepDelay(v),
+                       -- descriptor's panel.stepLabel), STEP_DELAY_MIN/_MAX/_STEP, ValidStepDelay(v),
                        -- DelayAfter(step), Refusal(opts), AnyKindEnabled(kind),
                        -- TrackFor(step, unit) (the track a bar's kind plays), PanelAnchor(), Prepare(...), Play(step),
                        -- RefreshPage() (the descriptor's panel.onShown calls it, ABT-13).

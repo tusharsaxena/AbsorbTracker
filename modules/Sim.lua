@@ -161,7 +161,6 @@ end
 -- The pace of a playing stepper (SG-AT-1): the seconds between two steps, the `sim.stepDelay`
 -- setting, read at each step. The scripted `wait` of a step is only the fallback when the stored
 -- value is not one the slider can make.
-Host.STEP_DELAY = NS.defaults.profile.sim.stepDelay
 Host.STEP_DELAY_MIN, Host.STEP_DELAY_MAX, Host.STEP_DELAY_STEP = 0.5, 10, 0.5
 
 --- Whether `v` is a pace the setting takes.
