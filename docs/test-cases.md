@@ -576,7 +576,7 @@ Total.
 - Fill direction: the unlocked placeholder fills the bar's way too
 - Fill direction: one dropdown per unit, last on Bar > Fill, two choices
 
-### test_bar_max.lua (14)
+### test_bar_max.lua (16)
 
 - Bar maximum: the default is max health, so an untouched profile scales as before
 - Bar maximum: the mode getter answers a listed mode and health for anything else
@@ -592,6 +592,8 @@ Total.
 - Bar maximum: a mode dropdown and each value mode's own row, last on Bar > Fill
 - Bar maximum: /at set takes a mode, refuses another, and clamps a value of 0 to 1
 - Bar maximum: the healabsorb steps are each heal-absorb bar's share of its own maximum, worded by Player heal absorb's mode
+- Bar maximum: changed mid-session, the step window names the new share at once
+- Bar maximum: changed with the step window idle, its list names the new share at once
 
 ### test_text_position.lua (12)
 
@@ -1603,7 +1605,7 @@ Total.
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
 | test_fill_direction.lua | 6 |
-| test_bar_max.lua | 14 |
+| test_bar_max.lua | 16 |
 | test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
@@ -1657,4 +1659,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1335** |
+| **Total** | **1337** |

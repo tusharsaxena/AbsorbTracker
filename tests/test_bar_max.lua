@@ -348,3 +348,63 @@ test("Bar maximum: the healabsorb steps are each heal-absorb bar's share of its 
   settle()
   if not ok then error(err, 0) end
 end)
+
+-- TS-1 (docs/test-sim/2026-12-31): a step's words were fixed when its list was built, so a Bar maximum
+-- changed mid-session left the step window naming the old share beside a bar already repainted against
+-- the new one. The panel row is asked for its words, and the change repaints a shown window.
+-- red under: a panel descriptor with no stepLabel, or an appearance pass that leaves the window alone.
+local function stepRowLabels()
+  local out = {}
+  for _, row in ipairs(NS.Sim:PanelRows()) do
+    if tostring(row.label):find("^Shield at") then out[#out + 1] = row.label end
+  end
+  return out
+end
+
+local function assertShares(want, what)
+  local labels = stepRowLabels()
+  assertTrue(#labels > 0, what .. ": the window lists the steps")
+  for _, label in ipairs(labels) do
+    assertTrue(label:find(want, 1, true) ~= nil, what .. ": " .. label)
+  end
+end
+
+test("Bar maximum: changed mid-session, the step window names the new share at once", function()
+  local refreshed, real = 0, NS.Sim.RefreshPanel
+  local ok, err = pcall(function()
+    withStored("player", { barMaxMode = "health" }, nil, function()
+      settle()
+      slash("sim start fight")
+      slash("sim step")
+      assertShares("of your health", "before")
+      NS.Sim.RefreshPanel = function(...) refreshed = refreshed + 1 return real(...) end
+      NS.SetByPath("units.player.barMaxMode", "custom")
+      assertShares("of the bar's maximum", "after")
+      assertEqual(refreshed, 1, "the shown window is repainted by the change, once")
+      NS.bus:SendMessage(NS.MSG.APPEARANCE)
+      assertEqual(refreshed, 1, "and not by a pass that changes no share")
+    end)
+  end)
+  NS.Sim.RefreshPanel = real
+  settle()
+  NS.Sim:HidePanel()
+  if not ok then error(err, 0) end
+end)
+
+test("Bar maximum: changed with the step window idle, its list names the new share at once", function()
+  local refreshed, real = 0, NS.Sim.RefreshPanel
+  local ok, err = pcall(function()
+    withStored("player", { barMaxMode = "health" }, nil, function()
+      settle()
+      NS.Sim:ShowPanel()
+      NS.bus:SendMessage(NS.MSG.APPEARANCE)
+      NS.Sim.RefreshPanel = function(...) refreshed = refreshed + 1 return real(...) end
+      NS.SetByPath("units.player.barMaxMode", "percent")
+      assertEqual(refreshed, 1, "the shown window is repainted")
+      assertShares("of the bar's maximum", "after")
+    end)
+  end)
+  NS.Sim.RefreshPanel = real
+  NS.Sim:HidePanel()
+  if not ok then error(err, 0) end
+end)

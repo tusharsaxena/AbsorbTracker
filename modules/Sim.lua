@@ -118,6 +118,13 @@ local function stepLabel(lead, fraction)
     return (STEP_LABEL[lead][Host.ShareOf(LABEL_SOURCE[lead])]):format(math.floor(fraction * 100 + 0.5))
 end
 
+--- `step`'s label in today's words: the descriptor's panel.stepLabel, asked whenever the step window
+--- paints a row or a step prints its line, because the Bar maximum can change after a session built
+--- its list (TS-1, docs/test-sim/2026-12-31).
+function Host.StepWords(step)
+    return stepLabel(step.lead, step.fraction)
+end
+
 --- The seconds from row `i` of `s` to the next row of the story, or Host.DEFAULT_WAIT on its last.
 local function stepWait(s, i)
     local rows = s.rows
@@ -257,14 +264,20 @@ function Host.Play(step)
         local scale = NS.ResolveBarMax(unit, health)
         return math.floor(Host.TrackFor(step, unit) * scale + 0.5), scale
     end)
-    return step.label
+    return Host.StepWords(step)
 end
 
 --- Paint the step on screen again, on every shown bar (TS-4, docs/test-sim/2026-12-30). The APPEARANCE
 --- handler's last act (modules/Display.lua), so a bar turned on, or given another Bar maximum,
---- mid-session reads the current step at once, not from the next one. Nothing outside a session.
+--- mid-session reads the current step at once, not from the next one. Outside a session it paints no bar.
+--- A shown step window is repainted when the pass changed what a story's shares are of, playing or
+--- idle, so its list never names the old maximum (TS-1, docs/test-sim/2026-12-31).
 function NS.RepaintSimStep()
     if Host.showing and Host.step then Host.Play(Host.step) end
+    local shield, heal = Host.ShareOf(LABEL_SOURCE.shield), Host.ShareOf(LABEL_SOURCE.heal)
+    if shield == Host.shieldShare and heal == Host.healShare then return end
+    Host.shieldShare, Host.healShare = shield, heal
+    if NS.IsSimWindowShown() then NS.Sim:RefreshPanel() end
 end
 
 --- Whether a session is painting the bars, so the show ladder passes its visibility and unit-exists
@@ -326,6 +339,7 @@ if Lib then
         debug = function(_, fmt, ...) if NS.Debug then NS.Debug("Sim", fmt, ...) end end,
         panel = {
             title = function() return "Absorb Tracker - SIM" end,
+            stepLabel = function(step) return Host.StepWords(step) end,
             anchorTo = function() return Host.PanelAnchor() end,
             -- No close mark and no Escape while a session runs, both back when it is idle (AT-102, Sim
             -- minor 8): with every bar turned off mid-session the bars' strips go with them, and this
@@ -362,6 +376,7 @@ else
         Stop = function() return false end,
         HidePanel = function() end,
         IsPanelShown = function() return false end,
+        RefreshPanel = function() end,
         RunVerb = function() NS.Print(line); return false, "absent" end,
     }
 end
