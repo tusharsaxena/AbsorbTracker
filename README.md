@@ -113,7 +113,9 @@ multiplies with each bar's own **Bar opacity**: 50% under 50% draws at 25%.
 **Fade windows and displays**, on General → Window, fades each bar in when it appears and out when
 it goes, and does the same for the debug console, the copy window, the perf panel and the sim's step
 window. **Fade-in duration (s)** and **Fade-out duration (s)** set how long each fade takes, from 0
-to 1 second (0.2 by default); 0 shows or hides at once.
+to 1 second (0.2 by default); 0 shows or hides at once. **Tool window scale**, on the same
+tab, sizes the debug console, the copy window, the perf panel, the sim's step window and the skin
+picker, from 0.5 to 2 (1 by default). It leaves the bars alone; those follow **Master scale**.
 
 ### Skins
 
