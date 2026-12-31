@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
@@ -55,14 +55,17 @@ Every section is within 12 rows and every tab within 6 sections.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-4 | SL-1 | do it | `settings/Appearance.lua` | `test_schema`, `test_text_position`, `test_perf` | LOOK-42 | open | |
-| D-2 | SC-1 | build | `settings/UnitPanel.lua`, `settings/Appearance.lua` | `test_realpages`, `test_panelmirror`, `test_panelpages`, `test_kepttabs` | LOOK-24 | open | |
-| D-1 | SC-3 | fixed | `docs/settings-panel.md` | none: documentation | none | open | |
-| D-5 | SR-1, SR-2 | fix | `settings/General.lua` | `test_schema` | PANEL-13 | open | |
-| D-6 | SR-3 to SR-6 | fix | `settings/General.lua`, `settings/UnitPanel.lua`, `settings/Appearance.lua` | `test_schema`, `test_panelpages` | LOOK-43 | open | |
-| D-7 | SR-7 | fix | `settings/Appearance.lua` | `test_schema` | LOOK-44 | open | |
-| D-8 | SR-8, SR-9 | fix | `settings/Appearance.lua` | `test_schema` | LOOK-45 | open | |
-| D-9 | SR-8, SR-10 | fix | `settings/Appearance.lua` | `test_schema` | LOOK-46 | open | |
-| D-3 | SC-2 | later | none | | | carried to the next bundle | |
+| D-4 | SL-1 | do it | `settings/Appearance.lua` | `test_schema`, `test_text_position`, `test_perf` | LOOK-42 | done | `4c7ec5d` |
+| D-2 | SC-1 | build | `settings/UnitPanel.lua`, `settings/Appearance.lua` | `test_realpages`, `test_panelmirror`, `test_panelpages`, `test_kepttabs` | LOOK-24 | done | `a829fb8` |
+| D-1 | SC-3 | fixed | `docs/settings-panel.md` | none: documentation | none | done | `23ec4dc` |
+| D-5 | SR-1, SR-2 | fix | `settings/General.lua` | `test_schema` | PANEL-13 | done | `bc18dbe` |
+| D-6 | SR-3 to SR-6 | fix | `settings/General.lua`, `settings/UnitPanel.lua`, `settings/Appearance.lua` | `test_schema`, `test_panelpages` | LOOK-43 | done | `325fe3c` |
+| D-7 | SR-7 | fix | `settings/Appearance.lua` | `test_schema` | LOOK-44 | done | `6d951bd` |
+| D-8 | SR-8, SR-9 | fix | `settings/Appearance.lua` | `test_schema` | LOOK-45 | done | `1472d9b` |
+| D-9 | SR-8, SR-10 | fix | `settings/Appearance.lua` | `test_schema` | LOOK-46 | done | `af61f4a` |
+| D-3 | SC-2 | later | none | | | carried to `docs/settings/2026-12-31/` | |
 | D-10 | U-1 | upstream | none | | | handed to the main session | `08ddef1` |
 | D-11 | U-2 | upstream | none | | | handed to the main session | `08ddef1` |
+
+The gate was green before each commit, on both clients: 1322 passed, 0 failed, 1 skipped at the last one, and
+`luacheck` 0 warnings, 0 errors. `lua tests/perf.lua` reads 45 checks, 0 over, on both.
