@@ -1,4 +1,4 @@
-Status: awaiting rulings
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-31, second run: plan
@@ -7,7 +7,7 @@ Lenses: coverage, layout, words
 
 | Decision | Findings | Question id | Ruling | Date |
 |---|---|---|---|---|
-| D-1 | SR-1 | `SETTINGS:words:Appearance/default last` | open | |
+| D-1 | SR-1 | `SETTINGS:words:Appearance/default last` | fix, as recommended | 2026-12-31 |
 
 The *later* on D-3 of 2026-12-30 is carried in `02_FINDINGS.md`.
 
@@ -23,4 +23,4 @@ None.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SR-1 | open | `settings/Appearance.lua`, `settings/General.lua` | `test_schema` | LOOK-43, LOOK-44 | waiting | |
+| D-1 | SR-1 | fix | `settings/Appearance.lua`, `settings/General.lua` | `test_schema`, `test_layers` | LOOK-43, LOOK-44 | done | `a5b2cf5` |
