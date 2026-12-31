@@ -167,7 +167,7 @@ local function barMaxRows(p, unit)
                 .. "this unit's max health. Custom value fills it at a number you set, so a small "
                 .. "shield can read as a full bar. Percentage of max health fills it at that share "
                 .. "of max health; while the game hides max health (restricted content on Retail), "
-                .. "the bar uses max health. A larger absorb pins the bar full.",
+                .. "the bar uses max health. A larger absorb pins the bar full. Default: Max health.",
             default    = unitDefaults.barMaxMode,
             values     = BAR_MAX_VALUES,
             startsLine = true,
@@ -178,7 +178,7 @@ local function barMaxRows(p, unit)
             type      = "number",
             label     = "Custom maximum",
             desc      = "The absorb amount that fills this bar. Type the number in the box for "
-                .. "an exact value.",
+                .. "an exact value. Default: 100000.",
             default   = unitDefaults.barMaxValue,
             min = C.MIN_BAR_MAX_VALUE, max = C.MAX_BAR_MAX_VALUE, step = 1, fmt = "%d",
             shownWhen = { path = modePath, equals = "custom" },
@@ -189,7 +189,7 @@ local function barMaxRows(p, unit)
             type      = "number",
             label     = "Share of max health (%)",
             desc      = "The share of this unit's max health that fills the bar. While the game "
-                .. "hides max health (restricted content on Retail), the bar uses max health.",
+                .. "hides max health (restricted content on Retail), the bar uses max health. Default: 50%.",
             default   = unitDefaults.barMaxPercent,
             min = C.MIN_BAR_MAX_PERCENT, max = C.MAX_BAR_MAX_PERCENT, step = 1, fmt = "%d%%",
             shownWhen = { path = modePath, equals = "percent" },
@@ -299,13 +299,22 @@ local function followsSkin(row, companion, token)
     return row
 end
 
---- The companion of the swatch or the shadow row named `governs`, for a block's `extra`.
-local function colorFromSkin(path, unitName, label, governs, default)
+--- The companion of a swatch or a shadow row, for a block's `extra`.
+local function fromSkinRow(path, unitName, label, desc, default)
     if default == nil then default = true end
     return {
         path = path, unit = unitName, type = "bool", label = label, default = default,
-        desc = "Draw this in the skin's look. " .. governs .. " is not read while this is on.",
+        desc = ("%s Default: %s."):format(desc, default and "on" or "off"),
     }
+end
+
+--- A swatch's companion: `what` is the surface it paints, `governs` the swatch's label. It names the
+--- class color box because that one wins (core/Data.lua reads it first; options-ui-§32, D-8 of the
+--- settings review of 2026-12-30).
+local function colorFromSkin(path, unitName, what, governs, default)
+    return fromSkinRow(path, unitName, "Use the skin's color",
+        ("Draw the %s in the skin's color. %s is not read while this is on. Use class color wins over it.")
+            :format(what, governs), default)
 end
 
 -- ── Size and position > Position (ATF-03) ───────────────────────────────────────
@@ -632,7 +641,7 @@ local function addUnitRows(unit)
     -- follows it: what a full bar means is part of how the fill reads, so its rows are extras of
     -- the same block, after Fill direction.
     local fillExtra = {
-        colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color",
+        colorFromSkin(p .. "barColorFromSkin", unit, "fill", "Bar color",
             own.barColorFromSkin),
         {
             path    = p .. "fillDirection",
@@ -640,7 +649,7 @@ local function addUnitRows(unit)
             type    = "string",
             label   = "Fill direction",
             desc    = "Which edge the absorb fill grows from. Left to right starts at the "
-                .. "bar's left edge; right to left starts at its right edge.",
+                .. "bar's left edge; right to left starts at its right edge. Default: Left to right.",
             default = unitDefaults.fillDirection,
             values  = FILL_DIRECTION_VALUES,
         },
@@ -685,7 +694,7 @@ local function addUnitRows(unit)
         type    = "string",
         label   = "Background texture",
         desc    = "Texture drawn behind the fill, across the whole bar. Not read while "
-            .. "Use the skin's texture (Fill) is on.",
+            .. "Use the skin's texture (Fill) is on. Default: the skin's texture.",
         default = unitDefaults.bgTexture,
         dialogControl = "Ka0sMedia_Statusbar",
         values = H.LSMValues("statusbar"),
@@ -700,7 +709,7 @@ local function addUnitRows(unit)
         companionKey = "useClassColorBg",
         label        = "Background color",
         classColor   = classColor,
-        extra        = { colorFromSkin(p .. "bgColorFromSkin", unit, "Use the skin's color", "Background color") },
+        extra        = { colorFromSkin(p .. "bgColorFromSkin", unit, "background", "Background color") },
         defaults     = {
             bgColor         = unitDefaults.bgColor,
             useClassColorBg = unitDefaults.useClassColorBg,
@@ -730,7 +739,7 @@ local function addUnitRows(unit)
         -- after its mandated rows (options-ui-§16: "a border offset goes in spec.extra"). It is not
         -- governed by Use the skin's border: no skin states an offset, so it is the player's always.
         extra      = {
-            colorFromSkin(p .. "borderColorFromSkin", unit, "Use the skin's color", "Border color"),
+            colorFromSkin(p .. "borderColorFromSkin", unit, "border", "Border color"),
             {
                 path    = p .. "borderOffset",
                 unit    = unit,
@@ -738,7 +747,7 @@ local function addUnitRows(unit)
                 label   = "Border offset (px)",
                 desc    = "How far the border sits from the bar's edge, in pixels. Positive pushes "
                     .. "it outward, past the bar; negative pulls it inward, over the bar. 0 draws it "
-                    .. "on the edge.",
+                    .. "on the edge. Default: 0 px.",
                 default = unitDefaults.borderOffset,
                 min = NS.Constants.MIN_BORDER_OFFSET, max = NS.Constants.MAX_BORDER_OFFSET,
                 step = 1, fmt = "%d px",
@@ -777,8 +786,10 @@ local function addUnitRows(unit)
         -- with fromSkin, the minimum font setting every element carries.
         flagsFromSkin = true,
         extra      = {
-            colorFromSkin(p .. "fontColorFromSkin", unit, "Use the skin's color", "Font color"),
-            colorFromSkin(p .. "fontShadowFromSkin", unit, "Use the skin's shadow", "Font shadow"),
+            fromSkinRow(p .. "fontColorFromSkin", unit, "Use the skin's color",
+                "Draw this in the skin's look. Font color is not read while this is on."),
+            fromSkinRow(p .. "fontShadowFromSkin", unit, "Use the skin's shadow",
+                "Draw this in the skin's look. Font shadow is not read while this is on."),
         },
         keys       = { useClassColorFont = "useClassColorText" },
         defaults   = {

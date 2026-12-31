@@ -605,7 +605,7 @@ test("item 020: the Appearance and Master controls words", function()
     assertEqual(row(p .. "barWidth").fmt, "%d px", "the readout stays")
     assertEqual(row(p .. "bgTexture").label, "Background texture")
     assertEqual(row(p .. "bgTexture").desc, "Texture drawn behind the fill, across the whole bar. "
-      .. "Not read while Use the skin's texture (Fill) is on.")
+      .. "Not read while Use the skin's texture (Fill) is on. Default: the skin's texture.")
     assertEqual(row(p .. "barAlpha").label, "Bar opacity", "the composed label stays canonical")
     assertEqual(row(p .. "barAlpha").tooltip, "Opacity of this whole bar (fill, background, border, "
       .. "text). Multiplied by Master opacity on General > Master controls.")
@@ -648,6 +648,23 @@ test("every Size and position row this addon writes names its default", function
     namesDefault(p .. "position.relPoint", "CENTER", "Center")
     namesDefault(p .. "position.point", "CENTER", "Center")
     namesDefault(p .. "strata", "MEDIUM", "Medium")
+  end
+end)
+
+test("every Bar row this addon writes names its default, and a skin color says class color wins", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    for key, what in pairs({ bar = "fill", bg = "background", border = "border" }) do
+      local row = NS.FindSchemaRow(p .. key .. "ColorFromSkin")
+      local governs = key == "bar" and "Bar color" or key == "bg" and "Background color" or "Border color"
+      assertEqual(row.desc, ("Draw the %s in the skin's color. %s is not read while this is on. "
+        .. "Use class color wins over it. Default: %s."):format(what, governs, row.default and "on" or "off"))
+    end
+    namesDefault(p .. "fillDirection", "LTR", "Left to right")
+    namesDefault(p .. "barMaxMode", "health", "Max health")
+    namesDefault(p .. "barMaxValue", 100000, "100000")
+    namesDefault(p .. "barMaxPercent", 50, "50%")
+    namesDefault(p .. "borderOffset", 0, "0 px")
   end
 end)
 
