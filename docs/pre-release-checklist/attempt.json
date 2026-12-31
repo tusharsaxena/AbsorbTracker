@@ -255,7 +255,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:LibKa0s:number box",

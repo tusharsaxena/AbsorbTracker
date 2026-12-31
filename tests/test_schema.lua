@@ -668,6 +668,19 @@ test("every Bar row this addon writes names its default, and a skin color says c
   end
 end)
 
+test("every Text row this addon writes names its default, and the skin's color says class color wins", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    assertEqual(NS.FindSchemaRow(p .. "fontColorFromSkin").desc, "Draw the text in the skin's color. Font "
+      .. "color is not read while this is on. Use class color wins over it. Default: on.")
+    assertEqual(NS.FindSchemaRow(p .. "fontShadowFromSkin").desc, "Draw the shadow the way the skin does. "
+      .. "Font shadow is not read while this is on. Default: on.")
+    namesDefault(p .. "textPosition", "INSIDE_CENTER", "Inside, center")
+    namesDefault(p .. "textOffsetX", 0, "0 px")
+    namesDefault(p .. "textOffsetY", 0, "0 px")
+  end
+end)
+
 test("the mirror row exists for target and focus but not the player", function()
   assertTrue(NS.FindSchemaRow("units.target.mirror") ~= nil)
   assertTrue(NS.FindSchemaRow("units.focus.mirror") ~= nil)

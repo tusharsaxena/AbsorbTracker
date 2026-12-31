@@ -221,7 +221,7 @@ local function textOffsetRow(p, unit, key, order, label, desc)
         order      = order,
         type       = "number",
         label      = label,
-        desc       = desc .. " Not read while Text position is Hidden.",
+        desc       = desc .. " Not read while Text position is Hidden. Default: 0 px.",
         default    = unitDefaults[key],
         min = NS.Constants.MIN_TEXT_OFFSET, max = NS.Constants.MAX_TEXT_OFFSET,
         step = 1, fmt = "%d px",
@@ -786,10 +786,9 @@ local function addUnitRows(unit)
         -- with fromSkin, the minimum font setting every element carries.
         flagsFromSkin = true,
         extra      = {
-            fromSkinRow(p .. "fontColorFromSkin", unit, "Use the skin's color",
-                "Draw this in the skin's look. Font color is not read while this is on."),
+            colorFromSkin(p .. "fontColorFromSkin", unit, "text", "Font color"),
             fromSkinRow(p .. "fontShadowFromSkin", unit, "Use the skin's shadow",
-                "Draw this in the skin's look. Font shadow is not read while this is on."),
+                "Draw the shadow the way the skin does. Font shadow is not read while this is on."),
         },
         keys       = { useClassColorFont = "useClassColorText" },
         defaults   = {
@@ -818,7 +817,8 @@ local function addUnitRows(unit)
         type       = "string",
         label      = "Text position",
         desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
-            .. "outside it (left or right of the bar, or above or below it), or hidden.",
+            .. "outside it (left or right of the bar, or above or below it), or hidden. "
+            .. "Default: Inside, center.",
         default    = unitDefaults.textPosition,
         values     = TEXT_POSITION_VALUES,
         startsLine = true,

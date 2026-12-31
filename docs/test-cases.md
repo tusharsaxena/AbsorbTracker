@@ -26,7 +26,7 @@ Total.
 - loadorder: LibStub returns nil for a missing major with the silent flag
 - loadorder: LibStub keeps the higher minor when a major registers twice
 
-### test_schema.lua (51)
+### test_schema.lua (52)
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
@@ -65,6 +65,7 @@ Total.
 - item 020: the Appearance and Master controls words
 - every Size and position row this addon writes names its default
 - every Bar row this addon writes names its default, and a skin color says class color wins
+- every Text row this addon writes names its default, and the skin's color says class color wins
 - the mirror row exists for target and focus but not the player
 - the mirror row is kept out of the auto-rendered body
 - General's rows are the flat globals; each unit's one enable toggle is on Appearance
@@ -1566,7 +1567,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 15 |
-| test_schema.lua | 51 |
+| test_schema.lua | 52 |
 | test_schema_integrity.lua | 13 |
 | test_layoutguard.lua | 1 |
 | test_database.lua | 40 |
@@ -1643,4 +1644,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1321** |
+| **Total** | **1322** |
