@@ -111,7 +111,7 @@ holds its half pending, and `core/Lifecycle.lua` carries that note.
 
 The chat command registration, the dispatcher and `NS.COMMANDS`; the settings-category registration
 and the panel body (`CreateOptionsPanel` is deliberately outside `OnEnable`'s latch gate); the AceDB
-handle, the single write seam and the three profile callbacks; and the launcher's registration. The
+handle, the single write seam and the four profile callbacks; and the launcher's registration. The
 addon is inert; its command surface is not the addon.
 
 ## Standing up rebuilds from current state

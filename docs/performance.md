@@ -135,7 +135,7 @@ counts are what carries the in-client cost.
 | Group | Checks |
 |-------|--------|
 | Library windows the addon configures | debug console, perf panel, sim step panel, first-run skin picker: first open and re-open |
-| Settings pages it builds | About first open; General first open, re-show and each of its four tabs; Appearance first open, re-show, each of its three tabs and the unit picker to each of the five other units |
+| Settings pages it builds | About first open; General first open, re-show and each of its four tabs; Appearance first open, re-show, each of its three tabs the unit picker to each of the five other units, and to a Target linked to Player |
 | Report verbs | `/at diagnostics`, `/at list`, `/at profile list` |
 | Mode starts and ends | the preview: `/at unlock` (`previewStart`) and `/at lock` (`previewStop`); the simulator: `/at sim start fight` (`simStart`) and `/at sim stop` (`simStop`) |
 

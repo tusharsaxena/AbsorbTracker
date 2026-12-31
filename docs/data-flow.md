@@ -14,7 +14,7 @@ OnInitialize (ADDON_LOADED)
     ├─▶ NS:InitDB()                     -- core/Database.lua
     │     ├─ AceDB:New("AbsorbTrackerDB", NS.defaults, true) → NS.db
     │     │     └─ RegisterCallback OnProfileChanged / OnProfileCopied /
-    │     │        OnProfileReset → NS.OnProfile<Event> (guarded for headless)
+    │     │        OnProfileReset / OnProfileDeleted → NS.OnProfile<Event> (guarded for headless)
     │     ├─ fallback when AceDB absent:
     │     │     NS.db = { profile = AbsorbTrackerDB, global = {} }
     │     └─ NS:RunMigrations()          -- idempotent; v3 lifts flat appearance
@@ -274,7 +274,7 @@ A disabled unit is also unregistered from its absorb / max-health events entirel
 The hot path is `NS.RequestRepaint()` (`modules/Timer.lua`), reached via the bus — the `UNIT_*` handlers publish `NS.MSG.REPAINT` and Timer's subscriber funnels it into this coalescing repaint scheduler, not a polling loop. The bus hop is a single synchronous CallbackHandler dispatch to one registered target (no allocation), negligible next to the engine reads below. A burst of `UNIT_ABSORB_AMOUNT_CHANGED` events during combat — from any of the three tracked units — collapses into a single pending one-shot AceTimer (`NS.addon:ScheduleTimer(fn, throttleWindow)`, default 0.1s, range 0.05 – 1s); repeat calls while one is already pending are a no-op. Idle = zero repaints. When it fires, `NS.UpdateAbsorbBar()` runs once per unit in a plain loop over `NS.Units.LIST` (no per-pass closure); per unit:
 
 1. `UnitGetTotalAbsorbs(unit)` + `UnitHealthMax(unit)` — engine reads, microseconds each. The second is read through `NS.ResolveBarMax(unit)` (AT-15), and not at all on a Custom maximum.
-2. `AbbreviateNumbers(value)` — string format. (`NS.Debug` no longer logs per-repaint — `UpdateAbsorbBar` bumps a debug-gated repaint counter via `NS.NoteRepaint()`, coalesced into the one `[Combat]` rollup line at `OnLeaveCombat` — player events only, deliberately, so the printed count matches what it reports; any remaining debug work is gated behind `NS.State.debug`, so it costs nothing when debug is off.)
+2. `AbbreviateNumbers(value)` — string format. (`NS.Debug` no longer logs per-repaint — `modules/Timer.lua`'s pass bumps a debug-gated repaint counter via `NS.NoteRepaint()`, once per pass that painted a bar, coalesced into the one `[Combat]` rollup line at `OnLeaveCombat` — player events only, deliberately, so the printed count matches what it reports; any remaining debug work is gated behind `NS.State.debug`, so it costs nothing when debug is off.)
 3. `statusBar:SetValue` + `valueText:SetText` — both fire on every repaint. Frame updates with unchanged values are cheap (Blizzard-side no-op for matching state), so the addon doesn't try to dedupe in Lua.
 
 There is no repeating ticker to guard: the one-shot timer self-clears (`pending = nil`) inside its own callback, so there's nothing to cancel between repaints.

@@ -101,10 +101,11 @@ Appearance settings are per-unit (one set per `NS.Units.LIST` entry: the player,
        label   = "My New Knob",
        default = unitDefaults.myNewKnob,
        min = 0, max = 100, step = 1,
+       shownWhen = whenUnlinked,     -- a linked key on Size and position only; see below
    },
    ```
 
-That's it. `NS.Units.Get(unit, "myNewKnob")` reads it mirror-resolved; `/at set units.target.myNewKnob 10` and `/at get units.focus.myNewKnob` work immediately; `/at reset units.target.myNewKnob` resets that one unit's copy, and the Appearance page's Defaults button resets it across every bar; `Helpers.RenderUnitPanel` renders it on the tab its `group` names, for whichever unit the Unit picker has selected, and hides it while that unit mirrors the player. If the new key is a count in `docs/schema.md`'s page → tab table, update that and the matching case in `tests/test_schema.lua`.
+That's it. `NS.Units.Get(unit, "myNewKnob")` reads it mirror-resolved; `/at set units.target.myNewKnob 10` and `/at get units.focus.myNewKnob` work immediately; `/at reset units.target.myNewKnob` resets that one unit's copy, and the Appearance page's Defaults button resets it across every bar; `Helpers.RenderUnitPanel` renders it on the tab its `group` names, for whichever unit the Unit picker has selected. While that unit mirrors the player, Bar and Text draw the hint in place of all their rows, so a row there needs nothing more; Size and position still draws the bar's own Position and Attach rows, so a linked key on that tab hides itself with `shownWhen = whenUnlinked`, the local at the top of `addUnitRows`. If the new key is a count in `docs/schema.md`'s page → tab table, update that and the matching case in `tests/test_schema.lua`.
 
 `NS.ValidateSchema` will warn in chat if the path (`units.<unit>.myNewKnob`) doesn't resolve against `NS.defaults.profile` — a cheap guard against forgetting step 1 or getting the factory vs. `NS.defaults.profile` distinction backwards.
 

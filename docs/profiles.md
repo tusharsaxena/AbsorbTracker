@@ -39,13 +39,14 @@ Defaults come from `defaults/Profile.lua`:
 
 ## OnProfileChanged refresh chain
 
-Each AceDB callback has its own handler in `core/AbsorbTracker.lua` — `NS.OnProfileChanged`, `NS.OnProfileCopied`, `NS.OnProfileReset` — because debug-logging-§10 logs a profile-wide replacement **once, worded by the event**:
+Each AceDB callback has its own handler in `core/AbsorbTracker.lua` — `NS.OnProfileChanged`, `NS.OnProfileCopied`, `NS.OnProfileReset`, `NS.OnProfileDeleted` — because debug-logging-§10 logs a profile-wide replacement **once, worded by the event**:
 
 | Event | Debug line |
 |---|---|
 | `OnProfileChanged` (a switch) | `[Profile] changed → <name>` |
 | `OnProfileCopied` | `[Set] copied profile '<source>' → '<name>'` (AceDB passes the source name) |
 | `OnProfileReset` | `[Set] reset profile '<name>' to defaults (N rows)`. N is the rows the reset **changed**, never the schema size: every reset the addon drives (Reset All, `/at profile reset` / `new`) goes through `NS.ResetProfileCounted`, which counts the profile rows off their default just before `db:ResetProfile()`, and the handler takes that count once (`NS.ConsumeResetCount`). A reset the addon did not drive (the AceDBOptions Reset Profile button, a `/run`) has no count, so its line ends at `to defaults` |
+| `OnProfileDeleted` | `[Set] deleted profile '<name>'` (AceDB passes the name; the line is all it does) |
 
 The reset line is the whole log of **Reset All Settings** (`/at resetall`, the General page's button): the session rows the reset writes first are muted inside the bulk bracket, and the bracket emits nothing when the act reset the profile. After the line, a switch, a copy and a reset run the same body (a delete, which never takes the active profile, only logs):
 

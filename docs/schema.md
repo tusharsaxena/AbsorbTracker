@@ -68,6 +68,12 @@ The array itself and its helpers live in `settings/Schema.lua` (`NS.Schema`). Th
                                              -- that sibling bool is on (never on a color row)
     skinValue     = function() ... end,     -- panel only: the value a disabled row shows, the
                                              -- skin's (the composers' own `fromSkin` field)
+    shownWhen     = { path = "units.target.mirror", equals = false },
+                                             -- panel only: draw the row only while that path holds
+                                             -- that value (a linked unit's Size rows and Frame
+                                             -- strata; Bar maximum's two sliders, one per mode)
+    draftKey      = function() ... end,     -- panel only, save box rows: what unsaved text was
+                                             -- typed for (Attach to frame: this bar, this profile)
 }
 ```
 
