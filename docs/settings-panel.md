@@ -546,3 +546,22 @@ rather than the guard on a local patch.
 - [schema.md](./schema.md) — what a row in `NS.Schema` looks like and how it drives both the panel and the slash CLI.
 - [profiles.md](./profiles.md) — how profile changes drive `RefreshOptionsPanel`.
 - [midnight-quirks.md](./midnight-quirks.md) — patch-day breakage catalog.
+
+## Fixed by design
+
+Values the player cannot change, each on the owner's ruling. A settings review does not raise a row again until
+its **Re-open when** happens (options-ui-§27).
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| The bar at an amount of 0 | `modules/Display.lua:436` | stays on screen, empty | The amount can be secret in combat, and no addon may compare a secret with 0. | The client lets an addon show or hide a frame by a secret amount. | 2026-12-31, settings/2026-12-30 |
+| A sound when a shield ends | none | no sound | The same secret amount: the addon cannot know that the shield ended (issue #16, declined). | The client gives a plain event or a sound hook for an absorb ending. | 2026-12-31, settings/2026-12-30 |
+| Target and Focus bars with no target or focus | `modules/Display.lua:444` | hidden | There is no unit to read, and an empty bar would read as a target with no shield. | A player asks to keep the empty bar in place. | 2026-12-31, settings/2026-12-30 |
+| Gap between the bar's edge and its fill and background | `modules/Bar.lua:452`, `modules/Display.lua:278` | fill 3 px; background a quarter of the border, at least 1 px | It keeps both inside the border's rounded corners. *Border offset (px)* moves the border itself. | A border style in the picker shows the fill outside its corners. | 2026-12-31, settings/2026-12-30 |
+| How dark a class-colored background is | `core/Data.lua:258` | 20% of the class color | The fill stays readable over it. *Background color* takes any other color. | A player cannot tell the fill from the background with both class-colored. | 2026-12-31, settings/2026-12-30 |
+| Amount text padding, gap and box width | `core/Constants.lua:117` | 4 px inside, 2 px outside, 200 px wide | The two text offsets move the text from there, and 200 px holds the longest short number at the largest font. | An amount is cut off at the largest font size. | 2026-12-31, settings/2026-12-30 |
+| Start places of the bars | `modules/Display.lua:19` | a stack, 8 px apart plus the drag strips | It is only where a bar starts. The offsets and a drag place each bar. | A player asks for the bars to move as one group. | 2026-12-31, settings/2026-12-30 |
+| Placeholder in the unlocked view | `modules/Display.lua:89` | 60% full, *Absorb* or *Heal absorb* | Sample data for placing a bar. It never shows in play. | The unlocked view cannot show a look a setting offers. | 2026-12-31, settings/2026-12-30 |
+| Bars stay on the screen while dragged | `modules/Bar.lua:449` | always | A bar off the screen could not be grabbed again. | A player asks to park a bar partly off the screen. | 2026-12-31, settings/2026-12-30 |
+| The bars lock when combat starts | `core/AbsorbTracker.lua:381` | always | A drag strip in combat would take clicks and cover the live amount. | The standard lets a preview run in combat. | 2026-12-31, settings/2026-12-30 |
+| *Percentage of max health* while the client hides max health | `core/Data.lua:533` | the bar uses full max health | No addon may do arithmetic on a secret (owner's ruling, 2026-12-13). | The client offers a percent of a secret value. | 2026-12-31, settings/2026-12-30 |
