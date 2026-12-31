@@ -608,6 +608,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:Appearance/default last",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Put the default at the end of three tooltips on Appearance: Frame strata, Attach to frame, and Enable this unit on the heal absorb bars (D-1)?",
+      "evidence": "settings/Appearance.lua:615",
+      "before": "Each goes on after its default. Frame strata reads 'Default: Medium. The layer this frame draws in. ...', so the default comes before what the setting does.",
+      "after": "The same sentences, with the default last. For example, Attach to frame ends 'Can't be changed in combat. Default: empty, the screen.'",
+      "recommendation": "Yes. Wording only. It finishes what D-6 and D-7 set out to do, and it does not hold the release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
