@@ -730,6 +730,71 @@ end)
 
 -- TS-3: the step labels name fractions, so the idle window's step list reads no client value. Each
 -- story words its own kind (TS-2, docs/test-sim/2026-12-14).
+-- TS-4 (docs/test-sim/2026-12-30): NS.PaintHold ran only when a step played, so a bar turned on, or
+-- given another Bar maximum, mid-session stood under its SIM strip unpainted until the next step, and
+-- for good on a paused run or its last step. The fixture steps once by hand and plays nothing more.
+-- red under: an appearance pass that leaves the current step unpainted.
+test("sim: a bar turned on mid-session shows the current step at once", function()
+  local units = NS.db.profile.units
+  local saved = units.target.enabled
+  reset()
+  units.target.enabled = false
+  NS.bus:SendMessage(NS.MSG.APPEARANCE)
+  local rec = paintRecorder(NS.bars.target)
+  local ok, err = pcall(function()
+    slash("sim start fight")
+    slash("sim step")
+    assertEqual(rec.value, nil, "precondition: the bar is off and nothing painted it")
+    NS.SetByPath("units.target.enabled", true)
+    local step = NS.SimHost.step
+    assertTrue(NS.bars.target:IsShown(), "the bar shows")
+    assertTrue(rec.value ~= nil and rec.hi ~= nil, "and is painted before the next step")
+    assertEqual(rec.value, math.floor(step.shield * rec.hi + 0.5), "with the current step's share")
+    assertEqual(rec.text, M.AbbreviateNumbers(rec.value), "and its number")
+  end)
+  rec.restore()
+  reset()
+  units.target.enabled = saved
+  NS.bus:SendMessage(NS.MSG.APPEARANCE)
+  if not ok then error(err, 0) end
+end)
+
+test("sim: a Bar maximum changed mid-session repaints the current step against it at once", function()
+  local units = NS.db.profile.units
+  local savedMode, savedMax = units.player.barMaxMode, units.player.barMaxValue
+  reset()
+  local rec = paintRecorder(NS.bars.player)
+  local ok, err = pcall(function()
+    slash("sim start fight")
+    slash("sim step")
+    NS.SetByPath("units.player.barMaxValue", 200000)
+    NS.SetByPath("units.player.barMaxMode", "custom")
+    assertEqual(rec.hi, 200000, "the new maximum is the scale")
+    assertEqual(rec.value, math.floor(NS.SimHost.step.shield * 200000 + 0.5), "and the step is its share")
+  end)
+  rec.restore()
+  reset()
+  units.player.barMaxMode, units.player.barMaxValue = savedMode, savedMax
+  NS.bus:SendMessage(NS.MSG.APPEARANCE)
+  if not ok then error(err, 0) end
+end)
+
+-- red under: a step kept past the stop, which would paint a made-up shield over live data.
+test("sim: an appearance pass after the stop paints no step", function()
+  reset()
+  slash("sim start fight")
+  slash("sim step")
+  slash("sim stop")
+  local painted, real = 0, NS.PaintHold
+  NS.PaintHold = function(...) painted = painted + 1 return real(...) end
+  local ok, err = pcall(NS.bus.SendMessage, NS.bus, NS.MSG.APPEARANCE)
+  NS.PaintHold = real
+  assertTrue(ok, tostring(err))
+  assertEqual(painted, 0)
+  assertEqual(NS.SimHost.step, nil, "the step went with the session")
+  reset()
+end)
+
 test("sim: step labels name a share of health, never a number", function()
   local sc = NS.SimHost.SCENARIOS
   for _, name in ipairs(sc.names) do

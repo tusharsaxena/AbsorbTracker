@@ -231,6 +231,7 @@ function Host.Prepare(_, _, _, ready)
     -- The sim's world shows its bars (TS-2): every enabled bar, whatever the visibility mode or the
     -- unit, as unlocking does (NS.ShouldShowBar's sim rung). The stop clears it before its own pass.
     Host.showing = true
+    Host.step = nil
     Host.scale = Host.ReadScale()
     if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
     -- Every bar drawing the made-up shield says so: the cyan strip on its top edge (AD-88-AT).
@@ -250,12 +251,20 @@ end
 --- so a bar on the default reads exactly as before and a bar on a Custom maximum reads the share of
 --- its value.
 function Host.Play(step)
+    Host.step = step
     local health = Host.scale or Host.ReadScale()
     NS.PaintHold(function(unit)
         local scale = NS.ResolveBarMax(unit, health)
         return math.floor(Host.TrackFor(step, unit) * scale + 0.5), scale
     end)
     return step.label
+end
+
+--- Paint the step on screen again, on every shown bar (TS-4, docs/test-sim/2026-12-30). The APPEARANCE
+--- handler's last act (modules/Display.lua), so a bar turned on, or given another Bar maximum,
+--- mid-session reads the current step at once, not from the next one. Nothing outside a session.
+function NS.RepaintSimStep()
+    if Host.showing and Host.step then Host.Play(Host.step) end
 end
 
 --- Whether a session is painting the bars, so the show ladder passes its visibility and unit-exists
@@ -334,7 +343,7 @@ if Lib then
     NS.Sim:AddListener(function() Host.RefreshPage() end)
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
-        Host.showing = false
+        Host.showing, Host.step = false, nil
         if NS.ClearPreview then NS.ClearPreview() end
         if NS.InPreview and NS.InPreview() then NS.ForEachUnit(NS.PaintPlaceholder) end
         -- VISIBILITY first: the bars the sim showed go back to what the ladder says (TS-2).

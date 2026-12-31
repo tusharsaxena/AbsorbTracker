@@ -992,7 +992,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (43)
+### test_sim.lua (46)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -1031,6 +1031,9 @@ Total.
 - sim: combat starting mid-sim stops the session and releases the hold, locked or unlocked
 - sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit
 - sim: each step fills the bar as live would: value over the player's max health, full past it
+- sim: a bar turned on mid-session shows the current step at once
+- sim: a Bar maximum changed mid-session repaints the current step against it at once
+- sim: an appearance pass after the stop paints no step
 - sim: step labels name a share of health, never a number
 - sim: a heal-absorb bar paints its own kind's track, never the shield
 - sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the shield bars at 0
@@ -1590,7 +1593,7 @@ Total.
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 43 |
+| test_sim.lua | 46 |
 | test_sim_strip.lua | 12 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
@@ -1627,4 +1630,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1313** |
+| **Total** | **1316** |

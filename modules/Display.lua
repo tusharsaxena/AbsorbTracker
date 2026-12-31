@@ -615,6 +615,8 @@ if NS.NewBusTarget then
     -- addon stands down (slash-commands-§7).
     ev:RegisterMessage(NS.MSG.APPEARANCE, function()
         NS.ForEachUnit(function(unit) NS.UpdateBarAppearance(unit) end)
+        -- A running sim's step, on a bar this pass showed or whose maximum it changed (TS-4).
+        if NS.RepaintSimStep then NS.RepaintSimStep() end
     end)
     ev:RegisterMessage(NS.MSG.VISIBILITY, function()
         NS.ForEachUnit(function(unit) NS.ApplyVisibility(unit) end)
