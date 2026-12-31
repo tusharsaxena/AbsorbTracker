@@ -247,7 +247,7 @@ test("lintconfig: no source file carries a bare inline luacheck ignore", functio
       lineNo = lineNo + 1
       -- `-- luacheck: ignore` with nothing after it silences every warning in scope. With a code
       -- after it — `ignore 542` — it is the narrowest suppression luacheck offers, and is the form
-      -- this rule steers towards; tests/test_schema.lua's exempt-key branch is the repository's
+      -- this rule steers towards; tests/test_schema_integrity.lua's exempt-key branch is the repository's
       -- one user of it, and carried the bare form until `M4c-06`.
       local tail = line:match("%-%-%s*luacheck:%s*ignore(.*)$")
       if tail and tail:match("^%s*$") then

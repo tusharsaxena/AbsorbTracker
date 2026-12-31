@@ -108,7 +108,7 @@ when it cannot look — no config, no `io.popen`, no git — on the same bargain
 What survives suppression, and where: three `files[...]` stanzas naming one file each
 (`core/AbsorbTracker.lua`, `core/Database.lua`, `settings/Slash.lua`), every entry written
 `212/self`, each covering a receiver a calling convention forces on a body that has no use for it;
-plus one `-- luacheck: ignore 542` on the exempt-key branch in `tests/test_schema.lua`, the
+plus one `-- luacheck: ignore 542` on the exempt-key branch in `tests/test_schema_integrity.lua`, the
 repository's only empty branch. The reasoning for each sits in the comment above it in
 `.luacheckrc`.
 

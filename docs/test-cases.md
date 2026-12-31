@@ -26,7 +26,7 @@ Total.
 - loadorder: LibStub returns nil for a missing major with the silent flag
 - loadorder: LibStub keeps the higher minor when a major registers twice
 
-### test_schema.lua (62)
+### test_schema.lua (49)
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
@@ -37,19 +37,6 @@ Total.
 - ValidateSchema reports a planted path that does not resolve against defaults
 - ValidateSchema flags an invalid page/type as a shape error
 - ValidateSchema prints through NS.Print, resolved at call time, with no hand-typed tag
-- every schema row carries a label and a tooltip description
-- every schema path is unique
-- every schema row declares a default
-- every row's default matches the value in defaults.profile
-- every persisted profile default is reachable from a schema row
-- every number row declares a usable min/max range
-- every string row supplies a values source
-- every row on every page carries a `group`
-- every color row is immediately followed by its class-color companion
-- no color row carries `disabledIf`, and every pair declares whose class it means
-- every media-backed row answers a populated option list
-- `disabledIf` names a real sibling setting
-- every schema row lands on a page the panel actually builds
 - FindSchemaRow returns the row for a known path and nil for an unknown one
 - SetByPath writes the value and fires the row's own onChange with it
 - a write stores, then logs its [Set] line, then runs the row's onChange, once each
@@ -90,6 +77,22 @@ Total.
 - degraded Schema stub: row.normalize's answer is stored, and a nil answer refuses
 - degraded Schema stub: Get forwards the instance id to a row's own get
 - degraded Schema stub: ApplyDefault forwards the instance id to Set
+
+### test_schema_integrity.lua (13)
+
+- every schema row carries a label and a tooltip description
+- every schema path is unique
+- every schema row declares a default
+- every row's default matches the value in defaults.profile
+- every persisted profile default is reachable from a schema row
+- every number row declares a usable min/max range
+- every string row supplies a values source
+- every row on every page carries a `group`
+- every color row is immediately followed by its class-color companion
+- no color row carries `disabledIf`, and every pair declares whose class it means
+- every media-backed row answers a populated option list
+- `disabledIf` names a real sibling setting
+- every schema row lands on a page the panel actually builds
 
 ### test_layoutguard.lua (1)
 
@@ -399,7 +402,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (67)
+### test_display.lua (48)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -418,25 +421,6 @@ Total.
 - fontShadow reaches the absorb amount, and turning it off CLEARS the shadow
 - Master scale is applied to the frame on every appearance pass
 - Master alpha MULTIPLIES the per-unit barAlpha rather than replacing it
-- an unlocked bar paints a placeholder fill against a 0..1 scale
-- a locked bar paints no placeholder
-- a live repaint leaves the unlocked placeholder alone
-- UpdateAbsorbBar reports false while the bars are unlocked
-- HoldPreview arms an expiry timer for exactly the announced duration
-- the expiry timer clears the hold and republishes REPAINT
-- a hold that expires while unlocked falls back to the placeholder
-- ClearPreview reports whether a hold was actually live
-- there is no test-mode flag left behind the lock
-- a LOCKED bar does not preview
-- a live repaint stands down while unlocked
-- re-locking ends any /at debug hold and restores live data
-- unlocking shows a bar the visibility dropdown or a missing unit would hide
-- unlocking does not override the addon-wide or per-unit switch
-- a hold that expires while unlocked falls back to the placeholder
-- combat re-locks the bars, says so, and refreshes the panel
-- combat with the bars already locked says nothing and leaves the panel alone
-- unlocking will not happen in combat, and says why
-- re-locking in combat is always allowed
 - UpdateBarAppearance re-applies the font from the profile
 - the value text spans the bar, so a wider face is never clipped (SF-AT-1)
 - UpdateBarAppearance reads a nil fontFlags as From skin, never handing SetFont nil
@@ -468,6 +452,28 @@ Total.
 - a secret absorb and a secret max health both reach the widgets untouched
 - the unlocked placeholder on a heal-absorb bar reads Heal absorb, and Absorb on an absorb bar
 - a secret heal absorb and a secret max health reach a heal-absorb bar's widgets untouched
+
+### test_display_preview.lua (19)
+
+- an unlocked bar paints a placeholder fill against a 0..1 scale
+- a locked bar paints no placeholder
+- a live repaint leaves the unlocked placeholder alone
+- UpdateAbsorbBar reports false while the bars are unlocked
+- HoldPreview arms an expiry timer for exactly the announced duration
+- the expiry timer clears the hold and republishes REPAINT
+- a hold that expires while unlocked falls back to the placeholder
+- ClearPreview reports whether a hold was actually live
+- there is no test-mode flag left behind the lock
+- a LOCKED bar does not preview
+- a live repaint stands down while unlocked
+- re-locking ends any /at debug hold and restores live data
+- unlocking shows a bar the visibility dropdown or a missing unit would hide
+- unlocking does not override the addon-wide or per-unit switch
+- a hold that expires while unlocked falls back to the placeholder
+- combat re-locks the bars, says so, and refreshes the panel
+- combat with the bars already locked says nothing and leaves the panel alone
+- unlocking will not happen in combat, and says why
+- re-locking in combat is always allowed
 
 ### test_draghandle.lua (54)
 
@@ -1555,7 +1561,8 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 15 |
-| test_schema.lua | 62 |
+| test_schema.lua | 49 |
+| test_schema_integrity.lua | 13 |
 | test_layoutguard.lua | 1 |
 | test_database.lua | 40 |
 | test_profiledefaults.lua | 9 |
@@ -1571,7 +1578,8 @@ Total.
 | test_fade.lua | 15 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 67 |
+| test_display.lua | 48 |
+| test_display_preview.lua | 19 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |

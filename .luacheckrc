@@ -36,7 +36,7 @@ exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "_dev/", "tests/_kit
 --
 -- What replaced all of it: the three `files[...]` stanzas at the foot of this file, each naming one
 -- file and the variable that earns the code, plus one `-- luacheck: ignore 542` beside the single
--- line in tests/test_schema.lua that needs it. tests/test_lintconfig.lua is what keeps the blanket
+-- line in tests/test_schema_integrity.lua that needs it. tests/test_lintconfig.lua is what keeps the blanket
 -- from re-entering.
 read_globals = {
   "_G", "LibStub", "CreateFrame", "UIParent", "GetTime", "format", "time", "STANDARD_TEXT_FONT",

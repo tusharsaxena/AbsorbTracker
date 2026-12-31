@@ -174,7 +174,7 @@ the Slash descriptor carries no bracket.
 
 The ColorPicker maker (`libs/LibKa0s/OptionsWidgets.lua`) reads `disabledIf` inside its refresher closure and calls `cp:SetDisabled(GetSetting(sibling))`, re-evaluated after every panel write and on profile change. **No row in this addon sets it**, and that is a reversal worth writing down.
 
-Each of the four color swatches — `barColor`, `bgColor`, `borderColor`, `fontColor` — used to gray itself out while its "Use class color" partner was on, and each toggle's own `desc` advertised that it would. The argument was that a control the code is not currently reading should say so. options-ui-§17 has since settled it collection-wide: `disabledIf` on a color row is **anti-pattern #74**, and `tests/test_schema.lua` fails the build if one comes back.
+Each of the four color swatches — `barColor`, `bgColor`, `borderColor`, `fontColor` — used to gray itself out while its "Use class color" partner was on, and each toggle's own `desc` advertised that it would. The argument was that a control the code is not currently reading should say so. options-ui-§17 has since settled it collection-wide: `disabledIf` on a color row is **anti-pattern #74**, and `tests/test_schema_integrity.lua` fails the build if one comes back.
 
 What it cost is the ordinary order of operations. Setting a color **before** deciding you want the class one is normal, and a grayed swatch makes that a two-visit job: turn the toggle off, set the color, turn the toggle back on.
 
@@ -224,7 +224,7 @@ host stamps nothing on it. (`state.testMode` was the second until options-ui-§1
 exempted this addon from the Test mode row — unlocking already is the preview.)
 `NS.ValidateSchema` exempts such a row from the
 "path must resolve against `defaults.profile`" check — not being in the profile is the point of it
-— and `tests/test_schema.lua` exempts it from "every row declares a default", because there is
+— and `tests/test_schema_integrity.lua` exempts it from "every row declares a default", because there is
 nothing for a reset to restore a window's visibility *to*. The default-parity case skips session
 rows, since `defaults.profile` holds nothing for them.
 
