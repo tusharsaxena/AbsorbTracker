@@ -111,17 +111,26 @@ function Attach.AnchorFrame(unit)
     return UIParent, name, true
 end
 
---- Say once, per change, that `unit`'s target is missing or found again (debug-logging-§9).
-function Attach.NoteResolve(unit, name, missing)
-    local state
+-- Each bar's change-gate key, joined once at load: this runs on every placing, logging on or off,
+-- and builds nothing while it is off (debug-logging-§4).
+local NOTE_KEY = {}
+for _, unit in ipairs(NS.Units.LIST) do NOTE_KEY[unit] = "attach:" .. unit end
+
+--- Say once, per change, where `unit`'s bar sits (debug-logging-§9): on the screen, on its target,
+--- on the screen because the target is missing, or on the screen because the client refused the
+--- anchor, in the client's own words (`refusal`).
+function Attach.NoteResolve(unit, name, missing, refusal)
+    local changed, key = NS.DebugLog.DebugChanged, NOTE_KEY[unit]
     if not name then
-        state = "on the screen"
+        changed(key, "Bar", "%s bar on the screen", unit)
+    elseif refusal then
+        changed(key, "Bar", "%s bar could not attach to %s: %s", unit, name, refusal)
     elseif missing then
-        state = ("attach target %s not found: on the screen at its offsets until it loads"):format(name)
+        changed(key, "Bar", "%s bar attach target %s not found: on the screen at its offsets until it loads",
+            unit, name)
     else
-        state = ("attached to %s"):format(name)
+        changed(key, "Bar", "%s bar attached to %s", unit, name)
     end
-    NS.DebugLog.DebugChanged("attach:" .. unit, "Bar", "%s bar %s", unit, state)
 end
 
 -- ---------------------------------------------------------------------------
@@ -224,6 +233,7 @@ function Attach.SaveDrop(bar)
             NS.SetByPath(base .. "y", y)
         end)
     else
+        NS.Debug("Bar", "%s drop not measured: offsets kept", unit)
         NS.Print(format(L["Couldn't measure where the %s bar was dropped, so it stays where it was."],
             L[NS.Units.LABEL[unit] or unit]))
     end
@@ -264,14 +274,23 @@ function Attach.Pick(unit)
                 Attach.DropDraft(unit)
                 NS.Print(format(L["%s bar attached to %s."], L[NS.Units.LABEL[unit] or unit], name))
             else
+                NS.Debug("Bar", "%s pick refused: %s", unit, why or err)
                 NS.Print(why or err)
             end
             reopen()
         end,
-        onCancel = reopen,
+        onCancel = function()
+            NS.Debug("Bar", "%s pick canceled", unit)
+            reopen()
+        end,
         L        = { COMBAT = L["Can't attach a bar in combat."] },
     })
-    if started then picking = true end
+    if started then
+        picking = true
+    else
+        -- The library refuses a start for one reason, combat, and says it on the error line.
+        NS.Debug("Bar", "%s pick refused: in combat", unit)
+    end
     if started and SettingsPanel and SettingsPanel.Close then
         pcall(SettingsPanel.Close, SettingsPanel, true)
     end
@@ -291,12 +310,15 @@ end
 -- ---------------------------------------------------------------------------
 
 local pending = false
+local HELD_KEY = "attach:held"   -- the hold's once-gate, re-armed when the hold is let go
 
 --- Re-place every attached bar whose anchor is not what it should be now: a target that loaded
 --- since (ADDON_LOADED), or one that went away. Deferred to the end of combat (Attach.LeaveCombat)
---- when it finds work mid-fight. Bars on the screen cost one profile read each.
+--- when it finds work mid-fight, which the log says once per hold (debug-logging-§8). Bars on the
+--- screen cost one profile read each. Answers whether it moved a bar.
 function Attach.Refresh()
-    if NS.lifecycle and NS.lifecycle.IsDown and NS.lifecycle:IsDown() then return end
+    if NS.lifecycle and NS.lifecycle.IsDown and NS.lifecycle:IsDown() then return false end
+    local moved = false
     for _, unit in ipairs(NS.Units.LIST) do
         local bar = NS.bars and NS.bars[unit]
         if bar and Attach.Target(unit) then
@@ -304,17 +326,22 @@ function Attach.Refresh()
             if want ~= bar.__anchorFrame then
                 if InCombatLockdown() then
                     pending = true
+                    NS.DebugLog.DebugOnce(HELD_KEY, "Bar", "re-attach held: in combat")
                 else
                     NS.RestoreBarPosition(unit)
+                    moved = true
                 end
             end
         end
     end
+    return moved
 end
 
---- PLAYER_REGEN_ENABLED: run the re-resolve combat put off.
+--- PLAYER_REGEN_ENABLED: run the re-resolve combat put off, and say it was let go. "Not needed":
+--- the bar already sits where it should.
 function Attach.LeaveCombat()
     if not pending then return end
     pending = false
-    Attach.Refresh()
+    NS.DebugLog.DebugForget(HELD_KEY)
+    NS.Debug("Bar", "re-attach %s: combat ended", Attach.Refresh() and "done" or "not needed")
 end

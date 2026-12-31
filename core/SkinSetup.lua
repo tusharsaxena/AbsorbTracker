@@ -346,6 +346,7 @@ function NS.MaybeShowSkinPicker()
             dropPickerDeferral()
             NS.MaybeShowSkinPicker()
         end, NS.State and NS.State.rejectedEvents)
+        NS.Debug("Skin", "picker held: in combat")
         return nil
     end
     -- Timed (NS.TimeOpen): a [TIMING] "Skin picker" line in `/at debug`, an open.
@@ -391,6 +392,7 @@ function NS.MaybeShowSkinNotice()
             noticeTarget = nil
             NS.MaybeShowSkinNotice()
         end, NS.State and NS.State.rejectedEvents)
+        NS.Debug("Skin", "notice held: in combat")
     end
     return frame, why
 end

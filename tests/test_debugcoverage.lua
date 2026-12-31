@@ -494,3 +494,402 @@ test("coverage: a Defaults click refused in combat is the library's one [Cfg] li
   assertEqual(count(res.first, "refused"), 1, "the library's line only, no host copy: " .. joined(res.first))
   assertEqual(#res.repeated, 0, "once per combat: " .. joined(res.repeated))
 end)
+
+-- ── the 2026-12-31 rows (docs/debug-coverage/2026-12-30) ──────────────────────────────────
+
+--- Run `fn` with the library's string.format counted; answers the calls made from the addon's files.
+local function formatsBuilt(fn)
+  local real, n = string.format, 0
+  rawset(string, "format", function(...)
+    local src = debug.getinfo(2, "S").source or ""
+    if src:find("core/", 1, true) or src:find("modules/", 1, true) then n = n + 1 end
+    return real(...)
+  end)
+  local ok, err = pcall(fn)
+  rawset(string, "format", real)
+  if not ok then error(err, 0) end
+  return n
+end
+
+--- Give `unit`'s bar the stored position `pos` for `fn`, then put back what it had.
+local function withPosition(unit, pos, fn)
+  local cfg = NS.db.profile.units[unit]
+  local had = cfg.position
+  cfg.position = pos
+  local ok, err = pcall(fn)
+  cfg.position = had
+  NS.RestoreBarPosition(unit)
+  if not ok then error(err, 0) end
+end
+
+local FRAME = "ATCoverageFrame"
+local function attached()
+  return { point = "CENTER", relPoint = "CENTER", x = 3, y = 4, relativeTo = FRAME }
+end
+local function loadFrame() rawset(_G, FRAME, M.CreateFrame("Frame", nil, M.UIParent)) end
+local function dropFrame() rawset(_G, FRAME, nil) end
+
+local function inLockdown(fn)
+  local saved = M.InCombatLockdown
+  M.InCombatLockdown = function() return true end
+  local ok, res = pcall(fn)
+  M.InCombatLockdown = saved
+  if not ok then error(res, 0) end
+  return res
+end
+
+test("coverage: placing an attached bar builds no text while logging is off, and one line on change", function()
+  -- red under: the sentence built with :format before the console's gate (DC-1): 100 placings of a
+  -- bar whose frame is missing formatted 100 strings nobody read.
+  dropFrame()
+  withPosition("player", attached(), function()
+    local built = formatsBuilt(function()
+      for _ = 1, 100 do NS.RestoreBarPosition("player") end
+    end)
+    assertEqual(built, 0, "texts formatted with logging off")
+    local lines = debugLines(function()
+      for _ = 1, 100 do NS.RestoreBarPosition("player") end
+    end)
+    local want = "[Bar] player bar attach target " .. FRAME
+      .. " not found: on the screen at its offsets until it loads"
+    assertEqual(count(lines, want), 1, joined(lines))
+    assertEqual(#lines, 1, "and nothing else: " .. joined(lines))
+  end)
+end)
+
+test("coverage: a refused event hands the gate its own name, nothing joined first", function()
+  -- red under: the key joined at the call (`"rejected:" .. event`), which ran on every refusal with
+  -- logging off (DC-2). The report's list is not the gate's: it fills either way.
+  local D = NS.DebugLog
+  local real, keys = D.DebugOnce, {}
+  D.DebugOnce = function(key) keys[#keys + 1] = key; return false end
+  local listed
+  M.__badEvents = { UNIT_MAXHEALTH = true }
+  local ok, err = pcall(function()
+    for _, f in pairs(NS.addon.__unitEventFrames or {}) do f:UnregisterAllEvents() end
+    NS.addon:SyncUnitEventFrames()
+    listed = NS.State.rejectedEvents[1]
+  end)
+  D.DebugOnce, M.__badEvents = real, {}
+  local list = NS.State.rejectedEvents
+  for i = #list, 1, -1 do list[i] = nil end
+  NS.addon:SyncUnitEventFrames()
+  if not ok then error(err, 0) end
+  assertEqual(keys[1], "UNIT_MAXHEALTH", "the key is the event's own name")
+  assertEqual(listed, "UNIT_MAXHEALTH", "the report still lists it with logging off")
+end)
+
+-- ── the settings upgrade, held until logging is on ────────────────────────────────────────
+
+--- Run the ladder over a store stamped `version`, with logging off, then turn logging on; answers
+--- the [Migrate] lines the enable wrote.
+local function upgradeThenEnable(version, profile)
+  local savedDB = NS.db
+  quietly(function()                      -- whatever an earlier suite left held goes out first
+    NS.DebugLog:SetEnabled(true); NS.DebugLog:SetEnabled(false)
+  end)
+  NS.db = { profile = profile or { schemaVersion = 3 }, global = { schemaVersion = version } }
+  local before = #NS.DebugLog.buffer
+  local ok, err = pcall(quietly, function() NS:RunMigrations() end)
+  local atLogin = #NS.DebugLog.buffer - before
+  NS.db = savedDB
+  if not ok then error(err, 0) end
+  quietly(function() NS.DebugLog:SetEnabled(true); NS.DebugLog:SetEnabled(false) end)
+  local out = {}
+  for i = before + 1, #NS.DebugLog.buffer do
+    local l = NS.DebugLog.buffer[i]
+    if l:find("[Migrate]", 1, true) then out[#out + 1] = l end
+  end
+  return out, atLogin
+end
+
+test("coverage: an upgrade at login is told once logging is turned on, and only then", function()
+  -- red under: the ladder's lines through the plain sink (DC-3). Logging is off at every login, so
+  -- none could land and a log could not say why settings changed after an update.
+  local lines, atLogin = upgradeThenEnable(7, { schemaVersion = 3,
+    units = { player = { border = "Blizzard Tooltip" } } })
+  assertEqual(atLogin, 0, "nothing is written while logging is off")
+  assertEqual(count(lines, "[Migrate] v7 \226\134\146 v" .. NS.SCHEMA_VERSION), 1, joined(lines))
+  assertEqual(count(lines, "[Migrate] moved the old default border to None on 1 profile(s)"), 1,
+    joined(lines))
+  local before = #NS.DebugLog.buffer
+  quietly(function() NS.DebugLog:SetEnabled(true); NS.DebugLog:SetEnabled(false) end)
+  for i = before + 1, #NS.DebugLog.buffer do
+    assertEqual(NS.DebugLog.buffer[i]:find("[Migrate]", 1, true), nil, "told once, not per enable")
+  end
+end)
+
+test("coverage: an upgrade step that raised gives its reason, after how far the run got", function()
+  -- red under: a failed step's line through the plain sink (DC-3): chat says only that it stopped.
+  local steps = NS.__migrationSteps
+  local v = NS.SCHEMA_VERSION
+  steps[#steps + 1] = { to = v + 1, apply = function() error("planted reason", 0) end }
+  local ok, lines = pcall(upgradeThenEnable, v - 1)
+  steps[#steps] = nil
+  if not ok then error(lines, 0) end
+  assertEqual(count(lines, ("[Migrate] v%d \226\134\146 v%d"):format(v - 1, v)), 1, joined(lines))
+  assertEqual(count(lines, ("[Migrate] step v%d failed: planted reason"):format(v + 1)), 1, joined(lines))
+end)
+
+test("coverage: a store already current holds no upgrade line", function()
+  -- red under: a line queued on every login, whatever the ladder did.
+  local lines = upgradeThenEnable(NS.SCHEMA_VERSION)
+  assertEqual(#lines, 0, joined(lines))
+end)
+
+-- ── profiles ──────────────────────────────────────────────────────────────────────────────
+
+--- The addon's vendored AceDB-3.0 itself, in an environment of its own. The kit's fake does not fire
+--- OnProfileDeleted, so only the real library can show that the callback is wired.
+local function realAceDB()
+  local env = setmetatable({}, { __index = function(_, k)
+    if k == "LibStub" then return nil end
+    local v = M[k]
+    if v == nil then v = _G[k] end
+    return v
+  end })
+  env._G = env
+  -- The client reads its profile keys are made from, at load.
+  env.UnitName = function() return "Tester" end
+  env.UnitNameUnmodified = env.UnitName
+  env.GetRealmName = function() return "Testrealm" end
+  env.UnitClass = function() return "Priest", "PRIEST" end
+  env.UnitRace = function() return "Human", "Human" end
+  env.UnitFactionGroup = function() return "Alliance" end
+  env.GetLocale = function() return "enUS" end
+  env.securecallfunction = function(fn, ...) return fn(...) end
+  env.GetCurrentRegion = function() return 3 end
+  env.GetCurrentRegionName = function() return "EU" end
+  for _, path in ipairs({ "libs/LibStub/LibStub.lua",
+                          "libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
+                          "libs/AceDB-3.0/AceDB-3.0.lua" }) do
+    setfenv(assert(loadfile(path)), env)()
+  end
+  return rawget(env, "LibStub")("AceDB-3.0")
+end
+
+test("coverage: a deleted profile is one line, by the verb or straight through the database", function()
+  -- red under: no OnProfileDeleted callback (DC-4), or the line written by the verb, which the
+  -- Profiles page never runs.
+  local AceDB = realAceDB()
+  local savedDB, savedStub = NS.db, M.LibStub
+  M.LibStub = setmetatable({}, {
+    __index = savedStub,
+    __call = function(_, major, silent)
+      if major == "AceDB-3.0" then return AceDB end
+      return savedStub(major, silent)
+    end,
+  })
+  local ok, res = pcall(function()
+    quietly(function() NS:InitDB() end)
+    M.LibStub = savedStub
+    local db = NS.db
+    rawget(db, "sv").profiles.Alt, rawget(db, "sv").profiles.Raid = { x = 1 }, { x = 1 }
+    local out = {}
+    out.verb = debugLines(function() slash("profile delete Alt") end)
+    out.page = debugLines(function() db:DeleteProfile("Raid") end)
+    return out
+  end)
+  M.LibStub, NS.db = savedStub, savedDB
+  if not ok then error(res, 0) end
+  assertEqual(joined(res.verb):match("%[Set%].*$"), "[Set] deleted profile 'Alt'")
+  assertEqual(#res.verb, 1, joined(res.verb))
+  assertEqual(joined(res.page):match("%[Set%].*$"), "[Set] deleted profile 'Raid'")
+  assertEqual(#res.page, 1, joined(res.page))
+end)
+
+test("coverage: a /at profile command refused names its guard", function()
+  -- red under: any refusal in PROFILE_VERBS left to chat alone (DC-5).
+  local current = NS.db:GetCurrentProfile()
+  local cases = {
+    { "profile new",                "refused profile new: no name given" },
+    { "profile new " .. current,    "refused profile new: already exists" },
+    { "profile copy " .. current,   "refused profile copy: current profile" },
+    { "profile copy NoSuch",        "refused profile copy: not found" },
+    { "profile delete " .. current, "refused profile delete: current profile" },
+    { "profile delete NoSuch",      "refused profile delete: not found" },
+  }
+  for _, c in ipairs(cases) do
+    local lines = debugLines(function() slash(c[1]) end)
+    assertEqual(count(lines, "[Cmd] " .. c[2]), 1, c[1] .. ": " .. joined(lines))
+    assertEqual(#lines, 1, "one line: " .. joined(lines))
+  end
+  local savedDB = NS.db
+  NS.db = { profile = savedDB.profile, global = savedDB.global }
+  local ok, lines = pcall(debugLines, function() slash("profile list") end)
+  NS.db = savedDB
+  if not ok then error(lines, 0) end
+  assertEqual(count(lines, "[Cmd] refused profile: AceDB-3.0 missing"), 1, joined(lines))
+end)
+
+-- ── the attached bar ──────────────────────────────────────────────────────────────────────
+
+test("coverage: a re-attach held for combat is one line per fight, and one when it is let go", function()
+  -- red under: Refresh deferring in silence (DC-6), or a line per ADDON_LOADED while it is held.
+  dropFrame()
+  withPosition("target", attached(), function()
+    NS.RestoreBarPosition("target")
+    local held = debugLines(function()
+      loadFrame()
+      inLockdown(function() for _ = 1, 100 do NS.addon:OnAddonLoaded() end end)
+    end)
+    assertEqual(count(held, "[Bar] re-attach held: in combat"), 1, joined(held))
+    assertEqual(#held, 1, "a hundred loads, one line: " .. joined(held))
+    local done = debugLines(function() NS.Attach.LeaveCombat() end)
+    assertEqual(count(done, "[Bar] re-attach done: combat ended"), 1, joined(done))
+    -- The next fight's hold is a new one; the frame goes away and is back before it ends.
+    local frame = rawget(_G, FRAME)
+    dropFrame()
+    local second = debugLines(function()
+      inLockdown(function() NS.Attach.Refresh() end)
+      rawset(_G, FRAME, frame)
+      NS.Attach.LeaveCombat()
+    end)
+    assertEqual(count(second, "[Bar] re-attach held: in combat"), 1, joined(second))
+    assertEqual(count(second, "[Bar] re-attach not needed: combat ended"), 1, joined(second))
+  end)
+  dropFrame()
+end)
+
+test("coverage: an anchor the client refuses is told in the client's words, not as a missing frame", function()
+  -- red under: the refusal folded into `missing` (DC-7), which said a loaded frame was not found.
+  loadFrame()
+  withPosition("player", attached(), function()
+    local bar = NS.bars.player
+    rawset(bar, "SetPoint", function(_, _, rel)
+      if rel == rawget(_G, FRAME) then error("Cannot anchor to a restricted frame", 0) end
+    end)
+    local ok, lines = pcall(debugLines, function()
+      for _ = 1, 5 do NS.RestoreBarPosition("player") end
+    end)
+    rawset(bar, "SetPoint", nil)
+    if not ok then error(lines, 0) end
+    assertEqual(count(lines, "[Bar] player bar could not attach to " .. FRAME
+      .. ": Cannot anchor to a restricted frame"), 1, joined(lines))
+    assertEqual(#lines, 1, "that line and not the other: " .. joined(lines))
+  end)
+  dropFrame()
+end)
+
+test("coverage: a drop that could not be measured, and a pick canceled or refused, each say so", function()
+  -- red under: any of the ends left to chat, the error line or nothing (DC-8).
+  loadFrame()
+  withPosition("player", attached(), function()
+    local bar = NS.bars.player
+    rawset(bar, "GetRect", function() error("restricted", 0) end)
+    local ok, lines = pcall(debugLines, function()
+      quietly(function() NS.Attach.SaveDrop(bar) end)
+    end)
+    rawset(bar, "GetRect", nil)
+    if not ok then error(lines, 0) end
+    assertEqual(count(lines, "[Bar] player drop not measured: offsets kept"), 1, joined(lines))
+  end)
+  dropFrame()
+
+  local W, spec = NS.Widgets, nil
+  local realPick, realOpen = W.FramePick, NS.OpenUnitSettings
+  NS.OpenUnitSettings = function() end
+  W.FramePick = function(s) spec = s; return true end
+  local ok, res = pcall(function()
+    NS.Attach.Pick("player")
+    local out = { canceled = debugLines(function() spec.onCancel() end) }
+    out.refused = debugLines(function()
+      quietly(function() spec.onPick(("x"):rep(NS.Attach.MAX_NAME + 1)) end)
+    end)
+    W.FramePick = function() return false end
+    out.combat = debugLines(function() NS.Attach.Pick("player") end)
+    return out
+  end)
+  W.FramePick, NS.OpenUnitSettings = realPick, realOpen
+  if not ok then error(res, 0) end
+  assertEqual(joined(res.canceled):match("%[Bar%].*$"), "[Bar] player pick canceled")
+  assertEqual(count(res.refused, "[Bar] player pick refused: A frame name is at most"), 1, joined(res.refused))
+  assertEqual(joined(res.combat):match("%[Bar%].*$"), "[Bar] player pick refused: in combat")
+end)
+
+-- ── the player's heal absorb ──────────────────────────────────────────────────────────────
+
+--- Fire `n` heal-absorb events for `unit` with the amount at `v`.
+local function healAbsorb(v, n, unit)
+  M.UnitGetTotalHealAbsorbs = function() return v end
+  for _ = 1, n or 1 do
+    NS.addon:OnHealAbsorbChanged("UNIT_HEAL_ABSORB_AMOUNT_CHANGED", unit or "player")
+  end
+end
+
+test("coverage: the player's heal absorb coming up and going is one line each, and is counted", function()
+  -- red under: OnHealAbsorbChanged without its trace (DC-9), or one that traces per event, or one
+  -- that traces the target's and the focus's as well.
+  local saved = M.UnitGetTotalHealAbsorbs
+  local ok, res = pcall(function()
+    debugLines(function() healAbsorb(0) end)          -- a readable zero first
+    local out = {}
+    out.up = debugLines(function() NS.addon:OnEnterCombat(); healAbsorb(700, 1) end)
+    out.steady = debugLines(function() healAbsorb(700, 100); healAbsorb(650, 1) end)
+    out.other = debugLines(function() healAbsorb(0, 5, "target") end)
+    out.gone = debugLines(function() healAbsorb(0) end)
+    out.left = debugLines(function() NS.addon:OnLeaveCombat() end)
+    NS.State.debug = false
+    local before = NS.SessionCounters().healEvents
+    healAbsorb(900, 3)
+    out.offCounted = NS.SessionCounters().healEvents - before
+    return out
+  end)
+  M.UnitGetTotalHealAbsorbs = saved
+  M.__fireTimers()
+  if not ok then error(res, 0) end
+  assertEqual(count(res.up, "[Absorb] heal absorb up: 0 \226\134\146 700"), 1, joined(res.up))
+  assertEqual(#res.steady, 0, "still up: " .. joined(res.steady))
+  assertEqual(#res.other, 0, "the player's only: " .. joined(res.other))
+  assertEqual(count(res.gone, "[Absorb] heal absorb gone: 650 \226\134\146 0"), 1, joined(res.gone))
+  assertEqual(count(res.left, "103 heal absorb events"), 1, joined(res.left))
+  assertEqual(res.offCounted, 0, "nothing counted with logging off")
+end)
+
+test("coverage: a secret heal absorb prints no number and is never compared", function()
+  -- red under: a comparison or a join of the amount before it is proved readable: the kit's secret
+  -- raises on either.
+  local saved = M.UnitGetTotalHealAbsorbs
+  local value = T.secret(700)
+  local ok, res = pcall(function()
+    debugLines(function() healAbsorb(0) end)
+    local out = {}
+    out.secret = debugLines(function() healAbsorb(value, 50) end)
+    out.back = debugLines(function() healAbsorb(700) end)
+    return out
+  end)
+  M.UnitGetTotalHealAbsorbs = saved
+  M.__fireTimers()
+  debugLines(function() healAbsorb(0) end)
+  M.UnitGetTotalHealAbsorbs = saved
+  if not ok then error(res, 0) end
+  assertEqual(count(res.secret, "[Absorb] heal absorb reads secret: transitions not traced until readable"),
+    1, joined(res.secret))
+  assertEqual(#res.secret, 1, "one line for the stretch: " .. joined(res.secret))
+  assertEqual(count(res.back, "[Absorb] heal absorb up: 0 \226\134\146 700"), 1, joined(res.back))
+end)
+
+-- ── the first-run picker and the notice ───────────────────────────────────────────────────
+
+test("coverage: a skin picker or notice held for combat says so once", function()
+  -- red under: either hold armed in silence (DC-10), or a line per ask while it is held.
+  local lib = M.LibStub("LibKa0s-Options-1.0")
+  local g = NS.db.global
+  local O = NS.Helpers
+  local savedSeen, savedClaim, realPicker = g.skinNotice, lib.__noticeClaimed, O.SkinPicker
+  local seen = NS.GetSetting("skin.pickerSeen")
+  O.SkinPicker = function() return { spy = true } end
+  g.skinNotice, lib.__noticeClaimed = nil, nil
+  local ok, lines = pcall(function()
+    T.rawSet("skin.pickerSeen", false)
+    return debugLines(function()
+      inLockdown(function() for _ = 1, 3 do NS.MaybeShowSkinPicker() end end)
+    end)
+  end)
+  NS.HideSkinPicker()
+  T.rawSet("skin.pickerSeen", seen)
+  O.SkinPicker, g.skinNotice, lib.__noticeClaimed = realPicker, savedSeen, savedClaim
+  if not ok then error(lines, 0) end
+  assertEqual(count(lines, "[Skin] notice held: in combat"), 1, joined(lines))
+  assertEqual(count(lines, "[Skin] picker held: in combat"), 1, joined(lines))
+end)

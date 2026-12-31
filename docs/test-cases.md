@@ -119,7 +119,7 @@ Total.
 - RunMigrations does not overwrite an existing user value
 - RunMigrations is a safe no-op when the DB is absent
 - RunMigrations logs [Migrate] only when a version bump happens
-- RunMigrations emits the [Migrate] lines for a v1->v8 upgrade in order
+- RunMigrations emits the [Migrate] lines for a v1->v11 upgrade in order
 - InitDB produced a profile carrying every default key
 - v3 migration lifts flat appearance keys onto the player unit
 - v3 migration seeds target and focus disabled and mirrored
@@ -1447,7 +1447,7 @@ Total.
 - diagnostics: with the library absent both forms print the one absent line
 - diagnostics: the sim section reports idle, and a running scenario with its step and hold
 
-### test_debugcoverage.lua (23)
+### test_debugcoverage.lua (36)
 
 - coverage: a stand-down and a stand-up are the library's one [Lifecycle] line each, naming the holds
 - coverage: a hold that fires no edge writes no [Lifecycle] line
@@ -1472,6 +1472,19 @@ Total.
 - coverage: a unit panel that raises on every render is one [Cfg] line per distinct error
 - coverage: the console's Clear re-arms the unit panel's render-error gate
 - coverage: a Defaults click refused in combat is the library's one [Cfg] line per combat
+- coverage: placing an attached bar builds no text while logging is off, and one line on change
+- coverage: a refused event hands the gate its own name, nothing joined first
+- coverage: an upgrade at login is told once logging is turned on, and only then
+- coverage: an upgrade step that raised gives its reason, after how far the run got
+- coverage: a store already current holds no upgrade line
+- coverage: a deleted profile is one line, by the verb or straight through the database
+- coverage: a /at profile command refused names its guard
+- coverage: a re-attach held for combat is one line per fight, and one when it is let go
+- coverage: an anchor the client refuses is told in the client's words, not as a missing frame
+- coverage: a drop that could not be measured, and a pick canceled or refused, each say so
+- coverage: the player's heal absorb coming up and going is one line each, and is counted
+- coverage: a secret heal absorb prints no number and is never compared
+- coverage: a skin picker or notice held for combat says so once
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1633,7 +1646,7 @@ Total.
 | test_events.lua | 6 |
 | test_disabled.lua | 29 |
 | test_diagnostics.lua | 16 |
-| test_debugcoverage.lua | 23 |
+| test_debugcoverage.lua | 36 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1644,4 +1657,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1322** |
+| **Total** | **1335** |

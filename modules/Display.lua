@@ -226,15 +226,19 @@ function NS.RestoreBarPosition(unit)
     bar:ClearAllPoints()
     if pos then
         local anchor, name, missing = NS.Attach.AnchorFrame(unit)
-        if anchor ~= UIParent and not pcall(bar.SetPoint, bar, pos.point, anchor, pos.relPoint, pos.x, pos.y) then
-            bar:ClearAllPoints()
-            anchor, missing = UIParent, true
+        local refusal
+        if anchor ~= UIParent then
+            local ok, err = pcall(bar.SetPoint, bar, pos.point, anchor, pos.relPoint, pos.x, pos.y)
+            if not ok then
+                bar:ClearAllPoints()
+                anchor, refusal = UIParent, err or "no reason given"
+            end
         end
         if anchor == UIParent then
             bar:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
         end
         bar.__anchorFrame = anchor
-        NS.Attach.NoteResolve(unit, name, missing)
+        NS.Attach.NoteResolve(unit, name, missing, refusal)
     else
         -- NS.DefaultPosition returns (point, relPoint, x, y) with no relative FRAME — UIParent is
         -- supplied here, same as the saved-position branch above, since every default anchor is
