@@ -43,24 +43,27 @@ test("SchemaForPage keeps groups in registration order, which IS the Appearance 
   end
 end)
 
--- The two styled tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
+-- The three tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
 -- XC-19). Contiguity is the half that matters: SchemaForPage sorts a group's rows by `order`, so a
 -- subsection whose orders overlap another's interleaves with it and the flow engine prints its
 -- heading twice. Size and position runs Size, Position, then Layer (options-ui-§16's "Size and position";
 -- Position straight under Size, as the owner's ATF-03 ask of 2026-11-23 put it; settings rework
 -- 2026-12-09, D1). Bar runs the composed bar block as Fill, then Background (L04) and Border
 -- (L-new2), options-ui-§16's "One tab per styled surface".
+-- Text runs the composed font block as Font, then Placement, the text's position and its two offsets
+-- (settings review 2026-12-30, D-4; options-ui-§7, §13).
 -- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved to the
 -- other tab.
-test("Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous", function()
+test("Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; Text runs Font, Placement; each contiguous", function()
   local want = {
     -- Layer holds the one Frame strata row (AT-9), kept as a subsection by options-ui-§16.
     -- Attach (AT-6) sits between Position and Layer: the frame a bar sits on and both anchor points.
     ["Size and position"] = { "Size", "Position", "Attach", "Layer" },
     ["Bar"]               = { "Fill", "Background", "Border" },
+    ["Text"]              = { "Font", "Placement" },
   }
   for _, unit in ipairs(NS.Units.LIST) do
-    local runs = { ["Size and position"] = {}, ["Bar"] = {} }
+    local runs = { ["Size and position"] = {}, ["Bar"] = {}, ["Text"] = {} }
     for _, r in ipairs(NS.SchemaForPage("appearance", unit)) do
       local tabRuns = runs[r.group]
       if tabRuns and tabRuns[#tabRuns] ~= r.subgroup then tabRuns[#tabRuns + 1] = r.subgroup end

@@ -30,7 +30,7 @@ Total.
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous
+- Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; Text runs Font, Placement; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)

@@ -541,6 +541,12 @@ end
 -- `close = "session"` takes the step window's close mark away as a session starts and gives it back
 -- at the stop. Its bytes ceiling came DOWN, 69,200 -> 63,100 (measured 68,213 -> 61,625): the pin
 -- added about 1 KB, and a growth of a mock table that fell on simStart now falls on a mode end.
+--
+-- TEXT'S TWO HEADINGS (2026-12-31, settings review 2026-12-30, D-4). The Text tab draws Font and Placement over
+-- its twelve rows: two headings, each with the spacer above and below it, so its first visit makes six more
+-- widgets. appearanceTabText's widgets ceiling moved 30 -> 36 (measured 29 -> 35) and its bytes 388,600 -> 449,400
+-- (387,586 -> 440,587). A growth of a mock table that used to fall on the click back now falls on that first
+-- visit, so appearanceTabTextBack's bytes came DOWN, 92,900 -> 59,700 (91,028 -> 58,516).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 400, api = 0, widgets = 0, frames = 0 },
@@ -565,8 +571,8 @@ local BUDGET_CEIL = {
   appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   appearanceTabBar                 = { bytes = 574300, api = 19, widgets = 57, frames = 0 },
   appearanceTabBarBack             = { bytes = 60100, api = 17, widgets = 4, frames = 0 },
-  appearanceTabText                = { bytes = 388600, api = 9, widgets = 30, frames = 0 },
-  appearanceTabTextBack            = { bytes = 92900, api = 9, widgets = 4, frames = 0 },
+  appearanceTabText                = { bytes = 449400, api = 9, widgets = 36, frames = 0 },
+  appearanceTabTextBack            = { bytes = 59700, api = 9, widgets = 4, frames = 0 },
   appearanceTabSizeandposition     = { bytes = 417400, api = 5, widgets = 38, frames = 0 },
   appearanceTabSizeandpositionBack = { bytes = 60600, api = 5, widgets = 4, frames = 0 },
   unitPickTarget                   = { bytes = 395400, api = 4, widgets = 40, frames = 0 },

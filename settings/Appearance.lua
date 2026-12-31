@@ -43,12 +43,14 @@
 --            [Border color]           [Use class color]
 --            [Use the skin's border]  [Use the skin's color]
 --            [Border offset (px)]      <- AT-3, the last of BorderGroup's `extra`
---     Text   [Font]                   [Font size]
+--     Text   -- Font --
+--            [Font]                   [Font size]
 --            [Font color]             [Use class color]
 --            [Font flags]             [Font shadow]
 --            [Use the skin's font]    [Use the skin's color]
 --            [Use the skin's shadow]
---            [Text position]           <- AT-2, the addon's extras after the font block
+--            -- Placement --           <- AT-2, the addon's own rows after the font block
+--            [Text position]
 --            [Text X offset (px)]     [Text Y offset (px)]
 --
 -- FOLLOWING THE SKIN (skinning-§6). Each composer takes `fromSkin = true` and appends its
@@ -207,12 +209,16 @@ for i, v in ipairs(NS.Constants.TEXT_POSITIONS) do
 end
 
 --- One of the value text's two offset rows (AT-2): whole pixels in the C.MIN_TEXT_OFFSET ..
---- C.MAX_TEXT_OFFSET range, the first of the pair opening its line. Grayed while Text position is
+--- C.MAX_TEXT_OFFSET range, on Text > Placement, the first of the pair opening its line. Grayed while Text position is
 --- Hidden, the one choice that draws no text to move (options-ui-§22: disabledIf, not hidden).
-local function textOffsetRow(p, unit, key, label, desc)
+local function textOffsetRow(p, unit, key, order, label, desc)
     return {
         path       = p .. key,
+        page       = PAGE,
         unit       = unit,
+        group      = "Text",
+        subgroup   = "Placement",
+        order      = order,
         type       = "number",
         label      = label,
         desc       = desc .. " Not read while Text position is Hidden.",
@@ -745,7 +751,7 @@ local function addUnitRows(unit)
         },
     }))
 
-    -- ── Text ──────────────────────────────────────────────────────────────────
+    -- ── Text > Font ───────────────────────────────────────────────────────────
     --
     -- The canonical font block, six rows over three lines. `keys` keeps `useClassColorText`, the path
     -- this addon has always stored the companion under; `fontShadow` is the one leaf that had no
@@ -754,6 +760,7 @@ local function addUnitRows(unit)
         prefix     = p,
         page       = PAGE,
         group      = "Text",
+        subgroup   = "Font",
         order      = 10,
         classColor = classColor,
         fromSkin   = true,
@@ -763,24 +770,6 @@ local function addUnitRows(unit)
         extra      = {
             colorFromSkin(p .. "fontColorFromSkin", unit, "Use the skin's color", "Font color"),
             colorFromSkin(p .. "fontShadowFromSkin", unit, "Use the skin's shadow", "Font shadow"),
-            -- Where the text sits, and its nudge (AT-2, issue #2): the addon's own extras, after
-            -- the font block and its companions (options-ui-§16: "More rows MAY follow, after the
-            -- block"). Each opens its line, so the position reads alone and the offsets pair.
-            {
-                path       = p .. "textPosition",
-                unit       = unit,
-                type       = "string",
-                label      = "Text position",
-                desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
-                    .. "outside it (left or right of the bar, or above or below it), or hidden.",
-                default    = unitDefaults.textPosition,
-                values     = TEXT_POSITION_VALUES,
-                startsLine = true,
-            },
-            textOffsetRow(p, unit, "textOffsetX", "Text X offset (px)",
-                "How far the absorb amount moves right of its Text position, in pixels (left is negative)."),
-            textOffsetRow(p, unit, "textOffsetY", "Text Y offset (px)",
-                "How far the absorb amount moves up from its Text position, in pixels (down is negative)."),
         },
         keys       = { useClassColorFont = "useClassColorText" },
         defaults   = {
@@ -791,6 +780,33 @@ local function addUnitRows(unit)
             fontFromSkin      = unitDefaults.fontFromSkin,
         },
     }))
+
+    -- ── Text > Placement ──────────────────────────────────────────────────────
+    --
+    -- Where the text sits, and its nudge (AT-2, issue #2): the addon's own rows, after the font
+    -- block and its companions (options-ui-§16: "More rows MAY follow, after the block"), under a
+    -- heading of their own since the settings review of 2026-12-30 (D-4): the tab covers two
+    -- subjects (options-ui-§7, §13). Each opens its line, so the position reads alone and the
+    -- offsets pair. Orders 200+, clear of the font block's 10-90.
+    rows[#rows + 1] = {
+        path       = p .. "textPosition",
+        page       = PAGE,
+        unit       = unit,
+        group      = "Text",
+        subgroup   = "Placement",
+        order      = 200,
+        type       = "string",
+        label      = "Text position",
+        desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
+            .. "outside it (left or right of the bar, or above or below it), or hidden.",
+        default    = unitDefaults.textPosition,
+        values     = TEXT_POSITION_VALUES,
+        startsLine = true,
+    }
+    rows[#rows + 1] = textOffsetRow(p, unit, "textOffsetX", 210, "Text X offset (px)",
+        "How far the absorb amount moves right of its Text position, in pixels (left is negative).")
+    rows[#rows + 1] = textOffsetRow(p, unit, "textOffsetY", 220, "Text Y offset (px)",
+        "How far the absorb amount moves up from its Text position, in pixels (down is negative).")
 
     -- The mirror flag ("Link to Player"). Not rendered in the page body — Helpers.RenderUnitPanel
     -- draws it as a band checkbox above the tab strip — but kept in the schema so
