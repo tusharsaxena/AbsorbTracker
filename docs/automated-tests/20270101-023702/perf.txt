@@ -1,0 +1,61 @@
+Ka0s Absorb Tracker — offline perf  (v2.2.0, label 'offline')
+1000 absorb events coalesced into 1 repaint
+
+scenario                iters      ms/iter     api/iter   bytes/iter
+absorbEvent              1000      0.00040          0.0          0.0
+paintBars                1000      0.03177         24.0         48.0
+repaintPass              1000      0.03200         24.0          0.0
+appearancePass            200      0.55144        258.0         51.6
+settingsRead            10000      0.00027          0.0          0.0
+bgClassSwap              1000      0.00195          0.0          0.6
+probeOverheadOff         1000      0.03328         24.0          0.0
+probeOverheadOn          1000      0.03471         24.0          0.5
+
+timings are for orientation only — compare scenarios within a run, never across machines
+budget: debugConsoleFirstOpen open ok ms=0.477/100 bytes=146169/148800 api=54/56 frames=17/18 widgets=0/0
+budget: debugConsoleReopen frame ok ms=0.014/32 bytes=336/400 api=0/0 frames=0/0 widgets=0/0
+budget: perfPanelFirstOpen open ok ms=0.360/100 bytes=108445/110200 api=61/63 frames=13/14 widgets=0/0
+budget: perfPanelReopen frame ok ms=0.034/32 bytes=7248/7300 api=0/0 frames=0/0 widgets=0/0
+budget: simPanelFirstOpen open ok ms=0.975/100 bytes=342697/347800 api=147/150 frames=41/42 widgets=0/0
+budget: simPanelReopen frame ok ms=0.103/32 bytes=16836/17200 api=0/0 frames=0/0 widgets=0/0
+budget: skinPickerFirstOpen open ok ms=1.496/100 bytes=282381/287400 api=297/302 frames=21/22 widgets=5/6
+budget: skinPickerReopen frame ok ms=0.395/32 bytes=78773/79100 api=24/25 frames=0/0 widgets=5/6
+budget: aboutPageFirstOpen open ok ms=0.688/100 bytes=265983/271100 api=3/4 frames=0/0 widgets=26/27
+budget: generalPageFirstOpen open ok ms=0.553/100 bytes=292484/295700 api=11/12 frames=6/7 widgets=22/23
+budget: generalPageReshow repaint ok ms=0.034/32 bytes=1824/1900 api=1/2 frames=0/0 widgets=0/0
+budget: generalTabBehavior transition ok ms=0.344/32 bytes=140932/143800 api=4/5 frames=0/0 widgets=12/13
+budget: generalTabBehaviorBack transition ok ms=0.167/32 bytes=23260/23800 api=4/5 frames=0/0 widgets=0/0
+budget: generalTabWindow transition ok ms=0.331/32 bytes=108726/111000 api=4/5 frames=0/0 widgets=8/8
+budget: generalTabWindowBack transition ok ms=0.183/32 bytes=23100/23600 api=4/5 frames=0/0 widgets=0/0
+budget: generalTabSkin transition ok ms=1.350/32 bytes=515387/531500 api=4/5 frames=0/0 widgets=48/49
+budget: generalTabSkinBack transition ok ms=0.215/32 bytes=25500/26000 api=4/5 frames=0/0 widgets=0/0
+budget: generalTabMastercontrols transition ok ms=0.504/32 bytes=258343/263600 api=4/5 frames=0/0 widgets=20/21
+budget: generalTabMastercontrolsBack transition ok ms=0.181/32 bytes=24540/25100 api=4/5 frames=0/0 widgets=0/0
+budget: appearancePageFirstOpen open ok ms=1.369/100 bytes=472157/481000 api=10/11 frames=5/6 widgets=39/40
+budget: appearancePageReshow repaint ok ms=0.011/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: appearanceTabBar transition ok ms=1.386/32 bytes=571197/574300 api=18/19 frames=0/0 widgets=55/57
+budget: appearanceTabBarBack transition ok ms=0.322/32 bytes=59517/60100 api=16/17 frames=0/0 widgets=3/4
+budget: appearanceTabText transition ok ms=1.172/32 bytes=441188/449400 api=8/9 frames=0/0 widgets=35/36
+budget: appearanceTabTextBack transition ok ms=0.320/32 bytes=59117/59700 api=8/9 frames=0/0 widgets=3/4
+budget: appearanceTabSizeandposition transition ok ms=1.105/32 bytes=413316/417400 api=4/5 frames=0/0 widgets=37/38
+budget: appearanceTabSizeandpositionBack transition ok ms=0.289/32 bytes=60046/60600 api=4/5 frames=0/0 widgets=3/4
+budget: unitPickTarget transition ok ms=0.953/32 bytes=392652/395400 api=3/4 frames=0/0 widgets=39/40
+budget: unitPickTargetBack transition ok ms=0.501/32 bytes=79125/80500 api=3/4 frames=0/0 widgets=5/6
+budget: unitPickFocus transition ok ms=0.932/32 bytes=392002/398500 api=3/4 frames=0/0 widgets=39/40
+budget: unitPickFocusBack transition ok ms=0.364/32 bytes=79125/80500 api=3/4 frames=0/0 widgets=5/6
+budget: unitPickPlayerheal transition ok ms=0.945/32 bytes=535616/540800 api=3/4 frames=0/0 widgets=37/38
+budget: unitPickPlayerhealBack transition ok ms=0.365/32 bytes=59462/60000 api=3/4 frames=0/0 widgets=3/4
+budget: unitPickTargetheal transition ok ms=1.153/32 bytes=457986/465500 api=3/4 frames=0/0 widgets=39/40
+budget: unitPickTargethealBack transition ok ms=0.450/32 bytes=79315/80700 api=3/4 frames=0/0 widgets=5/6
+budget: unitPickFocusheal transition ok ms=1.465/32 bytes=474116/477200 api=3/4 frames=0/0 widgets=39/40
+budget: unitPickFocushealBack transition ok ms=0.679/32 bytes=79315/80700 api=3/4 frames=0/0 widgets=5/6
+budget: unitPickTargetLinked transition ok ms=0.937/32 bytes=291799/298000 api=3/4 frames=0/0 widgets=28/29
+budget: reportDiagnostics frame ok ms=2.847/32 bytes=190439/191900 api=270/274 frames=1/2 lines=132/135 widgets=0/0
+budget: reportList frame ok ms=1.900/32 bytes=188049/191400 api=0/0 frames=0/0 lines=287/292 widgets=0/0
+budget: reportProfileList frame ok ms=0.086/32 bytes=3816/3900 api=2/3 frames=0/0 lines=1/2 widgets=0/0
+budget: previewStart transition ok ms=1.078/32 bytes=14874/15400 api=244/249 frames=0/0 widgets=0/0
+budget: previewStop transition ok ms=1.169/32 bytes=16513/17100 api=250/255 frames=0/0 widgets=0/0
+budget: simStart transition ok ms=0.650/32 bytes=61617/63100 api=23/24 frames=0/0 widgets=0/0
+budget: simStop transition ok ms=0.503/32 bytes=59323/60600 api=19/20 frames=0/0 widgets=0/0
+budget: 45 checks, 0 over (factor 2)
+wrote docs/automated-tests/20270101-023702/perf.json
