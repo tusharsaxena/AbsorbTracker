@@ -684,7 +684,7 @@ Total.
 - the Reset all settings confirmation resets nothing when accepted in combat (G-37)
 - /at resetposition does not claim success when the settings helpers are absent
 
-### test_panelmirror.lua (10)
+### test_panelmirror.lua (11)
 
 - a page refresh re-syncs the mirror checkbox and re-runs the row partition
 - `/at set units.<unit>.mirror` re-syncs an open panel's mirror checkbox
@@ -693,6 +693,7 @@ Total.
 - a failed unit-panel render is reported in chat, never swallowed
 - an ordinary schema write does NOT re-render the whole unit page
 - a mirror-state change DOES re-render -- the two-tier refresher keeps both halves
+- the band: Copy from says what it copies and leaves out, and the picker names no one link
 - after a tab click the two-tier refresher is still registered
 - every unit's strip is exactly Size and position, Bar, Text: Unit and Link draw no tab
 - a hidden Appearance page is not rebuilt by a mirror flip; its next OnShow rebuilds it
@@ -1590,7 +1591,7 @@ Total.
 | test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
-| test_panelmirror.lua | 10 |
+| test_panelmirror.lua | 11 |
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
 | test_attach.lua | 14 |
@@ -1640,4 +1641,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1318** |
+| **Total** | **1319** |

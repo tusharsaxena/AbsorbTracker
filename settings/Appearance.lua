@@ -841,8 +841,8 @@ local function addUnitRows(unit)
             order      = 20,
             type       = "bool",
             label      = "Link to " .. sourceLabel,
-            desc       = "Use the " .. sourceLabel .. " bar's look for this bar (all appearance settings). "
-                .. "Position and enable stay this bar's own.",
+            desc       = "Use the " .. sourceLabel .. " bar's size, layer, bar and text settings for this bar. "
+                .. "Position, the attached frame and Enable this unit stay this bar's own. Default: off.",
             -- Off the shipped defaults: unlinked for a new profile since ATF-02.
             default    = NS.defaults.profile.units[unit].mirror,
         }

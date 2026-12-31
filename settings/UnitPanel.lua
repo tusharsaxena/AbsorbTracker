@@ -238,7 +238,7 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
         end)
     end)
     Helpers.AttachTooltip(dd, "Unit",
-        "Which bar the settings on this page apply to. Each unit is styled independently unless it is linked to the Player.")
+        "Which bar the settings on this page apply to. Each bar has its own look unless it is linked to another.")
     addCell(ctx, group, dd)
     ctx.__bannerWidget = dd
     -- The ownership mark NS.UnitPickerState reads: AceGUI's Release wipes `userdata`, so a picker
@@ -289,7 +289,8 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
         Helpers.RenderUnitPanel(ctx, pageKey)
     end)
     Helpers.AttachTooltip(btn, copyLabel,
-        "Copy the " .. sourceLabel .. " bar's look once, then unlink so you can edit it.")
+        ("Copy the %s bar's size, layer, bar and text settings to this bar once, and turn Link to %s off. "
+            .. "Position, the attached frame and Enable this unit are not copied."):format(sourceLabel, sourceLabel))
     addCell(ctx, group, btn)
 
     return cb, en

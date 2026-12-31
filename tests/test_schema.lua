@@ -464,12 +464,22 @@ test("the enable row is per-unit, lives on Appearance, and survives mirroring", 
   end
   -- ABS-L13: written per unit, so the Player's never says "your player" and never carries the
   -- target/focus sentence.
+  -- D-6 of the settings review of 2026-12-30 (options-ui-§33, Enable): what turns on, and what stops.
+  local OFF = "While it is off, the bar is hidden and nothing is tracked for it. "
   assertEqual(NS.FindSchemaRow("units.player.enabled").desc,
-    "Show the Player bar and track absorbs on yourself.")
+    "Turn the Player bar on: it shows the absorbs on you. " .. OFF .. "Default: on.")
   assertEqual(NS.FindSchemaRow("units.target.enabled").desc,
-    "Show the Target bar and track absorbs on your target. It appears only while you have a target.")
+    "Turn the Target bar on: it shows the absorbs on your target. It appears only while you have a "
+      .. "target. " .. OFF .. "Default: on.")
   assertEqual(NS.FindSchemaRow("units.focus.enabled").desc,
-    "Show the Focus bar and track absorbs on your focus. It appears only while you have a focus.")
+    "Turn the Focus bar on: it shows the absorbs on your focus. It appears only while you have a "
+      .. "focus. " .. OFF .. "Default: on.")
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
+    assertTrue(row.desc:find(OFF, 1, true) ~= nil, unit .. ": says what stops")
+    assertTrue(row.desc:find(row.default and "Default: on." or "Default: off.", 1, true) ~= nil,
+      unit .. ": names its own default")
+  end
 end)
 
 -- The Master controls tab, and it is the one options-ui-§15 mandates rather than one this addon
@@ -604,8 +614,10 @@ test("item 020: the Appearance and Master controls words", function()
     if source then
       local name = NS.Units.LABEL[source]
       assertEqual(row(p .. "mirror").label, "Link to " .. name)
-      assertEqual(row(p .. "mirror").desc, "Use the " .. name .. " bar's look for this bar (all appearance "
-        .. "settings). Position and enable stay this bar's own.")
+      assertEqual(row(p .. "mirror").desc, "Use the " .. name .. " bar's size, layer, bar and text settings "
+        .. "for this bar. Position, the attached frame and Enable this unit stay this bar's own. "
+        .. "Default: off.")
+      assertEqual(row(p .. "mirror").default, false, "the default the tooltip names")
     end
   end
   -- ABS-L-new3: the canonical lockIsPreview sentence, then the combat note, which is true here:

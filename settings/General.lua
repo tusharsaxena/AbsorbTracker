@@ -334,22 +334,27 @@ NS.RegisterSchemaRows(masterRows)
 -- the `Unit` group they open is therefore the first group the Appearance page sees, and it draws no
 -- tab (see the head of this file), so the strip order does not move.
 --
--- One tooltip per unit (ABS-L13): the player's reads "yourself", and only target and focus carry
--- the sentence about the unit having to exist.
-local ENABLE_DESC = {
-    player = "Show the Player bar and track absorbs on yourself.",
-    target = "Show the Target bar and track absorbs on your target. It appears only while you have a target.",
-    focus  = "Show the Focus bar and track absorbs on your focus. It appears only while you have a focus.",
+-- One tooltip per unit (ABS-L13): the player's reads "on you", and only target and focus carry the
+-- sentence about the unit having to exist. enableDesc below adds what stops while the bar is off and
+-- the bar's own default (options-ui-§32, §33; D-6 of the settings review of 2026-12-30).
+local ENABLE_WHAT = {
+    player = "it shows the absorbs on you.",
+    target = "it shows the absorbs on your target. It appears only while you have a target.",
+    focus  = "it shows the absorbs on your focus. It appears only while you have a focus.",
     -- The heal-absorb peers (AT-8): what they track is the heal absorb, the damage absorb's opposite.
     -- Each names the scenario that draws it (preview-mode's Coverage, TS-8 of docs/test-sim/2026-12-14):
     -- no live state is needed to see one, and the bars ship off.
-    playerheal = "Show the Player heal absorb bar: healing absorbs on yourself (effects that soak up "
-        .. "the healing you receive). Watch one with /at sim start healabsorb.",
-    targetheal = "Show the Target heal absorb bar: healing absorbs on your target. It appears only "
-        .. "while you have a target. Watch one with /at sim start healabsorb.",
-    focusheal  = "Show the Focus heal absorb bar: healing absorbs on your focus. It appears only "
-        .. "while you have a focus. Watch one with /at sim start healabsorb.",
+    playerheal = "it shows the healing absorbs on you (effects that soak up the healing you receive).",
+    targetheal = "it shows the healing absorbs on your target. It appears only while you have a target.",
+    focusheal  = "it shows the healing absorbs on your focus. It appears only while you have a focus.",
 }
+
+local function enableDesc(unit, default)
+    return ("Turn the %s bar on: %s While it is off, the bar is hidden and nothing is tracked for it. Default: %s.%s")
+        :format(NS.Units.LABEL[unit], ENABLE_WHAT[unit] or "it shows the absorbs on that unit.",
+            default and "on" or "off",
+            NS.Units.Kind(unit) == "healAbsorb" and " Watch one with /at sim start healabsorb." or "")
+end
 --
 -- These are the per-BAR visibility switch, a different setting from the Master controls tab's
 -- addon-wide `enabled`; `onChange` therefore also re-syncs the per-unit event registrations
@@ -370,8 +375,7 @@ for i, unit in ipairs(NS.Units.LIST) do
             type    = "bool",
             -- options-ui-§21 (XC-16): a checkbox on the picked instance names the picker's noun.
             label   = "Enable this unit",
-            desc    = ENABLE_DESC[unit]
-                or ("Show the " .. NS.Units.LABEL[unit] .. " bar and track absorbs on it."),
+            desc    = enableDesc(unit, NS.defaults.profile.units[unit].enabled),
             -- Off the shipped defaults (ATF-02: all three on for a new profile).
             default = NS.defaults.profile.units[unit].enabled,
             onChange = function()
