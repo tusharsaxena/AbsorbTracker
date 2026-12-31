@@ -48,7 +48,6 @@ local function clearPosition(unit)
     NS.Units.SetAnchor(unit, "CENTER", "CENTER")
     NS.ApplyDefault(rx)
     NS.ApplyDefault(ry)
-    NS.Attach.DropDraft(unit)   -- and a name typed but not saved is no longer waiting to attach it
 end
 
 --- Clear the saved position of `units` (every unit in NS.Units.LIST when nil), as one act, then

@@ -227,7 +227,6 @@ adoptProfile()   -- the shared body
     │
     ├─▶ NS.MigrateProfileToV3(db.profile)
     ├─▶ NS.HideSkinPicker()                    -- the picker down quietly, its preview put back
-    ├─▶ NS.Helpers.DropSaveDrafts()            -- text typed in a settings box and not saved is forgotten
     ├─▶ NS.ApplySkinChoice()                   -- the new profile's skin, Scope, overrides, outline
     ├─▶ NS.SyncEnabledHold()                   -- the latch re-reads the new profile's `enabled`
     ├─▶ NS.bus:SendMessage(NS.MSG.UNITS)       -- ▶ the unit event registrations follow the profile

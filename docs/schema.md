@@ -72,8 +72,6 @@ The array itself and its helpers live in `settings/Schema.lua` (`NS.Schema`). Th
                                              -- panel only: draw the row only while that path holds
                                              -- that value (a linked unit's Size rows and Frame
                                              -- strata; Bar maximum's two sliders, one per mode)
-    draftKey      = function() ... end,     -- panel only, save box rows: what unsaved text was
-                                             -- typed for (Attach to frame: this bar, this profile)
 }
 ```
 

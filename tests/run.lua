@@ -316,8 +316,6 @@ Kit.run{
     "test_positionrows",
     -- AT-6: a bar attached to another frame, its rows, the pick, the resolve and the drop.
     "test_attach",
-    -- Attach to frame as the library's save box (LibKa0s v1.151.0): what unsaved text is kept for.
-    "test_savebox",
     "test_launcher",
     "test_launcher_skin_entry",
     "test_optionssetup",

@@ -244,14 +244,6 @@ end
 -- The pick
 -- ---------------------------------------------------------------------------
 
---- Forget text typed into `unit`'s Attach to frame box and not saved: a pick and a position reset
---- (settings/UnitPanel.lua) each decide what the box holds.
-function Attach.DropDraft(unit)
-    local H = NS.Helpers
-    if not (H and H.DropSaveDrafts) then return end
-    H.DropSaveDrafts({ NS.FindSchemaRow("units." .. unit .. ".position.relativeTo") })
-end
-
 -- Whether the pick in progress is this addon's: the library's picker is one overlay shared by every
 -- addon on the same LibKa0s copy.
 local picking = false
@@ -271,7 +263,6 @@ function Attach.Pick(unit)
             picking = false
             local ok, err, why = NS.SetByPath("units." .. unit .. ".position.relativeTo", name)
             if ok then
-                Attach.DropDraft(unit)
                 NS.Print(format(L["%s bar attached to %s."], L[NS.Units.LABEL[unit] or unit], name))
             else
                 NS.Debug("Bar", "%s pick refused: %s", unit, why or err)

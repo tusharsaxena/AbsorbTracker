@@ -55,7 +55,6 @@ adoptProfile()
     │
     ├─▶ NS.MigrateProfileToV3(db.profile)   -- lift this profile if its own stamp predates v3
     ├─▶ NS.HideSkinPicker()    -- the first-run picker down, unmarked, its preview put back
-    ├─▶ Helpers.DropSaveDrafts()  -- text typed in a settings box and not saved is forgotten
     ├─▶ NS.ApplySkinChoice()   -- the new profile's skin, Scope and overrides (Skin:SetChoice)
     ├─▶ NS.SyncEnabledHold()   -- the latch re-reads the new profile's `enabled`
     ├─▶ bus: MSG.UNITS         -- the unit event registrations follow the new enable flags
