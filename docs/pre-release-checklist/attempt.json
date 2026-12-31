@@ -624,6 +624,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:settings/Slash.lua:applyDefault",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "When a setting refuses to be reset, which today means /at reset on Attach to frame during combat, should chat and the log both give the reason, as they now do for /at set?",
+      "evidence": "settings/Slash.lua:846",
+      "before": "In combat, /at reset units.target.position.relativeTo leaves the bar attached and answers with the old value, with no reason in chat and no line in the log.",
+      "after": "Chat gives the reason above the value that stayed, and the log has one line: [Cmd] refused reset units.target.position.relativeTo: Can't attach a bar in combat.",
+      "recommendation": "Yes. A few lines in one place, and the neighbor of the fix just made for /at set.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:LibKa0s/Sim.lua:Start",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "other",
+      "question": "A simulation that is refused, for example in combat, gives its reason in chat but writes nothing in the log: report it on LibKa0s?",
+      "evidence": "libs/LibKa0s/Sim.lua:941",
+      "before": "Nothing in the log. Chat says, for example, 'A simulation cannot start in combat.'",
+      "after": "One line per refused start, for example [Sim] refused drain: A simulation cannot start in combat.",
+      "recommendation": "Yes, report it as a low-severity LibKa0s issue. Nothing changes in this addon.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
