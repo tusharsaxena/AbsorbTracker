@@ -1441,7 +1441,7 @@ Total.
 - diagnostics: with the library absent both forms print the one absent line
 - diagnostics: the sim section reports idle, and a running scenario with its step and hold
 
-### test_debugcoverage.lua (36)
+### test_debugcoverage.lua (39)
 
 - coverage: a stand-down and a stand-up are the library's one [Lifecycle] line each, naming the holds
 - coverage: a hold that fires no edge writes no [Lifecycle] line
@@ -1479,6 +1479,9 @@ Total.
 - coverage: the player's heal absorb coming up and going is one line each, and is counted
 - coverage: a secret heal absorb prints no number and is never compared
 - coverage: a skin picker or notice held for combat says so once
+- coverage: /at set with a value the setting refuses says so in the log and says why in chat
+- coverage: a value refused on the settings page says so, with its reason, in the log and in chat
+- coverage: with logging off a refused value still says why in chat, and writes no line
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1639,7 +1642,7 @@ Total.
 | test_events.lua | 6 |
 | test_disabled.lua | 29 |
 | test_diagnostics.lua | 16 |
-| test_debugcoverage.lua | 36 |
+| test_debugcoverage.lua | 39 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1650,4 +1653,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1332** |
+| **Total** | **1335** |

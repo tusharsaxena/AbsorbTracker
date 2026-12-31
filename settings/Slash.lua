@@ -832,11 +832,14 @@ cli = SlashLib:New({
     end)(),
 
     -- The schema seams. SetByPath rather than a bare write, so a CLI change takes the same path a
-    -- panel change does: the [Set] debug line, the row's onChange, and the panel refresh.
+    -- panel change does: the [Set] debug line, the row's onChange, and the panel refresh. Its answer
+    -- goes back to the library: on a refusal (`false, err, why`) that prints the reason in chat and
+    -- writes one `[Cmd] refused set <path>` line, where it would otherwise echo the old value.
     get          = function(path) return NS.GetSetting(path) end,
     set          = function(path, v)
-        NS.SetByPath(path, v)
+        local ok, err, why = NS.SetByPath(path, v)
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+        return ok, err, why
     end,
     findRow      = NS.SchemaRuntime.FindRow,
     applyDefault = function(row)

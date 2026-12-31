@@ -893,3 +893,106 @@ test("coverage: a skin picker or notice held for combat says so once", function(
   assertEqual(count(lines, "[Skin] notice held: in combat"), 1, joined(lines))
   assertEqual(count(lines, "[Skin] picker held: in combat"), 1, joined(lines))
 end)
+
+-- ── a value the setting refuses ───────────────────────────────────────────────────────────
+
+--- Every chat line `fn` prints, joined. A raise in `fn` is raised again with chat put back.
+local function chatOf(fn)
+  local cf, out = M.DEFAULT_CHAT_FRAME, {}
+  local old = rawget(cf, "AddMessage")
+  cf.AddMessage = function(_, line) out[#out + 1] = line end
+  local ok, err = pcall(fn)
+  cf.AddMessage = old
+  if not ok then error(err, 0) end
+  return joined(out)
+end
+
+local TARGET_PATH = "units.target.position.relativeTo"
+local OWN_FRAME = "A bar can't be attached to Absorb Tracker's own frames."
+
+--- Type `name` into the Target bar's Attach to frame box and press Enter.
+local function enterOnPage(name)
+  local page = M.__subcategories["Appearance"]
+  local c = NS.db.profile.units.target
+  local mirror = c.mirror
+  page:Show(); page:__fire("OnShow")
+  local ctx = NS.Helpers.__lastUnitCtx
+  c.mirror = false                  -- a linked bar's page has the box too, but not the whole tab
+  local ok, err = pcall(function()
+    ctx.unit, ctx.activeTab = "target", nil
+    NS.Helpers.RenderUnitPanel(ctx, "appearance")
+    local function find(w)
+      for _, child in ipairs(w.children or {}) do
+        if child.type == "EditBox" and child.labelText == "Attach to frame" then return child end
+        local hit = find(child)
+        if hit then return hit end
+      end
+    end
+    local box = find(ctx.scroll)
+    assertTrue(box ~= nil, "the Attach to frame box is on the page")
+    box:__fire("OnEnterPressed", name)
+  end)
+  c.mirror = mirror
+  ctx.unit = "player"
+  NS.Helpers.RenderUnitPanel(ctx, "appearance")
+  page:Hide()
+  if not ok then error(err, 0) end
+end
+
+test("coverage: /at set with a value the setting refuses says so in the log and says why in chat", function()
+  -- red under: the Slash descriptor's `set` dropping the seam's answer (settings/Slash.lua): the
+  -- library then echoes the old value as if the write had worked, and logs nothing.
+  withPosition("target", nil, function()
+    local lines
+    local chat = chatOf(function()
+      lines = debugLines(function() NS.Slash:OnSlash("set " .. TARGET_PATH .. " AbsorbTrackerFrame") end)
+    end)
+    assertEqual(count(lines, "[Cmd] refused set " .. TARGET_PATH .. ": write refused"), 1, joined(lines))
+    assertEqual(#lines, 1, "the library's line and no copy of it: " .. joined(lines))
+    assertTrue(chat:find(OWN_FRAME, 1, true) ~= nil, chat)
+    assertTrue(chat:find(" = ", 1, true) == nil, "no echo of the old value: " .. chat)
+    assertEqual(NS.Attach.Target("target"), nil, "nothing stored")
+
+    chat = chatOf(function()
+      lines = debugLines(function() NS.Slash:OnSlash("set " .. TARGET_PATH .. " NoSuchFrame") end)
+    end)
+    assertEqual(count(lines, "[Set] " .. TARGET_PATH .. " = NoSuchFrame"), 1, joined(lines))
+    assertEqual(count(lines, "refused"), 0, joined(lines))
+    assertTrue(chat:find("NoSuchFrame", 1, true) ~= nil, "an accepted value is echoed: " .. chat)
+  end)
+end)
+
+test("coverage: a value refused on the settings page says so, with its reason, in the log and in chat", function()
+  -- red under: the Options descriptor's `set` passing the refusal on in silence
+  -- (settings/OptionsSetup.lua): the box goes back to the stored name and nothing says why.
+  withPosition("target", nil, function()
+    local lines
+    local chat = chatOf(function()
+      lines = debugLines(function() enterOnPage("AbsorbTrackerFrame") end)
+    end)
+    assertEqual(count(lines, "[Set] " .. TARGET_PATH .. " refused: " .. OWN_FRAME), 1, joined(lines))
+    assertEqual(count(lines, "[Set]"), 1, "one line: " .. joined(lines))
+    local _, said = chat:gsub(OWN_FRAME, "")
+    assertEqual(said, 1, "the reason once in chat: " .. chat)
+    assertEqual(NS.Attach.Target("target"), nil, "nothing stored")
+
+    chat = chatOf(function()
+      lines = debugLines(function() enterOnPage("NoSuchFrame") end)
+    end)
+    assertEqual(count(lines, "[Set] " .. TARGET_PATH .. " = NoSuchFrame"), 1, joined(lines))
+    assertEqual(count(lines, "refused"), 0, joined(lines))
+    assertEqual(chat, "", "an accepted value says nothing in chat")
+  end)
+end)
+
+test("coverage: with logging off a refused value still says why in chat, and writes no line", function()
+  -- red under: a refusal line written past the gate, or the chat reason put behind it.
+  withPosition("target", nil, function()
+    local before = #NS.DebugLog.buffer
+    local page = chatOf(function() enterOnPage("AbsorbTrackerFrame") end)
+    local verb = chatOf(function() NS.Slash:OnSlash("set " .. TARGET_PATH .. " AbsorbTrackerFrame") end)
+    assertTrue(page:find(OWN_FRAME, 1, true) ~= nil, page)
+    assertTrue(verb:find(OWN_FRAME, 1, true) ~= nil, verb)
+    assertEqual(#NS.DebugLog.buffer, before, "nothing logged")
+  end)
+end)
