@@ -4,7 +4,7 @@ How the addon registers its multi-page Blizzard Settings UI. The schema-driven c
 
 ## Source layout
 
-**The shell is not this addon's code any more.** `LibKa0s-Options-1.0` — the twenty-six vendored `Options*.lua` files, one major; the table names the ones this page leans on — owns the canvas panel factory, the unified header, the page registry, the widget makers, the chrome band, the schema composers and the two-column flow engine, plus the always-visible scrollbar patch. What stays here is the part that is ours: where a value lives, which rows belong to which page, what a color looks like on disk, and the two pieces that did not generalize.
+**The shell is not this addon's code any more.** `LibKa0s-Options-1.0` — the vendored `Options*.lua` files, one major; the table names the ones this page leans on — owns the canvas panel factory, the unified header, the page registry, the widget makers, the chrome band, the schema composers and the two-column flow engine, plus the always-visible scrollbar patch. What stays here is the part that is ours: where a value lives, which rows belong to which page, what a color looks like on disk, and the two pieces that did not generalize.
 
 | File | Role |
 |------|------|

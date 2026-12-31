@@ -235,8 +235,8 @@ NS.DebugLog = lib:New({
     },
 })
 
--- The global gated sink (Ka0s debug-logging-§4), published under the name sixteen call sites across
--- five files already use. Bound bare rather than wrapped: it is a plain function precisely so
+-- The global gated sink (Ka0s debug-logging-§4), published under the name every call site
+-- already used. Bound bare rather than wrapped: it is a plain function precisely so
 -- `NS.Debug("Absorb", "value=%s", total)` keeps working unchanged.
 NS.Debug = NS.DebugLog.Debug
 

@@ -504,8 +504,8 @@ The instrumentation harness was the first thing to leave this addon for a shared
 one of five. `LibKa0s` is a Ka0s-owned library, vendored into `libs/LibKa0s/` the same way Ace3 is —
 copied in, not depended on at runtime. The payload now ships **thirty majors**, across the files
 load-ordered by `libs/LibKa0s/LibKa0s.xml`; the five that take a descriptor are carried by
-`Core.lua` (+ `CorePixel.lua` and `CoreIcon.lua`), `DebugLog.lua`, `Slash.lua`, `Options.lua` (+ twenty-five attach files, `OptionsRegistry.lua`
-through `OptionsWindowTab.lua`) and `Perf.lua` (+ `PerfSampler.lua`, `PerfCommands.lua` and `PerfPanel.lua`); `Lifecycle.lua`
+`Core.lua` (+ `CorePixel.lua` and `CoreIcon.lua`), `DebugLog.lua`, `Slash.lua`, `Options.lua` (+ its attach files, `OptionsRegistry.lua`
+through `OptionsSaveBox.lua`) and `Perf.lua` (+ `PerfSampler.lua`, `PerfCommands.lua` and `PerfPanel.lua`); `Lifecycle.lua`
 and `Launcher.lua` take a descriptor too, and arrived after the five extractions this section is named for.
 `LibKa0s-Core-1.0` is the root; every other major but `Tooltip` and `TooltipBlock` (which read Core only at call time) and `Export` (a pure serializer) declares a `NEEDS_CORE` guard and, if Core is absent or too old, `return`
 before `LibStub:NewLibrary` — the major is simply never registered, which is what the addon's setup
