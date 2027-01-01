@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AbsorbTracker",
   "addon": "AbsorbTracker",
-  "head": "ae74835b5c235047d85fa4374035a71e303f2c9b",
+  "head": "13330733541e1d33191779015b0a3cce82ff3986",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 65,
+  "commits_since_tag": 69,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 344,
@@ -58,6 +58,20 @@
         "why": "id line changed since tag"
       },
       {
+        "id": "PANEL-10",
+        "line": 83,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
         "id": "PANEL-11",
         "line": 84,
         "state": "cleared",
@@ -74,13 +88,13 @@
       {
         "id": "PANEL-13",
         "line": 86,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -88,13 +102,13 @@
       {
         "id": "PROFILE-19",
         "line": 112,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -102,13 +116,13 @@
       {
         "id": "STATE-6",
         "line": 123,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -116,13 +130,13 @@
       {
         "id": "STATE-7",
         "line": 124,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -172,13 +186,13 @@
       {
         "id": "LOOK-24",
         "line": 202,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -186,13 +200,13 @@
       {
         "id": "LOOK-42",
         "line": 219,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -200,13 +214,13 @@
       {
         "id": "LOOK-43",
         "line": 220,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -214,13 +228,13 @@
       {
         "id": "LOOK-44",
         "line": 221,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -228,13 +242,13 @@
       {
         "id": "LOOK-45",
         "line": 222,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -242,16 +256,30 @@
       {
         "id": "LOOK-46",
         "line": 223,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
+      },
+      {
+        "id": "SKIN-3",
+        "line": 231,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
+          }
+        ],
+        "why": "id line changed since tag"
       },
       {
         "id": "FADE-12",
@@ -284,13 +312,13 @@
       {
         "id": "FADE-14",
         "line": 301,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -298,13 +326,13 @@
       {
         "id": "MIGRATE-9",
         "line": 311,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -326,13 +354,13 @@
       {
         "id": "SIM-3",
         "line": 357,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -340,13 +368,13 @@
       {
         "id": "SIM-4",
         "line": 358,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -354,13 +382,13 @@
       {
         "id": "SIM-5",
         "line": 359,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -368,13 +396,13 @@
       {
         "id": "SIM-18",
         "line": 372,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -382,13 +410,13 @@
       {
         "id": "SIM-19",
         "line": 373,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -396,13 +424,13 @@
       {
         "id": "DIAG-59",
         "line": 417,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -410,13 +438,13 @@
       {
         "id": "DIAG-60",
         "line": 418,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -424,13 +452,13 @@
       {
         "id": "DIAG-61",
         "line": 419,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -438,13 +466,13 @@
       {
         "id": "DIAG-62",
         "line": 420,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -452,13 +480,13 @@
       {
         "id": "DIAG-63",
         "line": 421,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -466,43 +494,19 @@
       {
         "id": "DIAG-64",
         "line": 422,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       }
     ],
-    "blocking": [
-      "PANEL-13",
-      "PROFILE-19",
-      "STATE-6",
-      "STATE-7",
-      "LOOK-24",
-      "LOOK-42",
-      "LOOK-43",
-      "LOOK-44",
-      "LOOK-45",
-      "LOOK-46",
-      "FADE-14",
-      "MIGRATE-9",
-      "SIM-3",
-      "SIM-4",
-      "SIM-5",
-      "SIM-18",
-      "SIM-19",
-      "DIAG-59",
-      "DIAG-60",
-      "DIAG-61",
-      "DIAG-62",
-      "DIAG-63",
-      "DIAG-64"
-    ],
+    "blocking": [],
     "older_open": [
       "INSTALL-2",
       "PROFILE-17",
@@ -633,6 +637,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "1333073354",
+        "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "322b7c7bc2",
+        "subject": "Pre-release: the owner waives the in-game capture for this release, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "211ed89c6f",
+        "subject": "docs: correct the largest-file line, the DIAG range and two stale smoke checks",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "1edd05e191",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "ae74835b5c",
         "subject": "Record automated tests 20270101-023702 for 2.3.0",
@@ -1655,7 +1683,14 @@
     "file": "docs/pre-release-checklist/attempt.json",
     "version": null,
     "interface": null,
-    "waivers": [],
+    "waivers": [
+      {
+        "id": "B11",
+        "by": "owner",
+        "date": "2027-01-01",
+        "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+      }
+    ],
     "open_questions": []
   }
 }

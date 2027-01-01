@@ -13,6 +13,10 @@ Not major: `proposal.flags` is empty, the schema stays at step 11, and no slash 
 
 | Commit | Level | Reason |
 |---|---|---|
+| 1333073 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 322b7c7 Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 211ed89 docs: correct the largest-file line, the DIAG range and two stale smoke checks | none | touches only paths .pkgmeta ignores |
+| 1edd05e Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | ae74835 Record automated tests 20270101-023702 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 8fdb34e docs: say what a refused /at reset does, and fix one dead anchor | none | touches only paths .pkgmeta ignores |
 | f882608 Docs: test and sim mode re-look 2026-12-31, third run | none | touches only paths .pkgmeta ignores |

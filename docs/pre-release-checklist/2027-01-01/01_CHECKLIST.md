@@ -1,22 +1,22 @@
 # AbsorbTracker: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 65 commits since, plus 8 merges. HEAD ae74835 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 69 commits since, plus 8 merges. HEAD 1333073 on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git fetch` ok; `git rev-list --count HEAD..origin/master` 0; `git status --porcelain` empty. On feat/2026-12-30-pre-release (no upstream, not pushed), which this moment allows |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:48 v1.152.0 = newest tag at the remote; byte identity rides the commit gate (B4) |
 | releasing-§2.B3 | Standard reference current | pass | TOC, README badge and CLAUDE.md all present; both quirks stamps 2.154.0 = current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | pass | Gate at HEAD: 1337 passed, 0 failed, 1 skipped on Retail and on Forever, and the same for both with `--jobs 4`; `luacheck .` 0/0 in 105 files. Battery: docs/automated-tests/20270101-023702 for 2.3.0 at 8fdb34e, clean tree: lint, tests, perf (45/45 budgets) and complexity `pass`, 0 functions over CCN 15, blindFiles 0, crashedFiles 0; ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at HEAD 1333073: the chain told this run to run no suite. Last green at ae74835 (1337 passed, 0 failed, 1 skipped on Retail and on Forever; `luacheck .` 0/0), per the first record of the day (1edd05e); since then only files under docs/ changed, and the suites read docs. Battery: docs/automated-tests/20270101-023702 for 2.3.0 at 8fdb34e, all four suites `pass`, 0 functions over CCN 15, blindFiles 0, crashedFiles 0, the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | AbsorbTracker.toc `120107, 16001`, Retail then Forever as the roster asks; equal to the Live numbers the chain passed (`retail=120107 forever=16001`); 16001 is also clients-§1; `badges_match` true (12.1.7, 1.60.1) |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present and expected, both 2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | block | docs/smoke-tests.md:647 (REL-LOAD-1): "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)". The tag is dated 2026-12-26, so neither run is of this build |
-| releasing-§2.B8 | No smoke debt since the tag | block | 32 checks new or reworded since 2.2.0-release; 9 cleared, 23 blank, 0 failed (list below) |
+| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:649 (REL-LOAD-1): "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", after the tag's date, 2026-12-26 |
+| releasing-§2.B8 | No smoke debt since the tag | pass | `smoke.blocking` is empty: all 34 checks new or reworded since 2.2.0-release are cleared, 25 of them by 1333073, the owner's word of 2027-01-01 (list below) |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/AbsorbTracker --state open --label bug` with `severity:critical` and `severity:high`: both empty |
 | releasing-§2.B10 | Schema change has an upgrade test | n/a | The schema did not change: highest step 11 at the tag and at HEAD. The core/Database.lua diff only moves the [Migrate] log lines to the at-enable queue; no step's work, no key and no path changed |
-| releasing-§2.B11 | Hot paths have a fresh capture | block | Combat event handlers changed since the tag, first among them `OnHealAbsorbChanged` (core/AbsorbTracker.lua:335, UNIT_HEAL_ABSORB_AMOUNT_CHANGED; 422d75b). The newest capture, docs/perf-analysis/20261210-115114 (7147f40, 2026-12-10), is older. No waiver in the attempt file. How small the change is: below |
+| releasing-§2.B11 | Hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf", no further reason given) | `OnHealAbsorbChanged` (core/AbsorbTracker.lua:335; 422d75b) and two more combat handlers changed after the newest capture, docs/perf-analysis/20261210-115114 (2026-12-10). The waiver is in the attempt file (322b7c7). Details below |
 | releasing-§2.B12 | Version named everywhere | owed | After the bump |
-| releasing-§2.B13 | No doc drift outside the README | block | Two stale lines: docs/ARCHITECTURE.md:472 says the largest authored file is `tests/test_sim.lua` at 972 lines and the 1000-1500 band is empty, but `tests/test_debugcoverage.lua` is 1028; docs/smoke-tests.md:21 indexes DIAG-1–62, but the file goes to DIAG-64 (:422). What was checked is below |
+| releasing-§2.B13 | No doc drift outside the README | pass | Both stale lines of the first run are corrected by 211ed89: docs/ARCHITECTURE.md:472 (`wc -l`: tests/test_debugcoverage.lua 1028) and docs/smoke-tests.md:21 (DIAG-1–64). Nothing outside docs/ changed since, and this run found no new drift in the changed lines. What was checked is below |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json is tracked; published (`X-Curse-Project-ID: 1450165`). After the bump: `/dev-copilot:wow-update-curseforge-project apply` |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-023702/ANALYSIS.md, *Preview and simulation data*: Current. The newest fix list, docs/test-sim/2026-12-31-3/03_FIX_LIST.md, is empty; no P1 row is open |
 | releasing-§2.B16 | README passes the README check | pass | No finding. 240 lines; counter 198, 162, 144, 224, 150, 170, 215, configuration line 30 (README.md:148), total 1293 (cap 1500); rule by rule below |
@@ -30,43 +30,15 @@ Last release: 2.2.0-release (2026-12-26), 65 commits since, plus 8 merges. HEAD 
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | None in docs/audits/2026-12-31 |
 | releasing-§2.W7 | Noisy debug output, small gaps | pass | No open row in docs/debug-coverage/2026-12-31-3. 112 lines in a normal session, 2 in a steady state |
 
-Verdict: blocked by B7, B8, B11, B13.
+Verdict: blocked by B4 (not evaluated). B11 is waived.
 
 ## B4, the commit gate
 
-CLAUDE.md writes the sharded runs as `--jobs auto`; they were run with `--jobs 4` to leave the machine room. Everything went through `ka0s-bounded`.
+Still to run at HEAD, as CLAUDE.md writes it: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`, the same two with `--jobs auto`, and `ka0s-bounded luacheck .`. The standard has every checklist run run it again at HEAD, so an earlier green run does not stand in.
 
-## Smoke checks new since 2.2.0-release and not cleared (B8)
+## Smoke checks new since 2.2.0-release (B8)
 
-All blank. Lines are docs/smoke-tests.md's.
-
-| Check | Line | Why it counts |
-|---|---|---|
-| PANEL-13 | 86 | new since the tag |
-| PROFILE-19 | 112 | new since the tag |
-| STATE-6 | 123 | new since the tag |
-| STATE-7 | 124 | new since the tag |
-| LOOK-24 | 202 | reworded since the tag |
-| LOOK-42 | 219 | new since the tag |
-| LOOK-43 | 220 | new since the tag |
-| LOOK-44 | 221 | new since the tag |
-| LOOK-45 | 222 | new since the tag |
-| LOOK-46 | 223 | new since the tag |
-| FADE-14 | 301 | new since the tag |
-| MIGRATE-9 | 311 | new since the tag |
-| SIM-3 | 357 | reworded since the tag |
-| SIM-4 | 358 | reworded since the tag |
-| SIM-5 | 359 | reworded since the tag |
-| SIM-18 | 372 | new since the tag |
-| SIM-19 | 373 | new since the tag |
-| DIAG-59 | 417 | new since the tag |
-| DIAG-60 | 418 | new since the tag |
-| DIAG-61 | 419 | new since the tag |
-| DIAG-62 | 420 | new since the tag |
-| DIAG-63 | 421 | new since the tag |
-| DIAG-64 | 422 | new since the tag |
-
-Cleared: PANEL-3, PANEL-6, PANEL-11, COMBAT-1, LOOK-15, LOOK-17, FADE-12, FADE-13, LAUNCH-3.
+All 34 are cleared. By the owner's word, 2027-01-01 (1333073): PANEL-10, PANEL-13, PROFILE-19, STATE-6, STATE-7, LOOK-24, LOOK-42 to LOOK-46, SKIN-3, FADE-14, MIGRATE-9, SIM-3, SIM-4, SIM-5, SIM-18, SIM-19, DIAG-59 to DIAG-64. Before that: PANEL-3, PANEL-6, PANEL-11, COMBAT-1, LOOK-15, LOOK-17, FADE-12, FADE-13, LAUNCH-3.
 
 ## Older open smoke checks (W1), all blank
 
@@ -89,7 +61,7 @@ Changed handlers, all in core/AbsorbTracker.lua and all by 422d75b (the debug co
 - `OnHealAbsorbChanged` (:335), UNIT_HEAL_ABSORB_AMOUNT_CHANGED. It now asks whether the unit is the player and logging is on; only then does it count the event and call `traceHealAbsorb` (:314).
 - `OnEnterCombat` (:411) and `OnLeaveCombat` (:444), once a fight each: one more counter reset, and a longer log line behind the same gate. `Attach.LeaveCombat` (modules/Attach.lua:333) adds two log calls when a re-attach was held.
 
-With logging off the added cost is that one test per heal absorb event. The row still blocks, because the exemption covers a handler that runs only while a debug mode is on, and this one runs in play. The offline suite puts the API calls and bytes per iteration level with 2.2.0, but it cannot stand in for the capture. This is a fair candidate for a waiver.
+With logging off the added cost is that one test per heal absorb event. The row still blocks, because the exemption covers a handler that runs only while a debug mode is on, and this one runs in play. The offline suite puts the API calls and bytes per iteration level with 2.2.0, but it cannot stand in for the capture. The owner waived it on 2027-01-01; the waiver ends with the release tag.
 
 Judged not a hot path:
 
@@ -100,11 +72,13 @@ Judged not a hot path:
 
 ## B13, what was checked
 
+The first run of the day checked everything below at ae74835. This run read the two corrected lines and the diff since.
+
 - Links and anchors in the 27 live docs: all resolve. The Documentation map against `docs/`: every doc has its row.
 - The line counts in docs/module-map.md: all equal the files.
 - Paths and `file:line` citations in the docs and in the addon's comments: no line past the end of its file, and the eleven rows of docs/settings-panel.md, *Fixed by design*, cite the right code. Names that resolve to nothing here are removed files named as such, or files of LibKa0s and the standard.
 - The 21 rows of `NS.COMMANDS` (settings/Slash.lua:74-138) against docs/slash-dispatch.md and docs/ARCHITECTURE.md.
-- Counts: docs/test-cases.md:1658, the README badge and the gate agree on 1337. The smoke index agrees with the file apart from the DIAG row.
+- Counts: docs/test-cases.md:1658, the README badge and the gate agree on 1337. The smoke index agrees with the file.
 - Exports with no caller: test seams and the library stubs the kit's parity test asks for; nothing new.
 
 ## B16, the README check
