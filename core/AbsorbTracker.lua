@@ -26,8 +26,9 @@ if NS.Util and NS.Util.print then NS.Print = NS.Util.print end
 
 -- Debug coalescing (debug-logging-§9): per-combat counters + last non-secret absorb, all maintained only when
 -- debug is on. Reset at combat start, flushed as one [Combat] rollup at combat end.
-local dbgAbsorbEvents, dbgRepaints = 0, 0
+local dbgAbsorbEvents, dbgHealEvents, dbgRepaints = 0, 0, 0
 local dbgLastAbsorb   -- last NON-secret absorb value seen (nil until a non-secret read)
+local dbgLastHeal     -- the same for the player's heal absorb
 
 -- Called by modules/Display.lua on each actual repaint. Gated: counts nothing when debug is off.
 function NS.NoteRepaint()
@@ -39,7 +40,8 @@ end
 --- them. `lastAbsorb` is the last NON-secret player absorb read (nil until one), so printing it
 --- can never touch a secret.
 function NS.SessionCounters()
-    return { absorbEvents = dbgAbsorbEvents, repaints = dbgRepaints, lastAbsorb = dbgLastAbsorb }
+    return { absorbEvents = dbgAbsorbEvents, healEvents = dbgHealEvents, repaints = dbgRepaints,
+        lastAbsorb = dbgLastAbsorb }
 end
 
 function addon:OnInitialize()
@@ -148,9 +150,10 @@ end
 -- every UNITS message and every stand-up, and a retired name is refused again each time. The gate is
 -- the console's (DebugLogGates 1), not a table of this file's: it is gated like NS.Debug, remembers
 -- nothing while logging is off, and is re-armed by the console's Clear and by turning logging on,
--- which a hand-rolled table never was. Looked up at call time, like every NS.DebugLog member.
+-- which a hand-rolled table never was. Looked up at call time, like every NS.DebugLog member. The
+-- key is the event's own name, so nothing is joined while logging is off (debug-logging-§4).
 local function noteRejected(ok, event)
-    if not ok then NS.DebugLog.DebugOnce("rejected:" .. event, "Events", "rejected %s", event) end
+    if not ok then NS.DebugLog.DebugOnce(event, "Events", "rejected %s", event) end
     return ok
 end
 
@@ -304,10 +307,37 @@ function addon:OnAbsorbChanged(_, unit)
     if t0 then Perf.Note("absorbEvent", debugprofilestop() - t0) end
 end
 
--- A heal-absorb amount moved (AT-8): the same coalesced repaint, measured in the same bucket. The
--- debug rollup above stays the player's absorb events only, so nothing here counts toward it.
-function addon:OnHealAbsorbChanged()
+-- The player's heal absorb, traced by transition as the shield is, behind the same gate. The amount
+-- is compared only when it is readable; a secret stretch is one line, with no number in it. A first
+-- read that finds one already up has no earlier amount to name.
+local HEAL_SECRET_KEY = "heal:secret"
+local function traceHealAbsorb()
+    local v = NS.Units.Amount("playerheal")
+    if v == nil then v = 0 end   -- nil, never a truth test: the read is secret in combat
+    if not NS.IsConcatSafe(v) then
+        NS.DebugLog.DebugOnce(HEAL_SECRET_KEY, "Absorb",
+            "heal absorb reads secret: transitions not traced until readable")
+        return
+    end
+    NS.DebugLog.DebugForget(HEAL_SECRET_KEY)
+    local prev = dbgLastHeal
+    if v ~= 0 and (prev == nil or prev == 0) then
+        NS.Debug("Absorb", "heal absorb up: %s \226\134\146 %s", prev or "not read yet", AbbreviateNumbers(v))
+    elseif v == 0 and prev ~= nil and prev ~= 0 then
+        NS.Debug("Absorb", "heal absorb gone: %s \226\134\146 0", AbbreviateNumbers(prev))
+    end
+    dbgLastHeal = v
+end
+
+-- A heal-absorb amount moved (AT-8): the same coalesced repaint, measured in the same bucket. Its
+-- events count apart from the shield's, the player's only: a target's or a focus's amount changes
+-- with every swap (docs/debug.md, Not traced on purpose).
+function addon:OnHealAbsorbChanged(_, unit)
     local t0 = Perf.on and debugprofilestop()
+    if unit == "player" and NS.State and NS.State.debug then
+        dbgHealEvents = dbgHealEvents + 1
+        traceHealAbsorb()
+    end
     NS.bus:SendMessage(NS.MSG.REPAINT)
     if t0 then Perf.Note("absorbEvent", debugprofilestop() - t0) end
 end
@@ -382,8 +412,8 @@ function addon:OnEnterCombat()
     -- EITHER/OR, not both. The re-lock goes through NS.SetByPath, whose `locked` onChange already
     -- publishes APPEARANCE and REPAINT -- and the appearance pass calls NS.ApplyVisibility itself
     -- (NS.UpdateBarAppearance), so visibility is re-evaluated on that path too. Publishing again
-    -- here would run the whole ladder over all three bars a second time on every pull that started
-    -- unlocked: six ApplyVisibility calls where three is the answer.
+    -- here would run the whole ladder over all six bars a second time on every pull that started
+    -- unlocked: twelve ApplyVisibility calls where six is the answer.
     --
     -- A running sim stops FIRST (TS-1, docs/test-sim/2026-12-09; the Sim document's H6 names combat as
     -- a host reason to Stop). The re-lock is a no-op on locked bars, so without this a locked sim's
@@ -399,7 +429,7 @@ function addon:OnEnterCombat()
     -- Reset the coalescing counters unconditionally (two assignments, harmless when debug is off)
     -- so a fight that began before `/at debug on` still yields an accurate leave-rollup instead of
     -- carrying stale residue from the previous debug-on combat.
-    dbgAbsorbEvents, dbgRepaints = 0, 0
+    dbgAbsorbEvents, dbgHealEvents, dbgRepaints = 0, 0, 0
     if NS.State and NS.State.debug then
         NS.Debug("Combat", relocked and "entered: bars re-locked" or "entered")
     end
@@ -420,10 +450,11 @@ function addon:OnLeaveCombat()
         local v = UnitGetTotalAbsorbs("player")
         if v == nil then v = 0 end   -- nil, never a truth test: the read is secret in combat
         if NS.IsConcatSafe(v) then
-            NS.Debug("Combat", "left: %s events, %s repaints, final=%s",
-                dbgAbsorbEvents, dbgRepaints, AbbreviateNumbers(v))
+            NS.Debug("Combat", "left: %s events, %s heal absorb events, %s repaints, final=%s",
+                dbgAbsorbEvents, dbgHealEvents, dbgRepaints, AbbreviateNumbers(v))
         else
-            NS.Debug("Combat", "left: %s events, %s repaints", dbgAbsorbEvents, dbgRepaints)
+            NS.Debug("Combat", "left: %s events, %s heal absorb events, %s repaints",
+                dbgAbsorbEvents, dbgHealEvents, dbgRepaints)
         end
     end
 end
@@ -532,6 +563,12 @@ end
 function NS.OnProfileCopied(_, _, source)
     adoptProfile("Set", "copied profile '%s' \226\134\146 '%s'", tostring(source or "?"), -- glyph: mono (a debug-console line: adoptProfile hands fmt to NS.Debug only)
         currentProfile())
+end
+
+-- A deleted profile, from `/at profile delete` or the Profiles page: AceDB hands its name third. It is
+-- never the active one, so there is nothing to adopt, only the one line (debug-logging-§8).
+function NS.OnProfileDeleted(_, _, name)
+    NS.Debug("Set", "deleted profile '%s'", name)
 end
 
 -- Bus subscription (architecture-§4). This module owns the SOLE subscription to UNITS, on its own

@@ -78,6 +78,19 @@ local ADDON_EVENTS = {
 -- was dropped on the way. A cleared `/at debug hold` says so on its own line, from
 -- NS.ClearPreview.
 
+--- Take down what this addon has on screen beside the bars. StandDown's, and only its.
+local function closeWindows()
+    -- The sim's step window is a frame like any other, and NS.ClearPreview's NS.SimStop reaches only a
+    -- running session: hidden here, playing or not, which also unticks the Sim mode box (AT-101).
+    if NS.IsSimWindowShown and NS.IsSimWindowShown() then NS.Sim:HidePanel() end
+    -- A frame pick in progress runs an OnUpdate, and its next click would attach a bar (AT-100).
+    if NS.Attach and NS.Attach.CancelPick then NS.Attach.CancelPick() end
+    -- The first-run skin picker is a window this addon shows; it goes down unmarked (its pending
+    -- preview put back, a held combat start dropped), so it comes back on the next login the addon
+    -- stands up for (core/SkinSetup.lua).
+    if NS.HideSkinPicker then NS.HideSkinPicker() end
+end
+
 --- Make the addon inert, without a /reload and in the same turn as the write.
 ---
 --- ORDER IS LOAD-BEARING. The bars are taken down by publishing VISIBILITY, and the bus
@@ -90,10 +103,7 @@ local function StandDown()
     -- gone.
     local dropped = NS.CancelPendingRepaint and NS.CancelPendingRepaint()
     if NS.ClearPreview then NS.ClearPreview() end
-    -- The first-run skin picker is a window this addon shows; it goes down unmarked (its pending
-    -- preview put back, a held combat start dropped), so it comes back on the next login the addon
-    -- stands up for (core/SkinSetup.lua).
-    if NS.HideSkinPicker then NS.HideSkinPicker() end
+    closeWindows()
     -- A diagnostics report still filling the console a step a frame (LibKa0s#154, stepReports) is
     -- armed work too: stopped, with one line saying how many lines were not written.
     if NS.DebugLog and NS.DebugLog.CancelReport then NS.DebugLog:CancelReport() end

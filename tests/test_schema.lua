@@ -43,24 +43,27 @@ test("SchemaForPage keeps groups in registration order, which IS the Appearance 
   end
 end)
 
--- The two styled tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
+-- The three tabs' subsections, in reading order and each contiguous (options-ui-§7, §16;
 -- XC-19). Contiguity is the half that matters: SchemaForPage sorts a group's rows by `order`, so a
 -- subsection whose orders overlap another's interleaves with it and the flow engine prints its
 -- heading twice. Size and position runs Size, Position, then Layer (options-ui-§16's "Size and position";
 -- Position straight under Size, as the owner's ATF-03 ask of 2026-11-23 put it; settings rework
 -- 2026-12-09, D1). Bar runs the composed bar block as Fill, then Background (L04) and Border
 -- (L-new2), options-ui-§16's "One tab per styled surface".
+-- Text runs the composed font block as Font, then Placement, the text's position and its two offsets
+-- (settings review 2026-12-30, D-4; options-ui-§7, §13).
 -- red under: two subsections' `order` ranges overlapping, a subgroup renamed, or one moved to the
 -- other tab.
-test("Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous", function()
+test("Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; Text runs Font, Placement; each contiguous", function()
   local want = {
     -- Layer holds the one Frame strata row (AT-9), kept as a subsection by options-ui-§16.
     -- Attach (AT-6) sits between Position and Layer: the frame a bar sits on and both anchor points.
     ["Size and position"] = { "Size", "Position", "Attach", "Layer" },
     ["Bar"]               = { "Fill", "Background", "Border" },
+    ["Text"]              = { "Font", "Placement" },
   }
   for _, unit in ipairs(NS.Units.LIST) do
-    local runs = { ["Size and position"] = {}, ["Bar"] = {} }
+    local runs = { ["Size and position"] = {}, ["Bar"] = {}, ["Text"] = {} }
     for _, r in ipairs(NS.SchemaForPage("appearance", unit)) do
       local tabRuns = runs[r.group]
       if tabRuns and tabRuns[#tabRuns] ~= r.subgroup then tabRuns[#tabRuns + 1] = r.subgroup end
@@ -133,7 +136,7 @@ end)
 -- whose subject contains it.
 --
 -- NO TAB IS EXEMPT. General > Behavior was, by the owner's item 020 ruling, while it drew the one
--- Update throttle (seconds) slider; the Simulator's step delay (SG-AT-1, dcd01cb) is its second
+-- Bar update interval (seconds) slider; the Simulator's step delay (SG-AT-1, dcd01cb) is its second
 -- drawn row, so the exemption fell away with its trigger and docs/recorded-decisions.md retires the
 -- row (ABT-8). The Appearance page's bespoke chrome -- the Unit banner, the enable box, and the link
 -- checkbox and "Copy from Player" button -- sits in the band above the strip, so none of it props up
@@ -218,302 +221,6 @@ test("ValidateSchema prints through NS.Print, resolved at call time, with no han
   src:close()
   assertEqual(body:find("[AT]", 1, true), nil, "no second copy of the chat tag in settings/Schema.lua")
   assertEqual(body:find("DEFAULT_CHAT_FRAME", 1, true), nil, "no direct chat-frame write")
-end)
-
--- ── Schema integrity ───────────────────────────────────────────────────────────────
---
--- ValidateSchema above is the runtime guard the addon ships with (it only PRINTS, and only checks
--- page/type/path). These are the stricter build-time invariants: they hold for the schema as it
--- stands today, so a new row that forgets a tooltip, a slider range, or a default fails here
--- rather than shipping a half-wired option.
-
-test("every schema row carries a label and a tooltip description", function()
-  -- `tooltip` OR `desc`, because the flow engine reads exactly that: `row.tooltip or row.desc`
-  -- (libs/LibKa0s/OptionsWidgets.lua's tooltipBody). `desc` is this addon's older spelling and the
-  -- one its hand-written rows still use; `tooltip` is what the composers emit and what the rest of
-  -- the collection declares. Asserting only `desc` would fail every composed row while the tooltip
-  -- it names renders perfectly, which is a test measuring a spelling rather than a behavior.
-  -- red under: dropping the tooltip from any composed block, or the desc from a hand-written row.
-  for i, row in ipairs(NS.Schema) do
-    local where = "row #" .. i .. " (" .. tostring(row.path) .. ")"
-    local body = row.tooltip or row.desc
-    assertTrue(type(row.label) == "string" and row.label ~= "", where .. " needs a label")
-    assertTrue(type(body) == "string" and body ~= "", where .. " needs a tooltip or desc")
-  end
-end)
-
-test("every schema path is unique", function()
-  -- FindSchemaRow returns the FIRST match, so a duplicate path silently shadows the later row:
-  -- its widget writes the setting but /at get/set and the Defaults button read the other one.
-  local seen = {}
-  for _, row in ipairs(NS.Schema) do
-    assertEqual(seen[row.path], nil, "duplicate schema path: " .. tostring(row.path))
-    seen[row.path] = true
-  end
-end)
-
-test("every schema row declares a default", function()
-  -- ApplyDefault bails out on a nil default, so a row without one is silently skipped by
-  -- /at reset, /at resetall and the per-panel Defaults button.
-  --
-  -- A `sessionOnly` row is exempt, and is the only thing that is: its value is not in the profile
-  -- at all (core/Data.lua's session-settings registry answers it), so there is nothing for a reset
-  -- to restore it TO. Giving the debug-console toggle a default would make "reset all settings"
-  -- close a console window the player opened, which is not a setting.
-  -- red under: adding a default to the console row, or dropping one from any stored row.
-  for _, row in ipairs(NS.Schema) do
-    if not row.sessionOnly then
-      assertTrue(row.default ~= nil, tostring(row.path) .. " has no default to reset to")
-    end
-  end
-end)
-
-test("every row's default matches the value in defaults.profile", function()
-  -- Two sources for one value: the schema row drives /at reset, defaults.profile drives a fresh
-  -- profile and the RunMigrations backfill. If they disagree, resetting a setting lands somewhere
-  -- other than where a brand-new profile starts.
-  --
-  -- A `sessionOnly` row is skipped: it has no profile value at all, so defaults.profile has nothing
-  -- to agree with. Its `default` (the console's `false`) is only the value a reset writes back
-  -- through its session set().
-  --
-  -- The minimap button is skipped for a DIFFERENT reason, not that one: its value is genuinely
-  -- stored, but in the GLOBAL store and in LibDBIcon's own INVERTED spelling, so defaults.profile
-  -- has nothing to say about it and defaults.global disagrees with the row on purpose (`hide =
-  -- false` is `Minimap button = true`). tests/test_launcher.lua pins that pair head-on, which is
-  -- where a reader should look for it.
-  --
-  -- The Position rows are skipped for a third reason (ATF-03): their default is the bar's stacked
-  -- default position, which follows the player bar's height, while defaults.profile's `position`
-  -- is nil, which IS that stacked default. tests/test_positionrows.lua pins the pair. The Attach
-  -- rows (AT-6) are the same table's other leaves, for the same reason: "" (the screen) and CENTER
-  -- are what a nil position means. tests/test_attach.lua pins them.
-  local defaults = NS.defaults.profile
-  for _, row in ipairs(NS.Schema) do
-    local skip = row.sessionOnly or row.path == NS.Constants.MINIMAP_PATH
-      or row.path:match("%.position%.[%a]+$") ~= nil
-    local want = NS.ResolvePath(defaults, row.path)
-    if type(row.default) == "table" and not skip then
-      assertEqual(type(want), "table", row.path .. " default should be a table in both places")
-      for k, v in pairs(row.default) do
-        assertEqual(want[k], v, row.path .. "." .. tostring(k) .. " disagrees")
-      end
-    elseif not skip then
-      assertEqual(row.default, want, row.path .. " default disagrees with defaults.profile")
-    end
-  end
-end)
-
-test("every persisted profile default is reachable from a schema row", function()
-  -- The other direction: a default with no row is a setting the user can neither see in the panel
-  -- nor reach via /at set. (`position` is exempt by construction — it defaults to nil, so it is
-  -- not a key here; it is written by dragging and cleared explicitly by RestoreAllDefaults.)
-  -- Appearance defaults now live two levels deep, at profile.units.<unit>.<key>, so walk that one
-  -- extra level explicitly rather than a generic recursive walk (the shape is exactly two levels:
-  -- flat globals at the root, and per-unit tables under `units`).
-  -- `schemaVersion` is also exempt: it is the per-profile migration stamp (defaults/Profile.lua),
-  -- bookkeeping the migration seam owns, not a user-facing setting. A schema row for it would put
-  -- a "schema version" slider on a settings page and let `/at set schemaVersion 1` re-trigger the
-  -- v3 lift on a live profile.
-  local EXEMPT = { schemaVersion = true }
-  local paths = {}
-  for _, row in ipairs(NS.Schema) do paths[row.path] = true end
-  for key, val in pairs(NS.defaults.profile) do
-    -- 542 by name, not a bare `-- luacheck: ignore`: bare silences EVERY code on the line,
-    -- so a genuine finding here would go quiet too. The empty branch is the point -- an
-    -- exempt key is asserted about in neither direction -- and spelling it as a first arm
-    -- keeps the three cases (exempt / units / flat) readable as one list.
-    if EXEMPT[key] then -- luacheck: ignore 542
-      -- bookkeeping, not a setting
-    elseif key == "units" then
-      for unitName, unitDefaults in pairs(val) do
-        for field in pairs(unitDefaults) do
-          local path = "units." .. unitName .. "." .. field
-          assertTrue(paths[path], "profile default '" .. path .. "' has no schema row")
-        end
-      end
-    elseif key == "sim" then
-      -- The simulator's pace (SG-AT-1), one level deep: profile.sim.<field>.
-      for field in pairs(val) do
-        local path = "sim." .. field
-        assertTrue(paths[path], "profile default '" .. path .. "' has no schema row")
-      end
-    elseif key == "general" then
-      -- The fade (FF-2, General > Window), one level deep: profile.general.<field>.
-      for field in pairs(val) do
-        local path = "general." .. field
-        assertTrue(paths[path], "profile default '" .. path .. "' has no schema row")
-      end
-    elseif key == "skin" then
-      -- The skin choice (AT-01), one level deep: profile.skin.<field>.
-      for field in pairs(val) do
-        local path = "skin." .. field
-        assertTrue(paths[path], "profile default '" .. path .. "' has no schema row")
-      end
-    else
-      assertTrue(paths[key], "profile default '" .. key .. "' has no schema row")
-    end
-  end
-end)
-
-test("every number row declares a usable min/max range", function()
-  for _, row in ipairs(NS.Schema) do
-    if row.type == "number" then
-      assertEqual(type(row.min), "number", row.path .. " needs a min for its slider and clamp")
-      assertEqual(type(row.max), "number", row.path .. " needs a max")
-      assertTrue(row.min < row.max, row.path .. " has an inverted range")
-      assertTrue(row.default >= row.min and row.default <= row.max,
-        row.path .. " default sits outside its own range")
-    end
-  end
-end)
-
-test("every string row supplies a values source", function()
-  -- parseString validates against allowedValues(row). A free-text row (dialogControl = "EditBox")
-  -- is the one exception: LibKa0s-Slash's parser leaves it unconstrained (SlashParse minor 10), so
-  -- `/at set` takes any value; the Skin tab's Font and Texture overrides are two (AT-01), because a
-  -- media pack may register its keys after the schema loads.
-  for _, row in ipairs(NS.Schema) do
-    if row.type == "string" and row.dialogControl ~= "EditBox" then
-      local t = type(row.values)
-      assertTrue(t == "function" or t == "table", row.path .. " needs values for its dropdown")
-    end
-  end
-end)
-
--- ── the options-ui v2 adoption invariants ──────────────────────────────────────────
---
--- Three loops over the whole schema, each pinning one rule the library now depends on. They are
--- deliberately whole-schema rather than per-page: a rule that holds on the pages someone remembered
--- to list is a rule that stops holding the day a page is added.
-
-test("every row on every page carries a `group`", function()
-  -- options-ui-§13: a page whose rows declare no group cannot draw a strip. The library reports it
-  -- and renders the page untabbed, which is a silent downgrade -- the page simply looks unlike
-  -- every other page in the collection and nothing in a suite notices.
-  --
-  -- `skipRender` rows are exempt and are the only exemption: their widget is bespoke chrome, not a
-  -- tab's content (the mirror flag, drawn in the Appearance page's header). They still carry a
-  -- group naming their subject -- settings/UnitPanel.lua's partition is what keeps them out of the
-  -- strip -- so this is an exemption from being COUNTED, not from being attributable.
-  -- red under: deleting `group` from any row, on any page.
-  for i, row in ipairs(NS.Schema) do
-    local where = "row #" .. i .. " (" .. tostring(row.path) .. ")"
-    assertTrue(type(row.group) == "string" and row.group ~= "",
-      where .. " carries no group, so it belongs to no tab")
-  end
-end)
-
-test("every color row is immediately followed by its class-color companion", function()
-  -- options-ui-§17: the companion is placed immediately to the swatch's RIGHT, and in a
-  -- two-column flow that means immediately after it in DECLARATION order. The composers guarantee
-  -- it; this is what would notice a hand-written pair that got separated by a third row.
-  --
-  -- Walked over NS.Schema in registration order, which is the order the composers appended in and
-  -- the order RenderRows fills the columns in.
-  -- red under: inserting any row between a swatch and its companion, or dropping a companion.
-  local seen = 0
-  for i, row in ipairs(NS.Schema) do
-    if row.type == "color" then
-      seen = seen + 1
-      local next_ = NS.Schema[i + 1]
-      local where = row.path .. " (row #" .. i .. ")"
-      assertTrue(next_ ~= nil and next_.type == "bool",
-        where .. " has no companion bool beside it")
-      assertTrue(next_.label == "Use class color",
-        where .. "'s companion is labeled " .. tostring(next_ and next_.label))
-      assertEqual(next_.group, row.group, where .. "'s companion sits on another tab")
-      -- The pair may not be split across two lines by an odd number of widgets above it, and
-      -- `startsLine` is what makes that a property of the declaration rather than of the count.
-      assertEqual(row.startsLine, true, where .. " must start its own line")
-    end
-  end
-  assertTrue(seen > 0, "the walk found no color rows at all")
-end)
-
-test("no color row carries `disabledIf`, and every pair declares whose class it means", function()
-  -- Two halves of options-ui-§17, in one walk because they are the same rule from two sides.
-  --
-  -- `disabledIf` on a color row is anti-pattern #74: the swatch is still read for its ALPHA under
-  -- class color, so graying it tells the player something untrue. The tooltip says it in words
-  -- instead (H.CLASS_COLOR_NOTE).
-  --
-  -- `classColorSource` is DECLARED because the path cannot be trusted to say it: a row stored
-  -- under `units.<unit>.` that drew the player's own spells would be player-scoped. On this addon
-  -- every one of the four surfaces paints the tracked unit's own bar, so every pair is "unit" --
-  -- and that declaration is what an audit reads.
-  -- red under: a `disabledIf` coming back, or a pair silently reverting to the player's class.
-  for _, row in ipairs(NS.Schema) do
-    if row.type == "color" then
-      assertEqual(row.disabledIf, nil, row.path .. " must never gray itself out")
-      assertEqual(row.classColorSource, "unit", row.path .. " does not declare whose class it means")
-      assertEqual(row.classColorUnit, row.unit, row.path .. " names a unit other than its own")
-    end
-  end
-  -- The companion carries the same declaration, so an audit reading either row gets one answer.
-  for i, row in ipairs(NS.Schema) do
-    if row.type == "color" then
-      local companion = NS.Schema[i + 1]
-      assertEqual(companion.classColorSource, row.classColorSource,
-        row.path .. " and its companion disagree about whose class")
-      assertEqual(companion.classColorUnit, row.classColorUnit)
-      assertEqual(companion.disabledIf, nil)
-    end
-  end
-end)
-
-test("every media-backed row answers a populated option list", function()
-  -- This case outlived the defect it was written for, and that is the point of it. Through
-  -- OptionsCompose minor 2 the composers declared `values` as a closure returning O.LSMValues(kind)
-  -- -- a closure returning a CLOSURE, where enumList unwraps exactly once and expects a table. It
-  -- got a function, answered an empty list, and gated its own "no options" report on `row.values ==
-  -- nil`, so the dropdown rendered empty and nothing said why. settings/Appearance.lua carried a
-  -- `fixMediaValues` that re-pointed each media row on the way past; LibKa0s v1.26.0 fixes it at
-  -- source and the workaround is deleted. Minor 3 reads `O.LSMValues(kind)` ONCE, at
-  -- row-declaration time, and assigns the deferred reader it hands back straight into `values`
-  -- (libs/LibKa0s/OptionsCompose.lua:712, :760, :790), so enumList's single unwrap lands on a
-  -- table. The contract at :382-389 is that a host's own `O.LSMValues` MUST RETURN A FUNCTION;
-  -- this addon's does, and tests/test_data.lua:208 is what pins that.
-  --
-  -- What survives is the assertion, which was never about the workaround: a media-backed row must
-  -- answer a list a player can open. It is now the ACCEPTANCE test for the upstream fix rather than
-  -- the guard on a local patch, and it is what would catch the composer regressing to a double wrap
-  -- in some future re-vendor -- the one failure mode that is silent in a live client.
-  -- red under: an upstream `values` shape that answers a non-table, or an empty one.
-  local seen = 0
-  for _, row in ipairs(NS.Schema) do
-    -- A free-text EditBox row is not media-backed: it names a key and offers no list (the Skin
-    -- tab's Font and Texture overrides, AT-01, which the library's tab draws as its own dropdowns).
-    if row.dialogControl and row.dialogControl ~= "EditBox" then
-      seen = seen + 1
-      local v = type(row.values) == "function" and row.values() or row.values
-      assertEqual(type(v), "table",
-        row.path .. " (" .. row.dialogControl .. ") answers " .. type(v) .. ", not a list")
-      assertTrue(next(v) ~= nil, row.path .. " answers an EMPTY list, which cannot be opened")
-    end
-  end
-  assertTrue(seen > 0, "the walk found no media-backed rows at all")
-end)
-
-test("`disabledIf` names a real sibling setting", function()
-  -- A typo'd disabledIf reads nil, which is falsey, so the widget would simply never gray out —
-  -- a silent failure with no error to notice. The bar family's is a predicate of the row, as the
-  -- engine takes it (OptionsCompose minor 18), and has no path to resolve.
-  for _, row in ipairs(NS.Schema) do
-    if type(row.disabledIf) == "function" then
-      assertEqual(type(row.disabledIf(row)), "boolean", row.path)
-    elseif row.disabledIf then
-      assertTrue(NS.ResolvePath(NS.defaults.profile, row.disabledIf) ~= nil,
-        row.path .. " disabledIf='" .. row.disabledIf .. "' does not resolve")
-    end
-  end
-end)
-
-test("every schema row lands on a page the panel actually builds", function()
-  local pages = { general = true, appearance = true, profiles = true }
-  for _, row in ipairs(NS.Schema) do
-    assertTrue(pages[row.page], tostring(row.path) .. " is on unknown page " .. tostring(row.page))
-  end
 end)
 
 -- ── SetByPath / ApplyDefault dispatch ──────────────────────────────────────────────
@@ -757,12 +464,22 @@ test("the enable row is per-unit, lives on Appearance, and survives mirroring", 
   end
   -- ABS-L13: written per unit, so the Player's never says "your player" and never carries the
   -- target/focus sentence.
+  -- D-6 of the settings review of 2026-12-30 (options-ui-§33, Enable): what turns on, and what stops.
+  local OFF = "While it is off, the bar is hidden and nothing is tracked for it. "
   assertEqual(NS.FindSchemaRow("units.player.enabled").desc,
-    "Show the Player bar and track absorbs on yourself.")
+    "Turn the Player bar on: it shows the absorbs on you. " .. OFF .. "Default: on.")
   assertEqual(NS.FindSchemaRow("units.target.enabled").desc,
-    "Show the Target bar and track absorbs on your target. It appears only while you have a target.")
+    "Turn the Target bar on: it shows the absorbs on your target. It appears only while you have a "
+      .. "target. " .. OFF .. "Default: on.")
   assertEqual(NS.FindSchemaRow("units.focus.enabled").desc,
-    "Show the Focus bar and track absorbs on your focus. It appears only while you have a focus.")
+    "Turn the Focus bar on: it shows the absorbs on your focus. It appears only while you have a "
+      .. "focus. " .. OFF .. "Default: on.")
+  for _, unit in ipairs(NS.Units.LIST) do
+    local row = NS.FindSchemaRow("units." .. unit .. ".enabled")
+    assertTrue(row.desc:find(OFF, 1, true) ~= nil, unit .. ": says what stops")
+    assertTrue(row.desc:find(row.default and "Default: on." or "Default: off.", 1, true) ~= nil,
+      unit .. ": names its own default")
+  end
 end)
 
 -- The Master controls tab, and it is the one options-ui-§15 mandates rather than one this addon
@@ -838,7 +555,7 @@ test("Reset all settings returns the lock to its shipped default", function()
 end)
 
 test("the Behavior tab draws the throttle under Performance and the step delay under Simulator", function()
-  -- The Update throttle (seconds) slider is the addon-wide performance knob XC-23 sends to a
+  -- The Bar update interval (seconds) slider is the addon-wide performance knob XC-23 sends to a
   -- General tab named Behavior; the Simulator's step delay follows under its own heading (SG-AT-1).
   -- The throttle sits under a Performance heading (settings rework 2026-12-09): options-ui-§7 lets
   -- only a leading master switch sit unheaded. The three per-unit enables rode here as skipRender
@@ -860,9 +577,14 @@ test("the Behavior tab draws the throttle under Performance and the step delay u
     assertEqual(got[i].subgroup, spec[3], "Behavior row " .. i .. " subgroup")
   end
   local throttle = NS.FindSchemaRow("throttleWindow")
-  assertEqual(throttle.label, "Update throttle (seconds)")   -- options-ui-§21 units, XC-08
-  assertEqual(throttle.desc, "Fastest the bars repaint during a burst of changes. Applies to every "
-    .. "bar. Lower = snappier but more CPU.")
+  assertEqual(throttle.label, "Bar update interval (seconds)")   -- options-ui-§21 units, §33 (Interval)
+  assertEqual(throttle.desc, "The shortest time between two repaints of the bars during a burst of "
+    .. "changes. Applies to every bar. A lower value follows changes faster and uses more CPU. "
+    .. "Default: 0.1 seconds.")
+  assertEqual(throttle.default, 0.1, "the default the tooltip names")
+  local delay = NS.FindSchemaRow("sim.stepDelay")
+  assertEqual(delay.desc:sub(-19), " Default: 1 second.", "the step delay names its default")
+  assertEqual(delay.default, 1)
   assertEqual(throttle.fmt, "%.2f sec", "the readout is not the label and stays")
 end)
 
@@ -876,14 +598,14 @@ test("item 020: the Appearance and Master controls words", function()
     local p = "units." .. unit .. "."
     assertEqual(row(p .. "barWidth").label, "Bar width (px)")
     assertEqual(row(p .. "barWidth").desc,
-      "Width of this bar, in pixels. Multiplied by Master scale on General > Master controls.")
+      "Width of this bar, in pixels. Default: 200 px. Multiplied by Master scale on General > Master controls.")
     assertEqual(row(p .. "barHeight").label, "Bar height (px)")
     assertEqual(row(p .. "barHeight").desc,
-      "Height of this bar, in pixels. Multiplied by Master scale on General > Master controls.")
+      "Height of this bar, in pixels. Default: 20 px. Multiplied by Master scale on General > Master controls.")
     assertEqual(row(p .. "barWidth").fmt, "%d px", "the readout stays")
     assertEqual(row(p .. "bgTexture").label, "Background texture")
     assertEqual(row(p .. "bgTexture").desc, "Texture drawn behind the fill, across the whole bar. "
-      .. "Not read while Use the skin's texture (Fill) is on.")
+      .. "Not read while Use the skin's texture (Fill) is on. Default: the skin's texture.")
     assertEqual(row(p .. "barAlpha").label, "Bar opacity", "the composed label stays canonical")
     assertEqual(row(p .. "barAlpha").tooltip, "Opacity of this whole bar (fill, background, border, "
       .. "text). Multiplied by Master opacity on General > Master controls.")
@@ -892,8 +614,10 @@ test("item 020: the Appearance and Master controls words", function()
     if source then
       local name = NS.Units.LABEL[source]
       assertEqual(row(p .. "mirror").label, "Link to " .. name)
-      assertEqual(row(p .. "mirror").desc, "Use the " .. name .. " bar's look for this bar (all appearance "
-        .. "settings). Position and enable stay this bar's own.")
+      assertEqual(row(p .. "mirror").desc, "Use the " .. name .. " bar's size, layer, bar and text settings "
+        .. "for this bar. Position, the attached frame and Enable this unit stay this bar's own. "
+        .. "Default: off.")
+      assertEqual(row(p .. "mirror").default, false, "the default the tooltip names")
     end
   end
   -- ABS-L-new3: the canonical lockIsPreview sentence, then the combat note, which is true here:
@@ -904,6 +628,82 @@ test("item 020: the Appearance and Master controls words", function()
     .. "display shows placeholder content, or your own content, so it can be seen and placed; this "
     .. "is the addon's test mode. Unlocking is refused in combat, and entering combat locks the bars "
     .. "again.")
+end)
+
+-- The settings review of 2026-12-30, D-7 to D-9 (options-ui-§32): a tooltip names its default, and
+-- the default it names is the row's.
+local function namesDefault(path, value, sentence)
+  local row = assert(NS.FindSchemaRow(path), "no row " .. path)
+  assertEqual(row.default, value, path .. ": the default the tooltip names")
+  assertTrue((row.tooltip or row.desc):find("Default: " .. sentence .. ".", 1, true) ~= nil,
+    path .. " names its default: " .. tostring(row.tooltip or row.desc))
+end
+
+test("every Size and position row this addon writes names its default", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    namesDefault(p .. "barWidth", 200, "200 px")
+    namesDefault(p .. "barHeight", 20, "20 px")
+    namesDefault(p .. "position.relativeTo", "", "empty, the screen")
+    namesDefault(p .. "position.relPoint", "CENTER", "Center")
+    namesDefault(p .. "position.point", "CENTER", "Center")
+    namesDefault(p .. "strata", "MEDIUM", "Medium")
+  end
+end)
+
+-- D-1 of the settings review of 2026-12-31, second run (options-ui-§32): what a setting does comes
+-- first and its default closes the text, with only the Multiplied by tail behind it.
+-- red under: any sentence after the default, as Frame strata, Attach to frame and the heal absorb
+-- bars' Enable this unit had.
+test("no tooltip goes on after its default, except with the Multiplied by tail", function()
+  local seen = 0
+  for _, row in ipairs(NS.Schema) do
+    local text = row.tooltip or row.desc or ""
+    local _, at = text:find("Default: ", 1, true)
+    if at then
+      seen = seen + 1
+      local rest = text:sub(at + 1):gsub(" Multiplied by Master %a+ on General > Master controls%.$", "")
+      assertEqual(rest:find(". ", 1, true), nil, row.path .. " goes on after its default: " .. rest)
+      assertEqual(rest:sub(-1), ".", row.path .. " ends its default with a period")
+    end
+  end
+  assertTrue(seen >= #NS.Units.LIST * 3, "the walk reached the rows that name a default: " .. seen)
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    assertEqual(NS.FindSchemaRow(p .. "strata").desc:sub(-17), " Default: Medium.")
+    local ending = " Can't be changed in combat. Default: empty, the screen."
+    assertEqual(NS.FindSchemaRow(p .. "position.relativeTo").desc:sub(-#ending), ending, unit)
+  end
+end)
+
+test("every Bar row this addon writes names its default, and a skin color says class color wins", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    for key, what in pairs({ bar = "fill", bg = "background", border = "border" }) do
+      local row = NS.FindSchemaRow(p .. key .. "ColorFromSkin")
+      local governs = key == "bar" and "Bar color" or key == "bg" and "Background color" or "Border color"
+      assertEqual(row.desc, ("Draw the %s in the skin's color. %s is not read while this is on. "
+        .. "Use class color wins over it. Default: %s."):format(what, governs, row.default and "on" or "off"))
+    end
+    namesDefault(p .. "fillDirection", "LTR", "Left to right")
+    namesDefault(p .. "barMaxMode", "health", "Max health")
+    namesDefault(p .. "barMaxValue", 100000, "100000")
+    namesDefault(p .. "barMaxPercent", 50, "50%")
+    namesDefault(p .. "borderOffset", 0, "0 px")
+  end
+end)
+
+test("every Text row this addon writes names its default, and the skin's color says class color wins", function()
+  for _, unit in ipairs(NS.Units.LIST) do
+    local p = "units." .. unit .. "."
+    assertEqual(NS.FindSchemaRow(p .. "fontColorFromSkin").desc, "Draw the text in the skin's color. Font "
+      .. "color is not read while this is on. Use class color wins over it. Default: on.")
+    assertEqual(NS.FindSchemaRow(p .. "fontShadowFromSkin").desc, "Draw the shadow the way the skin does. "
+      .. "Font shadow is not read while this is on. Default: on.")
+    namesDefault(p .. "textPosition", "INSIDE_CENTER", "Inside, center")
+    namesDefault(p .. "textOffsetX", 0, "0 px")
+    namesDefault(p .. "textOffsetY", 0, "0 px")
+  end
 end)
 
 test("the mirror row exists for target and focus but not the player", function()

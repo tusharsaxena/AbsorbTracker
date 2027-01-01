@@ -362,7 +362,8 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- DRAG_HANDLE.HEIGHT and GAP and TEST_STRIP.HEIGHT, the PS-AT review; modules/Bar.lua builds each
   -- bar's docked sim strip with TestStrip, AD-88-AT). reachedMembers re-runs that grep over the TOC's own file list with comments
   -- stripped, so a member the host starts reaching joins this case or turns it red.
-  -- AT-6 added the frame picker's four: modules/Attach.lua starts a pick with FramePick, resolves a
+  -- AT-6 added the frame picker's four, and AT-100 a fifth, FramePickStop, which the stand-down reaches
+  -- through Attach.CancelPick: modules/Attach.lua starts a pick with FramePick, resolves a
   -- stored name with ResolveFrame and checks a point against ANCHOR_POINTS; settings/Appearance.lua
   -- labels the anchor-point dropdowns with ANCHOR_POINT_LABELS.
   -- red under: NS.Widgets unpublished (both arms nil), or a stub missing DRAG_HANDLE or TEST_STRIP.
@@ -372,10 +373,11 @@ test("parity: the Widgets stub carries every Widgets member the addon reaches", 
   -- FadeShown: modules/Bar.lua's strip hide spares a bar that is fading out, and TS-6 has
   -- modules/Sim.lua's Host.PanelAnchor dock the step panel only beside a bar logically shown.
   local reached = { "ANCHOR_POINTS", "ANCHOR_POINT_LABELS", "DragHandle", "DRAG_HANDLE", "FadeSetShown",
-    "FadeShown", "Fader", "FaderOf", "FramePick", "RegisterFade", "ResolveFrame", "TEST_STRIP", "TestStrip" }
+    "FadeShown", "Fader", "FaderOf", "FramePick", "FramePickStop", "RegisterFade", "ResolveFrame",
+    "TEST_STRIP", "TestStrip" }
   local derived = reachedMembers("Widgets")
   local want = "ANCHOR_POINTS,ANCHOR_POINT_LABELS,DRAG_HANDLE,DragHandle,FadeSetShown,FadeShown,Fader,FaderOf,"
-    .. "FramePick,RegisterFade,ResolveFrame,TEST_STRIP,TestStrip"
+    .. "FramePick,FramePickStop,RegisterFade,ResolveFrame,TEST_STRIP,TestStrip"
   assertTrue(table.concat(derived, ",") == want,
     "the host reaches exactly " .. want .. " of the Widgets major, derived: "
     .. table.concat(derived, ","))
@@ -400,11 +402,12 @@ end)
 
 test("parity: the Sim stub carries every Sim member the addon reaches", function()
   -- The Perf and Widgets cases' shape (ABT-14): modules/Sim.lua publishes the live
-  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert six-member stub, and
+  -- LibKa0s-Sim-1.0 session as NS.Sim, or with the library absent an inert seven-member stub, and
   -- the session publishes far more than the host touches. The reached set is derived:
   --   grep -rhoE 'NS\.Sim[:.][A-Za-z_]+' core modules settings | sort -u
-  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop, RunVerb, Status and Stop (Status
-  -- since TS-6, the diagnostics report's sim section). ShowPanel left
+  -- answers AddListener, HidePanel, IsActive, IsPanelShown, OnStop, RefreshPanel, RunVerb, Status and Stop (Status
+  -- since TS-6, the diagnostics report's sim section; RefreshPanel since TS-1 of
+  -- docs/test-sim/2026-12-31, a Bar maximum changed under an open step window). ShowPanel left
   -- the set (and the stub) with ABT-13: the host no longer wraps it, the library's onShown tells it.
   -- AddListener and OnStop are excluded: both are called only inside modules/Sim.lua's live branch,
   -- after Lib:New, so the degraded build never reaches them. Stop joined the derived set with TS-1
@@ -415,7 +418,7 @@ test("parity: the Sim stub carries every Sim member the addon reaches", function
   -- red under: a stub member removed (IsPanelShown, say), or NS.Sim unpublished on either arm.
   local LIVE_ONLY = { AddListener = true, OnStop = true }
   local derived = reachedMembers("NS%.Sim")
-  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RunVerb,Status,Stop",
+  assertTrue(table.concat(derived, ",") == "AddListener,HidePanel,IsActive,IsPanelShown,OnStop,RefreshPanel,RunVerb,Status,Stop",
     "the host reaches exactly these members of NS.Sim, derived: " .. table.concat(derived, ","))
   local reached = {}
   for _, k in ipairs(derived) do

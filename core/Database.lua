@@ -12,11 +12,12 @@ function NS:InitDB()
         -- Profile changes repaint the bar and refresh an open panel. Guard RegisterCallback so
         -- the headless AceDB mock (no CallbackHandler) doesn't error. One handler per event,
         -- because debug-logging-§10 words each event's one line by the event
-        -- (core/AbsorbTracker.lua); all three share the same repaint.
+        -- (core/AbsorbTracker.lua); the first three share the same repaint, a delete only logs.
         if NS.db.RegisterCallback then
             NS.db.RegisterCallback(NS, "OnProfileChanged", NS.OnProfileChanged)
             NS.db.RegisterCallback(NS, "OnProfileCopied", NS.OnProfileCopied)
             NS.db.RegisterCallback(NS, "OnProfileReset", NS.OnProfileReset)
+            NS.db.RegisterCallback(NS, "OnProfileDeleted", NS.OnProfileDeleted)
         end
     end
     -- Fallback when AceDB is unavailable: a minimal db-like table backed by the raw SV global.
@@ -260,9 +261,17 @@ function NS.RetireFonts(t)
     return n
 end
 
--- The account-wide schema ladder, in order. `apply` runs BEFORE the version line is logged, so a
--- step's own [Migrate] output still precedes its "vX -> vY" stamp. Built once at file load — the
--- ladder has grown three times now, and a new version should be one row here, not another arm.
+-- Every [Migrate] line. The upgrade runs at login, when logging is always off, so a line through the
+-- plain sink could never land: these wait in the console's at-enable queue and are written, once,
+-- when logging is turned on (debug-logging-§8). It builds the line whatever the flag says, so it is
+-- called only for work that was done or that failed; a store already current holds nothing.
+local function note(fmt, ...)
+    NS.DebugLog.DebugAtEnable("Migrate", fmt, ...)
+end
+
+-- The account-wide schema ladder, in order. Each step's own [Migrate] line comes first and the run's
+-- one "vX -> vY" line last. Built once at file load — the ladder has grown three times now, and a new
+-- version should be one row here, not another arm.
 --
 -- A step never writes `schemaVersion`: the runner owns the stamp (savedvariables-§1) and advances
 -- it only past a step that returned. A PROFILE-scoped step walks every stored profile through
@@ -278,7 +287,7 @@ local SCHEMA_STEPS = {
             return true
         end)
         if cleared > 0 then
-            NS.Debug("Migrate", "cleared `updateInterval` from %s profile(s)", cleared)
+            note("cleared `updateInterval` from %s profile(s)", cleared)
         end
     end },
     -- v3 is stamp-only: the per-unit lift is gated on the PER-PROFILE stamp and already ran
@@ -291,7 +300,7 @@ local SCHEMA_STEPS = {
         -- every profile.
         local dropped = dropKeyEverywhere("hidden")
         if dropped > 0 then
-            NS.Debug("Migrate", "dropped `hidden` from %s profile(s)", dropped)
+            note("dropped `hidden` from %s profile(s)", dropped)
         end
     end },
     { to = 5, apply = function()
@@ -312,8 +321,7 @@ local SCHEMA_STEPS = {
             return true
         end)
         if mapped > 0 then
-            NS.Debug("Migrate", "mapped `showOnlyInCombat` onto `visibility` on %s profile(s)",
-                mapped)
+            note("mapped `showOnlyInCombat` onto `visibility` on %s profile(s)", mapped)
         end
     end },
     { to = 6, apply = function()
@@ -358,7 +366,7 @@ local SCHEMA_STEPS = {
             return moved
         end)
         if reset > 0 then
-            NS.Debug("Migrate", "put the bars back on the skin on %s profile(s)", reset)
+            note("put the bars back on the skin on %s profile(s)", reset)
         end
     end },
     { to = 7, apply = function()
@@ -382,14 +390,14 @@ local SCHEMA_STEPS = {
             return any
         end)
         if moved > 0 then
-            NS.Debug("Migrate", "moved the bars' Font flags to From skin on %s profile(s)", moved)
+            note("moved the bars' Font flags to From skin on %s profile(s)", moved)
         end
     end },
     { to = 8, apply = function()
         -- v8: the bars' colors and shadow follow the skin, on every stored profile.
         local moved = forEachProfile(NS.ResetProfileToSkin)
         if moved > 0 then
-            NS.Debug("Migrate", "put the bars' colors on the skin on %s profile(s)", moved)
+            note("put the bars' colors on the skin on %s profile(s)", moved)
         end
     end },
     { to = 9, apply = function()
@@ -412,7 +420,7 @@ local SCHEMA_STEPS = {
             return any
         end)
         if moved > 0 then
-            NS.Debug("Migrate", "moved the old default border to None on %s profile(s)", moved)
+            note("moved the old default border to None on %s profile(s)", moved)
         end
     end },
     { to = 10, apply = function()
@@ -424,7 +432,7 @@ local SCHEMA_STEPS = {
             return type(p) == "table" and NS.RetireFonts(p) > 0
         end)
         if moved > 0 then
-            NS.Debug("Migrate", "moved Ka0s Friz Quadrata TT to Ka0s Ubuntu on %s profile(s)", moved)
+            note("moved Ka0s Friz Quadrata TT to Ka0s Ubuntu on %s profile(s)", moved)
         end
     end },
     { to = 11, apply = function()
@@ -455,7 +463,7 @@ local SCHEMA_STEPS = {
             return any
         end)
         if kept > 0 then
-            NS.Debug("Migrate", "kept target and focus off and linked on %s profile(s)", kept)
+            note("kept target and focus off and linked on %s profile(s)", kept)
         end
     end },
 }
@@ -472,20 +480,26 @@ NS.__migrationSteps = SCHEMA_STEPS
 -- the retry and nothing more (ABT-20): a step walks every profile, so the profiles before the one
 -- that raised are already changed, and "left as they were" would be untrue.
 local function runLadder(g, profile)
+    local first = g.schemaVersion
+    local function noteReached()
+        if g.schemaVersion == first then return end
+        note("v%s \226\134\146 v%s", first, g.schemaVersion) -- glyph: mono (a debug-console line)
+    end
     for _, step in ipairs(SCHEMA_STEPS) do
         if g.schemaVersion < step.to then
             local from = g.schemaVersion
             local ok, err = pcall(step.apply, profile)
             if not ok then
-                NS.Debug("Migrate", "v%s \226\134\146 v%s failed: %s", from, step.to, tostring(err))
+                noteReached()
+                note("step v%s failed: %s", step.to, tostring(err))
                 NS.Format("Settings upgrade stopped at v%s -> v%s; it will retry on next login",
                     from, step.to)
                 return false
             end
-            NS.Debug("Migrate", "v%s \226\134\146 v%s", from, step.to)
             g.schemaVersion = step.to
         end
     end
+    noteReached()
     return true
 end
 
@@ -515,7 +529,7 @@ function NS:RunMigrations()
     local swept, err = pcall(function()
         local lifted = migrateAllProfiles()
         if lifted > 0 then
-            NS.Debug("Migrate", "lifted %s profile(s) to v3", lifted)
+            note("lifted %s profile(s) to v3", lifted)
         end
 
         -- Backfill absorbs the legacy pre-AceDB flat SavedVariables shape and the no-AceDB fallback
@@ -529,7 +543,7 @@ function NS:RunMigrations()
     end)
     if not swept then
         legacySnapshot = nil
-        NS.Debug("Migrate", "pre-ladder sweep failed: %s", tostring(err))
+        note("pre-ladder sweep failed: %s", tostring(err))
         NS.Format("Settings upgrade stopped at v%s; it will retry on next login", g.schemaVersion)
         return
     end

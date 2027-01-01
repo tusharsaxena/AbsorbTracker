@@ -91,12 +91,15 @@ end
 
 --- The frames THIS ADDON has on screen. A bare `M.__shownFrames()` answers for the whole build,
 --- including the settings panels earlier suites opened and never closed, so the survey is narrowed
---- to the bars — which are the frames a stand-down is answerable for.
-local function shownBars()
+--- to the bars and the simulator's step window — the frames a stand-down is answerable for (AT-101a).
+local function shownFrames()
   local out = {}
   for _, unit in ipairs(NS.Units.LIST) do
     local bar = NS.bars[unit]
     if bar and bar.__shown then out[#out + 1] = unit end
+  end
+  for _, f in ipairs(M.__shownFrames()) do
+    if f.__name == "AbsorbTrackerSimPanel" then out[#out + 1] = "the sim step window" end
   end
   return out
 end
@@ -163,6 +166,61 @@ test("disabled 4: no timer, ticker or OnUpdate is left armed", function()
   enable()
 end)
 
+--- Start a real pick on `unit`'s bar, run `down` with the settings window's reopen counted, and
+--- answer how many times it reopened. The pick is stopped either way, so a red case leaves nothing.
+local function pickThrough(unit, down)
+  local W, realOpen, opened = NS.Widgets, NS.OpenUnitSettings, 0
+  NS.OpenUnitSettings = function() opened = opened + 1 end
+  local ok, err = pcall(function()
+    assertTrue(NS.Attach.Pick(unit), "precondition: the pick started")
+    assertTrue(W.FramePickActive(), "precondition: the overlay is up")
+    assertTrue(#M.__timers() > 0, "precondition: the overlay's OnUpdate is running")
+    down()
+    assertFalse(W.FramePickActive(), "the picker's overlay is still on screen")
+    assertEqual(#M.__timers(), 0, "the overlay's OnUpdate outlived the stand-down")
+  end)
+  W.FramePickStop()
+  NS.OpenUnitSettings = realOpen
+  if not ok then error(err, 0) end
+  return opened
+end
+
+-- AT-100 (docs/audits/2026-12-30): a pick in progress is armed work, and its next click would attach
+-- the bar and reopen the settings of an addon that is off. Nothing is written and nothing reopens.
+-- red under: a StandDown that leaves the pick running, or one that ends it through onCancel.
+test("disabled 4: a frame pick in progress is stopped, writing and reopening nothing", function()
+  bringUp()
+  local before = NS.Units.Position("target")
+  assertEqual(pickThrough("target", disable), 0, "the settings reopened on a disabled addon")
+  assertEqual(NS.Units.Position("target"), before, "a position was written")
+  enable()
+end)
+
+-- red under: a stop hung on the `enabled` row's onChange instead of the one StandDown.
+test("disabled 4: the perf hold stops a frame pick in progress too", function()
+  bringUp()
+  local ok, err = pcall(pickThrough, "target", function() NS.lifecycle:Hold("perf") end)
+  NS.lifecycle:Release("perf")
+  if not ok then error(err, 0) end
+end)
+
+-- The picker is one overlay shared by every addon on the same LibKa0s copy.
+-- red under: a CancelPick that calls FramePickStop without asking whose pick is running.
+test("disabled 4: another addon's frame pick is left running", function()
+  bringUp()
+  local W = NS.Widgets
+  assertTrue(NS.Attach.Pick("target"), "precondition: this addon picked first")
+  local realOpen = NS.OpenUnitSettings
+  NS.OpenUnitSettings = function() end
+  W.FramePick({ owner = "SomeOtherAddon", onPick = function() end })
+  NS.OpenUnitSettings = realOpen
+  disable()
+  local active = W.FramePickActive()
+  W.FramePickStop()
+  enable()
+  assertTrue(active, "the other addon's pick was stopped")
+end)
+
 -- ── 5. every frame that was shown is hidden ────────────────────────────────────────────────────
 
 test("disabled 5: every frame that was on screen is hidden, and stays hidden", function()
@@ -171,15 +229,57 @@ test("disabled 5: every frame that was on screen is hidden, and stays hidden", f
   -- visibly running while it claims to be off. The second half of this case is that property — an
   -- APPEARANCE pass over a stood-down addon must not put a bar back.
   bringUp()
-  local F_on = shownBars()
+  local F_on = shownFrames()
   assertTrue(#F_on > 0, "precondition: at least one bar is on screen")
 
   disable()
-  assertEqual(#shownBars(), 0, "bars still shown: " .. joined(shownBars()))
+  assertEqual(#shownFrames(), 0, "frames still shown: " .. joined(shownFrames()))
 
   NS.ForEachUnit(function(unit) NS.ApplyVisibility(unit) end)
-  assertEqual(#shownBars(), 0, "the show ladder let a bar back while disabled")
+  assertEqual(#shownFrames(), 0, "the show ladder let a bar back while disabled")
   enable()
+end)
+
+--- Open the idle step window, run `down`, and check that it is gone and the Sim mode box unticked.
+local function idleWindowThrough(down)
+  NS.Sim:HidePanel()
+  NS.Sim:RunVerb("")
+  assertTrue(NS.Sim:IsPanelShown(), "precondition: the step window is open")
+  assertFalse(NS.Sim:IsActive(), "precondition: nothing is playing")
+  assertTrue(NS.IsSimOn(), "precondition: the Sim mode box reads ticked")
+  down()
+  assertEqual(#shownFrames(), 0, "frames still shown: " .. joined(shownFrames()))
+  assertFalse(NS.IsSimOn(), "the Sim mode box still reads ticked")
+end
+
+-- AT-101 (docs/audits/2026-12-30): NS.SimStop acts only on a running session, so the window open with
+-- nothing playing used to stay up, its box ticked, on an addon that refuses every start.
+-- red under: a StandDown that leaves the window to NS.SimStop.
+test("disabled 5: the simulator's idle step window closes, and the Sim mode box unticks", function()
+  bringUp()
+  local ok, err = pcall(idleWindowThrough, disable)
+  NS.Sim:HidePanel()
+  enable()
+  if not ok then error(err, 0) end
+end)
+
+test("disabled 5: the perf hold closes the idle step window too", function()
+  bringUp()
+  local ok, err = pcall(idleWindowThrough, function() NS.lifecycle:Hold("perf") end)
+  NS.Sim:HidePanel()
+  NS.lifecycle:Release("perf")
+  if not ok then error(err, 0) end
+end)
+
+-- red under: the hide hung on NS.SimStop, which a second `/at debug hold` reaches as well.
+test("disabled 5: a debug hold leaves the idle step window open", function()
+  bringUp()
+  NS.Sim:RunVerb("")
+  NS.HoldPreview(5)
+  local shown = NS.Sim:IsPanelShown()
+  NS.ClearPreview()
+  NS.Sim:HidePanel()
+  assertTrue(shown, "a hold closed the step window")
 end)
 
 -- ── 6. no write, no line, no frame, from any game event ────────────────────────────────────────
@@ -215,7 +315,7 @@ test("disabled 6: firing every baseline event writes nothing, says nothing, show
   assertEqual(#writes, 0, "SavedVariables writes from a game event: " .. #writes
     .. (writes[1] and (" (" .. writes[1].path .. ")") or ""))
   assertEqual(#M.__printed(), 0, "lines printed: " .. table.concat(M.__printed(), " / "))
-  assertEqual(#shownBars(), 0, "a frame was shown: " .. joined(shownBars()))
+  assertEqual(#shownFrames(), 0, "a frame was shown: " .. joined(shownFrames()))
   assertFalse(NS.GetSetting("locked"), "`locked` was rewritten by a game event")
 
   -- THE FALSIFICATION HALF. Everything above is equally true of an addon that is inert and of a
@@ -310,7 +410,7 @@ test("disabled 6: a skin switch and the sim window's OnShow while down write, sa
     assertEqual(#M.__svWrites(), 0, "SavedVariables writes while down: "
       .. (M.__svWrites()[1] and M.__svWrites()[1].path or ""))
     assertEqual(#M.__printed(), 0, "lines printed: " .. joined(M.__printed()))
-    assertEqual(#shownBars(), 0, "a frame was shown: " .. joined(shownBars()))
+    assertEqual(#shownFrames(), 0, "a frame was shown: " .. joined(shownFrames()))
     enable()
     assertTrue(passes >= 1, "the stand-up replays APPEARANCE")
   end)
@@ -562,7 +662,7 @@ test("disabled 8: the left click opens the panel; the menu grays Locked and stil
   local writes = M.__svWrites()
   assertEqual(#writes, 0, "a disabled addon's left click wrote SavedVariables: "
     .. (writes[1] and writes[1].path or ""))
-  assertEqual(#shownBars(), 0, "the click showed a frame: " .. joined(shownBars()))
+  assertEqual(#shownFrames(), 0, "the click showed a frame: " .. joined(shownFrames()))
   assertEqual(#M.__printed(), 0, "the left click prints nothing: " .. joined(M.__printed()))
 
   local Menu = dofile("tests/mock_menu.lua")(M)
@@ -578,7 +678,7 @@ test("disabled 8: the left click opens the panel; the menu grays Locked and stil
     menu:Click("Locked")
     assertEqual(#M.__svWrites(), 0, "a grayed Locked wrote SavedVariables")
     assertTrue(NS.GetSetting("locked"), "the lock did not move")
-    assertEqual(#shownBars(), 0, "the menu showed a frame: " .. joined(shownBars()))
+    assertEqual(#shownFrames(), 0, "the menu showed a frame: " .. joined(shownFrames()))
 
     -- Enabled is live, and it is `/at enable` itself: the way back is one click away.
     object.OnClick(object, "RightButton")

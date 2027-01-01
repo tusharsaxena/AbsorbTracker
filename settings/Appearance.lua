@@ -43,12 +43,14 @@
 --            [Border color]           [Use class color]
 --            [Use the skin's border]  [Use the skin's color]
 --            [Border offset (px)]      <- AT-3, the last of BorderGroup's `extra`
---     Text   [Font]                   [Font size]
+--     Text   -- Font --
+--            [Font]                   [Font size]
 --            [Font color]             [Use class color]
 --            [Font flags]             [Font shadow]
 --            [Use the skin's font]    [Use the skin's color]
 --            [Use the skin's shadow]
---            [Text position]           <- AT-2, the addon's extras after the font block
+--            -- Placement --           <- AT-2, the addon's own rows after the font block
+--            [Text position]
 --            [Text X offset (px)]     [Text Y offset (px)]
 --
 -- FOLLOWING THE SKIN (skinning-§6). Each composer takes `fromSkin = true` and appends its
@@ -165,7 +167,7 @@ local function barMaxRows(p, unit)
                 .. "this unit's max health. Custom value fills it at a number you set, so a small "
                 .. "shield can read as a full bar. Percentage of max health fills it at that share "
                 .. "of max health; while the game hides max health (restricted content on Retail), "
-                .. "the bar uses max health. A larger absorb pins the bar full.",
+                .. "the bar uses max health. A larger absorb pins the bar full. Default: Max health.",
             default    = unitDefaults.barMaxMode,
             values     = BAR_MAX_VALUES,
             startsLine = true,
@@ -176,7 +178,7 @@ local function barMaxRows(p, unit)
             type      = "number",
             label     = "Custom maximum",
             desc      = "The absorb amount that fills this bar. Type the number in the box for "
-                .. "an exact value.",
+                .. "an exact value. Default: 100000.",
             default   = unitDefaults.barMaxValue,
             min = C.MIN_BAR_MAX_VALUE, max = C.MAX_BAR_MAX_VALUE, step = 1, fmt = "%d",
             shownWhen = { path = modePath, equals = "custom" },
@@ -187,7 +189,7 @@ local function barMaxRows(p, unit)
             type      = "number",
             label     = "Share of max health (%)",
             desc      = "The share of this unit's max health that fills the bar. While the game "
-                .. "hides max health (restricted content on Retail), the bar uses max health.",
+                .. "hides max health (restricted content on Retail), the bar uses max health. Default: 50%.",
             default   = unitDefaults.barMaxPercent,
             min = C.MIN_BAR_MAX_PERCENT, max = C.MAX_BAR_MAX_PERCENT, step = 1, fmt = "%d%%",
             shownWhen = { path = modePath, equals = "percent" },
@@ -207,15 +209,19 @@ for i, v in ipairs(NS.Constants.TEXT_POSITIONS) do
 end
 
 --- One of the value text's two offset rows (AT-2): whole pixels in the C.MIN_TEXT_OFFSET ..
---- C.MAX_TEXT_OFFSET range, the first of the pair opening its line. Grayed while Text position is
+--- C.MAX_TEXT_OFFSET range, on Text > Placement, the first of the pair opening its line. Grayed while Text position is
 --- Hidden, the one choice that draws no text to move (options-ui-§22: disabledIf, not hidden).
-local function textOffsetRow(p, unit, key, label, desc)
+local function textOffsetRow(p, unit, key, order, label, desc)
     return {
         path       = p .. key,
+        page       = PAGE,
         unit       = unit,
+        group      = "Text",
+        subgroup   = "Placement",
+        order      = order,
         type       = "number",
         label      = label,
-        desc       = desc .. " Not read while Text position is Hidden.",
+        desc       = desc .. " Not read while Text position is Hidden. Default: 0 px.",
         default    = unitDefaults[key],
         min = NS.Constants.MIN_TEXT_OFFSET, max = NS.Constants.MAX_TEXT_OFFSET,
         step = 1, fmt = "%d px",
@@ -293,13 +299,22 @@ local function followsSkin(row, companion, token)
     return row
 end
 
---- The companion of the swatch or the shadow row named `governs`, for a block's `extra`.
-local function colorFromSkin(path, unitName, label, governs, default)
+--- The companion of a swatch or a shadow row, for a block's `extra`.
+local function fromSkinRow(path, unitName, label, desc, default)
     if default == nil then default = true end
     return {
         path = path, unit = unitName, type = "bool", label = label, default = default,
-        desc = "Draw this in the skin's look. " .. governs .. " is not read while this is on.",
+        desc = ("%s Default: %s."):format(desc, default and "on" or "off"),
     }
+end
+
+--- A swatch's companion: `what` is the surface it paints, `governs` the swatch's label. It names the
+--- class color box because that one wins (core/Data.lua reads it first; options-ui-§32, D-8 of the
+--- settings review of 2026-12-30).
+local function colorFromSkin(path, unitName, what, governs, default)
+    return fromSkinRow(path, unitName, "Use the skin's color",
+        ("Draw the %s in the skin's color. %s is not read while this is on. Use class color wins over it.")
+            :format(what, governs), default)
 end
 
 -- ── Size and position > Position (ATF-03) ───────────────────────────────────────
@@ -475,7 +490,7 @@ local function attachRows(unit, p)
                 .. "beside it. Empty puts the bar back on the screen. The bar stays where it is, and "
                 .. "the offsets above become relative to the frame. A frame that is not loaded yet "
                 .. "is used once it loads; until then the bar sits on the screen. /fstack shows "
-                .. "frame names. Not in combat.",
+                .. "frame names. Can't be changed in combat. Default: empty, the screen.",
             validate = function(v)
                 if InCombatLockdown() then return false, "Can't attach a bar in combat." end
                 return NS.Attach.ValidName(v)
@@ -487,10 +502,10 @@ local function attachRows(unit, p)
         },
         anchorPointRow(unit, p, "relPoint", 71, "Frame anchor point",
             "The point of the frame this bar is attached to (the screen, when it is not) that the "
-                .. "bar is anchored to. The offsets above are measured from it."),
+                .. "bar is anchored to. The offsets above are measured from it. Default: Center."),
         anchorPointRow(unit, p, "point", 72, "Bar anchor point",
             "The point of this bar that sits on the frame anchor point, moved by the offsets "
-                .. "above. Dragging a bar that is not attached sets both points too."),
+                .. "above. Dragging a bar that is not attached sets both points too. Default: Center."),
     }
 end
 
@@ -521,6 +536,10 @@ NS.PositionResetHooks = {}
 
 local function addUnitRows(unit)
     local p = "units." .. unit .. "."
+    -- Size and Layer come with the link, so a linked unit's Size and position tab leaves them out and
+    -- draws its own Position and Attach alone, under the hint settings/UnitPanel.lua puts there (D-2
+    -- of the settings review of 2026-12-30; options-ui-§22). Nil for the two sources, which have no link.
+    local whenUnlinked = NS.Units.LinkSource(unit) and { path = p .. "mirror", equals = false } or nil
     -- The unit's own shipped defaults, for the two a heal-absorb bar ships differently (AT-8): its
     -- fill color and that color's skin companion, off. Every other default is every unit's.
     local own = NS.defaults.profile.units[unit] or unitDefaults
@@ -544,8 +563,10 @@ local function addUnitRows(unit)
             order    = 10,
             type    = "number",
             label   = "Bar width (px)",
-            desc    = "Width of this bar, in pixels. Multiplied by Master scale on General > Master controls.",
+            desc    = "Width of this bar, in pixels. Default: 200 px. "
+                .. "Multiplied by Master scale on General > Master controls.",
             default = unitDefaults.barWidth,
+            shownWhen = whenUnlinked,
             min = 50, max = 500, step = 1, fmt = "%d px",
         },
         {
@@ -557,8 +578,10 @@ local function addUnitRows(unit)
             order    = 20,
             type    = "number",
             label   = "Bar height (px)",
-            desc    = "Height of this bar, in pixels. Multiplied by Master scale on General > Master controls.",
+            desc    = "Height of this bar, in pixels. Default: 20 px. "
+                .. "Multiplied by Master scale on General > Master controls.",
             default = unitDefaults.barHeight,
+            shownWhen = whenUnlinked,
             min = 10, max = 100, step = 1, fmt = "%d px",
         },
     }
@@ -572,8 +595,8 @@ local function addUnitRows(unit)
     -- ── Size and position > Layer (AT-9, issue #9) ───────────────────────────
     --
     -- options-ui-§16's strata row: labeled Frame strata, frame-layering-§1's BACKGROUND to HIGH,
-    -- and the library's one strata tooltip over the row's own values, with only a host sentence
-    -- before it. On a Size and position tab it sits under Layer, which stays even with this one
+    -- and the library's one strata tooltip over the row's own values, with a host sentence before
+    -- it and the default after it (options-ui-§32). On a Size and position tab it sits under Layer, which stays even with this one
     -- row (the standing exception to options-ui-§7's one-row merge). There is no Frame level row:
     -- the bars are toplevel peers, so their order inside a strata is the last one grabbed.
     -- Orders 80+, after Position's 50-60 and Attach's 70-72, so the four subsections stay runs.
@@ -591,8 +614,9 @@ local function addUnitRows(unit)
         label   = "Frame strata",
         desc    = ("Each bar has its own; a bar linked to %s uses the %s bar's."):format(
             strataSource, strataSource)
-            .. (strataTip ~= "" and (" " .. strataTip) or ""),
+            .. (strataTip ~= "" and (" " .. strataTip) or "") .. " Default: Medium.",
         default = unitDefaults.strata,
+        shownWhen = whenUnlinked,
         values  = STRATA_VALUES,
     }
 
@@ -614,7 +638,7 @@ local function addUnitRows(unit)
     -- follows it: what a full bar means is part of how the fill reads, so its rows are extras of
     -- the same block, after Fill direction.
     local fillExtra = {
-        colorFromSkin(p .. "barColorFromSkin", unit, "Use the skin's color", "Bar color",
+        colorFromSkin(p .. "barColorFromSkin", unit, "fill", "Bar color",
             own.barColorFromSkin),
         {
             path    = p .. "fillDirection",
@@ -622,7 +646,7 @@ local function addUnitRows(unit)
             type    = "string",
             label   = "Fill direction",
             desc    = "Which edge the absorb fill grows from. Left to right starts at the "
-                .. "bar's left edge; right to left starts at its right edge.",
+                .. "bar's left edge; right to left starts at its right edge. Default: Left to right.",
             default = unitDefaults.fillDirection,
             values  = FILL_DIRECTION_VALUES,
         },
@@ -667,7 +691,7 @@ local function addUnitRows(unit)
         type    = "string",
         label   = "Background texture",
         desc    = "Texture drawn behind the fill, across the whole bar. Not read while "
-            .. "Use the skin's texture (Fill) is on.",
+            .. "Use the skin's texture (Fill) is on. Default: the skin's texture.",
         default = unitDefaults.bgTexture,
         dialogControl = "Ka0sMedia_Statusbar",
         values = H.LSMValues("statusbar"),
@@ -682,7 +706,7 @@ local function addUnitRows(unit)
         companionKey = "useClassColorBg",
         label        = "Background color",
         classColor   = classColor,
-        extra        = { colorFromSkin(p .. "bgColorFromSkin", unit, "Use the skin's color", "Background color") },
+        extra        = { colorFromSkin(p .. "bgColorFromSkin", unit, "background", "Background color") },
         defaults     = {
             bgColor         = unitDefaults.bgColor,
             useClassColorBg = unitDefaults.useClassColorBg,
@@ -712,7 +736,7 @@ local function addUnitRows(unit)
         -- after its mandated rows (options-ui-§16: "a border offset goes in spec.extra"). It is not
         -- governed by Use the skin's border: no skin states an offset, so it is the player's always.
         extra      = {
-            colorFromSkin(p .. "borderColorFromSkin", unit, "Use the skin's color", "Border color"),
+            colorFromSkin(p .. "borderColorFromSkin", unit, "border", "Border color"),
             {
                 path    = p .. "borderOffset",
                 unit    = unit,
@@ -720,7 +744,7 @@ local function addUnitRows(unit)
                 label   = "Border offset (px)",
                 desc    = "How far the border sits from the bar's edge, in pixels. Positive pushes "
                     .. "it outward, past the bar; negative pulls it inward, over the bar. 0 draws it "
-                    .. "on the edge.",
+                    .. "on the edge. Default: 0 px.",
                 default = unitDefaults.borderOffset,
                 min = NS.Constants.MIN_BORDER_OFFSET, max = NS.Constants.MAX_BORDER_OFFSET,
                 step = 1, fmt = "%d px",
@@ -742,7 +766,7 @@ local function addUnitRows(unit)
         },
     }))
 
-    -- ── Text ──────────────────────────────────────────────────────────────────
+    -- ── Text > Font ───────────────────────────────────────────────────────────
     --
     -- The canonical font block, six rows over three lines. `keys` keeps `useClassColorText`, the path
     -- this addon has always stored the companion under; `fontShadow` is the one leaf that had no
@@ -751,6 +775,7 @@ local function addUnitRows(unit)
         prefix     = p,
         page       = PAGE,
         group      = "Text",
+        subgroup   = "Font",
         order      = 10,
         classColor = classColor,
         fromSkin   = true,
@@ -758,26 +783,9 @@ local function addUnitRows(unit)
         -- with fromSkin, the minimum font setting every element carries.
         flagsFromSkin = true,
         extra      = {
-            colorFromSkin(p .. "fontColorFromSkin", unit, "Use the skin's color", "Font color"),
-            colorFromSkin(p .. "fontShadowFromSkin", unit, "Use the skin's shadow", "Font shadow"),
-            -- Where the text sits, and its nudge (AT-2, issue #2): the addon's own extras, after
-            -- the font block and its companions (options-ui-§16: "More rows MAY follow, after the
-            -- block"). Each opens its line, so the position reads alone and the offsets pair.
-            {
-                path       = p .. "textPosition",
-                unit       = unit,
-                type       = "string",
-                label      = "Text position",
-                desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
-                    .. "outside it (left or right of the bar, or above or below it), or hidden.",
-                default    = unitDefaults.textPosition,
-                values     = TEXT_POSITION_VALUES,
-                startsLine = true,
-            },
-            textOffsetRow(p, unit, "textOffsetX", "Text X offset (px)",
-                "How far the absorb amount moves right of its Text position, in pixels (left is negative)."),
-            textOffsetRow(p, unit, "textOffsetY", "Text Y offset (px)",
-                "How far the absorb amount moves up from its Text position, in pixels (down is negative)."),
+            colorFromSkin(p .. "fontColorFromSkin", unit, "text", "Font color"),
+            fromSkinRow(p .. "fontShadowFromSkin", unit, "Use the skin's shadow",
+                "Draw the shadow the way the skin does. Font shadow is not read while this is on."),
         },
         keys       = { useClassColorFont = "useClassColorText" },
         defaults   = {
@@ -788,6 +796,34 @@ local function addUnitRows(unit)
             fontFromSkin      = unitDefaults.fontFromSkin,
         },
     }))
+
+    -- ── Text > Placement ──────────────────────────────────────────────────────
+    --
+    -- Where the text sits, and its nudge (AT-2, issue #2): the addon's own rows, after the font
+    -- block and its companions (options-ui-§16: "More rows MAY follow, after the block"), under a
+    -- heading of their own since the settings review of 2026-12-30 (D-4): the tab covers two
+    -- subjects (options-ui-§7, §13). Each opens its line, so the position reads alone and the
+    -- offsets pair. Orders 200+, clear of the font block's 10-90.
+    rows[#rows + 1] = {
+        path       = p .. "textPosition",
+        page       = PAGE,
+        unit       = unit,
+        group      = "Text",
+        subgroup   = "Placement",
+        order      = 200,
+        type       = "string",
+        label      = "Text position",
+        desc       = "Where the absorb amount sits: inside the bar (left, center or right), "
+            .. "outside it (left or right of the bar, or above or below it), or hidden. "
+            .. "Default: Inside, center.",
+        default    = unitDefaults.textPosition,
+        values     = TEXT_POSITION_VALUES,
+        startsLine = true,
+    }
+    rows[#rows + 1] = textOffsetRow(p, unit, "textOffsetX", 210, "Text X offset (px)",
+        "How far the absorb amount moves right of its Text position, in pixels (left is negative).")
+    rows[#rows + 1] = textOffsetRow(p, unit, "textOffsetY", 220, "Text Y offset (px)",
+        "How far the absorb amount moves up from its Text position, in pixels (down is negative).")
 
     -- The mirror flag ("Link to Player"). Not rendered in the page body — Helpers.RenderUnitPanel
     -- draws it as a band checkbox above the tab strip — but kept in the schema so
@@ -815,8 +851,8 @@ local function addUnitRows(unit)
             order      = 20,
             type       = "bool",
             label      = "Link to " .. sourceLabel,
-            desc       = "Use the " .. sourceLabel .. " bar's look for this bar (all appearance settings). "
-                .. "Position and enable stay this bar's own.",
+            desc       = "Use the " .. sourceLabel .. " bar's size, layer, bar and text settings for this bar. "
+                .. "Position, the attached frame and Enable this unit stay this bar's own. Default: off.",
             -- Off the shipped defaults: unlinked for a new profile since ATF-02.
             default    = NS.defaults.profile.units[unit].mirror,
         }

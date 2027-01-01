@@ -28,8 +28,8 @@ local _, NS = ...
 --   * The fade's five (FF-2, modules/Bar.lua and modules/Display.lua): FadeSetShown shows or hides
 --     at once, Fader and FaderOf answer nil (no fader on a bar), RegisterFade does nothing, and
 --     FadeShown answers the frame's own IsShown (TS-1 and TS-6 of docs/test-sim/2026-12-16).
---   * The frame picker's four (AT-6, modules/Attach.lua): FramePick answers false, so "Pick a frame"
---     starts nothing; ResolveFrame answers nil, so an attached bar sits on the screen at its
+--   * The frame picker's five (AT-6, modules/Attach.lua): FramePick answers false, so "Pick a frame"
+--     starts nothing; FramePickStop does nothing, there being no pick to stop (AT-100); ResolveFrame answers nil, so an attached bar sits on the screen at its
 --     offsets; ANCHOR_POINTS and ANCHOR_POINT_LABELS carry the nine points, so the anchor-point rows
 --     still read and write. A typed frame name is stored either way and resolves under the library.
 
@@ -52,6 +52,7 @@ NS.Widgets = {
     -- modules/Display.lua adds HEIGHT into SIM_STRIP_ROOM: no sim strip, no room kept for one.
     TEST_STRIP  = { HEIGHT = 0 },
     FramePick   = function() return false end,
+    FramePickStop = function() end,
     -- The fade's four (LibKa0s v1.134.0, WidgetsFade; FF-2): no library, no fader, so a bar shows
     -- and hides at once, no fader is attached or found, and the config has nowhere to go.
     FadeSetShown = function(frame, on) frame:SetShown(on and true or false) end,

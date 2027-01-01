@@ -532,11 +532,18 @@ local function printProfileHelp()
     end
 end
 
+-- The log's copy of a refusal, naming the guard (debug-logging-§8), in the dispatcher's own shape.
+-- The refusals `use` and the bare name make are the library's lines.
+local function noteProfileRefusal(verb, guard)
+    NS.Debug("Cmd", "refused profile %s: %s", verb, guard)
+end
+
 -- The four name-taking verbs share one guard: no name means print that verb's own Usage line and
 -- do nothing. Wrapping is done once at file load, so a dispatch allocates nothing.
 local function needsName(verb, fn)
     return function(db, name)
         if name == "" then
+            noteProfileRefusal(verb, "no name given")
             return print("Usage: /at profile " .. verb .. " <name>")
         end
         return fn(db, name)
@@ -553,7 +560,8 @@ local function profileExists(db, name)
     return false
 end
 
-local function printNotFound(name)
+local function printNotFound(verb, name)
+    noteProfileRefusal(verb, "not found")
     print("Profile '" .. name .. "' not found \226\128\148 /at profile list shows them")
 end
 
@@ -602,6 +610,7 @@ local PROFILE_VERBS = {
     -- deferred to it (NS.WithAdoptionDeferred, core/AbsorbTracker.lua): one adoption per command.
     new = needsName("new", function(db, name)
         if profileExists(db, name) then
+            noteProfileRefusal("new", "already exists")
             return print("Profile '" .. name .. "' already exists \226\128\148 /at profile use "
                 .. name .. " switches to it, /at profile reset resets it")
         end
@@ -613,18 +622,20 @@ local PROFILE_VERBS = {
     -- AceDB's CopyProfile raises on the current or a missing name, so both are refused first.
     copy = needsName("copy", function(db, name)
         if name == db:GetCurrentProfile() then
+            noteProfileRefusal("copy", "current profile")
             return print("Cannot copy a profile onto itself")
         end
-        if not profileExists(db, name) then return printNotFound(name) end
+        if not profileExists(db, name) then return printNotFound("copy", name) end
         db:CopyProfile(name)
         print("Copied settings from profile '" .. name .. "'")
     end),
 
     delete = needsName("delete", function(db, name)
         if name == db:GetCurrentProfile() then
+            noteProfileRefusal("delete", "current profile")
             return print("Cannot delete the current profile")
         end
-        if not profileExists(db, name) then return printNotFound(name) end
+        if not profileExists(db, name) then return printNotFound("delete", name) end
         db:DeleteProfile(name, true)   -- silent: we print our own line
         print("Deleted profile '" .. name .. "'")
     end),
@@ -638,6 +649,7 @@ local PROFILE_VERBS = {
 function runProfile(rest)
     local db = NS.db
     if not db or not db.SetProfile then
+        NS.Debug("Cmd", "refused profile: AceDB-3.0 missing")
         return print("Profile system requires AceDB-3.0")
     end
 
@@ -820,15 +832,26 @@ cli = SlashLib:New({
     end)(),
 
     -- The schema seams. SetByPath rather than a bare write, so a CLI change takes the same path a
-    -- panel change does: the [Set] debug line, the row's onChange, and the panel refresh.
+    -- panel change does: the [Set] debug line, the row's onChange, and the panel refresh. Its answer
+    -- goes back to the library: on a refusal (`false, err, why`) that prints the reason in chat and
+    -- writes one `[Cmd] refused set <path>` line, where it would otherwise echo the old value.
     get          = function(path) return NS.GetSetting(path) end,
     set          = function(path, v)
-        NS.SetByPath(path, v)
+        local ok, err, why = NS.SetByPath(path, v)
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
+        return ok, err, why
     end,
     findRow      = NS.SchemaRuntime.FindRow,
+    -- A row that refuses its own default (Attach to frame, in combat) says why here, in chat and in
+    -- the log, and answers nothing, so the library echoes the value that stayed. Handing it the
+    -- `false` would print "no default", which is not the reason.
     applyDefault = function(row)
-        NS.ApplyDefault(row)
+        local ok, err, why = NS.ApplyDefault(row)
+        local reason = why or err
+        if ok == false and reason then
+            NS.Debug("Cmd", "refused reset %s: %s", row.path, reason)
+            print(reason)
+        end
         if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
     end,
     allRows      = allRows,

@@ -65,7 +65,7 @@ table, and a refusal line of this addon's own routed through `NS.L`. Both were a
 implementation of a rule the dispatcher now applies, and the second one is the one that drifts.
 
 **The refusal line is the collection's, not this addon's.** `lib.DISABLED_LINE_FORMAT` is one
-spelling for eleven addons — plain-text brand, an em dash with a single space either side,
+spelling for the whole collection — plain-text brand, an em dash with a single space either side,
 `enable it with` and the command in gold with its leading slash, no trailing period and no second
 line. It is **not** routed through `NS.L`: a translated override here would give a player running
 four Ka0s addons four different answers to the same question. `NS.Slash:DisabledLine()` publishes
@@ -81,7 +81,8 @@ a reset with no default, and the profile switch's unavailable, already-current, 
 unknown-profile refusals. This file used to find the gate's refusal by matching the dispatcher's
 printed line against `DisabledLine()`; that match is gone, so each refusal is one line. The
 refusals of this addon's own verbs, which the dispatcher never sees (`/at debug hold`, `/at toggle
-<unknown unit>`), stay this file's `[Cmd]` lines ([debug.md](./debug.md#coverage)).
+<unknown unit>`, `/at profile`'s `new`, `copy` and `delete`), and a setting that refuses its own
+default on `/at reset <path>`, stay this file's `[Cmd]` lines ([debug.md](./debug.md#coverage)).
 
 The polarity is still deliberate. `liveVerbs` names what keeps answering, so **a verb added tomorrow
 is gated by default** and has to argue its way onto the list:
@@ -153,7 +154,7 @@ word that is not a sub-verb is not lowercased at all: the whole remainder goes t
 `CliProfile` as a profile name.
 
 **Schema paths are fully qualified.** The pre-1.9 unqualified `/at set barWidth 250` is rejected:
-`FindSchemaRow` has no bare-key row for a per-unit setting. Only the twenty-two unit-agnostic rows —
+`FindSchemaRow` has no bare-key row for a per-unit setting. Only the twenty-three unit-agnostic rows —
 `enabled`, `visibility`, `scale`, `alpha`, `locked`, `throttleWindow`, the simulator's
 `sim.stepDelay`, the Window tab's `general.fade`, `general.fadeIn`, `general.fadeOut` and `general.toolScale`, the
 session-only `state.debugConsole` and `state.sim`, the global-store
@@ -170,12 +171,12 @@ session-only `state.debugConsole` and `state.sim`, the global-store
 | `/at enable` / `/at disable` | `setEnabled` | The reserved pair (slash-commands-§2), and **aliases rather than a second switch**: each writes the `enabled` path the Master controls tab's Enable checkbox writes, through the same `NS.SetByPath` seam, so the row's `onChange` runs whichever surface was used and neither surface can hold a different answer. No second key, no session flag. The echo is slash-commands-§5's single-line `path = value` form, read back from the store. **The pair is not one-way:** the write moves the `disabled` hold on the stand-down latch (`core/Lifecycle.lua`) so the addon goes genuinely inert, but the dispatcher, the `COMMANDS` table, the settings registration, the AceDB handle and the launcher registration are **setup, not features** and stay up — so a bare `/at`, `/at help`, `/at version`, the whole schema CLI and `/at enable` itself all still answer with the addon off. The launcher menu's **Enabled** entry runs these same two handlers, out of `NS.COMMANDS` (`core/LauncherSetup.lua`). |
 | `/at list` | `cli:CliList` | Every schema row and its current value, grouped by `groupKey` — `[appearance / player]` for a per-unit page, a bare `[general]` otherwise. |
 | `/at get <path>` | `cli:CliGet` | One row's stored value, in the same `key = value` shape `/at list` prints. |
-| `/at set <path> <value>` | `cli:CliSet` | Type-aware parse, then `NS.SetByPath` plus `NS.RefreshOptionsPanel` — the same seam the panel widget writes through. The echo **re-reads** what was stored, so a clamp is visible. |
-| `/at reset <path>` | `cli:CliReset` | Reset one row to its default via `NS.ApplyDefault`. A whole page is the panel's Defaults button, not a verb. |
+| `/at set <path> <value>` | `cli:CliSet` | Type-aware parse, then `NS.SetByPath` plus `NS.RefreshOptionsPanel` — the same seam the panel widget writes through. The echo **re-reads** what was stored, so a clamp is visible. A value the row refuses stores nothing: chat gives the reason in place of the echo, and the log gets one `[Cmd] refused set <path>` line. |
+| `/at reset <path>` | `cli:CliReset` | Reset one row to its default via `NS.ApplyDefault`. A row that refuses its default (**Attach to frame**, in combat) keeps its value: chat gives the reason and then echoes the value that stayed, and the log gets one `[Cmd] refused reset <path>: <reason>` line, written by this file's `applyDefault` closure. A whole page is the panel's Defaults button, not a verb. |
 | `/at resetall` | `runResetAll` → `NS.Helpers.RestoreAllDefaults` | Reset the active profile to the shipped defaults. Shared with the panel's Reset All button and the popup; the acknowledgment sits **inside** the guard, so a load without `settings/OptionsSetup.lua` says it cannot rather than claiming success. |
 | `/at resetposition` | `runResetPosition` → `NS.Helpers.ResetAllPositions` | Clear every unit's saved position and re-anchor. Same guard, same reason. |
 | `/at lock` / `/at unlock` | inline | `NS.SetByPath("locked", …)`, then `echoStored("locked")` — the same helper `setEnabled` uses: it refreshes an open options panel so **Lock frame** moves with the verb, and prints slash-commands-§5's `locked = true` shape read back from the store, so an unlock the row's `onChange` refuses in combat is echoed as the `locked = true` it left behind rather than as a success line. The launcher menu's **Locked** entry runs these same two handlers, out of `NS.COMMANDS` (`core/LauncherSetup.lua`), so it writes the path through the same seam; the launcher's left click opens the settings panel and writes nothing (launcher-§2, LibKa0s-Launcher minor 4). |
-| `/at toggle [player\|target\|focus\|playerheal\|targetheal\|focusheal]` | `runToggle` | Bare: flip **every** bar — all off if any is on, otherwise all on. With a unit token (one of the three health bars or the three heal-absorb bars): that one bar. See the note below. |
+| `/at toggle [player\|target\|focus\|playerheal\|targetheal\|focusheal]` | `runToggle` | Bare: flip **every** bar — all off if any is on, otherwise all on. With a unit token (one of the three absorb bars or the three heal-absorb bars): that one bar. See the note below. |
 | `/at debug [on\|off]` | `runDebug` | Bare toggles the console **window**; `on`/`off` set session logging through `NS.DebugLog:SetEnabled`. |
 | `/at diagnostics`, `/at debug diagnostics` | `runDiagnostics` | The diagnostics report (debug-logging-§14): `NS.DebugLog:RunDiagnostics()` turns session logging on first when it is off (`NS.DebugLog:SetEnabled(true)`, as `/at debug on` would; a `/reload` turns it off again), appends the report to the console after whatever trace is there, and shows the console. The console's orange **Diagnostics** title-bar link is a third way to run the same call. The sections are `modules/Diagnostics.lua`'s; the markers, header, cap and chat line are the library's. The only two slash forms: `/at debug diag`, `/at diag` and any other short name are not aliases (`debug diag` toggles the window like any unknown word; `diag` is an unknown command). |
 | `/at debug events` | `runDebug` → `printRejectedEvents` | Every event name the client refused this session (`NS.State.rejectedEvents`, events-frames-taint-§1), comma-joined, or `Rejected events: none`. |
@@ -270,7 +271,7 @@ generic dispatcher knows nothing about.
 ## Help output convention
 
 ```
-[AT] v2.2.0 — slash commands (/absorbtracker is an alias for /at)
+[AT] v2.3.0 — slash commands (/absorbtracker is an alias for /at)
   /at help — List available commands
   /at config — Open the settings panel
 ```

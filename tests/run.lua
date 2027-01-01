@@ -268,6 +268,8 @@ Kit.run{
   suites = {
     "test_loadorder",
     "test_schema",
+    -- The per-row invariants, peeled out of test_schema (AT-103).
+    "test_schema_integrity",
     -- Item 020's guard: every stored path, default and range as they stood before the layout pass.
     "test_layoutguard",
     "test_database",
@@ -287,6 +289,8 @@ Kit.run{
     "test_bus",
     "test_data",
     "test_display",
+    -- The unlocked placeholder, the value hold and the lock, peeled out of test_display (AT-103).
+    "test_display_preview",
     "test_draghandle",
     -- frame-layering: where each bar frame sits, read through the kit's opt-in layer recorder.
     "test_layers",

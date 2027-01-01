@@ -13,7 +13,7 @@ vararg), handed to LibDBIcon-1.0 under that same name — LibDBIcon keys the but
 by it, so the spelling is not cosmetic. LibDBIcon draws the minimap button from that table and any
 broker display draws its own row from it, so there is one `OnClick`, one icon and one identity
 (launcher-§1). Its **`label` is `Ka0s Absorb Tracker`** — the brand name in plain text, because a
-broker row is printed beside the other ten Ka0s addons and that one string is what decides whether
+broker row is printed beside the other Ka0s addons and that one string is what decides whether
 they read as one collection. It is `NS.Constants.BRAND`, the **one** plain-text brand constant —
 the same string `settings/Slash.lua` hands the dispatcher as `brandName`, because slash-commands-§7
 makes the disabled refusal line carry exactly this spelling and two literals would be two brand

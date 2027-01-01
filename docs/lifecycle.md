@@ -75,6 +75,13 @@ one was written.
   ([ARCHITECTURE.md → Known Limitations](./ARCHITECTURE.md#known-limitations)).
 - **Every timer**: the coalescing repaint (`NS.CancelPendingRepaint`) and the `/at debug hold` preview
   hold (`NS.ClearPreview`).
+- **The simulator's step window** (AT-101), whether or not a session is playing. A running session
+  ends through `NS.ClearPreview`; `StandDown` then hides the window itself, and the *Sim mode* box
+  unticks with it.
+- **A frame pick in progress** (*Pick a frame*, AT-100). `StandDown` calls `NS.Attach.CancelPick()`,
+  which stops the library's picker with no callback: the overlay and its `OnUpdate` go, nothing is
+  written and the settings do not reopen. The picker is shared by every addon on the same LibKa0s
+  copy, so a pick another addon started is left alone.
 - **The first-run skin picker.** `NS.HideSkinPicker` takes a shown picker down (its pending preview
   put back to the stored skin), takes a queued one out of the library's queue and drops a held
   combat start, all without marking it seen, so it comes back on the next login the addon stands up
@@ -104,7 +111,7 @@ holds its half pending, and `core/Lifecycle.lua` carries that note.
 
 The chat command registration, the dispatcher and `NS.COMMANDS`; the settings-category registration
 and the panel body (`CreateOptionsPanel` is deliberately outside `OnEnable`'s latch gate); the AceDB
-handle, the single write seam and the three profile callbacks; and the launcher's registration. The
+handle, the single write seam and the four profile callbacks; and the launcher's registration. The
 addon is inert; its command surface is not the addon.
 
 ## Standing up rebuilds from current state

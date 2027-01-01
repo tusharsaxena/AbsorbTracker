@@ -130,6 +130,43 @@ test("Appearance: picking a unit visited before re-shows that unit's rows", func
   end)
 end)
 
+test("Appearance: a tab kept while a unit was linked is not re-shown once it is unlinked", function()
+  -- D-2 of the settings review of 2026-12-30. Size and position draws rows for a linked unit too, so
+  -- the library's own key (page, unit, tab, disabled) no longer tells the two bodies apart.
+  -- red under: dropping `keepKey` from settings/UnitPanel.lua.
+  withAppearance(function(ctx)
+    local cfg = NS.db.profile.units.target
+    local savedMirror = cfg.mirror
+    cfg.mirror = true
+    local function pick(unit)
+      local dd = ctx.__bannerWidget
+      dd.callbacks.OnValueChanged(dd, "OnValueChanged", unit)
+    end
+    local function drawsWidth()
+      local found = false
+      local function walk(w)
+        for _, child in ipairs(w.children or {}) do
+          if child.labelText == "Bar width (px)" then found = true end
+          walk(child)
+        end
+      end
+      walk(ctx.scroll)
+      return found
+    end
+    local ok, err = pcall(function()
+      pick("target")
+      assertTrue(not drawsWidth(), "linked: the width is the Player bar's")
+      pick("player")
+      cfg.mirror = false   -- what the page's Defaults does while Player is on screen: refreshers alone
+      pick("target")
+      assertTrue(drawsWidth(), "unlinked: its own width is drawn, not the kept linked body")
+      pick("player")
+    end)
+    cfg.mirror = savedMirror
+    if not ok then error(err, 0) end
+  end)
+end)
+
 test("Appearance: a structural refresh lets the kept tabs go", function()
   -- red under: the page keeping a body across RefreshPanel(ctx, true) (a profile switch, a skin
   -- change), which would re-show rows a structural change has redrawn.

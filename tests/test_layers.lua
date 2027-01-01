@@ -245,7 +245,7 @@ test("a bar linked to Player draws in the Player bar's strata", function()
   end)
 end)
 
-test("the Frame strata row: per unit, Size and position > Layer, the library's tooltip last", function()
+test("the Frame strata row: per unit, Size and position > Layer, the library's tooltip before the default", function()
   local tip = NS.Helpers.StrataTooltip(LAYERS.STRATA_CHOICES)
   assertTrue(type(tip) == "string" and tip ~= "", "the live library answers the strata tooltip")
   for _, unit in ipairs(NS.Units.LIST) do
@@ -260,8 +260,10 @@ test("the Frame strata row: per unit, Size and position > Layer, the library's t
     for i, v in ipairs(row.values) do values[i] = v.value end
     assertEqual(table.concat(values, ","), table.concat(LAYERS.STRATA_CHOICES, ","), unit .. " values")
     local desc = row.tooltip or row.desc
-    assertEqual(desc:sub(-#tip), tip, unit .. ": the library's tooltip closes the row's text")
-    assertTrue(#desc > #tip, unit .. ": with a host sentence before it")
+    -- Only the default follows the library's text (options-ui-§32).
+    local ending = " " .. tip .. " Default: Medium."
+    assertEqual(desc:sub(-#ending), ending, unit .. ": the library's tooltip, then the default")
+    assertTrue(#desc > #ending, unit .. ": with a host sentence before it")
     -- The host sentence names the bar's own link source (AT-REV): Player heal absorb for the
     -- heal-absorb bars, never Player.
     local source = NS.Units.LABEL[NS.Units.LinkSource(unit) or unit]

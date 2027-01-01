@@ -31,7 +31,7 @@ untracked-target stub `options-ui-§1` names (see
 ## Fan-out, and why the messages carry no payload
 
 Each Display handler fans out over `NS.ForEachUnit`, repainting/re-appearancing/re-positioning all
-three bars per message — this is what keeps the bus messages payload-free (no "which unit" to
+six bars per message — this is what keeps the bus messages payload-free (no "which unit" to
 carry).
 
 Each message has exactly one sender concept and one consuming module. The display functions
@@ -59,8 +59,9 @@ next `OnShow`. A panel widget's own write takes `Helpers.RefreshScalars` instead
 
 ## The other callback bus: AceDB
 
-`NS:InitDB` registers one handler per event: `NS.OnProfileChanged`, `NS.OnProfileCopied` and
-`NS.OnProfileReset` (`core/AbsorbTracker.lua`). All three share one body: they lift the profile,
+`NS:InitDB` registers one handler per event: `NS.OnProfileChanged`, `NS.OnProfileCopied`,
+`NS.OnProfileReset` and `NS.OnProfileDeleted` (`core/AbsorbTracker.lua`). A delete never takes the
+active profile, so its handler only logs `[Set] deleted profile '<name>'`. The other three share one body: they lift the profile,
 republish `UNITS` / `POSITION` / `APPEARANCE` / `REPAINT` on the bus and refresh an open panel.
 They differ only in their one debug line, worded by the event (debug-logging-§10):
 `[Profile] changed → <name>` for a switch, `[Set] copied profile '<source>' → '<name>'` for a copy,

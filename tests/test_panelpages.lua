@@ -303,6 +303,10 @@ test("a tab click keeps the chrome block, and never grows a second copy of it", 
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 end)
 
+-- What a linked unit's tabs say (D-2 of the settings review of 2026-12-30).
+local MIRROR_HINT = "Linked to Player. Size, layer, bar and text come from the Player bar. "
+  .. "Untick Link to Player above to give this unit its own look."
+
 test("a mirrored unit STILL gets its tab strip, with the mirrored state as content", function()
   -- The reversal. A mirrored unit used to get no strip at all, on the argument that its five tabs
   -- hold nothing to click through. options-ui-§13 answers that the other way round: the strip is a
@@ -330,14 +334,14 @@ test("a mirrored unit STILL gets its tab strip, with the mirrored state as conte
     end
   end
   walk(ctx.scroll)
-  assertTrue(texts["Linked to Player. Untick Link to Player above to give this unit its own look."],
+  assertTrue(texts[MIRROR_HINT],
     "the mirrored state is explained in the page body, under the strip")
 
   ctx.unit = "player"
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 end)
 
-test("a mirrored unit shows only its chrome block, no appearance rows", function()
+test("a mirrored unit shows its chrome block and none of the linked rows", function()
   local panel = barPanel()
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__lastUnitCtx
@@ -703,7 +707,7 @@ test("the chrome block's group goes back to AceGUI's pool one render late, never
 end)
 
 test("the mirrored hint is a full-width line followed by a ROW_VSPACER", function()
-  -- What is left in the scroll for a mirrored unit: RenderTabbedSchema's disabled notice (a
+  -- What is left in a mirrored unit's scroll on Bar and Text: RenderTabbedSchema's disabled notice (a
   -- full-width Label, through TextRow) and the ROW_VSPACER the library adds under it, so the hint
   -- keeps the vertical rhythm of a schema row -- and nothing after them (disabledReplaces).
   -- AddSpacer builds a SimpleGroup with a fixed height, which is what tells the spacer apart.
@@ -711,17 +715,25 @@ test("the mirrored hint is a full-width line followed by a ROW_VSPACER", functio
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__lastUnitCtx
   NS.db.profile.units.focus.mirror = true
-  ctx.unit = "focus"
+  ctx.unit, ctx.activeTab = "focus", "Bar"
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 
   local kids = ctx.scroll.children
   assertEqual(kids[1].type, "Label", "the hint is a line of its own")
-  assertEqual(kids[1].text, "Linked to Player. Untick Link to Player above to give this unit its own look.")
+  assertEqual(kids[1].text, MIRROR_HINT)
   assertEqual(kids[2].type, "SimpleGroup")
   assertEqual(kids[2].height, Helpers.ROW_VSPACER, "and it is followed by a ROW_VSPACER")
   assertEqual(kids[3], nil, "and nothing under it: the hint replaces the rows")
 
-  ctx.unit = "player"
+  -- Size and position draws the same line and spacer, and then the bar's own place (D-2).
+  ctx.activeTab = "Size and position"
+  NS.Helpers.RenderUnitPanel(ctx, "appearance")
+  kids = ctx.scroll.children
+  assertEqual(kids[1].text, MIRROR_HINT)
+  assertEqual(kids[2].height, Helpers.ROW_VSPACER)
+  assertTrue(kids[3] ~= nil, "Position and Attach follow the hint")
+
+  ctx.unit, ctx.activeTab = "player", nil
   NS.Helpers.RenderUnitPanel(ctx, "appearance")
 end)
 

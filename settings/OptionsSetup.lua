@@ -81,6 +81,18 @@ local lib = LibStub and LibStub("LibKa0s-Options-1.0", true)
 -- The descriptor
 -- ---------------------------------------------------------------------
 
+--- A settings page's write. A value the row refuses (its `validate`) stores nothing and the library
+--- puts the widget back to the stored one, so the reason is said here, in chat and in the log. The
+--- verb's refusal is the Slash library's to say (settings/Slash.lua).
+local function writeFromPage(path, value)
+    local ok, err, why = NS.SetByPath(path, value)
+    if ok == false then
+        NS.Debug("Set", "%s refused: %s", path, why or err)
+        print(why or err)
+    end
+    return ok, err, why
+end
+
 local descriptor = {
     parentTitle   = PARENT_TITLE,
     mainPanelName = "AbsorbTrackerMainPanel",
@@ -98,7 +110,7 @@ local descriptor = {
     -- rather than capturing the members, which keeps them the one seam a suite can spy on; neither
     -- carries a gate (a refusal would belong in the row's `validate`, which a reset also reaches).
     get          = function(path) return NS.GetSetting(path) end,
-    set          = function(path, value) return NS.SetByPath(path, value) end,
+    set          = writeFromPage,
     -- The exemptions above are the runtime's `resetExempt`, honored inside every sweep this
     -- library drives (RestoreDefaults and RestoreAllDefaults both open a bracket around their walk).
     applyDefault = function(row) return NS.ApplyDefault(row) end,

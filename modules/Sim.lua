@@ -118,6 +118,13 @@ local function stepLabel(lead, fraction)
     return (STEP_LABEL[lead][Host.ShareOf(LABEL_SOURCE[lead])]):format(math.floor(fraction * 100 + 0.5))
 end
 
+--- `step`'s label in today's words: the descriptor's panel.stepLabel, asked whenever the step window
+--- paints a row or a step prints its line, because the Bar maximum can change after a session built
+--- its list (TS-1, docs/test-sim/2026-12-31).
+function Host.StepWords(step)
+    return stepLabel(step.lead, step.fraction)
+end
+
 --- The seconds from row `i` of `s` to the next row of the story, or Host.DEFAULT_WAIT on its last.
 local function stepWait(s, i)
     local rows = s.rows
@@ -154,7 +161,6 @@ end
 -- The pace of a playing stepper (SG-AT-1): the seconds between two steps, the `sim.stepDelay`
 -- setting, read at each step. The scripted `wait` of a step is only the fallback when the stored
 -- value is not one the slider can make.
-Host.STEP_DELAY = NS.defaults.profile.sim.stepDelay
 Host.STEP_DELAY_MIN, Host.STEP_DELAY_MAX, Host.STEP_DELAY_STEP = 0.5, 10, 0.5
 
 --- Whether `v` is a pace the setting takes.
@@ -231,6 +237,7 @@ function Host.Prepare(_, _, _, ready)
     -- The sim's world shows its bars (TS-2): every enabled bar, whatever the visibility mode or the
     -- unit, as unlocking does (NS.ShouldShowBar's sim rung). The stop clears it before its own pass.
     Host.showing = true
+    Host.step = nil
     Host.scale = Host.ReadScale()
     if NS.bus then NS.bus:SendMessage(NS.MSG.VISIBILITY) end
     -- Every bar drawing the made-up shield says so: the cyan strip on its top edge (AD-88-AT).
@@ -250,12 +257,26 @@ end
 --- so a bar on the default reads exactly as before and a bar on a Custom maximum reads the share of
 --- its value.
 function Host.Play(step)
+    Host.step = step
     local health = Host.scale or Host.ReadScale()
     NS.PaintHold(function(unit)
         local scale = NS.ResolveBarMax(unit, health)
         return math.floor(Host.TrackFor(step, unit) * scale + 0.5), scale
     end)
-    return step.label
+    return Host.StepWords(step)
+end
+
+--- Paint the step on screen again, on every shown bar (TS-4, docs/test-sim/2026-12-30). The APPEARANCE
+--- handler's last act (modules/Display.lua), so a bar turned on, or given another Bar maximum,
+--- mid-session reads the current step at once, not from the next one. Outside a session it paints no bar.
+--- A shown step window is repainted when the pass changed what a story's shares are of, playing or
+--- idle, so its list never names the old maximum (TS-1, docs/test-sim/2026-12-31).
+function NS.RepaintSimStep()
+    if Host.showing and Host.step then Host.Play(Host.step) end
+    local shield, heal = Host.ShareOf(LABEL_SOURCE.shield), Host.ShareOf(LABEL_SOURCE.heal)
+    if shield == Host.shieldShare and heal == Host.healShare then return end
+    Host.shieldShare, Host.healShare = shield, heal
+    if NS.IsSimWindowShown() then NS.Sim:RefreshPanel() end
 end
 
 --- Whether a session is painting the bars, so the show ladder passes its visibility and unit-exists
@@ -317,7 +338,12 @@ if Lib then
         debug = function(_, fmt, ...) if NS.Debug then NS.Debug("Sim", fmt, ...) end end,
         panel = {
             title = function() return "Absorb Tracker - SIM" end,
+            stepLabel = function(step) return Host.StepWords(step) end,
             anchorTo = function() return Host.PanelAnchor() end,
+            -- No close mark and no Escape while a session runs, both back when it is idle (AT-102, Sim
+            -- minor 8): with every bar turned off mid-session the bars' strips go with them, and this
+            -- window is the one marker left (preview-mode, *The in-game simulator*).
+            close = "session",
             -- Every change of the step window's own shown flag (R7-SIM): ShowPanel from any route,
             -- HidePanel, and the close mark and Escape, which hide the frame directly. The session's
             -- listener below does not fire for a window alone, so this is what re-reads the Sim
@@ -330,7 +356,7 @@ if Lib then
     NS.Sim:AddListener(function() Host.RefreshPage() end)
     -- The stop: the hold goes with the session, unlocked bars get their placeholder, live data returns.
     NS.Sim:OnStop(function()
-        Host.showing = false
+        Host.showing, Host.step = false, nil
         if NS.ClearPreview then NS.ClearPreview() end
         if NS.InPreview and NS.InPreview() then NS.ForEachUnit(NS.PaintPlaceholder) end
         -- VISIBILITY first: the bars the sim showed go back to what the ladder says (TS-2).
@@ -349,6 +375,7 @@ else
         Stop = function() return false end,
         HidePanel = function() end,
         IsPanelShown = function() return false end,
+        RefreshPanel = function() end,
         RunVerb = function() NS.Print(line); return false, "absent" end,
     }
 end

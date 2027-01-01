@@ -204,17 +204,20 @@ test("position rows: the page's Defaults puts every bar back in the stack", func
   end)
 end)
 
--- The page's existing behavior: a linked unit's tabs show the hint instead of their rows.
--- red under: Position rows that stay on screen over a linked unit. The unlinked half comes first,
--- so the case cannot pass on a page that draws no Position rows at all.
-test("position rows: a linked unit's Size and position tab shows the hint, Position rows included", function()
+-- A position is never part of the link, so a linked unit's tab keeps its Position rows and drops the
+-- linked ones (D-2 of the settings review of 2026-12-30; until then the hint replaced them all).
+-- red under: a linked unit's tab drawing the hint alone, or the Size rows left over it. The unlinked
+-- half comes first, so the case cannot pass on a page that draws no Size rows at all.
+test("position rows: a linked unit's Size and position tab keeps Position and its reset, without Size", function()
   guarded(function()
     local ctx = open("focus")
     assertTrue(slider(ctx, "X offset") ~= nil, "precondition: an unlinked focus draws them")
+    assertTrue(slider(ctx, "Bar width (px)") ~= nil, "precondition: and the Size rows")
     NS.db.profile.units.focus.mirror = true
     ctx = open("focus")
-    assertEqual(slider(ctx, "X offset"), nil, "no Position rows on a linked unit")
-    assertEqual(button(ctx, "Reset unit position"), nil, "and no reset button")
+    assertTrue(slider(ctx, "X offset") ~= nil, "the Position rows stay on a linked unit")
+    assertTrue(button(ctx, "Reset unit position") ~= nil, "and so does the reset button")
+    assertEqual(slider(ctx, "Bar width (px)"), nil, "the Size rows come from the Player bar")
   end)
 end)
 

@@ -225,6 +225,8 @@ test("Text position: three rows per unit, last on Text, after the font block", f
     assertEqual(pos.label, "Text position")
     assertEqual(pos.type, "string")
     assertEqual(pos.group, "Text")
+    -- red under: the three rows riding in the font block's own section again (D-4, 2026-12-30).
+    assertEqual(pos.subgroup, "Placement")
     assertEqual(pos.default, "INSIDE_CENTER")
     local vals = {}
     for i, v in ipairs(pos.values) do
@@ -237,6 +239,7 @@ test("Text position: three rows per unit, last on Text, after the font block", f
       assertTrue(row ~= nil, unit .. ": a " .. key .. " row")
       assertEqual(row.type, "number")
       assertEqual(row.group, "Text")
+      assertEqual(row.subgroup, "Placement")
       assertEqual(row.min, C.MIN_TEXT_OFFSET); assertEqual(row.max, C.MAX_TEXT_OFFSET)
       assertEqual(row.step, 1)
       assertEqual(type(row.disabledIf), "function", key .. ": grayed while Hidden")

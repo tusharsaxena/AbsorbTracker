@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1301%2F1301_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1337%2F1337_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Absorb Tracker: Your absorb shields at a glance](https://media.forgecdn.net/attachments/2505/122/absorbtracker-showcase-webp.webp)
 
@@ -101,8 +101,8 @@ or a **Percentage of max health**. Where Retail hides max health, in restricted 
 percentage falls back to max health. **Text position** under Text puts the number inside the bar
 (left, center or right), outside it (left or right of the bar, above or below it) or hides it, with
 X and Y offsets to nudge it. Tick **Link to Player** on Target or Focus to follow the Player bar
-live, or press **Copy from Player** for a one-time copy. If a bar looks stale, `/at update` repaints
-every bar.
+live, or press **Copy from Player** for a one-time copy. A linked bar keeps its own position and
+attached frame. If a bar looks stale, `/at update` repaints every bar.
 
 ### Visibility and fade
 
@@ -113,7 +113,9 @@ multiplies with each bar's own **Bar opacity**: 50% under 50% draws at 25%.
 **Fade windows and displays**, on General → Window, fades each bar in when it appears and out when
 it goes, and does the same for the debug console, the copy window, the perf panel and the sim's step
 window. **Fade-in duration (s)** and **Fade-out duration (s)** set how long each fade takes, from 0
-to 1 second (0.2 by default); 0 shows or hides at once.
+to 1 second (0.2 by default); 0 shows or hides at once. **Tool window scale**, on the same
+tab, sizes the debug console, the copy window, the perf panel, the sim's step window and the skin
+picker, from 0.5 to 2 (1 by default). It leaves the bars alone; those follow **Master scale**.
 
 ### Skins
 
@@ -178,7 +180,7 @@ the game keeps the number secret.
 | Can I have different setups? | Yes. Use the Profiles page in the settings panel, or type `/at profile Name` to switch to a saved one (`/at profile` lists them). New characters start on the shared **Default** profile, so your changes carry over until you choose a separate setup. |
 | Why is my bar empty? | The fill only shows a value when that unit has an absorb up. With no shield it sits empty, but the background and border stay where you placed them. |
 | Why won't the settings panel open in combat? | WoW doesn't let addons change settings screens while you're fighting, so `/at config` answers with a gray "cannot open settings during combat" line. Run it again out of combat. |
-| What is the "Update throttle" setting (General → Behavior) for? | The bar redraws the moment a shield changes, not on a timer. The throttle only caps how fast it repaints during a burst of rapid changes; the default suits almost everyone. |
+| What is the "Bar update interval" setting (General → Behavior) for? | The bar redraws the moment a shield changes, not on a timer. The interval only caps how fast it repaints during a burst of rapid changes; the default suits almost everyone. |
 | How do I see debug logs? | `/at debug` (or the **Debug console** box on the General page) toggles the on-screen debug window, and `/at debug on` / `off` starts and stops logging there. Logging resets to off on every reload. To send logs with a bug report, follow [Reporting a bug](#reporting-a-bug). |
 | An addon CPU profiler shows Absorb Tracker using a lot of CPU. Is that real? | Almost certainly not; its actual cost is tiny (~0.18% of one core). Addon profilers bill a shared library's work to whichever addon loaded it first, and `AbsorbTracker` sorts near the top alphabetically, so it gets billed for *every* Ace addon's event traffic. Disabling it just moves that CPU to the next addon in line. [Read the full investigation](https://github.com/tusharsaxena/AbsorbTracker/blob/master/docs/investigations/2026-07-14-addon-profiler-attribution/analysis.md). |
 
@@ -191,7 +193,7 @@ the game keeps the number secret.
 | The bar(s) disappear when I leave combat | **General visibility** is set to *Only in combat*. Set it back to *Always* on **General → Master controls**. |
 | `/at debug hold 50000` does nothing | It needs a number and at least one enabled bar to paint on. If every bar is off, tick **Enable this unit** on the Appearance page (or run `/at toggle player`) and try again. To see the bars without a number, just `/at unlock`. The old `/at test` command is now `/at debug hold`. |
 | A bar won't stay where I put it | Lock it once it's positioned: `/at lock`, or tick **Lock frame** on **General → Master controls**. Unlock again whenever you want to drag it. |
-| My class color isn't showing | The bar has to be visible and have an active shield for the color to appear. Check that the matching **Use class color** toggle is on. It follows the *bar's own unit*, so a Target bar takes your target's class, and falls back to your picked color when there is no target to read one from. |
+| My class color isn't showing | Check that the matching **Use class color** toggle is on. The fill has nothing to color until a shield is up, though the background, border and text show theirs whenever the bar does. Each bar uses its *own unit's* class, so the Target bar takes your target's. If the game gives no class for that unit, you get the skin's color, or your own pick when **Use the skin's color** is unticked. |
 | Custom textures or fonts aren't in the dropdowns | Install a media pack addon (one that includes SharedMedia). Without one you get WoW's built-in options plus the shared Ka0s textures and fonts. |
 | A bar's position resets after I log out | WoW only saves your settings on a clean logout, so a crash or a force-quit can drop the last position. Log out through the menu and it will stick. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
@@ -214,6 +216,7 @@ Please file new reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 2.3.0 | 2027-01-02 | - Added **Tool window scale** on General → Window. It sizes the debug console, the copy window, the perf panel, the sim's step window and the skin picker, from 0.5 to 2, and leaves the bars alone<br>- You can move a linked bar and attach it to another frame from its **Size and position** tab. The page used to hide those settings while the bar was linked, so you had to drag it or use a slash command<br>- `/at disable` cancels a **Pick a frame** in progress and closes the sim's step window. Until now the overlay stayed up and your next click still attached the bar<br>- Turning on a bar or changing its **Bar maximum** mid-sim shows the current step at once, and the step window can't be closed by its close button or Escape while a sim runs<br>- Renamed **Update throttle** to **Bar update interval**, and more tooltips say the setting's default. When `/at set` or `/at reset` is refused, chat says why |
 | 2.2.0 | 2026-12-26 | - Going back to a settings tab you already opened, or to a unit you already picked on the Appearance page, shows it straight away instead of building it again<br>- Fonts and the skin picker load a few seconds after you log in, out of combat, rather than the first time you open the settings<br>- `/at diagnostics` fills the debug console a few lines each frame, so a long report doesn't stall the game |
 | 2.1.0 | 2026-12-17 | - Added **Player heal absorb**, **Target heal absorb** and **Focus heal absorb** bars, off until you enable them, that show how much incoming healing a debuff will soak up. The sim gained a `healabsorb` scenario to try them out<br>- A bar can sit on another frame and move with it: under **Attach** on Size and position, type the frame's name or click **Pick a frame**, then choose which anchor points meet<br>- Added per-bar **Text position** with X and Y offsets, **Fill direction**, **Border offset**, **Frame strata**, and **Bar maximum**, which sets a full bar to your max health, a custom value or a percentage of max health<br>- Bars fade in and out, and so do the debug console, the copy window, the perf panel and the sim's step window. Turn it off or change the timing on General → Window<br>- Locking or unlocking the bars mid-sim no longer stops the sim |
 | 2.0.0 | 2026-12-13 | - Added WoW Forever support from the same download, and updated for game patch 12.1.7. On Forever a new profile wears the WoW Forever skin<br>- Added skins shared with the other Ka0s addons. A picker asks the first time you log in, and `/at skin`, the minimap menu or the Skin tab on the General page change it later. Each bar's texture, border, font and colors follow the skin until you untick its **Use the skin's** box<br>- Added a sim: `/at sim`, the **Sim mode** box next to **Lock frame** or the minimap menu plays a made-up absorb fight on every bar you have turned on, sized against your own health. It refuses to start in combat, in an instance or in a group, and stops when a fight starts<br>- Moved the **Enable Player/Target/Focus Bar** boxes from General to the Appearance page: pick a bar in the **Unit** picker and tick **Enable this unit**. The page's tabs became **Size and position**, **Bar** and **Text**, with **X offset**, **Y offset** and **Reset unit position** for exact placement. A new profile shows all three bars<br>- Renamed **Use same styling as Player** to **Link to Player**, **Copy styling from Player** to **Copy from Player** and **Master alpha** to **Master opacity**. An unlocked bar's handle gained a gear, and right-clicking the handle also opens that bar's settings |

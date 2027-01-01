@@ -304,8 +304,8 @@ end
 --- The [Combat] rollup's counters, which count only while debug is on.
 local function countersSection(out)
     local c = NS.SessionCounters()
-    out:add("Counters", "since last combat start (debug on only): absorb events=%s repaints=%s "
-        .. "last absorb=%s", c.absorbEvents, c.repaints, secretSafe(c.lastAbsorb))
+    out:add("Counters", "since last combat start (debug on only): absorb events=%s "
+        .. "heal absorb events=%s repaints=%s last absorb=%s", c.absorbEvents, c.healEvents, c.repaints, secretSafe(c.lastAbsorb))
 end
 
 --- The Appearance page's Unit picker (ATF-01): drawn, still the page's, shown and visible, its

@@ -108,7 +108,7 @@ when it cannot look — no config, no `io.popen`, no git — on the same bargain
 What survives suppression, and where: three `files[...]` stanzas naming one file each
 (`core/AbsorbTracker.lua`, `core/Database.lua`, `settings/Slash.lua`), every entry written
 `212/self`, each covering a receiver a calling convention forces on a body that has no use for it;
-plus one `-- luacheck: ignore 542` on the exempt-key branch in `tests/test_schema.lua`, the
+plus one `-- luacheck: ignore 542` on the exempt-key branch in `tests/test_schema_integrity.lua`, the
 repository's only empty branch. The reasoning for each sits in the comment above it in
 `.luacheckrc`.
 
@@ -194,7 +194,7 @@ was never something a player needed.
 than half-working. Copy `libs/LibKa0s/` and `tests/_kit/` whole, run the diffs below, and only then
 prune the icons: from `../LibKa0s` at the tag, `lua tools/prune-icons.lua ../AbsorbTracker` cuts
 `libs/LibKa0s/media/icons/` down to the `LibKa0s icons:` line under the provenance line in
-[`CLAUDE.md`](../CLAUDE.md) (thirteen names today, `ph:question` the drag handle's help mark among them). Never hand-delete an icon.
+[`CLAUDE.md`](../CLAUDE.md) (fifteen names today, `ph:question` the drag handle's help mark among them). Never hand-delete an icon.
 
 Run after any re-vendor, and before any release:
 

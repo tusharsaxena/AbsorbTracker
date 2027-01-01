@@ -89,7 +89,7 @@ schema row. **Twenty-three** rows carry an absolute path, all on General: the si
 the global-store `global.minimap.shown` and the nine `skin.*` rows the Skin tab draws. The other **256** are unit-relative (`units.<unit>.<key>`): the six
 `units.<unit>.enabled` toggles (declared in `settings/General.lua`, stamped to Appearance), plus the Appearance page's 250 (forty-one rows × six
 units, the thirty-six appearance keys, the Position block's `position.x` / `position.y` and the Attach block's `position.relativeTo` / `position.relPoint` / `position.point` (AT-6), and a `mirror` row for the four linkable bars: target and focus link to player, targetheal and focusheal to playerheal). A row's `group` is its **tab** (options-ui-§13), in
-declaration order, and 215 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
+declaration order, and 198 of the rows are emitted by `LibKa0s-Options-1.0`'s composers rather than
 typed out.
 
 The runtime is **`LibKa0s-Schema-1.0`**, instanced in `settings/Schema.lua` as `NS.SchemaRuntime`.
@@ -99,7 +99,7 @@ which the descriptor's `writeThrough` list stores. A bulk copy or reset logs one
 through the `NS.Bulk` bracket.
 
 This addon holds **no structural registry** (architecture-§5): the tracked units are the fixed
-`Units.LIST`. It holds two pieces of **named non-setting state**:
+`Units.LIST`. It holds three pieces of **named non-setting state**:
 
 - **The anchor of `units.<unit>.position`** (`point`, `relPoint`): owner `core/Units.lua`
   (`Units.SetAnchor`). Writers: the bar's drag-stop (`modules/Bar.lua`) and the position resets
@@ -109,6 +109,7 @@ This addon holds **no structural registry** (architecture-§5): the tracked unit
   lists every writer.
 - **`AbsorbTrackerPerfDB`**: owner `core/PerfSetup.lua`. Its one writer is `LibKa0s-Perf-1.0`'s
   `P.Save`, reached only by `/at perf finish`.
+- **`db.global.skinNotice`**: owner `core/SkinSetup.lua` ([schema.md](./schema.md#dbglobalskinnotice)).
 
 The runtime binding, the bulk bracket, the validator, the full writer list for each named state and
 the row grammar are in [schema.md](./schema.md).
@@ -128,7 +129,7 @@ absorbs) when it fires.
 | Message (`NS.MSG`) | Sender | Consumer | Effect |
 |---|---|---|---|
 | `Ka0s_AbsorbTracker_RepaintRequested` (`REPAINT`) | event / slash / lifecycle layer | `modules/Timer.lua` (`NS.Timer.__ev`) | Coalesced repaint via `NS.RequestRepaint` → `NS.UpdateAbsorbBar` |
-| `Ka0s_AbsorbTracker_AppearanceChanged` (`APPEARANCE`) | settings / lifecycle layer | `modules/Display.lua` (`NS.Display.__ev`) | `NS.UpdateBarAppearance` (size / texture / colors / border / font) |
+| `Ka0s_AbsorbTracker_AppearanceChanged` (`APPEARANCE`) | settings / lifecycle layer | `modules/Display.lua` (`NS.Display.__ev`) | `NS.UpdateBarAppearance` (size / texture / colors / border / font), then `NS.RepaintSimStep` (a running sim's current step, TS-4) |
 | `Ka0s_AbsorbTracker_VisibilityChanged` (`VISIBILITY`) | event / settings layer | `modules/Display.lua` (`NS.Display.__ev`) | `NS.ApplyVisibility` (the show/hide gate) |
 | `Ka0s_AbsorbTracker_PositionChanged` (`POSITION`) | slash / lifecycle / reset layer | `modules/Display.lua` (`NS.Display.__ev`) | `NS.RestoreBarPosition` (restore from profile) |
 | `Ka0s_AbsorbTracker_UnitsChanged` (`UNITS`) | settings / slash / profile layer, whenever a per-unit `enabled` flag changes | `core/AbsorbTracker.lua` (`NS.Events.__ev`) | `addon:SyncUnitEventFrames` — registers the absorb / max-health / swap events only for enabled units. Deliberately distinct from `VISIBILITY`, which also fires on combat and target-swap transitions and must not churn registrations |
@@ -152,7 +153,7 @@ A bare `/at`, empty or whitespace-only, runs the
 
 **Schema paths are fully qualified.** `/at set units.target.barWidth 250` works; the pre-1.9
 `/at set barWidth 250` is rejected, because `FindSchemaRow` has no bare-key row for a per-unit
-setting. Only the twenty-two absolute rows under [Settings Schema](#settings-schema) take a bare path.
+setting. Only the twenty-three absolute rows under [Settings Schema](#settings-schema) take a bare path.
 
 **`/at enable` and `/at disable` are ALIASES, not a second switch** (slash-commands-§2). Both write
 the `enabled` path the Master controls tab's Enable checkbox writes, through the same `NS.SetByPath`
@@ -177,7 +178,8 @@ window. Every start of a session opens the window (LibKa0s v1.113.0, Sim minor 5
 Start shows it after `prepare`, so `Host.Prepare` opens none of its own; FB2-AT-01). The window's
 own `OnShow` and `OnHide` refresh an open page. While a sim runs every bar
 carries the cyan **SIM** strip on its top edge, outside it (preview-mode, *Where the strip sits*;
-`modules/Bar.lua`), and the step window stays on screen as well. There is no amber test strip,
+`modules/Bar.lua`), and the step window stays on screen as well: it has no close mark and ignores Escape until the
+session ends (`close = "session"`, AT-102). There is no amber test strip,
 because there is no test mode, and no mode word, because the bars have no header.
 
 The verb table, the sub-verb trees, the mirror note, the help convention and the degraded arm are in
@@ -350,7 +352,7 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 - **Retail and WoW Forever** (Interface 120107, 16001), one codebase and no client branching: every
   feature serves both clients ([module-map.md → Per-client features](./module-map.md#per-client-features)). No Classic flavor.
 - **English only** — a ratified decision, not an unfinished job. The `NS.L` seam is exported and
-  routes only the drag handle's strings; the row, and why it is compliant, is `localization-§1` in
+  routes only a short list of strings; the row that names them, and why it is compliant, is `localization-§1` in
   [Documented deviations](#documented-deviations) below, its single home.
 - **Three units — player, target, focus**, each with an absorb bar and a heal-absorb bar (AT-8).
   Group / raid / arena / boss units are out of scope
@@ -377,7 +379,7 @@ The seam, the repaint flow, the companions, the picker and what is not skinned a
 ## Documentation map
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`) — except this
-file, the hub the map itself lives in. Frozen and generated bundles are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/superpowers/`, `docs/perf-analysis/<run>/`, `docs/investigations/`, `docs/revendor/`, `docs/test-sim/` (the test and sim mode re-looks, one `<date>/` bundle each, whose `04_PLAN.md` ledger alone moves until its run ends), `docs/settings-rework/` (the settings-panel reworks, one `<date>/` bundle each, frozen once its run ends), `docs/pre-release-checklist/` (the pre-release check's record, one `<date>/` bundle each, frozen once a release tag carries it). The `README.md` beside the `<run>` folders (and `automated-tests/RESULTS.md`) are registered in the tables below.
+file, the hub the map itself lives in. Frozen and generated bundles are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/superpowers/`, `docs/perf-analysis/<run>/`, `docs/investigations/`, `docs/revendor/`, `docs/test-sim/` (the test and sim mode re-looks, one `<date>/` bundle each, whose `04_PLAN.md` ledger alone moves until its run ends), `docs/settings/` (the settings reviews, `/dev-copilot:wow-settings`, one `<date>/` bundle each for coverage, layout and words, whose `04_PLAN.md` alone moves until its rulings are carried out), `docs/debug-coverage/` (the debug log and report checks, `/dev-copilot:wow-debug-coverage`, one `<date>/` bundle each, whose `04_PLAN.md` alone moves until its rulings are carried out), `docs/settings-rework/` (the settings-panel reworks, one `<date>/` bundle each, frozen once its run ends), `docs/pre-release-checklist/` (the pre-release check's record, one `<date>/` bundle each, frozen once a release tag carries it). The `README.md` beside the `<run>` folders (and `automated-tests/RESULTS.md`) are registered in the tables below.
 
 The repo **root** ships exactly three docs plus `LICENSE`, and never a fourth: the player-facing
 `README.md`, the `CLAUDE.md` stub and `DEPENDENCIES.md` (the toolchain contract). Everything else
@@ -455,8 +457,7 @@ The four rows retired on 2026-08-05 and the `savedvariables-§1` per-profile-sta
 retired on 2026-12-08 when its own trigger fired, and four choices recorded
 because an audit would otherwise surface them cold (the `Helpers.__lastUnitCtx` test seam, the fixed
 debug font and logo, no host window, the bootstrap spelling) are in
-[recorded-decisions.md](./recorded-decisions.md), with the LibKa0s adoption record (Widgets adopted,
-issue #26 stale). None of them is a deviation.
+[recorded-decisions.md](./recorded-decisions.md), with the LibKa0s adoption record (Widgets adopted). None of them is a deviation.
 
 ### Files over the 1500-line cap
 
@@ -468,16 +469,16 @@ an open issue naming the seam a peel would follow, or a ratified row in the regi
 a re-check trigger. The census records which one, one row per over-cap file; the 1000-1500 band is
 observed and dispositioned in the automated-tests watch list alone (`automated-tests-§4`).
 
-Nothing is over the cap today. The largest authored file is `tests/test_display.lua` at 1184 lines
-(then `tests/test_schema.lua` at 1127), measured on 2026-12-16 with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' |
+Nothing is over the cap today. The largest authored file is `tests/test_debugcoverage.lua` at 1028
+lines, the only one in the 1000–1500 band, measured on 2027-01-01 with `git ls-files '*.lua' | grep -v '^libs/' | grep -v '^tests/_kit/' |
 xargs wc -l | sort -rn`. `tests/test_slashcmds.lua` was peeled into `tests/test_perfcmds.lua` when it
-crossed the cap, its value-hold cases later moved to `tests/test_debughold.lua` with the verb, and its `/at profile` cases moved to `tests/test_slashprofile.lua` when it reached 1472 lines. In the 1000–1500 band, on 2026-10-31, its `enable`/`disable` and disabled-gate cases moved to `tests/test_slashgate.lua` and `tests/test_widgets.lua`'s real-page cases to `tests/test_realpages.lua`, both ahead of anti-pattern #53's third release run. `tests/test_helpers.lua` (1447) had its rendered-page cases peeled into `tests/test_panelpages.lua` before it reached the cap (R-14), and that file's mirror half later moved to `tests/test_panelmirror.lua` when it entered the 1000–1500 band. The vendored `tests/_kit/test_layout_cap.lua` gates this census against the tree.
+crossed the cap, its value-hold cases later moved to `tests/test_debughold.lua` with the verb, and its `/at profile` cases moved to `tests/test_slashprofile.lua` when it reached 1472 lines. In the 1000–1500 band, on 2026-10-31, its `enable`/`disable` and disabled-gate cases moved to `tests/test_slashgate.lua` and `tests/test_widgets.lua`'s real-page cases to `tests/test_realpages.lua`, both ahead of anti-pattern #53's third release run. `tests/test_helpers.lua` (1447) had its rendered-page cases peeled into `tests/test_panelpages.lua` before it reached the cap (R-14), and that file's mirror half later moved to `tests/test_panelmirror.lua` when it entered the 1000–1500 band. On 2026-12-31 `tests/test_display.lua` (1184) gave its preview and lock cases to `tests/test_display_preview.lua` and `tests/test_schema.lua` (1127) its per-row invariants to `tests/test_schema_integrity.lua` (AT-103). The vendored `tests/_kit/test_layout_cap.lua` gates this census against the tree.
 
 ## Performance & Profiler Attribution
 
 The addon is purely reactive — **no `OnUpdate`, no repeating ticker, no combat-log parsing, no
 hot-path hooks**. Its whole runtime cost is a C-filtered `UNIT_*` event, a coalescing one-shot
-repaint timer, and one bar update fanned across the three units.
+repaint timer, and one bar update fanned across the six bars.
 
 The settings pages keep their tabs (LibKa0s OptionsTabbed 4's `keep`; the Unit picker runs under
 `Helpers.ViewSwitch`), so a click back onto a tab or a unit already shown re-shows its widgets instead of

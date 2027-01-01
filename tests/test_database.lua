@@ -210,12 +210,12 @@ test("RunMigrations logs [Migrate] only when a version bump happens", function()
   NS.State.debug = false
 end)
 
--- Characterization: the ORDER of the [Migrate] lines across a full v1 -> v7 upgrade, not just
--- their presence. A step's own message must precede its own "vX -> vY" stamp, and the ladder must
--- climb one version at a time -- so the v4 `hidden` sweep is reported before "v3 -> v4", never
--- after it and never folded into a single v1 -> v7 jump. v2 reports its own profile count, like
+-- Characterization: the ORDER of the [Migrate] lines across a full v1 -> v11 upgrade, not just
+-- their presence. Each step that changed something says so, in ladder order, and the run ends with
+-- its one "vX -> vY" line (DC-3, 2026-12-31: these lines wait for logging to be turned on, so a line
+-- per version would have been ten more for every new install). v2 reports its own profile count, like
 -- v4 and v5, since it became a sweep over every stored profile.
-test("RunMigrations emits the [Migrate] lines for a v1->v8 upgrade in order", function()
+test("RunMigrations emits the [Migrate] lines for a v1->v11 upgrade in order", function()
   local savedSV, savedDB, savedDebug = _G.AbsorbTrackerDB, NS.db, NS.State.debug
   -- `showOnlyInCombat` is seeded TRUE so the v5 step has real work to report, the same way
   -- `hidden` seeds v4's. A fixture with nothing for a step to do reports nothing and the step's
@@ -235,23 +235,14 @@ test("RunMigrations emits the [Migrate] lines for a v1->v8 upgrade in order", fu
 
   local expected = {
     "cleared `updateInterval` from 1 profile(s)",
-    "v1 \226\134\146 v2",
-    "v2 \226\134\146 v3",
     "dropped `hidden` from 1 profile(s)",
-    "v3 \226\134\146 v4",
     "mapped `showOnlyInCombat` onto `visibility` on 1 profile(s)",
-    "v4 \226\134\146 v5",
-    "v5 \226\134\146 v6",
-    "v6 \226\134\146 v7",
     "put the bars' colors on the skin on 1 profile(s)",
-    "v7 \226\134\146 v8",
-    "v8 \226\134\146 v9",
-    "v9 \226\134\146 v10",
     "kept target and focus off and linked on 1 profile(s)",
-    "v10 \226\134\146 v11",
+    "v1 \226\134\146 v11",
   }
   local logged = table.concat(lines, "\n")
-  assertEqual(#lines, #expected, "exactly fifteen [Migrate] lines: " .. logged)
+  assertEqual(#lines, #expected, "exactly six [Migrate] lines: " .. logged)
   for i, want in ipairs(expected) do
     assertTrue(lines[i]:find(want, 1, true) ~= nil,
       ("line %d must be %q, got %q"):format(i, want, lines[i]))

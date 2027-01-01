@@ -513,17 +513,18 @@ test("perf: the schema with LibKa0s absent is the full one minus the composed ro
   -- per unit on Size and position > Layer, so it moves both counts. The Border offset row (AT-3)
   -- is a BorderGroup `extra`, composed, so it moves FULL and the Bar GAP entry. The Fill direction
   -- row (AT-4) is a BarGroup `extra`, composed too, so it moves the same two. The Text position
-  -- row and its two offsets (AT-2) are FontGroup `extra`s, so they move FULL and the Text GAP entry.
+  -- row and its two offsets (AT-2) were FontGroup `extra`s until the settings review of 2026-12-30
+  -- (D-4) gave them a Placement subsection of their own: hand-written since, so they move both counts.
   -- The Bar maximum and its two value rows (AT-15) are BarGroup `extra`s: FULL and the Bar GAP.
   -- The three heal-absorb bars (AT-8) double every per-unit count: six units where there were three.
   -- The three Attach rows (AT-6) are hand-written, three per unit on Size and position > Attach,
   -- so they move both counts. The Window tab's four rows (FF-2, LibKa0s#167) are the library's
   -- O.FadeRows, which the stub answers as none: FULL and a Window GAP entry move.
-  local FULL, DEGRADED = 279, 63
+  local FULL, DEGRADED = 279, 81
   -- Bar: BarGroup 10 + ColorPair 3 + BorderGroup 7 per unit, the Fill, Background and Border
   -- subsections; each composer's fromSkin companion (AT-03) and each color's or shadow's extra
   -- (FS-AT-FLIP) is one composed row per unit. Size and position: PositionBlock 2 per unit.
-  local GAP = { ["Master controls"] = 8, ["Size and position"] = 12, Bar = 120, Text = 72, Window = 4 }
+  local GAP = { ["Master controls"] = 8, ["Size and position"] = 12, Bar = 120, Text = 54, Window = 4 }
   assertEqual(#NS.Schema, FULL, "the full schema's row count")
   assertEqual(#NS2.Schema, DEGRADED,
     "the degraded schema's row count: a page file that aborts at load takes its rows with it")

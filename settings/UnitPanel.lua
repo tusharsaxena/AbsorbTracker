@@ -91,14 +91,14 @@ end
 ---      `skipRender` (settings/General.lua declares it), so this page's Defaults resets it and
 ---      General's does not: options-ui-§14's SHOULD. It is drawn here because §14 makes *enable* on
 ---      the edited instance a band act and §15 keeps per-instance settings on the instance's page,
----      and it has to be the band rather than a tab: a linked unit's tabs are replaced by the hint
----      (disabledReplaces), and its enable is not part of the link. Its label and tooltip are the
----      row's own; it writes through NS.SetByPath so the row's onChange fires.
+---      and it has to be the band rather than a tab: a linked unit's Bar and Text are replaced by
+---      the hint (disabledReplaces), and its enable is not part of the link. Its label and tooltip
+---      are the row's own; it writes through NS.SetByPath so the row's onChange fires.
 ---
 ---      H.PageHeader, not H.PageBanner, and that is the RULE rather than a preference. §14 puts
 ---      page-wide controls in this band, "above the strip -- never in the scroll below it", and
 ---      names copy among the acts it covers. Both link controls govern every tab: linking
----      replaces every tab's rows with the hint below, and CopyFromPlayer copies every appearance
+---      replaces every tab's linked rows with the hint below, and CopyFromPlayer copies every appearance
 ---      key on every one of them. Drawn in the SCROLL they read as belonging to whichever tab
 ---      happens to be selected and vanish on the next click -- which is the exact failure §14
 ---      describes, and what this page did while the mirror header went through RenderGrid.
@@ -124,7 +124,9 @@ end
 ---      that loses its chrome for one state is the page that looks broken, and there is no exemption
 ---      for it to claim -- the two exemptions are pages this engine never renders at all. So the
 ---      strip is drawn under the block and unconditionally, and the mirrored state is CONTENT
----      INSIDE the page: a one-line hint, under the strip where the rows would be.
+---      INSIDE the page: a hint under the strip, where the linked rows would be. A bar's place is
+---      never linked, so Size and position draws its Position and Attach rows under the hint, live
+---      (D-2 of the settings review of 2026-12-30); Bar and Text hold nothing else.
 ---
 ---      Drawn by H.RenderTabbedSchema with three opts OptionsTabs minor 8 added for this page
 ---      (LibKa0s v1.66.0, issue #32). Each replaces a piece the page used to compose itself:
@@ -134,9 +136,13 @@ end
 ---                              (their widgets are the boxes in the block above), so neither Link
 ---                              nor Unit is a tab.
 ---                              The strip is one tab per remaining group, in declaration order.
----        disabledReplaces   -- a mirrored unit draws the hint INSTEAD of its rows, never the rows
----                              disabled under it. disabledFor answers the mirror state this render
----                              captured, the same value the refresher below compares against.
+---        disabledReplaces   -- on Bar and Text a mirrored unit draws the hint INSTEAD of its rows,
+---                              never the rows disabled under it. disabledFor answers the mirror
+---                              state this render captured, the same value the refresher below
+---                              compares against, and false on Size and position.
+---        chrome             -- on Size and position it draws that same hint above the tab's rows.
+---                              The linked rows of the tab hide themselves (`shownWhen` on the mirror
+---                              flag, settings/Appearance.lua), so what is left is the bar's own.
 ---        rerender           -- a tab click re-runs this whole render rather than ClearScroll plus a
 ---                              rows-only redraw, so the block above and the refresher registered
 ---                              after the body survive it. It is the path the Unit picker and the
@@ -231,7 +237,7 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
         end)
     end)
     Helpers.AttachTooltip(dd, "Unit",
-        "Which bar the settings on this page apply to. Each unit is styled independently unless it is linked to the Player.")
+        "Which bar the settings on this page apply to. Each bar has its own look unless it is linked to another.")
     addCell(ctx, group, dd)
     ctx.__bannerWidget = dd
     -- The ownership mark NS.UnitPickerState reads: AceGUI's Release wipes `userdata`, so a picker
@@ -277,12 +283,13 @@ local function buildChromeBlock(ctx, pageKey, group, mirrored)
     btn:SetCallback("OnClick", function()
         -- No APPEARANCE publish of our own any more. CopyFromPlayer writes through NS.SetByPath,
         -- and the schema's default onChange broadcasts APPEARANCE per row, so a publish here was a
-        -- twenty-first restyle after twenty that had already run.
+        -- thirty-seventh restyle after thirty-six that had already run.
         NS.Units.CopyFromPlayer(ctx.unit)
         Helpers.RenderUnitPanel(ctx, pageKey)
     end)
     Helpers.AttachTooltip(btn, copyLabel,
-        "Copy the " .. sourceLabel .. " bar's look once, then unlink so you can edit it.")
+        ("Copy the %s bar's size, layer, bar and text settings to this bar once, and turn Link to %s off. "
+            .. "Position, the attached frame and Enable this unit are not copied."):format(sourceLabel, sourceLabel))
     addCell(ctx, group, btn)
 
     return cb, en
@@ -295,11 +302,22 @@ local function positionHook(ctx, group)
     if hook then return hook(ctx, group) end
 end
 
+-- The one tab that still draws rows for a linked unit: its `alwaysPerUnit` ones (D-2).
+local OWN_PLACE_TAB = "Size and position"
+
 --- The hint a linked unit's tabs show, naming its own link source (AT-8: Player heal absorb for a
---- heal-absorb bar).
+--- heal-absorb bar) and what comes from it.
 local function linkedNotice(unit)
     local source = NS.Units.LABEL[NS.Units.LinkSource(unit) or "player"] or "Player"
-    return ("Linked to %s. Untick Link to %s above to give this unit its own look."):format(source, source)
+    return ("Linked to %s. Size, layer, bar and text come from the %s bar. "
+        .. "Untick Link to %s above to give this unit its own look."):format(source, source, source)
+end
+
+--- The hint as the first line of the tab, spaced as the library spaces its own notice
+--- (OptionsTabbed's drawDisabledNotice), so it does not move between a linked unit's tabs.
+local function drawLinkedNotice(ctx)
+    Helpers.TextRow(ctx, linkedNotice(ctx.unit), { fontObject = "GameFontHighlightSmall" })
+    Helpers.AddSpacer(ctx.scroll, Helpers.ROW_VSPACER)
 end
 
 local function renderUnitPanelBody(ctx, pageKey)
@@ -338,7 +356,7 @@ local function renderUnitPanelBody(ctx, pageKey)
     })
 
     -- 2. The strip, ALWAYS (options-ui-§13), and then either the active tab's rows or -- for a
-    --    mirrored unit -- the hint that takes their place. See the doc block above for the opts.
+    --    mirrored unit -- the hint in place of the linked ones. See the doc block above for the opts.
     --    The library heals a stale ctx.activeTab to the first tab, and its RenderRows leaves the
     --    skipRender mirror row to the block above.
     -- The pairWith table is the Attach to frame row's Pick a frame button (AT-6, settings/Appearance.lua).
@@ -349,9 +367,15 @@ local function renderUnitPanelBody(ctx, pageKey)
         -- body it leaves and a click back re-shows it, values re-read, instead of building 38-57
         -- widgets again. Faithful here: every row has its refresher, and the two hooks (the Pick a
         -- frame pair, the Reset unit position button) are per unit and hold no state. The body is
-        -- keyed by unit and disabled state, and any structural refresh lets it go.
+        -- keyed by unit, disabled state and link state (keepKey), and any structural refresh lets it go.
         keep               = true,
-        disabledFor        = function() return mirrored end,
+        disabledFor        = function() return mirrored and ctx.activeTab ~= OWN_PLACE_TAB end,
+        chrome             = function(c)
+            if mirrored and c.activeTab == OWN_PLACE_TAB then drawLinkedNotice(c) end
+        end,
+        -- The library keys a kept body by its disabled state, which no longer tells a linked unit's
+        -- Size and position from an unlinked one's.
+        keepKey            = mirrored and "linked" or "own",
         -- Says which control undoes it and where it is (ABS-L10, XC-15).
         disabledNotice     = linkedNotice(ctx.unit),
         -- A tab click, timed: a [TIMING] "Appearance tab" line in `/at debug`.

@@ -476,8 +476,8 @@ end
 -- settings pages are its own building: General (first draw, re-show, each tab), Appearance (first
 -- draw, re-show, each tab, the unit picker to each unit) and the main About page. The report verbs
 -- that walk SavedVariables or the schema: `/at diagnostics`, `/at list` and `/at profile list`. The
--- two mode starts: `/at unlock` (this addon's preview, preview-mode's unlock exception) and
--- `/at sim start fight`. Not here: the Profiles page (AceDBOptions' rows, not mocked, so it
+-- two modes, on and off: `/at unlock` (this addon's preview, preview-mode's unlock exception) and
+-- `/at lock`, `/at sim start fight` and `/at sim stop`. Not here: the Profiles page (AceDBOptions' rows, not mocked, so it
 -- self-skips offline) and the FramePick overlay (the library's hover OnUpdate, nothing built per
 -- open). Nothing in the addon is stepped, so there is no B:stepped check.
 --
@@ -535,6 +535,24 @@ end
 -- 456,336); without the row those three read 449,579 + 2 KB, 58,260 and 390,954. Each ceiling is the
 -- measured figure plus 2%, identical on both kit profiles but reportDiagnostics (the larger). No
 -- widget, frame or API ceiling moved.
+--
+-- MODE ENDS (2026-12-31, AT-104, performance-§13). previewStop (measured 16,730 bytes, 250 API calls)
+-- and simStop (59,323 and 19) join the two starts, each at the larger profile's figure plus 2%. simStart's api ceiling moved 22 -> 24 (measured 21 -> 23): AT-102's
+-- `close = "session"` takes the step window's close mark away as a session starts and gives it back
+-- at the stop. Its bytes ceiling came DOWN, 69,200 -> 63,100 (measured 68,213 -> 61,625): the pin
+-- added about 1 KB, and a growth of a mock table that fell on simStart now falls on a mode end.
+--
+-- TEXT'S TWO HEADINGS (2026-12-31, settings review 2026-12-30, D-4). The Text tab draws Font and Placement over
+-- its twelve rows: two headings, each with the spacer above and below it, so its first visit makes six more
+-- widgets. appearanceTabText's widgets ceiling moved 30 -> 36 (measured 29 -> 35) and its bytes 388,600 -> 449,400
+-- (387,586 -> 440,587). A growth of a mock table that used to fall on the click back now falls on that first
+-- visit, so appearanceTabTextBack's bytes came DOWN, 92,900 -> 59,700 (91,028 -> 58,516).
+--
+-- A LINKED UNIT'S PLACE (2026-12-31, settings review 2026-12-30, D-2). unitPickTargetLinked is new: a linked unit
+-- draws the notice, Position and Attach (measured 292,088 bytes, 28 widgets), the larger figure plus 2%. The
+-- page hands the library two more options (`chrome`, `keepKey`), about 600 bytes a render on every row here, which
+-- took four re-shows over: unitPickTargetBack and unitPickFocusBack 78,600 -> 80,500 (78,307 -> 78,902),
+-- unitPickTargethealBack and unitPickFocushealBack 78,700 -> 80,700 (78,445 -> 79,092).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen            = { bytes = 148800, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen               = { bytes = 400, api = 0, widgets = 0, frames = 0 },
@@ -559,25 +577,28 @@ local BUDGET_CEIL = {
   appearancePageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   appearanceTabBar                 = { bytes = 574300, api = 19, widgets = 57, frames = 0 },
   appearanceTabBarBack             = { bytes = 60100, api = 17, widgets = 4, frames = 0 },
-  appearanceTabText                = { bytes = 388600, api = 9, widgets = 30, frames = 0 },
-  appearanceTabTextBack            = { bytes = 92900, api = 9, widgets = 4, frames = 0 },
+  appearanceTabText                = { bytes = 449400, api = 9, widgets = 36, frames = 0 },
+  appearanceTabTextBack            = { bytes = 59700, api = 9, widgets = 4, frames = 0 },
   appearanceTabSizeandposition     = { bytes = 417400, api = 5, widgets = 38, frames = 0 },
   appearanceTabSizeandpositionBack = { bytes = 60600, api = 5, widgets = 4, frames = 0 },
   unitPickTarget                   = { bytes = 395400, api = 4, widgets = 40, frames = 0 },
-  unitPickTargetBack               = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
+  unitPickTargetBack               = { bytes = 80500, api = 4, widgets = 6, frames = 0 },
   unitPickFocus                    = { bytes = 398500, api = 4, widgets = 40, frames = 0 },
-  unitPickFocusBack                = { bytes = 78600, api = 4, widgets = 6, frames = 0 },
+  unitPickFocusBack                = { bytes = 80500, api = 4, widgets = 6, frames = 0 },
   unitPickPlayerheal               = { bytes = 540800, api = 4, widgets = 38, frames = 0 },
   unitPickPlayerhealBack           = { bytes = 60000, api = 4, widgets = 4, frames = 0 },
   unitPickTargetheal               = { bytes = 465500, api = 4, widgets = 40, frames = 0 },
-  unitPickTargethealBack           = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
+  unitPickTargethealBack           = { bytes = 80700, api = 4, widgets = 6, frames = 0 },
   unitPickFocusheal                = { bytes = 477200, api = 4, widgets = 40, frames = 0 },
-  unitPickFocushealBack            = { bytes = 78700, api = 4, widgets = 6, frames = 0 },
+  unitPickFocushealBack            = { bytes = 80700, api = 4, widgets = 6, frames = 0 },
+  unitPickTargetLinked             = { bytes = 298000, api = 4, widgets = 29, frames = 0 },
   reportDiagnostics                = { bytes = 191900, api = 274, widgets = 0, frames = 2, lines = 135 },
   reportList                       = { bytes = 191400, api = 0, widgets = 0, frames = 0, lines = 292 },
   reportProfileList                = { bytes = 3900, api = 3, widgets = 0, frames = 0, lines = 2 },
   previewStart                     = { bytes = 15400, api = 249, widgets = 0, frames = 0 },
-  simStart                         = { bytes = 69200, api = 22, widgets = 0, frames = 0 },
+  previewStop                      = { bytes = 17100, api = 255, widgets = 0, frames = 0 },
+  simStart                         = { bytes = 63100, api = 24, widgets = 0, frames = 0 },
+  simStop                          = { bytes = 60600, api = 20, widgets = 0, frames = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -718,8 +739,8 @@ do
     tabCheck("appearanceTab", ctx, labels, 1, 2)
     tabButtons(ctx)[1]:__fire("OnClick")
     -- The unit picker (settings/UnitPanel.lua's Dropdown OnValueChanged): a full RenderUnitPanel.
-    -- Each unit from the player, unmirrored, so every one draws its rows (the worst case; a linked
-    -- unit draws only the notice).
+    -- Each unit from the player, unmirrored, so every one draws its rows (the worst case). Then one
+    -- linked unit, which draws the notice, Position and Attach.
     local function pick(unit)
       local dd = ctx.__bannerWidget
       dd.callbacks.OnValueChanged(dd, "OnValueChanged", unit)
@@ -741,6 +762,16 @@ do
         cfg.mirror = savedMirror
       end
     end
+    do
+      local cfg = NS.db.profile.units.target
+      local savedMirror = cfg.mirror
+      cfg.mirror = true
+      B:transition("unitPickTargetLinked", function() pick("target") end, spec("unitPickTargetLinked",
+        { iters = 10, setup = function() pick("player"); H.ForgetTabs(ctx) end }))
+      pick("player")
+      cfg.mirror = savedMirror
+      H.ForgetTabs(ctx)
+    end
   end
   hide(appearance)
 
@@ -759,10 +790,13 @@ do
     counters = { lines = function() return reportLines end } }))
   NS.DebugLog:Hide()
 
-  -- ── mode starts (performance-§13: test and sim starts are transitions) ──
+  -- ── mode starts and ends (performance-§13: turning test or sim mode on or off is a transition) ──
   -- The preview: `/at unlock` from locked paints every enabled bar's placeholder.
   B:transition("previewStart", function() slash("unlock") end, spec("previewStart", {
     iters = 10, setup = function() slash("lock") end }))
+  -- And off: `/at lock` restyles every bar without its handle and hands them back to live data.
+  B:transition("previewStop", function() slash("lock") end, spec("previewStop", {
+    iters = 10, setup = function() slash("unlock") end }))
   slash("lock")
   -- The sim: `/at sim start fight` holds the bars, opens the step window and plays step one. The
   -- mock fires every queued timer whatever its delay, so the session's 6 h hold expiry is dropped
@@ -781,6 +815,10 @@ do
     end
     B:transition("simStart", function() slash("sim start fight") end, spec("simStart", {
       iters = 10, setup = stop }))
+    -- `/at sim stop` mid-session: the hold and the strips go and live data returns. The step window
+    -- stays open, as in the client.
+    B:transition("simStop", function() slash("sim stop") end, spec("simStop", {
+      iters = 10, setup = function() stop(); slash("sim start fight") end }))
     stop()
     addon.ScheduleTimer = realSchedule
   end

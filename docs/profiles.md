@@ -15,6 +15,7 @@ function NS:InitDB()
             NS.db.RegisterCallback(NS, "OnProfileChanged", NS.OnProfileChanged)
             NS.db.RegisterCallback(NS, "OnProfileCopied", NS.OnProfileCopied)
             NS.db.RegisterCallback(NS, "OnProfileReset", NS.OnProfileReset)
+            NS.db.RegisterCallback(NS, "OnProfileDeleted", NS.OnProfileDeleted)
         end
     end
     if not NS.db then
@@ -38,15 +39,16 @@ Defaults come from `defaults/Profile.lua`:
 
 ## OnProfileChanged refresh chain
 
-Each AceDB callback has its own handler in `core/AbsorbTracker.lua` — `NS.OnProfileChanged`, `NS.OnProfileCopied`, `NS.OnProfileReset` — because debug-logging-§10 logs a profile-wide replacement **once, worded by the event**:
+Each AceDB callback has its own handler in `core/AbsorbTracker.lua` — `NS.OnProfileChanged`, `NS.OnProfileCopied`, `NS.OnProfileReset`, `NS.OnProfileDeleted` — because debug-logging-§10 logs a profile-wide replacement **once, worded by the event**:
 
 | Event | Debug line |
 |---|---|
 | `OnProfileChanged` (a switch) | `[Profile] changed → <name>` |
 | `OnProfileCopied` | `[Set] copied profile '<source>' → '<name>'` (AceDB passes the source name) |
 | `OnProfileReset` | `[Set] reset profile '<name>' to defaults (N rows)`. N is the rows the reset **changed**, never the schema size: every reset the addon drives (Reset All, `/at profile reset` / `new`) goes through `NS.ResetProfileCounted`, which counts the profile rows off their default just before `db:ResetProfile()`, and the handler takes that count once (`NS.ConsumeResetCount`). A reset the addon did not drive (the AceDBOptions Reset Profile button, a `/run`) has no count, so its line ends at `to defaults` |
+| `OnProfileDeleted` | `[Set] deleted profile '<name>'` (AceDB passes the name; the line is all it does) |
 
-The reset line is the whole log of **Reset All Settings** (`/at resetall`, the General page's button): the session rows the reset writes first are muted inside the bulk bracket, and the bracket emits nothing when the act reset the profile. After the line, all three run the same body:
+The reset line is the whole log of **Reset All Settings** (`/at resetall`, the General page's button): the session rows the reset writes first are muted inside the bulk bracket, and the bracket emits nothing when the act reset the profile. After the line, a switch, a copy and a reset run the same body (a delete, which never takes the active profile, only logs):
 
 ```
 adoptProfile()
@@ -71,7 +73,7 @@ The three messages are payload-free; `modules/Display.lua` owns the sole subscri
 
 The **migration call leads the chain on purpose.** A profile that only appears *after* the upgrade — copied in from another character, restored from a backup SavedVariables file, or reset back to the shipped defaults — never passed through `InitDB`'s sweep, so its own `schemaVersion` still reads pre-v3. Lifting it here, before anything reads its appearance, is what stops it rendering with factory defaults. It cannot double-apply: `MigrateProfileToV3` returns immediately once the profile carries the stamp.
 
-`RefreshOptionsPanel` re-runs each rendered panel's refreshers, which re-read every row's value from the newly active `db.profile` and push it into its AceGUI widget. On the per-unit pages (Appearance) the last refresher is two-tier: it **always** re-syncs the chrome block's mirror checkbox in place, and re-renders the page outright **only when the new profile actually changed that unit's mirror state** — which is the only thing that can invalidate the mirrored/unmirrored row partition. An unconditional re-render would tear down a widget whose callback is still on the stack, so it was deliberately removed. The Profiles sub-page re-`Open()`s its AceConfigDialog tree on next show. See [settings-panel.md](./settings-panel.md).
+`RefreshOptionsPanel` re-runs each rendered panel's refreshers, which re-read every row's value from the newly active `db.profile` and push it into its AceGUI widget. On the per-unit pages (Appearance) the last refresher is two-tier: it **always** re-syncs the chrome block's Link to Player and Enable this unit boxes in place, and re-renders the page outright **only when the new profile actually changed that unit's mirror state** — which is the only thing that can invalidate the mirrored/unmirrored row partition. An unconditional re-render would tear down a widget whose callback is still on the stack, so it was deliberately removed. The Profiles sub-page re-`Open()`s its AceConfigDialog tree on next show. See [settings-panel.md](./settings-panel.md).
 
 ## `/at profile` subcommands
 
@@ -116,7 +118,7 @@ The shim isn't exercised in-game (AceDB ships in-tree), but the migration/backfi
 
 1. **Lift every profile to v3** (`migrateAllProfiles` → `NS.MigrateProfileToV3`). Logs one `[Migrate] lifted N profile(s) to v3` line, and only when a flat key was actually moved — a factory-fresh profile is unstamped and so passes the gate and gets stamped, but has nothing to lift, so a fresh install logs nothing.
 2. **Backfill** any key still missing from the active profile — flat globals at the root, and every unit's keys under `units.<unit>` — from the defaults, deep-copying table values so a saved-variable mutation can never reach back into `NS.defaults`.
-3. **Walk the account-wide ladder** — the file-local `SCHEMA_STEPS` array in `core/Database.lua`, an ordered list of `{ to = N, apply = fn }` rows the loop climbs one version at a time: the v2 step (retiring the dead `updateInterval` key from every profile in the store, orphaned when the poll ticker became event-driven), the stamp-only v3 step, the v4 step (dropping the dead `hidden` master toggle from every profile in the store, replaced by the per-unit `enabled` flags), the v5 step (mapping the `showOnlyInCombat` boolean onto the `visibility` dropdown on every profile, then deleting the boolean), then the v6 step (setting every stored *Use the skin's ...* companion back on, once, on every profile: the one-time reset onto the skin) the v7 step (a stored Font flags `OUTLINE`, the old default, moved to From skin on every profile), the v8 and v9 steps (colors and shadow onto the skin; a stored old default border to None) the v10 step (a stored `Ka0s Friz Quadrata TT`, deleted by LibKa0s v1.85.0, moved to `Ka0s Ubuntu` on every profile, R3-FRIZ) and the v11 step (target and focus kept off and linked on every profile that existed before the load, ATF-02; see below), landing on `global.schemaVersion = 11`. Each step logs one `[Migrate]` debug line only when the bump actually happens, and the step's own output lands before its version line. The runner alone moves the stamp, and only past a step that returned: each `apply` runs under `pcall`, and one that raises leaves the stamp at the last completed step, stops the ladder and prints one chat line naming the stop, so the next load retries it. **A new schema version is one new row in `SCHEMA_STEPS`**; `NS.SCHEMA_VERSION` follows it without a second edit.
+3. **Walk the account-wide ladder** — the file-local `SCHEMA_STEPS` array in `core/Database.lua`, an ordered list of `{ to = N, apply = fn }` rows the loop climbs one version at a time: the v2 step (retiring the dead `updateInterval` key from every profile in the store, orphaned when the poll ticker became event-driven), the stamp-only v3 step, the v4 step (dropping the dead `hidden` master toggle from every profile in the store, replaced by the per-unit `enabled` flags), the v5 step (mapping the `showOnlyInCombat` boolean onto the `visibility` dropdown on every profile, then deleting the boolean), then the v6 step (setting every stored *Use the skin's ...* companion back on, once, on every profile: the one-time reset onto the skin) the v7 step (a stored Font flags `OUTLINE`, the old default, moved to From skin on every profile), the v8 and v9 steps (colors and shadow onto the skin; a stored old default border to None) the v10 step (a stored `Ka0s Friz Quadrata TT`, deleted by LibKa0s v1.85.0, moved to `Ka0s Ubuntu` on every profile, R3-FRIZ) and the v11 step (target and focus kept off and linked on every profile that existed before the load, ATF-02; see below), landing on `global.schemaVersion = 11`. Each step logs one `[Migrate]` debug line only when it changed something, and the run ends with one `v<first> → v<last>` line. They wait until logging is first turned on, because the upgrade runs at login with logging off. The runner alone moves the stamp, and only past a step that returned: each `apply` runs under `pcall`, and one that raises leaves the stamp at the last completed step, stops the ladder and prints one chat line naming the stop, so the next load retries it. **A new schema version is one new row in `SCHEMA_STEPS`**; `NS.SCHEMA_VERSION` follows it without a second edit.
 
 It is a safe no-op when the DB is absent (no `db.global` to touch).
 

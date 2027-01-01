@@ -2,7 +2,7 @@
 
 Three sets of entries that sit next to the deviation register without being deviations: the rows the
 register retired when the standard changed under them or their own trigger fired, four choices that cite no rule or meet
-the one they cite, and the LibKa0s adoption record where the issue store and the code disagree. All three are here because an audit or a media sweep would otherwise surface them
+the one they cite, and the LibKa0s adoption record. All three are here because an audit or a media sweep would otherwise surface them
 cold. Ratified deviations themselves live only in
 [ARCHITECTURE.md → Documented deviations](./ARCHITECTURE.md#documented-deviations); this page was
 that section's tail until the hub was brought back under documentation-§3's spill rule.
@@ -101,8 +101,8 @@ they exist is not obvious from the code.
   the library ever grows a unit-aware panel accessor, this should collapse into it.
 
 - **Non-Blizzard media that is intentionally fixed (no LSM selector).** The bar-appearance media —
-  `barTexture`, `bgTexture` (both default `"Blizzard Raid Bar"`), `border` (`"Blizzard Tooltip"`) and
-  `font` (`"Friz Quadrata TT"`) — is 100% Blizzard-stock by default and fully user-configurable
+  `barTexture`, `bgTexture` (both default `"Ka0s Default"`), `border` (`"None"`) and
+  `font` (`"Ka0s Prototype"`) — ships the library's own Ka0s picks by default and is fully user-configurable
   through LSM (`Ka0sMedia_Statusbar`/`Ka0sMedia_Border`/`Ka0sMedia_Font` dropdowns in `settings/Appearance.lua`,
   resolved via `lsm:Fetch` in `core/Data.lua` with Blizzard-stock fallbacks in `core/Constants.lua`).
   Two assets sit outside that model — non-Blizzard *and* deliberately not exposed as a user setting.
@@ -142,9 +142,9 @@ they exist is not obvious from the code.
   The minimize rule (standalone-windows, standard v2.132.0) has nothing to adopt here either: the six bars are HUDs with no title band and the copy window is a copy box, both carved out (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, D7), and the debug console carries the library's own mark from LibKa0s v1.133.0 (D9).
   The fold's mode marker (LibKa0s v1.134.0, WidgetsHeader minor 6, `W.Fold`'s `spec.marker`; Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/` call C6, item FF-3) has nothing to replace either: this addon calls no `W.Fold` and builds no folded mode word, and the console's fold is the library's. The fade (call C8, FF-2) does reach this addon: the six bars are HUD displays and fade through the library's fader, and the library's windows fade under its owner name.
 
-- **Bootstrap spelling and file headers (`documentation-§9`).** Twenty authored files open
-  `local _, NS = ...` (the ten that read the folder name bind `addonName`, see
-  [module-map.md → The `NS` bus](./module-map.md#the-ns-bus)), and luacheck keeps that spelling honest. Eight of the twenty carry a self-naming
+- **Bootstrap spelling and file headers (`documentation-§9`).** Eighteen authored files open
+  `local _, NS = ...` (the fifteen that read the folder name bind `addonName`, see
+  [module-map.md → The `NS` bus](./module-map.md#the-ns-bus)), and luacheck keeps that spelling honest. Eight of the eighteen carry a self-naming
   header comment: the five `settings/` pages (`About`, `Appearance`, `General`, `Profiles`,
   `UnitPanel`) in the `-- AbsorbTracker: settings/General.lua` form, and `core/CoreSetup.lua`,
   `core/WidgetsSetup.lua` and `modules/Diagnostics.lua` in the `-- core/CoreSetup.lua — …` form. The
@@ -155,12 +155,11 @@ they exist is not obvious from the code.
 ## LibKa0s adoption record
 
 By the owner's standing instruction, a LibKa0s major this addon declines is collated in the
-documentation for later review, not filed as an issue. This section records the one place the older
-issue store contradicts the code, so an audit reads the code's answer first.
+documentation for later review, not filed as an issue. This section records the one major whose
+issue was opened as a decline and then answered by the code.
 
 - **`LibKa0s-Widgets-1.0` is adopted, not declined.** `core/WidgetsSetup.lua` binds it
   (`LibStub("LibKa0s-Widgets-1.0", true)`) and is the seam every widget in the addon goes through.
-  Issue #26 still reads "LibKa0s-Widgets-1.0: declined — no control in this addon wants it" under
-  `state:will-not-do`; that record predates the adoption and is stale (audit 2026-12-08 AT-Info-2,
-  carried since 2026-10-07 AT-Info-3). The issue is owed a relabel to `state:done` pointing at
-  `core/WidgetsSetup.lua`; no new issue is filed.
+  Issue #26 was filed as "LibKa0s-Widgets-1.0: declined — no control in this addon wants it" before
+  the adoption (audit 2026-12-08 AT-Info-2, carried since 2026-10-07 AT-Info-3). It is closed and
+  labeled `state:done`, so the issue store and the code agree and nothing is owed.

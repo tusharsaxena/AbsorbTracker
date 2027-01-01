@@ -26,30 +26,17 @@ Total.
 - loadorder: LibStub returns nil for a missing major with the silent flag
 - loadorder: LibStub keeps the higher minor when a major registers twice
 
-### test_schema.lua (62)
+### test_schema.lua (53)
 
 - FormatSchemaValue formats by type
 - SchemaForPage keeps groups in registration order, which IS the Appearance tab strip
-- Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; each contiguous
+- Size and position runs Size, Position, Attach, Layer; Bar runs Fill, Background, Border; Text runs Font, Placement; each contiguous
 - the page -> tab -> row-count partition is the designed one
 - no tab holds fewer than two visible controls
 - ValidateSchema resolves every real path against defaults (0 errors, 0 missing)
 - ValidateSchema reports a planted path that does not resolve against defaults
 - ValidateSchema flags an invalid page/type as a shape error
 - ValidateSchema prints through NS.Print, resolved at call time, with no hand-typed tag
-- every schema row carries a label and a tooltip description
-- every schema path is unique
-- every schema row declares a default
-- every row's default matches the value in defaults.profile
-- every persisted profile default is reachable from a schema row
-- every number row declares a usable min/max range
-- every string row supplies a values source
-- every row on every page carries a `group`
-- every color row is immediately followed by its class-color companion
-- no color row carries `disabledIf`, and every pair declares whose class it means
-- every media-backed row answers a populated option list
-- `disabledIf` names a real sibling setting
-- every schema row lands on a page the panel actually builds
 - FindSchemaRow returns the row for a known path and nil for an unknown one
 - SetByPath writes the value and fires the row's own onChange with it
 - a write stores, then logs its [Set] line, then runs the row's onChange, once each
@@ -76,6 +63,10 @@ Total.
 - Reset all settings returns the lock to its shipped default
 - the Behavior tab draws the throttle under Performance and the step delay under Simulator
 - item 020: the Appearance and Master controls words
+- every Size and position row this addon writes names its default
+- no tooltip goes on after its default, except with the Multiplied by tail
+- every Bar row this addon writes names its default, and a skin color says class color wins
+- every Text row this addon writes names its default, and the skin's color says class color wins
 - the mirror row exists for target and focus but not the player
 - the mirror row is kept out of the auto-rendered body
 - General's rows are the flat globals; each unit's one enable toggle is on Appearance
@@ -90,6 +81,22 @@ Total.
 - degraded Schema stub: row.normalize's answer is stored, and a nil answer refuses
 - degraded Schema stub: Get forwards the instance id to a row's own get
 - degraded Schema stub: ApplyDefault forwards the instance id to Set
+
+### test_schema_integrity.lua (13)
+
+- every schema row carries a label and a tooltip description
+- every schema path is unique
+- every schema row declares a default
+- every row's default matches the value in defaults.profile
+- every persisted profile default is reachable from a schema row
+- every number row declares a usable min/max range
+- every string row supplies a values source
+- every row on every page carries a `group`
+- every color row is immediately followed by its class-color companion
+- no color row carries `disabledIf`, and every pair declares whose class it means
+- every media-backed row answers a populated option list
+- `disabledIf` names a real sibling setting
+- every schema row lands on a page the panel actually builds
 
 ### test_layoutguard.lua (1)
 
@@ -113,7 +120,7 @@ Total.
 - RunMigrations does not overwrite an existing user value
 - RunMigrations is a safe no-op when the DB is absent
 - RunMigrations logs [Migrate] only when a version bump happens
-- RunMigrations emits the [Migrate] lines for a v1->v8 upgrade in order
+- RunMigrations emits the [Migrate] lines for a v1->v11 upgrade in order
 - InitDB produced a profile carrying every default key
 - v3 migration lifts flat appearance keys onto the player unit
 - v3 migration seeds target and focus disabled and mirrored
@@ -399,7 +406,7 @@ Total.
 - three bar frames exist and the retired player aliases stay off the namespace
 - each bar carries its own unit tag and its own backdrop table
 
-### test_display.lua (67)
+### test_display.lua (48)
 
 - RestoreBarPosition centers the bar when no position is saved
 - RestoreBarPosition restores the saved anchor verbatim
@@ -418,25 +425,6 @@ Total.
 - fontShadow reaches the absorb amount, and turning it off CLEARS the shadow
 - Master scale is applied to the frame on every appearance pass
 - Master alpha MULTIPLIES the per-unit barAlpha rather than replacing it
-- an unlocked bar paints a placeholder fill against a 0..1 scale
-- a locked bar paints no placeholder
-- a live repaint leaves the unlocked placeholder alone
-- UpdateAbsorbBar reports false while the bars are unlocked
-- HoldPreview arms an expiry timer for exactly the announced duration
-- the expiry timer clears the hold and republishes REPAINT
-- a hold that expires while unlocked falls back to the placeholder
-- ClearPreview reports whether a hold was actually live
-- there is no test-mode flag left behind the lock
-- a LOCKED bar does not preview
-- a live repaint stands down while unlocked
-- re-locking ends any /at debug hold and restores live data
-- unlocking shows a bar the visibility dropdown or a missing unit would hide
-- unlocking does not override the addon-wide or per-unit switch
-- a hold that expires while unlocked falls back to the placeholder
-- combat re-locks the bars, says so, and refreshes the panel
-- combat with the bars already locked says nothing and leaves the panel alone
-- unlocking will not happen in combat, and says why
-- re-locking in combat is always allowed
 - UpdateBarAppearance re-applies the font from the profile
 - the value text spans the bar, so a wider face is never clipped (SF-AT-1)
 - UpdateBarAppearance reads a nil fontFlags as From skin, never handing SetFont nil
@@ -468,6 +456,28 @@ Total.
 - a secret absorb and a secret max health both reach the widgets untouched
 - the unlocked placeholder on a heal-absorb bar reads Heal absorb, and Absorb on an absorb bar
 - a secret heal absorb and a secret max health reach a heal-absorb bar's widgets untouched
+
+### test_display_preview.lua (19)
+
+- an unlocked bar paints a placeholder fill against a 0..1 scale
+- a locked bar paints no placeholder
+- a live repaint leaves the unlocked placeholder alone
+- UpdateAbsorbBar reports false while the bars are unlocked
+- HoldPreview arms an expiry timer for exactly the announced duration
+- the expiry timer clears the hold and republishes REPAINT
+- a hold that expires while unlocked falls back to the placeholder
+- ClearPreview reports whether a hold was actually live
+- there is no test-mode flag left behind the lock
+- a LOCKED bar does not preview
+- a live repaint stands down while unlocked
+- re-locking ends any /at debug hold and restores live data
+- unlocking shows a bar the visibility dropdown or a missing unit would hide
+- unlocking does not override the addon-wide or per-unit switch
+- a hold that expires while unlocked falls back to the placeholder
+- combat re-locks the bars, says so, and refreshes the panel
+- combat with the bars already locked says nothing and leaves the panel alone
+- unlocking will not happen in combat, and says why
+- re-locking in combat is always allowed
 
 ### test_draghandle.lua (54)
 
@@ -542,7 +552,7 @@ Total.
 - the appearance pass sets the bar's stored strata, then re-bases its levels
 - a stored strata that is not a choice draws at the HUD default
 - a bar linked to Player draws in the Player bar's strata
-- the Frame strata row: per unit, Size and position > Layer, the library's tooltip last
+- the Frame strata row: per unit, Size and position > Layer, the library's tooltip before the default
 - no strata literal and no absolute level at any call site
 - the appearance pass draws the edge on the border frame and the background on the bar
 
@@ -567,7 +577,7 @@ Total.
 - Fill direction: the unlocked placeholder fills the bar's way too
 - Fill direction: one dropdown per unit, last on Bar > Fill, two choices
 
-### test_bar_max.lua (14)
+### test_bar_max.lua (16)
 
 - Bar maximum: the default is max health, so an untouched profile scales as before
 - Bar maximum: the mode getter answers a listed mode and health for anything else
@@ -583,6 +593,8 @@ Total.
 - Bar maximum: a mode dropdown and each value mode's own row, last on Bar > Fill
 - Bar maximum: /at set takes a mode, refuses another, and clamps a value of 0 to 1
 - Bar maximum: the healabsorb steps are each heal-absorb bar's share of its own maximum, worded by Player heal absorb's mode
+- Bar maximum: changed mid-session, the step window names the new share at once
+- Bar maximum: changed with the step window idle, its list names the new share at once
 
 ### test_text_position.lua (12)
 
@@ -658,7 +670,7 @@ Total.
 - clicking a tab switches the page to that tab's rows and nothing else's
 - a tab click keeps the chrome block, and never grows a second copy of it
 - a mirrored unit STILL gets its tab strip, with the mirrored state as content
-- a mirrored unit shows only its chrome block, no appearance rows
+- a mirrored unit shows its chrome block and none of the linked rows
 - unchecking the mirror reveals the appearance rows
 - the copy button snapshots the player's styling and clears the mirror
 - a page Defaults button resets that page across every unit
@@ -678,7 +690,7 @@ Total.
 - the Reset all settings confirmation resets nothing when accepted in combat (G-37)
 - /at resetposition does not claim success when the settings helpers are absent
 
-### test_panelmirror.lua (10)
+### test_panelmirror.lua (11)
 
 - a page refresh re-syncs the mirror checkbox and re-runs the row partition
 - `/at set units.<unit>.mirror` re-syncs an open panel's mirror checkbox
@@ -687,6 +699,7 @@ Total.
 - a failed unit-panel render is reported in chat, never swallowed
 - an ordinary schema write does NOT re-render the whole unit page
 - a mirror-state change DOES re-render -- the two-tier refresher keeps both halves
+- the band: Copy from says what it copies and leaves out, and the picker names no one link
 - after a tab click the two-tier refresher is still registered
 - every unit's strip is exactly Size and position, Bar, Text: Unit and Link draw no tab
 - a hidden Appearance page is not rebuilt by a mirror flip; its next OnShow rebuilds it
@@ -709,7 +722,7 @@ Total.
 - position rows: dragging the bar moves its sliders
 - position rows: Reset unit position puts this bar back in the stack, and only this one
 - position rows: the page's Defaults puts every bar back in the stack
-- position rows: a linked unit's Size and position tab shows the hint, Position rows included
+- position rows: a linked unit's Size and position tab keeps Position and its reset, without Size
 - position rows: /at set moves a bar
 - position rows: a write back onto the stacked default clears the position
 - position rows: a drag writes its offsets through the schema seam
@@ -984,7 +997,7 @@ Total.
 - /at debug hold refuses while the addon is disabled: one line, no paint, no hold
 - /at debug hold refuses while stood down for a perf capture, arms no timer
 
-### test_sim.lua (42)
+### test_sim.lua (46)
 
 - sim: COMMANDS carries a sim row
 - sim: the library session is bound and the seam wraps nothing
@@ -1014,6 +1027,7 @@ Total.
 - sim box: a sim running with its window hidden reads ticked
 - sim box: the untick with the window open and idle closes it
 - sim box: the step window's show and hide refresh the open page
+- sim box: the step window cannot be closed while a session runs, and can again when idle
 - sim box: the instance's ShowPanel is the library's own member
 - sim box: every ShowPanel and HidePanel refreshes the page exactly once
 - sim box: the row's write publishes no appearance pass
@@ -1022,6 +1036,9 @@ Total.
 - sim: combat starting mid-sim stops the session and releases the hold, locked or unlocked
 - sim: a locked sim shows every enabled bar, whatever the visibility mode or the unit
 - sim: each step fills the bar as live would: value over the player's max health, full past it
+- sim: a bar turned on mid-session shows the current step at once
+- sim: a Bar maximum changed mid-session repaints the current step against it at once
+- sim: an appearance pass after the stop paints no step
 - sim: step labels name a share of health, never a number
 - sim: a heal-absorb bar paints its own kind's track, never the shield
 - sim: healabsorb plays a heal absorb on the heal-absorb bars and leaves the shield bars at 0
@@ -1111,7 +1128,7 @@ Total.
 - EnsureScroll is lazy, created once, and patched for an always-visible scrollbar
 - a composed row's tooltip says its default once
 
-### test_realpages.lua (14)
+### test_realpages.lua (15)
 
 - every schema page registered a real Blizzard subcategory at build time
 - the Profiles page self-skips when AceDBOptions is unavailable
@@ -1123,7 +1140,8 @@ Total.
 - clicking Window draws the fade's three rows (FF-2)
 - clicking Behavior swaps the rows and leaves the button pair on Master controls
 - every unit's Appearance strip is its schema's groups, and each tab draws that group's rows
-- a mirrored unit's every tab draws the hint and none of the appearance rows
+- a mirrored unit's every tab draws the hint, and only its own place under it
+- a linked unit's X offset is live, and writes that unit's own position
 - showing every page builds it without error
 - the main page's About content renders on its first OnShow
 - re-rendering the About page replaces its body rather than stacking a second copy
@@ -1272,11 +1290,12 @@ Total.
 - Skin notice: a profile that has seen the picker still keeps the notice's combat wait
 - Skin notice: out of combat it is claimed once
 
-### test_kepttabs.lua (6)
+### test_kepttabs.lua (7)
 
 - Appearance: a click back onto a visited tab re-shows its rows and builds only the unit block
 - Appearance: a kept tab re-reads its values when it is shown again
 - Appearance: picking a unit visited before re-shows that unit's rows
+- Appearance: a tab kept while a unit was linked is not re-shown once it is unlinked
 - Appearance: a structural refresh lets the kept tabs go
 - General: a click back onto a visited tab builds nothing
 - General: a kept Master controls tab re-reads Sim mode and Lock frame on its return
@@ -1372,12 +1391,18 @@ Total.
 - events: /at debug events lists the rejected names, and 'none' once they are gone
 - events: OnEnable while in combat on an unlocked profile re-locks
 
-### test_disabled.lua (23)
+### test_disabled.lua (29)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 3: writing the enable path leaves NOTHING registered
 - disabled 4: no timer, ticker or OnUpdate is left armed
+- disabled 4: a frame pick in progress is stopped, writing and reopening nothing
+- disabled 4: the perf hold stops a frame pick in progress too
+- disabled 4: another addon's frame pick is left running
 - disabled 5: every frame that was on screen is hidden, and stays hidden
+- disabled 5: the simulator's idle step window closes, and the Sim mode box unticks
+- disabled 5: the perf hold closes the idle step window too
+- disabled 5: a debug hold leaves the idle step window open
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
 - disabled 6: every baseline event's handler is still reachable, so the silence is earned
 - disabled 6: a skin switch and the sim window's OnShow while down write, say and show nothing
@@ -1417,7 +1442,7 @@ Total.
 - diagnostics: with the library absent both forms print the one absent line
 - diagnostics: the sim section reports idle, and a running scenario with its step and hold
 
-### test_debugcoverage.lua (23)
+### test_debugcoverage.lua (40)
 
 - coverage: a stand-down and a stand-up are the library's one [Lifecycle] line each, naming the holds
 - coverage: a hold that fires no edge writes no [Lifecycle] line
@@ -1442,6 +1467,23 @@ Total.
 - coverage: a unit panel that raises on every render is one [Cfg] line per distinct error
 - coverage: the console's Clear re-arms the unit panel's render-error gate
 - coverage: a Defaults click refused in combat is the library's one [Cfg] line per combat
+- coverage: placing an attached bar builds no text while logging is off, and one line on change
+- coverage: a refused event hands the gate its own name, nothing joined first
+- coverage: an upgrade at login is told once logging is turned on, and only then
+- coverage: an upgrade step that raised gives its reason, after how far the run got
+- coverage: a store already current holds no upgrade line
+- coverage: a deleted profile is one line, by the verb or straight through the database
+- coverage: a /at profile command refused names its guard
+- coverage: a re-attach held for combat is one line per fight, and one when it is let go
+- coverage: an anchor the client refuses is told in the client's words, not as a missing frame
+- coverage: a drop that could not be measured, and a pick canceled or refused, each say so
+- coverage: the player's heal absorb coming up and going is one line each, and is counted
+- coverage: a secret heal absorb prints no number and is never compared
+- coverage: a skin picker or notice held for combat says so once
+- coverage: /at set with a value the setting refuses says so in the log and says why in chat
+- coverage: a value refused on the settings page says so, with its reason, in the log and in chat
+- coverage: with logging off a refused value still says why in chat, and writes no line
+- coverage: /at reset of a setting that refuses it says why, in the log and in chat
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1537,7 +1579,8 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_loadorder.lua | 15 |
-| test_schema.lua | 62 |
+| test_schema.lua | 53 |
+| test_schema_integrity.lua | 13 |
 | test_layoutguard.lua | 1 |
 | test_database.lua | 40 |
 | test_profiledefaults.lua | 9 |
@@ -1553,16 +1596,17 @@ Total.
 | test_fade.lua | 15 |
 | test_bus.lua | 12 |
 | test_data.lua | 32 |
-| test_display.lua | 67 |
+| test_display.lua | 48 |
+| test_display_preview.lua | 19 |
 | test_draghandle.lua | 54 |
 | test_layers.lua | 17 |
 | test_border_offset.lua | 9 |
 | test_fill_direction.lua | 6 |
-| test_bar_max.lua | 14 |
+| test_bar_max.lua | 16 |
 | test_text_position.lua | 12 |
 | test_helpers.lua | 44 |
 | test_panelpages.lua | 29 |
-| test_panelmirror.lua | 10 |
+| test_panelmirror.lua | 11 |
 | test_profilepanel.lua | 5 |
 | test_positionrows.lua | 13 |
 | test_attach.lua | 14 |
@@ -1574,12 +1618,12 @@ Total.
 | test_slashprofile.lua | 40 |
 | test_perfcmds.lua | 42 |
 | test_debughold.lua | 16 |
-| test_sim.lua | 42 |
+| test_sim.lua | 46 |
 | test_sim_strip.lua | 12 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 4 |
 | test_widgets.lua | 47 |
-| test_realpages.lua | 14 |
+| test_realpages.lua | 15 |
 | test_skinsetup.lua | 17 |
 | test_skin_hud.lua | 20 |
 | test_skin_flip.lua | 28 |
@@ -1588,7 +1632,7 @@ Total.
 | test_skin_picker_preview.lua | 16 |
 | test_skin_tools.lua | 7 |
 | test_skin_notice.lua | 4 |
-| test_kepttabs.lua | 6 |
+| test_kepttabs.lua | 7 |
 | test_timing.lua | 5 |
 | test_glyphs.lua | 1 |
 | test_docs.lua | 7 |
@@ -1598,9 +1642,9 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 6 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 29 |
 | test_diagnostics.lua | 16 |
-| test_debugcoverage.lua | 23 |
+| test_debugcoverage.lua | 40 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1611,4 +1655,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1301** |
+| **Total** | **1337** |
