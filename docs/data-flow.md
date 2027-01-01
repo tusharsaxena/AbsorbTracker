@@ -34,8 +34,12 @@ OnInitialize (ADDON_LOADED)
     ├─▶ NS.ApplySkinChoice()            -- core/SkinSetup.lua: the profile's skin
     │                                    --   (Skin:SetChoice), before anything paints
     │
-    └─▶ NS.Slash:Register()             -- settings/Slash.lua registers the
-                                        --   /at + /absorbtracker chat commands
+    ├─▶ NS.Slash:Register()             -- settings/Slash.lua registers the
+    │                                    --   /at + /absorbtracker chat commands
+    │
+    └─▶ NS.Launcher:Register()          -- core/LauncherSetup.lua: the minimap button
+                                        --   and broker entry, last because it needs
+                                        --   db.global.minimap
 ```
 
 The flat→profile migration lives in `NS:RunMigrations` (`core/Database.lua`), not in the bootstrap body, and runs its steps in this order. Steps 1 and 2, the pre-ladder sweep, run under one `pcall` (ABT-20): a malformed stored profile (a `units` that is not a table, a stamp that is not a number) that raises there logs `[Migrate] pre-ladder sweep failed`, prints one chat line (`Settings upgrade stopped at v<stamp>; it will retry on next login`) and returns before the ladder, so the stamp does not move and `OnInitialize` completes:
