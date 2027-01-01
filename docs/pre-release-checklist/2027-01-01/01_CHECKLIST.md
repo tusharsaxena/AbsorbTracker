@@ -1,13 +1,13 @@
 # AbsorbTracker: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 69 commits since, plus 8 merges. HEAD 1333073 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 70 commits since, plus 8 merges. HEAD 2be43bc on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git fetch` ok; `git rev-list --count HEAD..origin/master` 0; `git status --porcelain` empty. On feat/2026-12-30-pre-release (no upstream, not pushed), which this moment allows |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:48 v1.152.0 = newest tag at the remote; byte identity rides the commit gate (B4) |
 | releasing-§2.B3 | Standard reference current | pass | TOC, README badge and CLAUDE.md all present; both quirks stamps 2.154.0 = current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at HEAD 1333073: the chain told this run to run no suite. Last green at ae74835 (1337 passed, 0 failed, 1 skipped on Retail and on Forever; `luacheck .` 0/0), per the first record of the day (1edd05e); since then only files under docs/ changed, and the suites read docs. Battery: docs/automated-tests/20270101-023702 for 2.3.0 at 8fdb34e, all four suites `pass`, 0 functions over CCN 15, blindFiles 0, crashedFiles 0, the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | Commit gate at HEAD 2be43bc, all exit 0: 1337 passed, 0 failed, 1 skipped on Retail and on Forever, each serial and sharded; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 105 files (below). Battery: docs/automated-tests/20270101-023702 for 2.3.0 at 8fdb34e, all four suites `pass`, 0 functions over CCN 15, blindFiles 0, crashedFiles 0, the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | AbsorbTracker.toc `120107, 16001`, Retail then Forever as the roster asks; equal to the Live numbers the chain passed (`retail=120107 forever=16001`); 16001 is also clients-§1; `badges_match` true (12.1.7, 1.60.1) |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present and expected, both 2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:649 (REL-LOAD-1): "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", after the tag's date, 2026-12-26 |
@@ -30,11 +30,21 @@ Last release: 2.2.0-release (2026-12-26), 69 commits since, plus 8 merges. HEAD 
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | None in docs/audits/2026-12-31 |
 | releasing-§2.W7 | Noisy debug output, small gaps | pass | No open row in docs/debug-coverage/2026-12-31-3. 112 lines in a normal session, 2 in a steady state |
 
-Verdict: blocked by B4 (not evaluated). B11 is waived.
+Verdict: ready. B11 is waived; B12 and B14 are owed after the bump.
 
 ## B4, the commit gate
 
-Still to run at HEAD, as CLAUDE.md writes it: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`, the same two with `--jobs auto`, and `ka0s-bounded luacheck .`. The standard has every checklist run run it again at HEAD, so an earlier green run does not stand in.
+Run at 2be43bc on a clean tree, 2027-01-01:
+
+| Command | Result |
+|---|---|
+| `lua tests/run.lua` | 1337 passed, 0 failed, 1 skipped, 1338 total; exit 0 |
+| `KA0S_KIT_CLIENT=forever lua tests/run.lua` | 1337 passed, 0 failed, 1 skipped, 1338 total; exit 0 |
+| `lua tests/run.lua --jobs 4` | 1337 passed, 0 failed, 1 skipped, 1338 total (4 shards); exit 0 |
+| `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs 4` | 1337 passed, 0 failed, 1 skipped, 1338 total (4 shards); exit 0 |
+| `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | 0 warnings / 0 errors in 105 files; exit 0 |
+
+CLAUDE.md writes the sharded runs as `--jobs auto`. They ran with 4 shards here because other repos' gates shared the machine. The one skip is the kit's case for an addon that opts out of logging in its report, which this one does not.
 
 ## Smoke checks new since 2.2.0-release (B8)
 
@@ -72,7 +82,7 @@ Judged not a hot path:
 
 ## B13, what was checked
 
-The first run of the day checked everything below at ae74835. This run read the two corrected lines and the diff since.
+The first run of the day checked everything below at ae74835, and the second read the two lines corrected since. Only this record changed after that.
 
 - Links and anchors in the 27 live docs: all resolve. The Documentation map against `docs/`: every doc has its row.
 - The line counts in docs/module-map.md: all equal the files.

@@ -13,6 +13,7 @@ Not major: `proposal.flags` is empty, the schema stays at step 11, and no slash 
 
 | Commit | Level | Reason |
 |---|---|---|
+| 2be43bc Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 1333073 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 322b7c7 Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 211ed89 docs: correct the largest-file line, the DIAG range and two stale smoke checks | none | touches only paths .pkgmeta ignores |

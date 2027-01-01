@@ -2,7 +2,6 @@
 
 ## A command
 
-- B4: the commit gate of CLAUDE.md, run at HEAD on both clients with `luacheck`, then `/dev-copilot:wow-release-checklist commit` with its result. This run was told to run no suite. The battery itself holds.
 - W3: `/dev-copilot:wow-screenshot-showcase`, if the owner wants new captures.
 
 ## The owner, a decision
@@ -17,7 +16,7 @@ No question in the attempt file is open. B11 is waived by the owner (2027-01-01)
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, when the record reads ready.
+- B12: `/dev-copilot:bump-version 2.3.0`.
 
 ## After the bump is merged and pushed
 
