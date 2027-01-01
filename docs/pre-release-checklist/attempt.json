@@ -656,6 +656,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "DOCS:comments:stale-2027-01-02",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Leave the code comments that no longer match the code until after 2.3.0?",
+      "evidence": "about nine files say \"three bars\"; there are six now (for example `settings/General.lua:84`, `modules/Bar.lua:78`, `core/Data.lua:391`)",
+      "before": "Comments with old counts, names or line numbers; nothing a player sees.",
+      "after": "Corrected after the release, tracked in LibKa0s#193.",
+      "recommendation": "Leave: a code edit, even in a comment, outdates the 2.3.0 battery.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": "leave",
+      "date": "2027-01-02",
+      "applied": false
     }
   ],
   "version": null,
