@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/AbsorbTracker",
   "addon": "AbsorbTracker",
-  "head": "3aacf577fed7a344a862303a9092423e648a2863",
+  "head": "552473be897d43e9b009b4a05c262699066f47d8",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/AbsorbTracker"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 72,
+  "commits_since_tag": 74,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 344,
@@ -609,10 +607,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -639,6 +637,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "0be14b0983",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "a355cfb0df",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "3aacf577fe",
         "subject": "Docs: last sync before 2.3.0 (composed row count, the throttle row's onChange, Tool window scale in the page tables, the launcher step at login)",
@@ -1124,6 +1134,13 @@
         ]
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/SkinSetup.lua",
         "vendored": false,
         "debug_named": false,
@@ -1468,6 +1485,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "0be14b0983",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
         "sha": "a0b8313191",
         "date": "2026-12-31",
         "subject": "DC-1: say why a setting refused to be reset, in chat and in the log"
@@ -1629,11 +1651,13 @@
       "media/logos/*.jpg"
     ],
     "player_files_changed": [
+      "AbsorbTracker.toc",
       "README.md",
       "core/AbsorbTracker.lua",
       "core/Database.lua",
       "core/DebugLogSetup.lua",
       "core/Lifecycle.lua",
+      "core/Namespace.lua",
       "core/SkinSetup.lua",
       "core/WidgetsSetup.lua",
       "defaults/Profile.lua",
